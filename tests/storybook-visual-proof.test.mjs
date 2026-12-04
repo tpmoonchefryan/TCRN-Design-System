@@ -1693,8 +1693,7 @@ function assertInnerPanMoved(before, after) {
 
 test('original-size shell frames pan from real roster and open Sheet input', async t => {
  for (const entry of contentEntries) await withPublishedBrowser(async ({browser, base}) => {
-  const page = await browser.newPage({hasTouch: true, reducedMotion: 'reduce'});
-  const session = await page.context().newCDPSession(page);
+  const context = await browser.newContext({hasTouch: true, reducedMotion: 'reduce'});
   try {
    for (const board of ['07a-shell-upper', '07b-shell-lower']) {
     for (const [target, theme] of [
@@ -1706,11 +1705,24 @@ test('original-size shell frames pan from real roster and open Sheet input', asy
      const mode = desktop ? 'band' : 'phone-closed';
      for (const method of ['wheel', 'touch']) {
       for (const oldContainment of entry === 'static' && (desktop || theme === 'dark') ? [false, true] : [false]) {
+       // Each case gets its own input surface. Wheel sequences can outlive a navigation in the same tab.
+       const page = await context.newPage();
+       const session = method === 'touch' ? await context.newCDPSession(page) : null;
        const article = await openContentPage(page, {base, entry, board, width: 390});
        const frame = article.locator(`[data-formal-shell-scene="${mode}"][data-shell-theme="${theme}"]`).first();
-       const inner = frame.locator(isSheet ? '.tcrn-shell-sheet__list' : '.tcrn-product-shell__main');
+       const innerSelector = isSheet ? '.tcrn-shell-sheet__list' : '.tcrn-product-shell__main';
+       const inner = frame.locator(innerSelector);
        const toggle = frame.locator('..').locator('[data-doc-shell-view-toggle]');
        const sheet = frame.locator('[data-panel="sheet"]');
+       if (oldContainment) {
+        // Apply the original rule before opening the frame or mounting the Sheet's scroll container.
+        await frame.evaluate((el, selector) => {
+         el.dataset.panControl = '';
+         const style = el.ownerDocument.createElement('style');
+         style.textContent = `[data-pan-control] ${selector} { overscroll-behavior-inline: contain !important; }`;
+         el.ownerDocument.head.append(style);
+        }, innerSelector);
+       }
        await toggle.click();
        assert.equal(await frame.getAttribute('data-specimen-view'), 'original');
        if (isSheet) {
@@ -1723,13 +1735,6 @@ test('original-size shell frames pan from real roster and open Sheet input', asy
         const main = el.closest('.docs-paper > main');
         main.scrollTop += el.getBoundingClientRect().top - main.getBoundingClientRect().top - 12;
        });
-       if (oldContainment) {
-        await inner.evaluate(async el => {
-         el.style.setProperty('overscroll-behavior-inline', 'contain');
-         el.getBoundingClientRect();
-         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50))));
-        });
-       }
        assert.deepEqual(await inner.evaluate(el => {
         const style = getComputedStyle(el);
         return [style.overscrollBehaviorX, style.overscrollBehaviorY];
@@ -1754,8 +1759,8 @@ test('original-size shell frames pan from real roster and open Sheet input', asy
         const next = await readInnerPan(frame, isSheet);
         scrolls.push(next.scroll);
         if (oldContainment) {
+         assert.equal(next.scroll, 0, JSON.stringify({entry, board, target, theme, method, input: origins.at(-1), start, next}));
          assert.throws(() => assertInnerPanMoved(start.scroll, next.scroll), /gesture moved the original-size frame/);
-         assert.equal(next.scroll, 0);
         } else {
          assertInnerPanMoved(end.scroll, next.scroll);
         }
@@ -1776,7 +1781,6 @@ test('original-size shell frames pan from real roster and open Sheet input', asy
        }
        if (isSheet) await expect(sheet).toBeFocused();
        t.diagnostic(JSON.stringify({entry, board, target, theme, method, oldContainment, origins, scrolls, start, end, afterVerticalInput}));
-       if (oldContainment) await inner.evaluate(el => el.style.removeProperty('overscroll-behavior-inline'));
        if (isSheet) {
         await sheet.press('Escape');
         await sheet.waitFor({state: 'detached'});
@@ -1784,10 +1788,11 @@ test('original-size shell frames pan from real roster and open Sheet input', asy
        await toggle.click();
        assert.equal(await frame.getAttribute('data-specimen-view'), 'fit');
        assert.equal(await frame.evaluate(el => el.scrollLeft), 0);
+       await page.close();
       }
      }
     }
    }
-  } finally { await page.close(); }
+  } finally { await context.close(); }
  }, {entry: entry === 'static' ? 'static' : 'manager'});
 });
