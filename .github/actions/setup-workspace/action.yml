@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Set up workspace
+description: Install the repository's pinned pnpm workspace on Node.js 24
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - shell: bash
+      run: |
+        corepack enable
+        pnpm install --frozen-lockfile

@@ -1,16 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-# Runs the repository gate chain (`pnpm verify`) for every pushed branch and pull request
-# (TCRN-DS-STORY-133 GWT3). The steps follow the local run: pnpm 10.12.1 through corepack,
-# a frozen-lockfile install, Playwright's Chromium for the browser gates, then `pnpm verify`.
-# verify itself decides what runs and in which order (root package.json); this file adds no
-# gate or skip switch. Root build supplies both static docs and Manager before the
-# browser checks. Executed reports are retained separately from tracked snapshots.
-
 name: verify
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -22,53 +15,83 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    # The browser gates in verify (storybook:smoke, geometry:proof, geometry:measure,
-    # storybook:visual-proof, doc:sample-style, fonts:render, internal-alpha:proof and others)
-    # open the built static docs in Playwright's Chromium with the vendored web fonts.
-    # Playwright's Linux dependencies supply the system fallback fonts that the fonts:render
-    # control leg expects to find once the vendored faces are blocked.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+      - run: pnpm typecheck
+      - name: Build packages, examples, static docs and Storybook Manager
+        run: node scripts/with-build-trash.mjs pnpm build
+      - name: Archive the compiled inputs for the verification suites
+        run: |
+          tar -czf "$RUNNER_TEMP/verify-build.tgz" packages/*/dist examples/*/dist \
+            apps/storybook/{dist,storybook-static,storybook-preview-static}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verify-build
+          path: ${{ runner.temp }}/verify-build.tgz
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+      - name: Retain build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports-${{ github.run_attempt }}
+          path: .codex-scratch/trash-tcrn-build-*/
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  proofs:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ['verify:packages', 'geometry:measure', 'storybook:visual-proof', 'verify:distribution']
+    name: ${{ matrix.suite }}
     steps:
-      - name: Check out the repository with its full history and tags
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          # scaffold:proof (changelog-release-sections-proof) reads git tags and history.
+          # scaffold:proof reads the repository's history and tags.
           fetch-depth: 0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-workspace
+      - uses: actions/download-artifact@v5
         with:
-          node-version: 24
-
-      - name: Enable pnpm 10.12.1 through corepack
-        run: |
-          corepack enable
-          corepack prepare pnpm@10.12.1 --activate
-          pnpm --version
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Install Playwright Chromium
+          name: verify-build
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/verify-build.tgz"
+      - name: Install Chromium and system fonts for browser checks
         run: pnpm exec playwright install --with-deps chromium
-
-      - name: Run the gate chain
-        # brand-asset:proof fetches the published brand mark over HTTPS and compares its
-        # sha256 with the registered local file, so this job needs outbound network access.
-        # pnpm verify runs geometry:measure, which includes the tab-shell gate
-        # (scripts/shell-measure-proof.mjs: its tests, the eighteen gates on the two Shell
-        # boards with --fixtures, then on the package shell stories), so the shell gate is
-        # required on every push and pull request through this step.
-        run: node scripts/with-build-trash.mjs corepack pnpm@10.12.1 run verify
+      - name: Run verification suite
+        # geometry:measure includes shell fixtures and the published shell interactions.
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: node scripts/with-build-trash.mjs pnpm run "$SUITE"
       - name: Retain executed verification reports even after a failed check
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verification-reports-${{ github.sha }}-${{ github.run_attempt }}
-          if-no-files-found: warn
+          name: proof-reports-${{ strategy.job-index }}-${{ github.run_attempt }}
+          if-no-files-found: ignore
           include-hidden-files: true
           path: |
             docs/verification/generated/
             .codex-scratch/trash-tcrn-build-*/
+
+  verify:
+    needs: [build, proofs]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the build and every verification suite to pass
+        env:
+          BUILD: ${{ needs.build.result }}
+          PROOFS: ${{ needs.proofs.result }}
+        run: test "$BUILD" = success && test "$PROOFS" = success
