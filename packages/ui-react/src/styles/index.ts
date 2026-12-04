@@ -14,6 +14,7 @@ import { feedbackCss } from "./feedback.css.js";
 import { dataDisplayCss } from "./data-display.css.js";
 import { overlayCss } from "./overlay.css.js";
 import { publicSiteCss } from "./public-site.css.js";
+import { collectiblesCss } from "./collectibles.css.js";
 
 export const tcrnComponentCss = [
   formalLayoutCss,
@@ -36,5 +37,6 @@ export const tcrnComponentCss = [
   dataDisplayCss,
   overlayCss,
   publicSiteCss,
+  collectiblesCss,
   formalDocsCss
 ].join("\n");

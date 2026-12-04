@@ -23,6 +23,7 @@ import {
   type DocsPage,
 } from "./portal-navigation.js";
 import {
+  CollectiblesSpecimen,
   ExtendedShellSpecimen,
   FeedbackDataSpecimen,
   LayoutOverlaySpecimen,
@@ -370,6 +371,10 @@ export function App({ page, locale, theme: initialTheme = "light", entry = "stat
                 ) : page === "public-site" ? (
                   <article lang={locale} data-docs-specimen={page} className="tcrn-doc-board">
                     <PublicSiteSpecimen locale={locale} entry={entry} />
+                  </article>
+                ) : page === "collectibles" ? (
+                  <article lang={locale} data-docs-specimen={page} className="tcrn-doc-board">
+                    <CollectiblesSpecimen locale={locale} />
                   </article>
                 ) : page === "shell-extended" ? (
                   <article lang={locale} data-docs-specimen={page} className="tcrn-doc-board">

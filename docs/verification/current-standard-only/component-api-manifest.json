@@ -3,9 +3,9 @@
   "route": "route_tcrn_design_system_component_api_machine_manifest",
   "generatedFrom": "packages/ui-react/src/index.tsx",
   "typescriptVersion": "5.8.3",
-  "componentCount": 140,
+  "componentCount": 147,
   "coverage": {
-    "registryComponentCount": 140,
+    "registryComponentCount": 147,
     "publicComponentNames": [
       "ActionDrawer",
       "ActivityFeed",
@@ -13,14 +13,17 @@
       "AttachmentList",
       "Avatar",
       "Badge",
+      "BottomTabBar",
       "BrandIcon",
       "Breadcrumb",
       "Button",
       "ButtonGroup",
       "Card",
+      "CardDeckStack",
       "Checkbox",
       "ClipboardCopyButton",
       "CollapsibleRegion",
+      "CollectibleStage",
       "ConfirmActionDialog",
       "ContentScope",
       "DataGrid",
@@ -42,6 +45,8 @@
       "Field",
       "FieldProvenance",
       "FilterBar",
+      "FilterChip",
+      "FoilPack",
       "Heading",
       "Highlight",
       "Icon",
@@ -84,6 +89,7 @@
       "PublicSiteHeader",
       "QuickFilters",
       "RadioGroup",
+      "RarityBadge",
       "RawPayloadBox",
       "ReadbackPanel",
       "RecordInspector",
@@ -135,6 +141,7 @@
       "TableShell",
       "TableToolbar",
       "Tabs",
+      "TactileCard",
       "TcrnBrandMark",
       "TemplateGallery",
       "Text",
@@ -155,14 +162,17 @@
       "AttachmentList",
       "Avatar",
       "Badge",
+      "BottomTabBar",
       "BrandIcon",
       "Breadcrumb",
       "Button",
       "ButtonGroup",
       "Card",
+      "CardDeckStack",
       "Checkbox",
       "ClipboardCopyButton",
       "CollapsibleRegion",
+      "CollectibleStage",
       "ConfirmActionDialog",
       "ContentScope",
       "DataGrid",
@@ -184,6 +194,8 @@
       "Field",
       "FieldProvenance",
       "FilterBar",
+      "FilterChip",
+      "FoilPack",
       "Heading",
       "Highlight",
       "Icon",
@@ -226,6 +238,7 @@
       "PublicSiteHeader",
       "QuickFilters",
       "RadioGroup",
+      "RarityBadge",
       "RawPayloadBox",
       "ReadbackPanel",
       "RecordInspector",
@@ -277,6 +290,7 @@
       "TableShell",
       "TableToolbar",
       "Tabs",
+      "TactileCard",
       "TcrnBrandMark",
       "TemplateGallery",
       "Text",
@@ -327,14 +341,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 24
+        "line": 25
       },
       "propsType": "DrawerProps",
       "typeDefinitions": [
         {
           "name": "DrawerProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 8,
+          "line": 9,
           "declaration": "export interface DrawerProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n}"
         }
       ]
@@ -638,6 +652,59 @@
         }
       ]
     },
+    "BottomTabBar": {
+      "name": "BottomTabBar",
+      "kind": "function",
+      "props": [
+        {
+          "name": "activeId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "readonly BottomTabBarItem[]",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string) => void",
+          "required": false
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        }
+      ],
+      "variants": {},
+      "slots": [],
+      "source": {
+        "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+        "line": 1685
+      },
+      "propsType": "BottomTabBarProps",
+      "typeDefinitions": [
+        {
+          "name": "BottomTabBarItem",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 1664,
+          "declaration": "export interface BottomTabBarItem {\n  id: string;\n  label: string;\n  icon?: ReactNode;\n  badge?: ReactNode;\n  href?: string;\n}"
+        },
+        {
+          "name": "BottomTabBarProps",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 1672,
+          "declaration": "export interface BottomTabBarProps extends Omit<HTMLAttributes<HTMLElement>, \"onSelect\"> {\n  /** Ordered mobile navigation destinations (typically 3–5 items). */\n  items: readonly BottomTabBarItem[];\n  /** Currently active item ID. */\n  activeId: string;\n  /** Accessible navigation landmark label. */\n  label: string;\n  /** Pin to the bottom viewport edge with safe-area padding (default true). */\n  sticky?: boolean;\n  /** Selection callback when an item is tapped. */\n  onSelect?: (id: string) => void;\n}"
+        }
+      ]
+    },
     "BrandIcon": {
       "name": "BrandIcon",
       "kind": "function",
@@ -724,20 +791,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1140
+        "line": 1147
       },
       "propsType": "BreadcrumbProps",
       "typeDefinitions": [
         {
           "name": "BreadcrumbItem",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1090,
+          "line": 1097,
           "declaration": "export interface BreadcrumbItem extends NavItem {\n  /**\n   * Where this ancestor lives. Omit for the current page — the last crumb is\n   * where the reader already is, so a link to it is a link to nowhere.\n   */\n  href?: string;\n}"
         },
         {
           "name": "BreadcrumbProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1112,
+          "line": 1119,
           "declaration": "export interface BreadcrumbProps {\n  items: readonly BreadcrumbItem[];\n  /** Accessible name for the trail. Omit it and the reader's language is used. */\n  label?: string;\n  /** Which language the built-in label is said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -937,6 +1004,155 @@
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
           "line": 230,
           "declaration": "export interface CardProps extends HTMLAttributes<HTMLElement> {\n  tone?: CardTone;\n  /** Renders the card as a single activation target. Supply a handler with it. */\n  interactive?: boolean;\n}"
+        }
+      ]
+    },
+    "CardDeckStack": {
+      "name": "CardDeckStack",
+      "kind": "function",
+      "props": [
+        {
+          "name": "activeIndex",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "deckProgressLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Deck progress\""
+        },
+        {
+          "name": "flipActionLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Flip card\""
+        },
+        {
+          "name": "gyroController",
+          "type": "TcrnGyroController | null",
+          "required": false
+        },
+        {
+          "name": "hintLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Click to flip · drag left/right/up to swipe next (Space / →)\""
+        },
+        {
+          "name": "items",
+          "type": "readonly CardDeckItem[]",
+          "required": true
+        },
+        {
+          "name": "keyboardEnabled",
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Swipe next →\""
+        },
+        {
+          "name": "onActiveIndexChange",
+          "type": "(index: number) => void",
+          "required": false
+        },
+        {
+          "name": "onBeforeFlip",
+          "type": "(item: CardDeckItem) => number | void",
+          "required": false
+        },
+        {
+          "name": "onInspectSummaryCard",
+          "type": "(item: CardDeckItem) => void",
+          "required": false
+        },
+        {
+          "name": "onReplay",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "reducedMotion",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "replayLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Replay deck\""
+        },
+        {
+          "name": "skipLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Skip to summary\""
+        },
+        {
+          "name": "summaryFooter",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "summaryTitle",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        }
+      ],
+      "variants": {},
+      "slots": [
+        "summaryFooter",
+        "summaryTitle"
+      ],
+      "source": {
+        "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+        "line": 1301
+      },
+      "propsType": "CardDeckStackProps",
+      "typeDefinitions": [
+        {
+          "name": "CardDeckItem",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 1238,
+          "declaration": "export interface CardDeckItem {\n  id: string;\n  rarity: CollectibleRarity;\n  title: string;\n  edition?: string;\n  metaLine?: string;\n  serial?: string;\n  backingSpec?: CollectibleBackingSpec;\n  cardBackSpec?: CollectibleCardBackSpec;\n  snapshot?: readonly [{ label: string; value: string }, { label: string; value: string }, { label: string; value: string }];\n  quoteLabel?: string;\n  quote?: string;\n  quoteBrackets?: readonly [string, string] | null;\n  statLabels?: readonly [string, string, string, string, string, string];\n  stats?: readonly [number, number, number, number, number, number];\n  tagLabel?: string;\n  tags?: readonly [string, string][];\n  moreLabel?: string;\n  sceneContent?: ReactNode;\n  sceneSvg?: string;\n  sceneImageHref?: string;\n  cornerAction?: ReactNode;\n  frontContent?: ReactNode;\n  backContent?: ReactNode;\n}"
+        },
+        {
+          "name": "CardDeckStackProps",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 1264,
+          "declaration": "export interface CardDeckStackProps extends HTMLAttributes<HTMLDivElement> {\n  /** Ordered cards revealed in the stack (e.g. 10-pull deck). */\n  items: readonly CardDeckItem[];\n  /** Controlled active card index. */\n  activeIndex?: number;\n  /** Callback when the user advances or selects another card. */\n  onActiveIndexChange?: (index: number) => void;\n  /** Callback fired right before the active card flips (use to trigger stage Cut-In). Return flip delay in ms. */\n  onBeforeFlip?: (item: CardDeckItem) => number | void;\n  /** Callback fired when a user clicks a card in the summary grid. */\n  onInspectSummaryCard?: (item: CardDeckItem) => void;\n  /** Callback fired when user requests replaying the deck. */\n  onReplay?: () => void;\n  /** Label for skipping straight to summary grid. */\n  skipLabel?: string;\n  /** Label for flipping / advancing primary button. */\n  flipActionLabel?: string;\n  /** Label for swiping to the next card. */\n  nextLabel?: string;\n  /** Label for the replay deck button in summary view. */\n  replayLabel?: string;\n  /** Optional heading rendered above the summary grid. */\n  summaryTitle?: ReactNode;\n  /** Optional footer actions rendered beneath the summary grid. */\n  summaryFooter?: ReactNode;\n  /** Hint caption beneath the deck pile. */\n  hintLabel?: string;\n  /** Accessible label for the deck progress beads. */\n  deckProgressLabel?: string;\n  /** Reduced-motion override propagated to active cards. */\n  reducedMotion?: boolean;\n  /** Enable Space / Enter / ArrowRight / ArrowLeft / ArrowUp keyboard shortcuts (default true). */\n  keyboardEnabled?: boolean;\n  /** Optional shared TcrnGyroController passed to the active top card. */\n  gyroController?: TcrnGyroController | null;\n}"
+        },
+        {
+          "name": "CollectibleEmblemKind",
+          "path": "packages/ui-react/src/components/Collectibles/svg-engine.ts",
+          "line": 3,
+          "declaration": "export type CollectibleEmblemKind =\n  | \"radio\"\n  | \"prism\"\n  | \"tri_star\"\n  | \"crosshair\"\n  | \"compass\"\n  | \"constellation\"\n  | \"crown\";"
+        },
+        {
+          "name": "CollectibleBackingSpec",
+          "path": "packages/ui-react/src/components/Collectibles/svg-engine.ts",
+          "line": 154,
+          "declaration": "export interface CollectibleBackingSpec {\n  id: number;\n  slug: string;\n  nameZh: string;\n  nameEn: string;\n  pool: \"general\" | \"special\";\n  bg: string;\n  ink: string;\n  style: string;\n}"
+        },
+        {
+          "name": "CollectibleCardBackSpec",
+          "path": "packages/ui-react/src/components/Collectibles/svg-engine.ts",
+          "line": 192,
+          "declaration": "export interface CollectibleCardBackSpec {\n  id: number;\n  slug: string;\n  nameZh: string;\n  nameEn: string;\n  groupZh: string;\n  groupEn: string;\n  bg: string;\n  mid: string;\n  hi: string;\n  crest: CollectibleEmblemKind;\n  demoTier: CollectibleRarity;\n  holo?: boolean;\n}"
+        },
+        {
+          "name": "CollectibleRarity",
+          "path": "packages/ui-react/src/components/Collectibles/types.ts",
+          "line": 2,
+          "declaration": "export type CollectibleRarity = (typeof tcrnCollectibleRarities)[number];"
         }
       ]
     },
@@ -1147,6 +1363,126 @@
         }
       ]
     },
+    "CollectibleStage": {
+      "name": "CollectibleStage",
+      "kind": "forwardRef",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "ambientRarity",
+          "type": "CollectibleRarity",
+          "required": false,
+          "enumValues": [
+            "r",
+            "n",
+            "sr",
+            "ssr",
+            "ur"
+          ]
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "gyroBar",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "onFxFrame",
+          "type": "(active: boolean, frameCount: number) => void",
+          "required": false
+        },
+        {
+          "name": "presentation",
+          "type": "\"inline\" | \"fullscreen\"",
+          "required": false,
+          "default": "\"inline\"",
+          "enumValues": [
+            "inline",
+            "fullscreen"
+          ]
+        },
+        {
+          "name": "reducedMotion",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        }
+      ],
+      "variants": {
+        "ambientRarity": [
+          "r",
+          "n",
+          "sr",
+          "ssr",
+          "ur"
+        ],
+        "presentation": [
+          "inline",
+          "fullscreen"
+        ]
+      },
+      "slots": [
+        "actions",
+        "children",
+        "eyebrow",
+        "footer",
+        "gyroBar",
+        "title"
+      ],
+      "source": {
+        "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+        "line": 135
+      },
+      "typeDefinitions": [
+        {
+          "name": "CollectibleStageHandle",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 52,
+          "declaration": "export interface CollectibleStageHandle {\n  /** Emit micro sparks along the tear strip while dragging (> 35% threshold). */\n  emitTearSpark: (progress: number, rarity: CollectibleRarity) => void;\n  /** Fire finite GPU particle burst (stops at 0 rAF/s once particles settle). */\n  fireParticles: (rarity: CollectibleRarity, originYRatio?: number, style?: \"burst\" | \"shrapnel\") => void;\n  /** Trigger horizontal razor tear-slash beam across the stage. */\n  triggerTearSlash: (rarity: CollectibleRarity) => void;\n  /** Play dedicated SR / SSR / UR cut-in ceremony and return recommended card-flip delay in ms. */\n  playCutIn: (rarity: CollectibleRarity, labels?: { sr?: string; ssr?: string; ur?: string }) => number;\n  /** Trigger radial rarity burst halo behind the card. */\n  triggerBurst: (rarity: CollectibleRarity) => void;\n  /** Clear active cut-in overlays and pending timers. */\n  clearEffects: () => void;\n}"
+        },
+        {
+          "name": "CollectibleStageProps",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 67,
+          "declaration": "export interface CollectibleStageProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  /** Layout presentation: inline studio card or fullscreen reveal overlay. Defaults to \"inline\". */\n  presentation?: \"inline\" | \"fullscreen\";\n  /** Optional eyebrow micro-label rendered at the top of the dark archival stage. */\n  eyebrow?: ReactNode;\n  /** Optional stage heading rendered in editorial serif. */\n  title?: ReactNode;\n  /** Optional right-aligned header controls (e.g. pack/tier selectors). */\n  actions?: ReactNode;\n  /** Optional secondary bar beneath header (e.g. native gyroscope bar + 2D tilt joystick). */\n  gyroBar?: ReactNode;\n  /** Optional ambient mineral glow tinted by the active rarity tier. */\n  ambientRarity?: CollectibleRarity;\n  /** Optional reduced-motion override applied directly to the stage subtree. */\n  reducedMotion?: boolean;\n  /** Optional callback fired on every active canvas particle rAF tick (and once with active=false when idle). */\n  onFxFrame?: (active: boolean, frameCount: number) => void;\n  /** Optional footer bar beneath the stage viewport. */\n  footer?: ReactNode;\n  /** Stage body content (packs, cards, or deck stacks). */\n  children?: ReactNode;\n}"
+        },
+        {
+          "name": "CollectibleRarity",
+          "path": "packages/ui-react/src/components/Collectibles/types.ts",
+          "line": 2,
+          "declaration": "export type CollectibleRarity = (typeof tcrnCollectibleRarities)[number];"
+        }
+      ]
+    },
     "ConfirmActionDialog": {
       "name": "ConfirmActionDialog",
       "kind": "function",
@@ -1235,20 +1571,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 854
+        "line": 916
       },
       "propsType": "ConfirmActionDialogProps",
       "typeDefinitions": [
         {
           "name": "ConfirmTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 836,
+          "line": 898,
           "declaration": "export type ConfirmTone = \"warning\" | \"danger\";"
         },
         {
           "name": "ConfirmActionDialogProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 838,
+          "line": 900,
           "declaration": "export interface ConfirmActionDialogProps {\n  title: string;\n  message: ReactNode;\n  confirmLabel: string;\n  cancelLabel: string;\n  open?: boolean;\n  tone?: ConfirmTone;\n  disabled?: boolean;\n  disabledReason?: string;\n  className?: string;\n  triggerRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n  onConfirm?: () => void;\n  onCancel?: () => void;\n}"
         }
       ]
@@ -1496,14 +1832,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 14
+        "line": 15
       },
       "propsType": "DrawerProps",
       "typeDefinitions": [
         {
           "name": "DrawerProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 8,
+          "line": 9,
           "declaration": "export interface DrawerProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n}"
         }
       ]
@@ -1661,6 +1997,17 @@
           "required": false
         },
         {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "closeOnBackdropClick",
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        },
+        {
           "name": "initialFocusRef",
           "type": "RefObject<HTMLElement | null>",
           "required": false
@@ -1676,6 +2023,33 @@
           "required": true
         },
         {
+          "name": "size",
+          "type": "DialogSize",
+          "required": false,
+          "default": "\"md\"",
+          "enumValues": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        {
+          "name": "subtitle",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "surface",
+          "type": "DialogSurface",
+          "required": false,
+          "default": "\"panel\"",
+          "enumValues": [
+            "panel",
+            "stage"
+          ]
+        },
+        {
           "name": "title",
           "type": "string",
           "required": true
@@ -1686,21 +2060,44 @@
           "required": false
         }
       ],
-      "variants": {},
+      "variants": {
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "surface": [
+          "panel",
+          "stage"
+        ]
+      },
       "slots": [
-        "children"
+        "children",
+        "subtitle"
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 562
+        "line": 576
       },
       "propsType": "DialogProps",
       "typeDefinitions": [
         {
+          "name": "DialogSurface",
+          "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
+          "line": 553,
+          "declaration": "export type DialogSurface = \"panel\" | \"stage\";"
+        },
+        {
+          "name": "DialogSize",
+          "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
+          "line": 554,
+          "declaration": "export type DialogSize = \"sm\" | \"md\" | \"lg\";"
+        },
+        {
           "name": "DialogProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 552,
-          "declaration": "export interface DialogProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  className?: string;\n  triggerRef?: RefObject<HTMLElement | null>;\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n}"
+          "line": 556,
+          "declaration": "export interface DialogProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  /** Optional subtitle rendered beneath the dialog title. */\n  subtitle?: ReactNode;\n  /** Surface tone: \"panel\" (default paper/theme surface) or \"stage\" (dark archival showcase dialog). */\n  surface?: DialogSurface;\n  /** Width preset: \"sm\" (400px), \"md\" (480px, default), or \"lg\" (680px). */\n  size?: DialogSize;\n  /** Accessible label for the optional top-right close button (shown when onOpenChange is provided). */\n  closeLabel?: string;\n  /** Close the dialog when clicking directly on the backdrop (default true when onOpenChange is provided). */\n  closeOnBackdropClick?: boolean;\n  className?: string;\n  triggerRef?: RefObject<HTMLElement | null>;\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n}"
         }
       ]
     },
@@ -2454,6 +2851,286 @@
         }
       ]
     },
+    "FilterChip": {
+      "name": "FilterChip",
+      "kind": "function",
+      "props": [
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "variant",
+          "type": "\"primary\" | \"subtle\"",
+          "required": false,
+          "default": "\"primary\"",
+          "enumValues": [
+            "primary",
+            "subtle"
+          ]
+        }
+      ],
+      "variants": {
+        "variant": [
+          "primary",
+          "subtle"
+        ]
+      },
+      "slots": [],
+      "source": {
+        "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+        "line": 1638
+      },
+      "propsType": "FilterChipProps",
+      "typeDefinitions": [
+        {
+          "name": "FilterChipProps",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 1631,
+          "declaration": "export interface FilterChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {\n  /** Visual tier: \"primary\" (bordered panel pill) or \"subtle\" (wash fill pill). Defaults to \"primary\". */\n  variant?: \"primary\" | \"subtle\";\n  /** Active/selected state reflected via aria-pressed and accent surface. */\n  selected?: boolean;\n}"
+        }
+      ]
+    },
+    "FoilPack": {
+      "name": "FoilPack",
+      "kind": "forwardRef",
+      "props": [
+        {
+          "name": "cornerBadge",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "countLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"1 CARD\""
+        },
+        {
+          "name": "crest",
+          "type": "CollectibleEmblemKind",
+          "required": false,
+          "default": "\"radio\"",
+          "enumValues": [
+            "radio",
+            "prism",
+            "tri_star",
+            "crosshair",
+            "compass",
+            "constellation",
+            "crown"
+          ]
+        },
+        {
+          "name": "customSvg",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultTorn",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "emblemSvg",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "default": "\"SERIES I\""
+        },
+        {
+          "name": "gyroController",
+          "type": "TcrnGyroController | null",
+          "required": false
+        },
+        {
+          "name": "hintText",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onTearComplete",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "onTearSpark",
+          "type": "(progress: number) => void",
+          "required": false
+        },
+        {
+          "name": "palette",
+          "type": "{ base?: string; accent?: string; foil?: string; bg?: string; flap?: string; gold?: string; wax?: string }",
+          "required": false
+        },
+        {
+          "name": "previewRarity",
+          "type": "CollectibleRarity",
+          "required": false,
+          "enumValues": [
+            "r",
+            "n",
+            "sr",
+            "ssr",
+            "ur"
+          ]
+        },
+        {
+          "name": "rarity",
+          "type": "CollectibleRarity",
+          "required": false,
+          "default": "\"sr\"",
+          "enumValues": [
+            "r",
+            "n",
+            "sr",
+            "ssr",
+            "ur"
+          ]
+        },
+        {
+          "name": "reducedMotion",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "size",
+          "type": "\"fluid\" | \"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "enumValues": [
+            "sm",
+            "md",
+            "fluid"
+          ]
+        },
+        {
+          "name": "subtitle",
+          "type": "string",
+          "required": false,
+          "default": "\"\""
+        },
+        {
+          "name": "tearable",
+          "type": "boolean",
+          "required": false,
+          "default": "size === \"md\""
+        },
+        {
+          "name": "tearLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Slide right across perforation to tear\""
+        },
+        {
+          "name": "tearThreshold",
+          "type": "number",
+          "required": false,
+          "default": "0.62"
+        },
+        {
+          "name": "tierPillLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "torn",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "FoilPackVariant",
+          "required": false,
+          "default": "\"foil\"",
+          "enumValues": [
+            "foil",
+            "envelope"
+          ]
+        }
+      ],
+      "variants": {
+        "crest": [
+          "radio",
+          "prism",
+          "tri_star",
+          "crosshair",
+          "compass",
+          "constellation",
+          "crown"
+        ],
+        "previewRarity": [
+          "r",
+          "n",
+          "sr",
+          "ssr",
+          "ur"
+        ],
+        "rarity": [
+          "r",
+          "n",
+          "sr",
+          "ssr",
+          "ur"
+        ],
+        "size": [
+          "sm",
+          "md",
+          "fluid"
+        ],
+        "variant": [
+          "foil",
+          "envelope"
+        ]
+      },
+      "slots": [
+        "cornerBadge"
+      ],
+      "source": {
+        "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+        "line": 881
+      },
+      "typeDefinitions": [
+        {
+          "name": "FoilPackVariant",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 828,
+          "declaration": "export type FoilPackVariant = \"foil\" | \"envelope\";"
+        },
+        {
+          "name": "FoilPackProps",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 830,
+          "declaration": "export interface FoilPackProps extends Omit<HTMLAttributes<HTMLDivElement>, \"title\"> {\n  /** Packaging style: 40-tooth crimped foil pouch or wax-sealed archival gift envelope. */\n  variant?: FoilPackVariant;\n  /** Rarity tier of the pack foil (controls foil metal, stars, and glow). */\n  rarity?: CollectibleRarity;\n  /** Optional preview tier for the tear slit glow & rupture energy. */\n  previewRarity?: CollectibleRarity;\n  /** Size preset (\"md\" = 240x346 full stage, \"sm\" = 176x254 gallery, \"fluid\" = 100% responsive 240:346). */\n  size?: \"fluid\" | \"sm\" | \"md\";\n  /** Central Guilloché medallion emblem. */\n  crest?: CollectibleEmblemKind;\n  /** Optional custom inline SVG medallion artwork replacing the built-in emblem. */\n  emblemSvg?: string;\n  /** Optional full custom SVG markup overriding the generated pouch/envelope SVG. */\n  customSvg?: string;\n  /** Top micro-label printed inside the engraved pack frame. */\n  eyebrow?: string;\n  /** Primary printed title on the pack face. */\n  title: string;\n  /** Optional subtitle printed in the cartouche. */\n  subtitle?: string;\n  /** Optional tier pill override. */\n  tierPillLabel?: string;\n  /** Optional card-count stamp (e.g. \"1 CARD\", \"10 CARDS\"). */\n  countLabel?: string;\n  /** Optional floating corner badge (e.g. \"×10\"). */\n  cornerBadge?: ReactNode;\n  /** Optional floating hint pill shown above interactive tearable packs. */\n  hintText?: string;\n  /** Accessible label for the interactive tear strip. */\n  tearLabel?: string;\n  /** Optional custom surface ink palette overrides supplied by consumer. */\n  palette?: { base?: string; accent?: string; foil?: string; bg?: string; flap?: string; gold?: string; wax?: string };\n  /** Whether tearing interaction is active (default true for md, false for sm/fluid gallery). */\n  tearable?: boolean;\n  /** Controlled torn state. */\n  torn?: boolean;\n  /** Uncontrolled initial torn state. */\n  defaultTorn?: boolean;\n  /** Skip multi-step jitter animation when reduced motion is enabled. */\n  reducedMotion?: boolean;\n  /** Drag rupture threshold (default 0.62, matching the acceptance studio). */\n  tearThreshold?: number;\n  /** Callback fired progressively when dragging past 35% charge threshold. */\n  onTearSpark?: (progress: number) => void;\n  /** Callback fired immediately upon rupture completion. */\n  onTearComplete?: () => void;\n  /** Optional shared TcrnGyroController for native DeviceOrientation tilt. */\n  gyroController?: TcrnGyroController | null;\n}"
+        },
+        {
+          "name": "CollectibleEmblemKind",
+          "path": "packages/ui-react/src/components/Collectibles/svg-engine.ts",
+          "line": 3,
+          "declaration": "export type CollectibleEmblemKind =\n  | \"radio\"\n  | \"prism\"\n  | \"tri_star\"\n  | \"crosshair\"\n  | \"compass\"\n  | \"constellation\"\n  | \"crown\";"
+        },
+        {
+          "name": "CollectibleRarity",
+          "path": "packages/ui-react/src/components/Collectibles/types.ts",
+          "line": 2,
+          "declaration": "export type CollectibleRarity = (typeof tcrnCollectibleRarities)[number];"
+        }
+      ]
+    },
     "Heading": {
       "name": "Heading",
       "kind": "function",
@@ -3072,20 +3749,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 944
+        "line": 1006
       },
       "propsType": "InlineConfirmBarProps",
       "typeDefinitions": [
         {
           "name": "ConfirmTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 836,
+          "line": 898,
           "declaration": "export type ConfirmTone = \"warning\" | \"danger\";"
         },
         {
           "name": "InlineConfirmBarProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 929,
+          "line": 991,
           "declaration": "export interface InlineConfirmBarProps extends Omit<HTMLAttributes<HTMLDivElement>, \"title\"> {\n  title?: string;\n  message: ReactNode;\n  confirmLabel: string;\n  cancelLabel: string;\n  tone?: ConfirmTone;\n  open?: boolean;\n  disabled?: boolean;\n  disabledReason?: string;\n  onConfirm?: () => void;\n  onCancel?: () => void;\n  onOpenChange?: (open: boolean) => void;\n  triggerRef?: RefObject<HTMLElement | null>;\n}"
         }
       ]
@@ -3742,32 +4419,32 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 696
+        "line": 758
       },
       "propsType": "MenuProps",
       "typeDefinitions": [
         {
           "name": "PopoverPlacement",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 34,
+          "line": 35,
           "declaration": "export type PopoverPlacement = \"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top-end\";"
         },
         {
           "name": "MenuItemTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 664,
+          "line": 726,
           "declaration": "export type MenuItemTone = \"neutral\" | \"danger\";"
         },
         {
           "name": "MenuItemDescriptor",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 675,
+          "line": 737,
           "declaration": "export interface MenuItemDescriptor {\n  id: string;\n  label: ReactNode;\n  description?: ReactNode;\n  tone?: MenuItemTone;\n  danger?: boolean;\n  disabled?: boolean;\n  onSelect?: () => void;\n}"
         },
         {
           "name": "MenuProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 685,
+          "line": 747,
           "declaration": "export interface MenuProps {\n  items: MenuItemDescriptor[];\n  open: boolean;\n  /** Accessible name for the command list. */\n  label: string;\n  className?: string;\n  placement?: PopoverPlacement;\n  onOpenChange?: (open: boolean) => void;\n  triggerRef?: RefObject<HTMLElement | null>;\n}"
         }
       ]
@@ -3927,7 +4604,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 995
+        "line": 1002
       },
       "propsType": "MobileNavToggleProps",
       "typeDefinitions": [
@@ -3958,7 +4635,7 @@
         {
           "name": "MobileNavToggleProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 968,
+          "line": 975,
           "declaration": "export interface MobileNavToggleProps extends Omit<IconButtonProps, \"ariaLabel\" | \"icon\" | \"iconName\" | \"children\"> {\n  expanded: boolean;\n  controls: string;\n  /** Which language the two built-in labels are said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n  onExpandedChange?: (expanded: boolean) => void;\n}"
         }
       ]
@@ -3992,7 +4669,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1265
+        "line": 1272
       },
       "propsType": "SelectableNavProps",
       "typeDefinitions": [
@@ -4000,12 +4677,12 @@
           "name": "NavItem",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
           "line": 231,
-          "declaration": "export interface NavItem {\n  id: string;\n  label: string;\n  selected?: boolean;\n}"
+          "declaration": "export interface NavItem {\n  id: string;\n  label: string;\n  selected?: boolean;\n  /** Optional leading icon rendered inside the tab item. */\n  icon?: ReactNode;\n  /** Optional trailing count/status badge rendered inside the tab item. */\n  badge?: ReactNode;\n}"
         },
         {
           "name": "SelectableNavProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1289,
+          "line": 1296,
           "declaration": "export interface SelectableNavProps extends ProductLauncherProps {\n  /** Optional accessible name for a local navigation instance. */\n  label?: string;\n  /** Called with the item's `id`. Omit for a nav the consumer wires another way. */\n  onSelect?: (id: string) => void;\n}"
         }
       ]
@@ -4143,14 +4820,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1428
+        "line": 1439
       },
       "propsType": "NavGroupProps",
       "typeDefinitions": [
         {
           "name": "NavGroupProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1408,
+          "line": 1419,
           "declaration": "export interface NavGroupProps extends HTMLAttributes<HTMLDivElement>, NavPinProps {\n  label: string;\n  selected?: boolean;\n  /** Which language the built-in pin name is said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n  /**\n   * What the group holds, said to a screen reader with its title row (aria-describedby to a\n   * .tcrn-sr-only element after the row); nothing is drawn, and without it the markup is unchanged\n   * (TCRN-DS-SUB-147).\n   */\n  description?: string;\n  children: ReactNode;\n}"
         }
       ]
@@ -4308,7 +4985,7 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1497
+        "line": 1508
       },
       "propsType": "NavItemProps",
       "typeDefinitions": [
@@ -4327,7 +5004,7 @@
         {
           "name": "NavItemProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1483,
+          "line": 1494,
           "declaration": "export interface NavItemProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, \"children\">, NavPinProps {\n  selected?: boolean;\n  disabled?: boolean;\n  disabledReason?: string;\n  /** External/secondary window link indicator and target attributes (STORY-157). */\n  external?: boolean;\n  /** Which language the built-in disabled reason and pin name are said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n  iconName?: IconName;\n  /** Data-owned nesting depth used to derive the item's visual inset. */\n  depth?: number;\n  children: ReactNode;\n}"
         }
       ]
@@ -4706,14 +5383,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 3117
+        "line": 3128
       },
       "propsType": "PaginationProps",
       "typeDefinitions": [
         {
           "name": "PaginationProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 3108,
+          "line": 3119,
           "declaration": "export interface PaginationProps {\n  label: string;\n  shown?: number;\n  total?: number;\n  nextHref?: string;\n  prevHref?: string;\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -4784,20 +5461,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 466
+        "line": 467
       },
       "propsType": "PopoverProps",
       "typeDefinitions": [
         {
           "name": "PopoverPlacement",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 34,
+          "line": 35,
           "declaration": "export type PopoverPlacement = \"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top-end\";"
         },
         {
           "name": "PopoverProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 455,
+          "line": 456,
           "declaration": "export interface PopoverProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  className?: string;\n  placement?: PopoverPlacement;\n  triggerRef?: RefObject<HTMLElement | null>;\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n}"
         }
       ]
@@ -4821,7 +5498,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1058
+        "line": 1065
       },
       "propsType": "ProductLauncherProps",
       "typeDefinitions": [
@@ -4829,12 +5506,12 @@
           "name": "NavItem",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
           "line": 231,
-          "declaration": "export interface NavItem {\n  id: string;\n  label: string;\n  selected?: boolean;\n}"
+          "declaration": "export interface NavItem {\n  id: string;\n  label: string;\n  selected?: boolean;\n  /** Optional leading icon rendered inside the tab item. */\n  icon?: ReactNode;\n  /** Optional trailing count/status badge rendered inside the tab item. */\n  badge?: ReactNode;\n}"
         },
         {
           "name": "ProductLauncherProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1030,
+          "line": 1037,
           "declaration": "export interface ProductLauncherProps {\n  items: NavItem[];\n  /**\n   * Which language the built-in nav label is said in; defaults to the page's own.\n   *\n   * These five navs render only their items, so the label is the entire name\n   * their landmark has — and it was a literal in the JSX with no prop behind it,\n   * so a localized consumer could not override it either.\n   */\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -4918,32 +5595,32 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 469
+        "line": 473
       },
       "propsType": "ProductLockupProps",
       "typeDefinitions": [
         {
           "name": "TcrnProductMarkVariant",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 266,
+          "line": 270,
           "declaration": "export type TcrnProductMarkVariant = (typeof tcrnProductMarkVariants)[number];"
         },
         {
           "name": "TcrnProductLogoId",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 435,
+          "line": 439,
           "declaration": "export type TcrnProductLogoId = keyof typeof tcrnProductLogoRegistry;"
         },
         {
           "name": "ProductLockupFirstLineScale",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 467,
+          "line": 471,
           "declaration": "export type ProductLockupFirstLineScale=\"rail\"|\"lockup\";"
         },
         {
           "name": "ProductLockupProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 468,
+          "line": 472,
           "declaration": "export interface ProductLockupProps extends ProductLogoProps { firstLine?:ProductLockupFirstLineScale;scale?:\"lockup\"|\"rail\" }"
         }
       ]
@@ -5002,26 +5679,26 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 453
+        "line": 457
       },
       "propsType": "ProductLogoProps",
       "typeDefinitions": [
         {
           "name": "TcrnProductMarkVariant",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 266,
+          "line": 270,
           "declaration": "export type TcrnProductMarkVariant = (typeof tcrnProductMarkVariants)[number];"
         },
         {
           "name": "TcrnProductLogoId",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 435,
+          "line": 439,
           "declaration": "export type TcrnProductLogoId = keyof typeof tcrnProductLogoRegistry;"
         },
         {
           "name": "ProductLogoProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 447,
+          "line": 451,
           "declaration": "export interface ProductLogoProps extends HTMLAttributes<HTMLDivElement> {\n  productId:TcrnProductLogoId;\n  markVariant?:TcrnProductMarkVariant;\n  locale?:string;\n}"
         }
       ]
@@ -5347,7 +6024,7 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 2082
+        "line": 2093
       },
       "propsType": "ProductShellProps",
       "typeDefinitions": [
@@ -5390,79 +6067,79 @@
         {
           "name": "TcrnProductLogoId",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 435,
+          "line": 439,
           "declaration": "export type TcrnProductLogoId = keyof typeof tcrnProductLogoRegistry;"
         },
         {
           "name": "SeasonalShellThemeMode",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 484,
+          "line": 488,
           "declaration": "export type SeasonalShellThemeMode = \"halloween\";"
         },
         {
           "name": "ShellThemeMode",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 485,
+          "line": 489,
           "declaration": "export type ShellThemeMode = \"light\" | \"dark\" | SeasonalShellThemeMode;"
         },
         {
           "name": "ProductShellLocaleMenuChangeReason",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 486,
+          "line": 490,
           "declaration": "export type ProductShellLocaleMenuChangeReason = \"trigger\" | \"selection\" | \"outside-pointer\" | \"escape\" | \"controller\";"
         },
         {
           "name": "ShellLocaleOption",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 593,
+          "line": 597,
           "declaration": "export interface ShellLocaleOption {\n  locale: string;\n  /** BCP 47 language tag when the product locale id uses another vocabulary. */\n  lang?: string;\n  nativeName: string;\n}"
         },
         {
           "name": "ProductShellSearchResult",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1601,
+          "line": 1612,
           "declaration": "export interface ProductShellSearchResult {\n  id: string;\n  title: string;\n  titleKey?: string;\n  meta?: string;\n  metaKey?: string;\n  href: string;\n  selected?: boolean;\n}"
         },
         {
           "name": "ProductShellNavItem",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1811,
+          "line": 1822,
           "declaration": "export interface ProductShellNavItem extends ShellMenuItem {\n  labelKey?: string;\n  /** The current page: the shell derives the selected row, the selected pin and the current position from it. */\n  selected?: boolean;\n  children?: readonly ProductShellNavItem[];\n}"
         },
         {
           "name": "ProductShellNavGroup",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1824,
+          "line": 1835,
           "declaration": "export interface ProductShellNavGroup extends ShellMenuGroup {\n  labelKey?: string;\n  descriptionKey?: string;\n  sectionLabel?: string;\n  sectionLabelKey?: string;\n  selected?: boolean;\n  items: readonly ProductShellNavItem[];\n}"
         },
         {
           "name": "ProductShellMenuChangeReason",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1834,
+          "line": 1845,
           "declaration": "export type ProductShellMenuChangeReason = \"trigger\" | ShellMenuOpenChangeReason;"
         },
         {
           "name": "ProductShellAccount",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1837,
+          "line": 1848,
           "declaration": "export interface ProductShellAccount {\n  name: string;\n  /** What the avatar shows; the first character of the name when omitted. */\n  initials?: string;\n}"
         },
         {
           "name": "ProductShellProduct",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1844,
+          "line": 1855,
           "declaration": "export interface ProductShellProduct {\n  id: string;\n  label: string;\n  href: string;\n  /** The product this shell belongs to: aria-current=\"page\", the 6% wash and weight 600. */\n  current?: boolean;\n}"
         },
         {
           "name": "ProductShellNotifications",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1853,
+          "line": 1864,
           "declaration": "export interface ProductShellNotifications {\n  /** Unread notifications: more than none shows the dot and is said in the bell's name. */\n  unread?: number;\n  onOpen?: () => void;\n}"
         },
         {
           "name": "ProductShellProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1859,
+          "line": 1870,
           "declaration": "export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, ShellSeasonalThemeOptions {\n  productName: string;\n  moduleName: string;\n  /** The product key: the brand button's mark and wordmark and the full menu's lockup, from logos2 as they are. */\n  brandProductId: TcrnProductMarkId;\n  /** Name of the current page, the current position's last step when no menu entry is selected. */\n  currentRouteLabel: string;\n  currentRouteLabelKey?: string;\n  /** The menu model: groups → items → children → children (C-7). */\n  navGroups: readonly ProductShellNavGroup[];\n  /** Optional right-aligned backoffice nav groups included in the menu model and pinned right group (STORY-157). */\n  rightNavGroups?: readonly ProductShellNavGroup[];\n  /** Explicit right-aligned backoffice pin items rendered before the right account cluster (STORY-157). */\n  rightNavItems?: readonly ShellPinItem[];\n  /** Ids of right-aligned backoffice entries from `navGroups` / `rightNavGroups` (STORY-157). */\n  rightPinnedIds?: readonly string[];\n  /** Reorder handler for the right-aligned backoffice pinned group (STORY-157). */\n  onRightPinsReorder?: (orderedIds: readonly string[]) => void;\n  /**\n   * Optional full-width environment banner mounted between the top strip and `.tcrn-product-shell__paper`\n   * with `var(--tcrn-space-3)` horizontal inset alignment; omitted or null keeps the 2-row shell grid at 0px impact (STORY-158).\n   */\n  topBanner?: ReactNode;\n  locales: readonly ShellLocaleOption[];\n  currentLocale: string;\n  /** Complete product-owned copy and BCP 47 tag for currentLocale; scoped to this shell. */\n  localeDefinition?: ProductShellLocaleDefinition;\n  /**\n   * The page's header, the paper's first row: the trail, the title and the page's actions (07b\n   * board, section E, \"PageHeader 必有\"). Required, so a shell page without one does not type-check.\n   * An omitted trail is the current position in `navGroups` (group › … › page); an omitted locale is\n   * `currentLocale`; an omitted heading level is 1, the page's own title (TCRN-DS-SUB-163) — a shell\n   * shown inside another page's paper gives 2.\n   */\n  pageHeader: PageHeaderProps;\n  /** The page below its header. */\n  children: ReactNode;\n  currentTheme?: ShellThemeMode;\n  localeMenuOpen?: boolean;\n  /**\n   * Product-owned controls for the top-right cluster, before the bell and the avatar, which stay\n   * rightmost so their position does not move as products add controls. Omitting it renders the\n   * cluster without them.\n   */\n  headerActions?: ReactNode;\n  /** The signed-in reader; the avatar shows their initials. */\n  account?: ProductShellAccount;\n  /** The products the avatar menu switches between; the full menu and the lockup carry no product list. */\n  products?: readonly ProductShellProduct[];\n  notifications?: ProductShellNotifications;\n  /** Ids of the pinned groups, items and children in the reader's order; the band shows the first six. */\n  pinnedIds?: readonly string[];\n  /** Pins or unpins an entry; without it the menu rows have no pin. */\n  onPinnedChange?: (id: string, pinned: boolean) => void;\n  /**\n   * Takes the pins' new order, every id of `pinnedIds` in it, when the reader moves a pinned item\n   * in the band: a drag that ends with it in a new place, or Alt+← / Alt+→ on it (TCRN-DS-SUB-149).\n   * useProductShellController's productShellControlProps connect it to movePin, which keeps the\n   * order in the pins preference (the product's backend through onPinsChange; never a cookie).\n   * Without it the pinned items do not move.\n   */\n  onPinsReorder?: (orderedIds: readonly string[]) => void;\n  /** Whether the full menu is open; the shell keeps its own state when omitted. */\n  menuOpen?: boolean;\n  /**\n   * Whether ⌘K / Ctrl+K opens this shell's full menu: the key is registered on the document, once\n   * per shell, so a page with several shells lets one of them have it and passes false to the\n   * others. On by default (ShellMenu's `shortcut`; TCRN-DS-SUB-185).\n   */\n  menuShortcut?: boolean;\n  onMenuOpenChange?: (open: boolean, reason: ProductShellMenuChangeReason) => void;\n  /** The pinned item whose drop-down is open; the shell keeps its own state when omitted. */\n  openPinId?: string | null;\n  onOpenPinChange?: (id: string | null) => void;\n  /** Whether the open full menu or pin drop-down takes focus. Defaults to true. */\n  focusNavigationOnOpen?: boolean;\n  /** The scroll frame that clips pin drop-down cascades, when the shell is embedded. */\n  dropdownBoundaryRef?: RefObject<HTMLElement | null>;\n  /**\n   * Static states for documentation, by menu row or group id (data-tcrn-preview-state), passed to\n   * the full menu and the drop-downs; a drop-down row marked \"open\" starts with its next level open.\n   */\n  previewStates?: Readonly<Record<string, string>>;\n  /** Whether the avatar menu is open; the shell keeps its own state when omitted. */\n  accountMenuOpen?: boolean;\n  onAccountMenuOpenChange?: (open: boolean) => void;\n  /** Placeholder of the full menu's search. */\n  searchPlaceholder?: string;\n  /** The full menu's search provider (whole-site targets); the menu model is searched when omitted. */\n  searchProvider?: ShellMenuSearchProvider;\n  onSearchQueryChange?: (query: string) => void;\n  /**\n   * A name for this shell, which tells its landmarks from another shell's on the same page (axe\n   * landmark-unique): every named landmark of the shell — the band, the pinned items, the full menu\n   * (panel or Sheet) and its bottom bar's trail, the drop-downs, the avatar menu and its product\n   * switcher, the content region and the page header's trail — is named \"{landmarkLabel} · {name}\"\n   * in the reader's language. A `contentLabel` or a page header's own `landmarkLabel` is used as it\n   * is given. Omitted, they keep the built-in names (TCRN-DS-SUB-148, TCRN-DS-SUB-184).\n   */\n  landmarkLabel?: string;\n  /** The full menu's query, for a product that holds it; the menu keeps its own when omitted (ShellMenu's `query`). */\n  menuQuery?: string;\n  /** The query the full menu's own starts from, such as a page rendered with a query typed (ShellMenu's `defaultQuery`). */\n  defaultMenuQuery?: string;\n  /** Asks to change the full menu's query: as it is typed, and to empty when the menu closes (ShellMenu's `onQueryChange`). */\n  onMenuQueryChange?: (query: string) => void;\n  /** How theme selection renders inside the avatar menu: dropdown menu when >2 themes or explicitly \"menu\". */\n  themeControl?: \"auto\" | \"toggle\" | \"menu\";\n  onThemeChange?: (theme: ShellThemeMode) => void;\n  onLocaleMenuOpenChange?: (open: boolean, reason: ProductShellLocaleMenuChangeReason) => void;\n  onLocaleChange?: (locale: string) => void;\n  contentId?: string;\n  contentRole?: \"main\" | \"region\";\n  contentLabel?: string;\n  skipLinkLabel?: string;\n}"
         },
         {
@@ -5637,7 +6314,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1632
+        "line": 1643
       },
       "propsType": "ProductShellSearchProps",
       "typeDefinitions": [
@@ -5650,25 +6327,25 @@
         {
           "name": "ProductShellSearchDismissReason",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 487,
+          "line": 491,
           "declaration": "export type ProductShellSearchDismissReason = \"blur\" | \"outside-pointer\" | \"tab\" | \"escape\" | \"result-activate\" | \"controller\";"
         },
         {
           "name": "ProductShellSearchExpandedChangeReason",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 488,
+          "line": 492,
           "declaration": "export type ProductShellSearchExpandedChangeReason = \"focus\" | \"input\" | ProductShellSearchDismissReason;"
         },
         {
           "name": "ProductShellSearchResult",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1601,
+          "line": 1612,
           "declaration": "export interface ProductShellSearchResult {\n  id: string;\n  title: string;\n  titleKey?: string;\n  meta?: string;\n  metaKey?: string;\n  href: string;\n  selected?: boolean;\n}"
         },
         {
           "name": "ProductShellSearchProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1611,
+          "line": 1622,
           "declaration": "export interface ProductShellSearchProps extends Omit<HTMLAttributes<HTMLDivElement>, \"onChange\" | \"results\"> {\n  label?: string;\n  placeholder?: string;\n  /** Which language the four built-in strings are said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n  shortcut?: SearchInputProps[\"shortcut\"];\n  query?: string;\n  expanded?: boolean;\n  results?: readonly ProductShellSearchResult[];\n  resultsLabel?: string;\n  emptyLabel?: string;\n  onQueryChange?: (query: string) => void;\n  onExpandedChange?: (expanded: boolean, reason: ProductShellSearchExpandedChangeReason) => void;\n  onDismiss?: (reason: ProductShellSearchDismissReason) => void;\n  onResultActivate?: (result: ProductShellSearchResult, event: ReactMouseEvent<HTMLAnchorElement>) => void;\n  inputProps?: Omit<SearchInputProps, \"type\" | \"placeholder\" | \"shortcut\" | \"value\" | \"defaultValue\" | \"onChange\" | \"onInput\" | \"onFocus\" | \"onBlur\" | \"onKeyDown\">;\n  \"data-product-shell-search-label-key\"?: string;\n  \"data-product-shell-search-results-label-key\"?: string;\n  \"data-product-shell-search-empty-label-key\"?: string;\n}"
         }
       ]
@@ -5692,7 +6369,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1071
+        "line": 1078
       },
       "propsType": "ProductLauncherProps",
       "typeDefinitions": [
@@ -5700,12 +6377,12 @@
           "name": "NavItem",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
           "line": 231,
-          "declaration": "export interface NavItem {\n  id: string;\n  label: string;\n  selected?: boolean;\n}"
+          "declaration": "export interface NavItem {\n  id: string;\n  label: string;\n  selected?: boolean;\n  /** Optional leading icon rendered inside the tab item. */\n  icon?: ReactNode;\n  /** Optional trailing count/status badge rendered inside the tab item. */\n  badge?: ReactNode;\n}"
         },
         {
           "name": "ProductLauncherProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1030,
+          "line": 1037,
           "declaration": "export interface ProductLauncherProps {\n  items: NavItem[];\n  /**\n   * Which language the built-in nav label is said in; defaults to the page's own.\n   *\n   * These five navs render only their items, so the label is the entire name\n   * their landmark has — and it was a literal in the JSX with no prop behind it,\n   * so a localized consumer could not override it either.\n   */\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -6042,6 +6719,89 @@
           "path": "packages/ui-react/src/components/Form/Form.tsx",
           "line": 618,
           "declaration": "export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLFieldSetElement>, \"onChange\"> {\n  /** The question. Rendered as the group's legend. */\n  legend: ReactNode;\n  /** Shared form name. Required: two groups sharing one name are one group. */\n  name: string;\n  options: RadioOption[];\n  value?: string;\n  defaultValue?: string;\n  onChange?: (value: string) => void;\n  disabled?: boolean;\n}"
+        }
+      ]
+    },
+    "RarityBadge": {
+      "name": "RarityBadge",
+      "kind": "function",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "rarity",
+          "type": "CollectibleRarity",
+          "required": true,
+          "enumValues": [
+            "r",
+            "n",
+            "sr",
+            "ssr",
+            "ur"
+          ]
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "enumValues": [
+            "sm",
+            "md"
+          ]
+        },
+        {
+          "name": "variant",
+          "type": "\"soft\" | \"solid\"",
+          "required": false,
+          "default": "\"soft\"",
+          "enumValues": [
+            "soft",
+            "solid"
+          ]
+        }
+      ],
+      "variants": {
+        "rarity": [
+          "r",
+          "n",
+          "sr",
+          "ssr",
+          "ur"
+        ],
+        "size": [
+          "sm",
+          "md"
+        ],
+        "variant": [
+          "soft",
+          "solid"
+        ]
+      },
+      "slots": [
+        "children"
+      ],
+      "source": {
+        "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+        "line": 512
+      },
+      "propsType": "RarityBadgeProps",
+      "typeDefinitions": [
+        {
+          "name": "RarityBadgeProps",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 501,
+          "declaration": "export interface RarityBadgeProps extends HTMLAttributes<HTMLSpanElement> {\n  /** One of the five canonical mineral rarity tiers. */\n  rarity: CollectibleRarity;\n  /** Visual size of the badge. Defaults to \"md\". */\n  size?: \"sm\" | \"md\";\n  /** Surface emphasis: \"soft\" (tinted mineral badge) or \"solid\" (deep ink fill with white text). Defaults to \"soft\". */\n  variant?: \"soft\" | \"solid\";\n  /** Optional custom label; defaults to the uppercase tier code (N / R / SR / SSR / UR). */\n  children?: ReactNode;\n}"
+        },
+        {
+          "name": "CollectibleRarity",
+          "path": "packages/ui-react/src/components/Collectibles/types.ts",
+          "line": 2,
+          "declaration": "export type CollectibleRarity = (typeof tcrnCollectibleRarities)[number];"
         }
       ]
     },
@@ -7051,7 +7811,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1271
+        "line": 1278
       },
       "propsType": "SelectableNavProps",
       "typeDefinitions": [
@@ -7059,12 +7819,12 @@
           "name": "NavItem",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
           "line": 231,
-          "declaration": "export interface NavItem {\n  id: string;\n  label: string;\n  selected?: boolean;\n}"
+          "declaration": "export interface NavItem {\n  id: string;\n  label: string;\n  selected?: boolean;\n  /** Optional leading icon rendered inside the tab item. */\n  icon?: ReactNode;\n  /** Optional trailing count/status badge rendered inside the tab item. */\n  badge?: ReactNode;\n}"
         },
         {
           "name": "SelectableNavProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1289,
+          "line": 1296,
           "declaration": "export interface SelectableNavProps extends ProductLauncherProps {\n  /** Optional accessible name for a local navigation instance. */\n  label?: string;\n  /** Called with the item's `id`. Omit for a nav the consumer wires another way. */\n  onSelect?: (id: string) => void;\n}"
         }
       ]
@@ -7098,7 +7858,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1277
+        "line": 1284
       },
       "propsType": "SelectableNavProps",
       "typeDefinitions": [
@@ -7106,12 +7866,12 @@
           "name": "NavItem",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
           "line": 231,
-          "declaration": "export interface NavItem {\n  id: string;\n  label: string;\n  selected?: boolean;\n}"
+          "declaration": "export interface NavItem {\n  id: string;\n  label: string;\n  selected?: boolean;\n  /** Optional leading icon rendered inside the tab item. */\n  icon?: ReactNode;\n  /** Optional trailing count/status badge rendered inside the tab item. */\n  badge?: ReactNode;\n}"
         },
         {
           "name": "SelectableNavProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1289,
+          "line": 1296,
           "declaration": "export interface SelectableNavProps extends ProductLauncherProps {\n  /** Optional accessible name for a local navigation instance. */\n  label?: string;\n  /** Called with the item's `id`. Omit for a nav the consumer wires another way. */\n  onSelect?: (id: string) => void;\n}"
         }
       ]
@@ -7624,38 +8384,38 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 480
+        "line": 484
       },
       "propsType": "ShellBrandLockupProps",
       "typeDefinitions": [
         {
           "name": "TcrnProductMarkVariant",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 266,
+          "line": 270,
           "declaration": "export type TcrnProductMarkVariant = (typeof tcrnProductMarkVariants)[number];"
         },
         {
           "name": "TcrnProductLogoId",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 435,
+          "line": 439,
           "declaration": "export type TcrnProductLogoId = keyof typeof tcrnProductLogoRegistry;"
         },
         {
           "name": "ProductLockupFirstLineScale",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 467,
+          "line": 471,
           "declaration": "export type ProductLockupFirstLineScale=\"rail\"|\"lockup\";"
         },
         {
           "name": "ProductLockupProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 468,
+          "line": 472,
           "declaration": "export interface ProductLockupProps extends ProductLogoProps { firstLine?:ProductLockupFirstLineScale;scale?:\"lockup\"|\"rail\" }"
         },
         {
           "name": "ShellBrandLockupProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 478,
+          "line": 482,
           "declaration": "export interface ShellBrandLockupProps extends Omit<ProductLockupProps,\"firstLine\"> {}"
         }
       ]
@@ -7772,7 +8532,7 @@
         {
           "name": "ProductShellSearchResult",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1601,
+          "line": 1612,
           "declaration": "export interface ProductShellSearchResult {\n  id: string;\n  title: string;\n  titleKey?: string;\n  meta?: string;\n  metaKey?: string;\n  href: string;\n  selected?: boolean;\n}"
         },
         {
@@ -7890,6 +8650,12 @@
       "kind": "function",
       "props": [
         {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
           "name": "currentLocale",
           "type": "string",
           "required": true
@@ -7935,27 +8701,27 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 611
+        "line": 617
       },
       "propsType": "ShellLocaleMenuProps",
       "typeDefinitions": [
         {
           "name": "ProductShellLocaleMenuChangeReason",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 486,
+          "line": 490,
           "declaration": "export type ProductShellLocaleMenuChangeReason = \"trigger\" | \"selection\" | \"outside-pointer\" | \"escape\" | \"controller\";"
         },
         {
           "name": "ShellLocaleOption",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 593,
+          "line": 597,
           "declaration": "export interface ShellLocaleOption {\n  locale: string;\n  /** BCP 47 language tag when the product locale id uses another vocabulary. */\n  lang?: string;\n  nativeName: string;\n}"
         },
         {
           "name": "ShellLocaleMenuProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 600,
-          "declaration": "export interface ShellLocaleMenuProps extends HTMLAttributes<HTMLDivElement> {\n  locales: readonly ShellLocaleOption[];\n  currentLocale: string;\n  label?: string;\n  open?: boolean;\n  menuId?: string;\n  triggerId?: string;\n  onOpenChange?: (open: boolean, reason: ProductShellLocaleMenuChangeReason) => void;\n  onLocaleChange?: (locale: string) => void;\n}"
+          "line": 604,
+          "declaration": "export interface ShellLocaleMenuProps extends HTMLAttributes<HTMLDivElement> {\n  locales: readonly ShellLocaleOption[];\n  currentLocale: string;\n  label?: string;\n  open?: boolean;\n  /** Optional compact density for narrow mobile headers. */\n  compact?: boolean;\n  menuId?: string;\n  triggerId?: string;\n  onOpenChange?: (open: boolean, reason: ProductShellLocaleMenuChangeReason) => void;\n  onLocaleChange?: (locale: string) => void;\n}"
         }
       ]
     },
@@ -8150,13 +8916,13 @@
         {
           "name": "TcrnProductLogoId",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 435,
+          "line": 439,
           "declaration": "export type TcrnProductLogoId = keyof typeof tcrnProductLogoRegistry;"
         },
         {
           "name": "ProductShellSearchResult",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1601,
+          "line": 1612,
           "declaration": "export interface ProductShellSearchResult {\n  id: string;\n  title: string;\n  titleKey?: string;\n  meta?: string;\n  metaKey?: string;\n  href: string;\n  selected?: boolean;\n}"
         },
         {
@@ -8387,32 +9153,32 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 746
+        "line": 753
       },
       "propsType": "ShellThemeMenuProps",
       "typeDefinitions": [
         {
           "name": "SeasonalShellThemeMode",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 484,
+          "line": 488,
           "declaration": "export type SeasonalShellThemeMode = \"halloween\";"
         },
         {
           "name": "ShellThemeMode",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 485,
+          "line": 489,
           "declaration": "export type ShellThemeMode = \"light\" | \"dark\" | SeasonalShellThemeMode;"
         },
         {
           "name": "ProductShellLocaleMenuChangeReason",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 486,
+          "line": 490,
           "declaration": "export type ProductShellLocaleMenuChangeReason = \"trigger\" | \"selection\" | \"outside-pointer\" | \"escape\" | \"controller\";"
         },
         {
           "name": "ShellThemeMenuProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 730,
+          "line": 737,
           "declaration": "export interface ShellThemeMenuProps extends HTMLAttributes<HTMLDivElement>, ShellSeasonalThemeOptions {\n  currentTheme: ShellThemeMode;\n  locale?: TcrnLocale | string;\n  label?: string;\n  open?: boolean;\n  defaultOpen?: boolean;\n  menuId?: string;\n  triggerId?: string;\n  onOpenChange?: (open: boolean, reason: ProductShellLocaleMenuChangeReason) => void;\n  onThemeChange?: (nextTheme: ShellThemeMode) => void;\n}"
         }
       ]
@@ -8519,7 +9285,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 528
+        "line": 532
       },
       "propsType": "ShellThemeToggleProps",
       "typeDefinitions": [
@@ -8550,19 +9316,19 @@
         {
           "name": "SeasonalShellThemeMode",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 484,
+          "line": 488,
           "declaration": "export type SeasonalShellThemeMode = \"halloween\";"
         },
         {
           "name": "ShellThemeMode",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 485,
+          "line": 489,
           "declaration": "export type ShellThemeMode = \"light\" | \"dark\" | SeasonalShellThemeMode;"
         },
         {
           "name": "ShellThemeToggleProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 518,
+          "line": 522,
           "declaration": "export interface ShellThemeToggleProps extends Omit<IconButtonProps, \"ariaLabel\" | \"icon\" | \"iconName\" | \"children\">, ShellSeasonalThemeOptions {\n  currentTheme: ShellThemeMode;\n  lightLabel?: string;\n  darkLabel?: string;\n  halloweenLabel?: string;\n  /** Which language the built-in labels are said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n  onThemeChange?: (nextTheme: ShellThemeMode) => void;\n}"
         }
       ]
@@ -8589,14 +9355,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1332
+        "line": 1343
       },
       "propsType": "SideNavProps",
       "typeDefinitions": [
         {
           "name": "SideNavProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1322,
+          "line": 1333,
           "declaration": "export interface SideNavProps extends HTMLAttributes<HTMLElement> {\n  label: string;\n  children: ReactNode;\n}"
         }
       ]
@@ -8688,7 +9454,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 896
+        "line": 903
       },
       "propsType": "SideNavCollapseButtonProps",
       "typeDefinitions": [
@@ -8719,7 +9485,7 @@
         {
           "name": "SideNavCollapseButtonProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 880,
+          "line": 887,
           "declaration": "export interface SideNavCollapseButtonProps extends Omit<IconButtonProps, \"ariaLabel\" | \"icon\" | \"iconName\" | \"children\"> {\n  collapsed: boolean;\n  controls: string;\n  expandedLabel?: string;\n  collapsedLabel?: string;\n  /** Which language the two built-in labels are said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n  disabledReason?: string;\n  persistedKey?: string;\n  onCollapsedChange?: (collapsed: boolean) => void;\n}"
         }
       ]
@@ -8785,14 +9551,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1593
+        "line": 1604
       },
       "propsType": "SkipLinkProps",
       "typeDefinitions": [
         {
           "name": "SkipLinkProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1589,
+          "line": 1600,
           "declaration": "export interface SkipLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {\n  children: ReactNode;\n}"
         }
       ]
@@ -9763,21 +10529,277 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 1210
+        "line": 1217
       },
       "propsType": "TabsProps",
       "typeDefinitions": [
         {
           "name": "TabItem",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1193,
+          "line": 1200,
           "declaration": "export interface TabItem {\n  id: string;\n  label: ReactNode;\n  disabled?: boolean;\n}"
         },
         {
           "name": "TabsProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 1199,
+          "line": 1206,
           "declaration": "export interface TabsProps {\n  items: TabItem[];\n  /** The `id` of the selected tab. */\n  selectedId: string;\n  onSelect: (id: string) => void;\n  /** Accessible name for the tab strip. */\n  label: string;\n  /** Rendered inside the panel for the selected tab. */\n  children?: ReactNode;\n}"
+        }
+      ]
+    },
+    "TactileCard": {
+      "name": "TactileCard",
+      "kind": "function",
+      "props": [
+        {
+          "name": "backContent",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "backingSpec",
+          "type": "CollectibleBackingSpec",
+          "required": false
+        },
+        {
+          "name": "cardBackSpec",
+          "type": "CollectibleCardBackSpec",
+          "required": false
+        },
+        {
+          "name": "cornerAction",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "defaultFlipped",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "edition",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "flipLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "flippable",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "flipped",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "frontContent",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "gyroController",
+          "type": "TcrnGyroController | null",
+          "required": false
+        },
+        {
+          "name": "interactiveTilt",
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        },
+        {
+          "name": "metaLine",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onFlipChange",
+          "type": "(flipped: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "quote",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "quoteBrackets",
+          "type": "readonly [string, string] | null",
+          "required": false,
+          "default": "null"
+        },
+        {
+          "name": "quoteLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "rarity",
+          "type": "CollectibleRarity",
+          "required": true,
+          "enumValues": [
+            "r",
+            "n",
+            "sr",
+            "ssr",
+            "ur"
+          ]
+        },
+        {
+          "name": "reducedMotion",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "sceneContent",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "sceneImageHref",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "sceneSvg",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "serial",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "showSweep",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "size",
+          "type": "\"fluid\" | \"sm\" | \"md\" | \"lg\" | \"zoom\"",
+          "required": false,
+          "default": "\"md\"",
+          "enumValues": [
+            "sm",
+            "md",
+            "lg",
+            "fluid",
+            "zoom"
+          ]
+        },
+        {
+          "name": "snapshot",
+          "type": "readonly [{ label: string; value: string }, { label: string; value: string }, { label: string; value: string }]",
+          "required": false
+        },
+        {
+          "name": "statLabels",
+          "type": "readonly [string, string, string, string, string, string]",
+          "required": false
+        },
+        {
+          "name": "stats",
+          "type": "readonly [number, number, number, number, number, number]",
+          "required": false
+        },
+        {
+          "name": "tagLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tags",
+          "type": "readonly [string, string][]",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "urSpin",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        }
+      ],
+      "variants": {
+        "rarity": [
+          "r",
+          "n",
+          "sr",
+          "ssr",
+          "ur"
+        ],
+        "size": [
+          "sm",
+          "md",
+          "lg",
+          "fluid",
+          "zoom"
+        ]
+      },
+      "slots": [
+        "backContent",
+        "cornerAction",
+        "frontContent",
+        "sceneContent"
+      ],
+      "source": {
+        "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+        "line": 603
+      },
+      "propsType": "TactileCardProps",
+      "typeDefinitions": [
+        {
+          "name": "TactileCardProps",
+          "path": "packages/ui-react/src/components/Collectibles/Collectibles.tsx",
+          "line": 538,
+          "declaration": "export interface TactileCardProps extends Omit<HTMLAttributes<HTMLDivElement>, \"title\"> {\n  /** Rarity tier controlling mineral frame, metallic leaf, and holographic diffraction. */\n  rarity: CollectibleRarity;\n  /** Visual width preset maintaining strict 1:2 aspect ratio (\"fluid\" fills container width; \"zoom\" is 270x540). Defaults to \"md\". */\n  size?: \"fluid\" | \"sm\" | \"md\" | \"lg\" | \"zoom\";\n  /** Primary specimen title rendered inside the engraved cardstock plate. */\n  title: string;\n  /** Edition subtitle printed beside the title. */\n  edition?: string;\n  /** Metadata line printed below the title rule. */\n  metaLine?: string;\n  /** Serial stamp shown in the upper scene window. */\n  serial?: string;\n  /** Optional micro-engraved backing pattern (1..24). Defaults to archival linen. */\n  backingSpec?: CollectibleBackingSpec;\n  /** Optional 4-way symmetric engraved card back spec. Defaults to tier-matched back. */\n  cardBackSpec?: CollectibleCardBackSpec;\n  /** Optional 3-column snapshot strip on the front cardstock plate. */\n  snapshot?: readonly [{ label: string; value: string }, { label: string; value: string }, { label: string; value: string }];\n  /** Optional archival note label & quote. */\n  quoteLabel?: string;\n  quote?: string;\n  /** Optional surrounding quote brackets (e.g. [\"「\", \"」\"]). Defaults to null (no hardcoded brackets). */\n  quoteBrackets?: readonly [string, string] | null;\n  /** Optional six-axis radar stat labels & values. */\n  statLabels?: readonly [string, string, string, string, string, string];\n  stats?: readonly [number, number, number, number, number, number];\n  /** Optional trait badges shown in the bottom bar. */\n  tagLabel?: string;\n  tags?: readonly [string, string][];\n  moreLabel?: string;\n  /** Optional React content rendered inside the exact 297x158 upper scene window beneath the engraved frame & serial stamp. */\n  sceneContent?: ReactNode;\n  /** Optional custom inline SVG fragments rendered inside the upper scene window. */\n  sceneSvg?: string;\n  /** Optional raster/SVG artwork href rendered inside the upper scene window. */\n  sceneImageHref?: string;\n  /** Optional interactive corner overlay (e.g. favorite star button) pinned to the front upper-right corner. */\n  cornerAction?: ReactNode;\n  /** Optional custom front content replacing the generated SVG frame. */\n  frontContent?: ReactNode;\n  /** Optional custom reverse-side content replacing the generated SVG card back. */\n  backContent?: ReactNode;\n  /** Controlled flipped state (true shows the card back; false shows the revealed front). */\n  flipped?: boolean;\n  /** Uncontrolled initial flipped state. */\n  defaultFlipped?: boolean;\n  /** Use 540-degree dramatic spin for UR tier when revealing the front face. */\n  urSpin?: boolean;\n  /** Disable dramatic UR spin when reduced motion is active. */\n  reducedMotion?: boolean;\n  /** Play one-shot metallic sheen sweep across the front face. */\n  showSweep?: boolean;\n  /** Enables click / keyboard toggle between front and back faces. */\n  flippable?: boolean;\n  /** Callback invoked when the user flips the card. */\n  onFlipChange?: (flipped: boolean) => void;\n  /** Enables pointer-driven 3D tilt and specular sheen (default true). */\n  interactiveTilt?: boolean;\n  /** Optional shared TcrnGyroController for native DeviceOrientation tilt. */\n  gyroController?: TcrnGyroController | null;\n  /** Accessible label for interactive flippable cards. */\n  flipLabel?: string;\n}"
+        },
+        {
+          "name": "CollectibleEmblemKind",
+          "path": "packages/ui-react/src/components/Collectibles/svg-engine.ts",
+          "line": 3,
+          "declaration": "export type CollectibleEmblemKind =\n  | \"radio\"\n  | \"prism\"\n  | \"tri_star\"\n  | \"crosshair\"\n  | \"compass\"\n  | \"constellation\"\n  | \"crown\";"
+        },
+        {
+          "name": "CollectibleBackingSpec",
+          "path": "packages/ui-react/src/components/Collectibles/svg-engine.ts",
+          "line": 154,
+          "declaration": "export interface CollectibleBackingSpec {\n  id: number;\n  slug: string;\n  nameZh: string;\n  nameEn: string;\n  pool: \"general\" | \"special\";\n  bg: string;\n  ink: string;\n  style: string;\n}"
+        },
+        {
+          "name": "CollectibleCardBackSpec",
+          "path": "packages/ui-react/src/components/Collectibles/svg-engine.ts",
+          "line": 192,
+          "declaration": "export interface CollectibleCardBackSpec {\n  id: number;\n  slug: string;\n  nameZh: string;\n  nameEn: string;\n  groupZh: string;\n  groupEn: string;\n  bg: string;\n  mid: string;\n  hi: string;\n  crest: CollectibleEmblemKind;\n  demoTier: CollectibleRarity;\n  holo?: boolean;\n}"
+        },
+        {
+          "name": "CollectibleRarity",
+          "path": "packages/ui-react/src/components/Collectibles/types.ts",
+          "line": 2,
+          "declaration": "export type CollectibleRarity = (typeof tcrnCollectibleRarities)[number];"
         }
       ]
     },
@@ -9840,20 +10862,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 323
+        "line": 327
       },
       "propsType": "TcrnBrandMarkProps",
       "typeDefinitions": [
         {
           "name": "TcrnProductMarkVariant",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 266,
+          "line": 270,
           "declaration": "export type TcrnProductMarkVariant = (typeof tcrnProductMarkVariants)[number];"
         },
         {
           "name": "TcrnBrandMarkProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 316,
+          "line": 320,
           "declaration": "export interface TcrnBrandMarkProps extends Omit<SVGAttributes<SVGSVGElement>, \"children\"> {\n  productId: TcrnProductMarkId;\n  alt?: string;\n  locale?: TcrnLocale|string;\n  variant?: TcrnProductMarkVariant;\n}"
         },
         {
@@ -10220,20 +11242,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 377
+        "line": 378
       },
       "propsType": "TooltipProps",
       "typeDefinitions": [
         {
           "name": "TooltipPlacement",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 35,
+          "line": 36,
           "declaration": "export type TooltipPlacement = \"top\" | \"right\" | \"bottom\" | \"left\";"
         },
         {
           "name": "TooltipProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 368,
+          "line": 369,
           "declaration": "export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, \"children\" | \"content\"> {\n  content: string;\n  children: ReactElement<Record<string, unknown>>;\n  placement?: TooltipPlacement;\n  /** Forces a visible documentation specimen, including inline SSR. This is not\n   * an interactive controlled-open mode and is not dismissed by Escape. */\n  staticPreview?: boolean;\n}"
         }
       ]
@@ -10274,14 +11296,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 249
+        "line": 253
       },
       "propsType": "TopBarProps",
       "typeDefinitions": [
         {
           "name": "TopBarProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 237,
+          "line": 241,
           "declaration": "export interface TopBarProps extends Omit<HTMLAttributes<HTMLElement>, \"children\"> {\n  productName: ReactNode;\n  moduleName: ReactNode;\n  actions?: ReactNode;\n  brandProps?: HTMLAttributes<HTMLDivElement>;\n}"
         }
       ]

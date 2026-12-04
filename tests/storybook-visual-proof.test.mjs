@@ -799,7 +799,7 @@ const splitBrandPages=[
  ['brand-voxward','voxward'],
  ['brand-platform','platform'],
 ];
-const extraPortalPages=['seasonal-halloween','feedback-data','layout-overlays','public-site','shell-extended'];
+const extraPortalPages=['seasonal-halloween','feedback-data','layout-overlays','public-site','collectibles','shell-extended'];
 
 test('content layout, icon groups and mark renditions render in all three entries',async()=>{
  for(const entry of contentEntries)await withPublishedBrowser(async({browser,base,source})=>{

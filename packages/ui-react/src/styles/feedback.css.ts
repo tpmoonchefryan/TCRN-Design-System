@@ -213,4 +213,78 @@ export const feedbackCss = `
   gap: var(--tcrn-space-2);
   margin-top: var(--tcrn-space-1);
 }
+
+.tcrn-toast {
+  --tcrn-pair-fill: var(--tcrn-color-panel);
+  --tcrn-pair-ink: var(--tcrn-color-ink);
+  --tcrn-pair-edge: var(--tcrn-elevation-s2);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tcrn-space-2h);
+  min-inline-size: 0;
+  max-inline-size: min(440px, calc(100vw - 2 * var(--tcrn-space-4)));
+  padding: var(--tcrn-space-2) var(--tcrn-space-3);
+  border-radius: var(--tcrn-radius-panel);
+  background-color: var(--tcrn-pair-fill);
+  color: var(--tcrn-pair-ink);
+  box-shadow: var(--tcrn-pair-edge);
+  font-family: var(--tcrn-type-family-ui);
+  font-size: var(--tcrn-type-size-ui);
+  line-height: var(--tcrn-type-line-ui);
+}
+
+.tcrn-toast--neutral {
+  --tcrn-pair-fill: var(--tcrn-color-panel);
+  --tcrn-pair-ink: var(--tcrn-color-ink);
+  --tcrn-pair-edge: var(--tcrn-elevation-s2), inset 0 0 0 1px var(--tcrn-color-line-2);
+}
+
+.tcrn-toast--positive {
+  --tcrn-pair-fill: var(--tcrn-color-ok-bg);
+  --tcrn-pair-ink: var(--tcrn-color-ok);
+  --tcrn-pair-edge: var(--tcrn-elevation-s2), inset 0 0 0 1px var(--tcrn-color-ok);
+}
+
+.tcrn-toast--warning {
+  --tcrn-pair-fill: var(--tcrn-color-warn-bg);
+  --tcrn-pair-ink: var(--tcrn-color-warn);
+  --tcrn-pair-edge: var(--tcrn-elevation-s2), inset 0 0 0 1px var(--tcrn-color-warn);
+}
+
+.tcrn-toast--danger {
+  --tcrn-pair-fill: var(--tcrn-color-bad-bg);
+  --tcrn-pair-ink: var(--tcrn-color-bad);
+  --tcrn-pair-edge: var(--tcrn-elevation-s2), inset 0 0 0 1px var(--tcrn-color-bad);
+}
+
+.tcrn-toast__message {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.tcrn-toast__dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--tcrn-control-height-sm);
+  block-size: var(--tcrn-control-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--tcrn-radius-control);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tcrn-toast__dismiss:hover {
+  background-color: var(--tcrn-color-hover);
+}
+
+.tcrn-toast__dismiss:focus-visible {
+  outline: none;
+  box-shadow: var(--tcrn-focus-ring);
+}
 `;

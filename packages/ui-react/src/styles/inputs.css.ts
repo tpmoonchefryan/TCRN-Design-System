@@ -109,6 +109,15 @@ export const inputsCss05 = `
 }
 .tcrn-select {
   cursor: pointer;
+  color-scheme: light;
+}
+[data-tcrn-theme="dark"] .tcrn-select,
+[data-tcrn-theme="halloween"] .tcrn-select {
+  color-scheme: dark;
+}
+.tcrn-select option {
+  background-color: var(--tcrn-color-panel);
+  color: var(--tcrn-color-ink);
 }
 /* Forced colours drop box-shadow, so the ring keeps a transparent outline behind it for
    the system to paint; everywhere else the outline is invisible. */

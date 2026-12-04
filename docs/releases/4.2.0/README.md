@@ -19,6 +19,12 @@ commit `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`, published under
   (`github`), and adds `PublicSiteHeader`, `PublicSiteFooter`,
   `EditorialArticle`, and `EditorialNote` with `brand-platform` and
   `public-site` documentation pages and `ai/4.2.0/` contract shards.
+- `@tcrn/ui-tokens`, `@tcrn/ui-react/approved`, and Storybook: adds the
+  Collectibles & Tactile Foil extension (81 theme-independent stage, 5-tier
+  mineral rarity, tactile foil, motion, gyroscope, and `1:2` geometry tokens),
+  primitives (`CollectibleStage`, `RarityBadge`, `TactileCard`, `FoilPack`,
+  `CardDeckStack`), `TcrnGyroController` / `useTcrnGyro`, the `collectibles`
+  documentation specimen page, and `ai/4.2.0/` contract shards.
 - All `4.1.0` Batch 3 component families, VoxWard brand mark, right-hand
   backoffice navigation group, `topBanner`, and seasonal Halloween tokens remain
   present.

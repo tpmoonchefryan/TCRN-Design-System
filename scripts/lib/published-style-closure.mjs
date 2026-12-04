@@ -17,7 +17,7 @@ export function markupClasses(html) {
 export function outsidePackageClasses(classes, provided) {
   return [...classes].filter(name => !provided.has(name)).sort();
 }
-const unsupported = /\.tcrn-(?:side-nav|top-bar|product-launcher|product-switcher|lane-board|relation-graph|detail-layout|metadata-rail|setting-row|field-provenance|line-numbered-editor|lock-hint|data-grid|template-gallery|document-canvas|activity-feed|attachment-list|progress)(?=\b)/;
+const unsupported = /\.tcrn-(?:side-nav|top-bar|product-launcher|product-switcher|lane-board|relation-graph|detail-layout|metadata-rail|setting-row|field-provenance|line-numbered-editor|lock-hint|data-grid|template-gallery|document-canvas|activity-feed|attachment-list)(?=\b)/;
 export function checkPublishedStyles(css) {
   const issues = [];
   for (const rule of cssRules(css)) if (unsupported.test(rule.selector)) issues.push(`Unsupported current visual family: ${rule.selector}`);

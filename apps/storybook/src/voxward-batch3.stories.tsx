@@ -2,10 +2,13 @@ import { useRef, useState } from "react";
 import {
   Avatar,
   Badge,
+  BottomTabBar,
   BrandIcon,
   Button,
   ButtonGroup,
   Card,
+  CardDeckStack,
+  CollectibleStage,
   CollapsibleRegion,
   ConfirmActionDialog,
   Dialog,
@@ -15,6 +18,9 @@ import {
   EmptyState,
   EnvironmentBanner,
   ErrorState,
+  FilterBar,
+  FilterChip,
+  FoilPack,
   Heading,
   Icon,
   InlineAlert,
@@ -23,12 +29,15 @@ import {
   KeyValueList,
   LinkButton,
   Menu,
+  Pagination,
   Popover,
   ProductLockup,
   ProductLogo,
   ProductShell,
+  Progress,
   PublicSiteFooter,
   PublicSiteHeader,
+  RarityBadge,
   RawPayloadBox,
   RecordTable,
   SegmentedNav,
@@ -43,10 +52,14 @@ import {
   Surface,
   TableShell,
   TableToolbar,
+  TactileCard,
   Text,
+  Toast,
   Tooltip,
   productShellCopyFor,
+  tcrnCollectibleRarities,
   useProductShellController,
+  useTcrnGyro,
   type ProductShellNavGroup,
   type ShellThemeMode,
 } from "@tcrn/ui-react/approved";
@@ -662,4 +675,89 @@ export const PublicSiteAndEditorial = {
       </div>
     </section>
   ),
+};
+
+export const CollectiblesExtension = {
+  render: () => {
+    const [foilTorn, setFoilTorn] = useState(false);
+    const [deckIndex, setDeckIndex] = useState(0);
+    const [activeFilter, setActiveFilter] = useState("all");
+    const [bottomTab, setBottomTab] = useState("draw");
+    const [toastOpen, setToastOpen] = useState(true);
+    const { controller } = useTcrnGyro();
+    return (
+      <section className="component-overview" lang="en">
+        <header>
+          <Heading level={1}>Collectibles &amp; Tactile Foil Extension</Heading>
+          <Text>Dark archival reveal stage, five-tier mineral rarity badges, strict 1:2 tactile cards, tearable foil packs, card deck stack, filter chips, mobile bottom tab bar, progress meters, pagination, and toast feedback.</Text>
+        </header>
+        <div className="tcrn-doc-row">
+          {tcrnCollectibleRarities.map((rarity) => (
+            <RarityBadge key={rarity} rarity={rarity} />
+          ))}
+          <RarityBadge rarity="ur" variant="solid">UR SOLID</RarityBadge>
+        </div>
+        <FilterBar label="Filter specimens">
+          <FilterChip variant="primary" selected={activeFilter === "all"} onClick={() => setActiveFilter("all")}>All</FilterChip>
+          <FilterChip variant="subtle" selected={activeFilter === "ur"} onClick={() => setActiveFilter("ur")}>UR</FilterChip>
+          <FilterChip variant="subtle" selected={activeFilter === "ssr"} onClick={() => setActiveFilter("ssr")}>SSR</FilterChip>
+        </FilterBar>
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--tcrn-space-3)" }}>
+          <Progress value={68} max={100} label="Collection progress" />
+          <Progress label="Syncing archive" />
+          <Pagination label="Archive pages" shown={20} total={120} prevHref="#prev" nextHref="#next" />
+          {toastOpen ? (
+            <Toast tone="positive" dismissLabel="Dismiss toast" onDismiss={() => setToastOpen(false)}>
+              Specimen saved to archival vault.
+            </Toast>
+          ) : null}
+          <BottomTabBar
+            label="Mobile sections"
+            sticky={false}
+            activeId={bottomTab}
+            onSelect={setBottomTab}
+            items={[
+              { id: "draw", label: "Draw", icon: "✦", badge: "10" },
+              { id: "bag", label: "Bag", icon: "▤" },
+              { id: "dex", label: "Catalog", icon: "◎" },
+              { id: "trade", label: "Exchange", icon: "⇄" },
+              { id: "profile", label: "Profile", icon: "●" },
+            ]}
+          />
+        </div>
+        <CollectibleStage eyebrow="ARCHIVAL CABINET" title="Collectibles Primitives" ambientRarity="ur">
+          <FoilPack
+            variant="foil"
+            rarity="ur"
+            eyebrow="EDITION I"
+            title="Collector Foil"
+            subtitle="Guilloché Metallic Pouch"
+            countLabel="1 CARD"
+            torn={foilTorn}
+            onTearComplete={() => setFoilTorn(true)}
+            gyroController={controller}
+          />
+          <TactileCard
+            rarity="ssr"
+            size="md"
+            title="Florentine Gold"
+            edition="Relief Crest"
+            metaLine="Burnished Gold Leaf · Strict 1:2"
+            flippable
+            gyroController={controller}
+          />
+          <CardDeckStack
+            items={[
+              { id: "s1", rarity: "r", title: "Prussian Cobalt", edition: "Vol. I" },
+              { id: "s2", rarity: "sr", title: "Amethyst Velvet", edition: "Vol. II" },
+              { id: "s3", rarity: "ur", title: "Crimson Opal", edition: "Vol. III" },
+            ]}
+            activeIndex={deckIndex}
+            onActiveIndexChange={setDeckIndex}
+            gyroController={controller}
+          />
+        </CollectibleStage>
+      </section>
+    );
+  },
 };

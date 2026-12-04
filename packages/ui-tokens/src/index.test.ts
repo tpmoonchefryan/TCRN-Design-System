@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { compareSeasonalThemeBlock, compareTokenThemeBlocks, createCssVariables, createResolvedTokenMap, createSeasonalThemeCssVariables, createThemeCssVariables, createTokenMap, findDeprecatedTokenUsages, parseTokenCssBlocks, tcrnCoarsePointerTokens, tcrnDarkThemeTokens, tcrnDeprecatedTokenAliases, tcrnDeprecatedTokens, tcrnGplusFixedTokens, tcrnGplusThemedTokens, tcrnHalloweenThemeCss, tcrnHalloweenThemeStylesheet, tcrnHalloweenThemeTokens, tcrnTokenCss, tcrnTokenStylesheet, tcrnTokens, type DesignToken } from "./index.js";
+import { compareSeasonalThemeBlock, compareTokenThemeBlocks, createCssVariables, createResolvedTokenMap, createSeasonalThemeCssVariables, createThemeCssVariables, createTokenMap, findDeprecatedTokenUsages, parseTokenCssBlocks, tcrnAdoptedCollectiblesTokens, tcrnCoarsePointerTokens, tcrnDarkThemeTokens, tcrnDeprecatedTokenAliases, tcrnDeprecatedTokens, tcrnGplusFixedTokens, tcrnGplusThemedTokens, tcrnHalloweenThemeCss, tcrnHalloweenThemeStylesheet, tcrnHalloweenThemeTokens, tcrnTokenCss, tcrnTokenStylesheet, tcrnTokens, type DesignToken } from "./index.js";
 
 // The independent input is the pinned, published CSS, not another generated registry.
 const rawCss = readFileSync(new URL("../../../docs/design/approved-site-v2/src/boards/01-tokens/board.css", import.meta.url), "utf8");
@@ -70,7 +70,8 @@ test("light subtrees rebind all theme values and dark blocks have identical name
 });
 
 test("all actual package dependencies resolve in both themes, including the source-local paper radius", () => {
-  assert.equal(tcrnTokens.length,129);
+  assert.equal(tcrnTokens.length, 129 + tcrnAdoptedCollectiblesTokens.length);
+  assert.equal(tcrnAdoptedCollectiblesTokens.length, 81);
   const shellCss=readFileSync(new URL("../../../docs/design/approved-site-v2/src/boards/07b-shell-lower/board.css",import.meta.url),"utf8");
   const localRadius=/\.scr\.ts\{[^}]*--paper-r:([^;}]*)/.exec(shellCss)?.[1];
   assert.ok(localRadius);
@@ -168,4 +169,21 @@ test("Batch 3 adopted tokens layer cleanly across light, dark, and halloween wit
     return token && nonThemeGroups.has(token.group);
   });
   assert.deepEqual(seasonalGeometryOverrides, []);
+});
+
+test("Collectibles extension tokens stay theme-independent and resolve identically across all themes", () => {
+  const seasonal = createResolvedTokenMap("halloween");
+  assert.equal(tcrnAdoptedCollectiblesTokens.length, 81);
+  for (const row of tcrnAdoptedCollectiblesTokens) {
+    const entry = tcrnTokens.find((token) => token.variable === row.cssVar);
+    assert.ok(entry, `Missing collectibles token ${row.cssVar}`);
+    assert.equal(entry.scope, "fixed", `${row.cssVar} must remain theme-independent`);
+    assert.equal(entry.group, row.group, `${row.cssVar} group`);
+    assert.equal(resolvedLight[row.cssVar], row.value, `${row.cssVar} light`);
+    assert.equal(resolvedDark[row.cssVar], row.value, `${row.cssVar} dark`);
+    assert.equal(seasonal[row.cssVar], row.value, `${row.cssVar} halloween`);
+  }
+  assert.equal(resolvedLight["--tcrn-card-aspect"], "1 / 2");
+  assert.equal(resolvedLight["--tcrn-stage-bg"], "#141411");
+  assert.equal(resolvedLight["--tcrn-rarity-ur-deep"], "#6b152c");
 });

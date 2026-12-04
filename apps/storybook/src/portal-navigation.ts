@@ -46,6 +46,7 @@ export const extraDocsPages: readonly { id: ExtraDocsPageId; iconName: IconName;
   { id: "feedback-data", iconName: "check", keywords: "feedback data display badge status dot alert banner stat card avatar table toolbar pipeline payload" },
   { id: "layout-overlays", iconName: "check", keywords: "layout overlays surface divider settings split view collapsible segmented nav menu popover tooltip confirm" },
   { id: "public-site", iconName: "book-open", keywords: "public site header footer editorial article note legal policy brand icon github" },
+  { id: "collectibles", iconName: "package", keywords: "collectibles tactile foil stage rarity badge card pack envelope deck gyro orientation" },
   { id: "shell-extended", iconName: "layers", keywords: "shell voxward backoffice pins divider top banner external disabled seasonal" },
 ];
 
@@ -74,6 +75,7 @@ const managerStories = {
   "feedback-data": "feedback-data",
   "layout-overlays": "layout-overlays",
   "public-site": "public-site",
+  collectibles: "collectibles",
   "07a-shell-upper": "shell-upper",
   "07b-shell-lower": "shell-lower",
   "shell-extended": "shell-extended",
@@ -113,7 +115,7 @@ const topics = [
     iconName: "layout-grid",
     chapters: ["04-brand", "brand-tms", "brand-einzbern", "brand-mana-orchestrate", "brand-design-system", "brand-voxward", "brand-platform"],
   },
-  { id: "components", iconName: "check", chapters: ["05-actions", "06-inputs", "feedback-data", "layout-overlays", "public-site", "api"] },
+  { id: "components", iconName: "check", chapters: ["05-actions", "06-inputs", "feedback-data", "layout-overlays", "public-site", "collectibles", "api"] },
   { id: "shell", iconName: "layers", chapters: ["07a-shell-upper", "07b-shell-lower", "shell-extended"] },
 ] as const satisfies readonly { id: string; iconName: IconName; chapters: readonly [ApprovedBoardId, ...DocsPage[]] }[];
 type DocsMenuItem = ShellMenuGroup["items"][number];

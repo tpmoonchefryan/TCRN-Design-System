@@ -232,6 +232,10 @@ export interface NavItem {
   id: string;
   label: string;
   selected?: boolean;
+  /** Optional leading icon rendered inside the tab item. */
+  icon?: ReactNode;
+  /** Optional trailing count/status badge rendered inside the tab item. */
+  badge?: ReactNode;
 }
 
 export interface TopBarProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
@@ -602,6 +606,8 @@ export interface ShellLocaleMenuProps extends HTMLAttributes<HTMLDivElement> {
   currentLocale: string;
   label?: string;
   open?: boolean;
+  /** Optional compact density for narrow mobile headers. */
+  compact?: boolean;
   menuId?: string;
   triggerId?: string;
   onOpenChange?: (open: boolean, reason: ProductShellLocaleMenuChangeReason) => void;
@@ -617,6 +623,7 @@ export function ShellLocaleMenu({
   // menu at all has already supplied the answer.
   label,
   open = false,
+  compact = false,
   menuId,
   triggerId,
   onOpenChange,
@@ -678,7 +685,7 @@ export function ShellLocaleMenu({
     <div
       {...props}
       ref={rootRef}
-      className={cx("tcrn-shell-locale-menu", className)}
+      className={cx("tcrn-shell-locale-menu", compact && "tcrn-shell-locale-menu--compact", className)}
       data-shell-control="locale-menu"
       data-package-backed-shell-control="locale-menu"
       data-locale-control="native-name-menu"
@@ -1312,7 +1319,11 @@ function TabList({ items, label, onSelect, variant, legacyClassName }: TabListPr
           data-selected={item.selected ? "true" : undefined}
           onClick={onSelect ? () => onSelect(item.id) : undefined}
         >
+          {item.icon ? <span className="tcrn-tabs__icon" aria-hidden="true">{item.icon}</span> : null}
           <span className="tcrn-tabs__label">{item.label}</span>
+          {item.badge !== undefined && item.badge !== null && item.badge !== "" ? (
+            <span className="tcrn-tabs__badge">{item.badge}</span>
+          ) : null}
         </button>
       ))}
     </nav>

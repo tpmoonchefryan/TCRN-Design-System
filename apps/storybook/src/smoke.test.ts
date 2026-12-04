@@ -43,7 +43,7 @@ test("portal routes, topic membership and document paths agree in all three entr
   const chapters = [
     ["01-tokens", "02-typography", "03-icons", "seasonal-halloween"],
     ["04-brand", "brand-tms", "brand-einzbern", "brand-mana-orchestrate", "brand-design-system", "brand-voxward", "brand-platform"],
-    ["05-actions", "06-inputs", "feedback-data", "layout-overlays", "public-site", "api"],
+    ["05-actions", "06-inputs", "feedback-data", "layout-overlays", "public-site", "collectibles", "api"],
     ["07a-shell-upper", "07b-shell-lower", "shell-extended"],
   ];
   const htmlHref = (href: string) => href.replaceAll("&", "&amp;");
@@ -60,7 +60,7 @@ test("portal routes, topic membership and document paths agree in all three entr
         ["index"],
         ["01-tokens", "02-typography", "03-icons", "seasonal-halloween"],
         ["04-brand", "brand-tms", "brand-einzbern", "brand-mana-orchestrate", "brand-design-system", "brand-voxward", "brand-platform"],
-        ["05-actions", "06-inputs", "feedback-data", "layout-overlays", "public-site", "api-branch"],
+        ["05-actions", "06-inputs", "feedback-data", "layout-overlays", "public-site", "collectibles", "api-branch"],
         ["07a-shell-upper", "07b-shell-lower", "shell-extended"],
       ]);
       const apiBranch = nav.categories.find(category => category.id === "components")!.items.find(item => item.id === "api-branch")!;
@@ -152,7 +152,7 @@ test("pin preferences resolve groups, branches and leaves by stable ID across lo
     const nav = docsNavigation(locale, entry);
     const pins = docsPinnedNavigation(nav.directory, ids);
     assert.deepEqual(pins.map(pin => pin.id), ids.slice(0, 4));
-    assert.equal(pins[0].items.length, 6);
+    assert.equal(pins[0].items.length, 7);
     assert.equal(pins[1].items.length, new Set(approvedApi.map(component => component.board)).size + 2);
     assert.deepEqual(pins[2].items, []);
     assert.equal(pins[2].href, pageHref(locale, "api", entry, "api-Button"));
@@ -214,7 +214,7 @@ test("split per-product brand pages and Batch 3 / seasonal portal pages render c
     ["brand-voxward", "voxward"],
     ["brand-platform", "platform"],
   ] as const;
-  const featurePages = ["seasonal-halloween", "feedback-data", "layout-overlays", "public-site", "shell-extended"] as const;
+  const featurePages = ["seasonal-halloween", "feedback-data", "layout-overlays", "public-site", "collectibles", "shell-extended"] as const;
   for (const locale of supportedLocales) {
     const brandOverview = renderToStaticMarkup(createElement(App, { page: "04-brand", locale }));
     assert.equal((brandOverview.match(/<main\b/g) ?? []).length, 1);

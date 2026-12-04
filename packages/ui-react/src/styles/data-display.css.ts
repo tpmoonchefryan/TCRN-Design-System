@@ -621,4 +621,84 @@ export const dataDisplayCss = `
   line-height: var(--tcrn-type-line-ui);
   color: var(--tcrn-color-ink);
 }
+
+.tcrn-progress {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 64px;
+  block-size: 8px;
+  border-radius: var(--tcrn-radius-pill);
+  background-color: var(--tcrn-color-wash);
+  box-shadow: inset 0 0 0 1px var(--tcrn-color-line);
+  overflow: hidden;
+}
+
+.tcrn-progress__fill {
+  display: block;
+  block-size: 100%;
+  inline-size: 0%;
+  border-radius: var(--tcrn-radius-pill);
+  background-color: var(--tcrn-color-acc);
+  transition: inline-size var(--tcrn-motion-duration-move) var(--tcrn-motion-ease);
+}
+
+.tcrn-progress--determinate .tcrn-progress__fill {
+  max-inline-size: 100%;
+}
+
+.tcrn-progress--indeterminate .tcrn-progress__fill {
+  inline-size: 36%;
+  animation: tcrnProgressIndeterminate 1400ms var(--tcrn-motion-ease) infinite;
+}
+
+@keyframes tcrnProgressIndeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tcrn-progress__fill {
+    transition: none;
+  }
+  .tcrn-progress--indeterminate .tcrn-progress__fill {
+    animation: none;
+    inline-size: 50%;
+  }
+}
+
+.tcrn-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tcrn-space-2);
+  font-family: var(--tcrn-type-family-ui);
+  font-size: var(--tcrn-type-size-meta);
+  color: var(--tcrn-color-ink-2);
+}
+
+.tcrn-pagination__range {
+  margin-inline-end: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.tcrn-pagination__prev,
+.tcrn-pagination__next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--tcrn-control-height-sm);
+  padding: 0 var(--tcrn-space-2h);
+  border-radius: var(--tcrn-radius-control);
+  background-color: var(--tcrn-color-panel);
+  box-shadow: inset 0 0 0 1px var(--tcrn-color-line-2);
+  color: var(--tcrn-color-ink);
+  text-decoration: none;
+}
+
+.tcrn-pagination__prev:hover,
+.tcrn-pagination__next:hover {
+  background-color: var(--tcrn-color-hover);
+}
 `;

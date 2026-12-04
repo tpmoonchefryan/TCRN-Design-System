@@ -11,6 +11,7 @@ export type ExtraDocsPageId =
   | "feedback-data"
   | "layout-overlays"
   | "public-site"
+  | "collectibles"
   | "shell-extended";
 
 type ExtraPageMeta = { readonly title: string; readonly summary: string };
@@ -68,6 +69,10 @@ export const portalCopy = {
       "public-site": {
         title: "公开站点与长文阅读",
         summary: "公开门户顶栏、页脚、长文政策纸面、左侧强调提示块及外部品牌图标。",
+      },
+      "collectibles": {
+        title: "收藏品与触感箔面",
+        summary: "暗室展台、五档矿物稀有度徽标、1∶2 触感翻卡、可撕金属箔包与原生陀螺仪控制器。",
       },
       "shell-extended": {
         title: "扩展壳层 · VoxWard",
@@ -128,6 +133,10 @@ export const portalCopy = {
         title: "Public Site & Editorial",
         summary: "Public portal headers and footers, wrapping editorial policy sheets, left-ruled notes, and external brand icons.",
       },
+      "collectibles": {
+        title: "Collectibles & Tactile Foil",
+        summary: "Dark archival reveal stage, five-tier mineral rarity badges, strict 1:2 tactile cards, tearable foil packs, and native gyroscope tilt.",
+      },
       "shell-extended": {
         title: "Extended shell · VoxWard",
         summary: "Right-aligned backoffice pins, hairline divider, external and disabled pins, top banner, and opt-in seasonal theme switching.",
@@ -186,6 +195,10 @@ export const portalCopy = {
       "public-site": {
         title: "公開サイトと長文ドキュメント",
         summary: "公開ポータル用ヘッダー・フッター、折り返し見出しの長文紙面、左線コールアウト、外部ブランドアイコン。",
+      },
+      "collectibles": {
+        title: "コレクティブルと触感フォイル",
+        summary: "暗室ステージ、5段階の鉱物レアリティバッジ、1:2 触感カード、開封フォイルパック、ネイティブジャイロ制御。",
       },
       "shell-extended": {
         title: "拡張シェル · VoxWard",
@@ -246,6 +259,10 @@ export const portalCopy = {
         title: "공개 사이트 및 문서 읽기",
         summary: "공개 포털 헤더와 푸터, 줄바꿈 장문 문서 시트, 좌측 강조 노트 및 외부 브랜드 아이콘.",
       },
+      "collectibles": {
+        title: "콜렉티블 및 촉감 포일",
+        summary: "암실 공개 스테이지, 5단계 광물 희귀도 배지, 1:2 촉감 카드, 개봉형 포일 팩 및 네이티브 자이로 제어.",
+      },
       "shell-extended": {
         title: "확장 셸 · VoxWard",
         summary: "우측 정렬 백오피스 핀, 구분선, 외부 링크 및 비활성 핀, 상단 배너, 선택형 시즌 테마 전환.",
@@ -304,6 +321,10 @@ export const portalCopy = {
       "public-site": {
         title: "Site public et pages éditoriales",
         summary: "En-tête et pied de page publics, feuilles éditoriales longues, notes à filet latéral et icônes de marque externes.",
+      },
+      "collectibles": {
+        title: "Objets de collection et feuille métallique",
+        summary: "Scène sombre d’exposition, badges de rareté minérale à 5 niveaux, cartes tactiles 1:2, sachets déchirables et gyroscope natif.",
       },
       "shell-extended": {
         title: "Coque étendue · VoxWard",

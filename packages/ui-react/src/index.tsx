@@ -50,6 +50,13 @@ export const componentLibraryPublicComponentNames = [
   "PublicSiteFooter",
   "EditorialArticle",
   "EditorialNote",
+  "CollectibleStage",
+  "RarityBadge",
+  "TactileCard",
+  "FoilPack",
+  "CardDeckStack",
+  "FilterChip",
+  "BottomTabBar",
   "PageHierarchy",
   "KeyValueList",
   "DatePicker",
@@ -167,7 +174,22 @@ export const componentLibraryPublicUtilityNames = [
   "evaluateConsumerEvidence",
   "evaluateShellPreferenceEvidence",
   "serializeConsumerEvidenceValue",
-  "presentOperationFeedbackPhase"
+  "presentOperationFeedbackPhase",
+  "tcrnCollectibleRarities",
+  "tcrnCollectibleTierSpecs",
+  "tcrnCollectibleBackingSpecs",
+  "tcrnCollectibleCardBackSpecs",
+  "guillochePath",
+  "renderDialTicksSvg",
+  "renderCollectibleEmblemSvg",
+  "renderCollectiblePackSvg",
+  "renderCollectibleEnvelopeSvg",
+  "renderBackingDefsSvg",
+  "renderCollectibleCardFrameSvg",
+  "renderCollectibleCardBackSvg",
+  "TcrnGyroController",
+  "createTcrnGyroController",
+  "useTcrnGyro"
 ] as const;
 
 export type ComponentLibraryPublicUtilityName = (typeof componentLibraryPublicUtilityNames)[number];
@@ -207,4 +229,5 @@ export * from "./components/Navigation/index.js";
 export * from "./components/Layout/index.js";
 export * from "./components/DataDisplay/index.js";
 export * from "./components/Overlay/index.js";
+export * from "./components/Collectibles/index.js";
 export * from "./verification/index.js";

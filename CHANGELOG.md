@@ -29,6 +29,15 @@ publication remain separate pending decisions. See `docs/releases/4.2.0/README.m
   (`PublicSiteHeader`, `PublicSiteFooter`, `EditorialArticle`, `EditorialNote`)
   with dedicated Storybook pages (`brand-platform`, `public-site`) and
   `ai/4.2.0/` contract shards.
+- `@tcrn/ui-tokens`, `@tcrn/ui-react/approved`, Storybook & AI contract: add the
+  domain-agnostic Collectibles & Tactile Foil extension (81 theme-independent
+  tokens for the dark archival reveal stage, 5-tier mineral & metallic foil
+  rarity palette `N/R/SR/SSR/UR` with WCAG AA contrast proofs, tactile material
+  textures, zero-idle-repaint motion curves, native gyroscope bounds, and strict
+  `1:2` card geometry), primitives (`CollectibleStage`, `RarityBadge`,
+  `TactileCard`, `FoilPack`, `CardDeckStack`), native `DeviceOrientationEvent`
+  controller (`TcrnGyroController`, `createTcrnGyroController`, `useTcrnGyro`),
+  interactive Storybook/portal page (`collectibles`), and `ai/4.2.0/` shards.
 
 ## 4.1.0
 
