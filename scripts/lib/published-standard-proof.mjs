@@ -172,12 +172,15 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.2.0/assets/icons.json",
   "ai/4.2.0/component/Avatar.json",
   "ai/4.2.0/component/Badge.json",
+  "ai/4.2.0/component/BottomTabBar.json",
   "ai/4.2.0/component/BrandIcon.json",
   "ai/4.2.0/component/Button.json",
   "ai/4.2.0/component/ButtonGroup.json",
   "ai/4.2.0/component/Card.json",
+  "ai/4.2.0/component/CardDeckStack.json",
   "ai/4.2.0/component/Checkbox.json",
   "ai/4.2.0/component/ClipboardCopyButton.json",
+  "ai/4.2.0/component/CollectibleStage.json",
   "ai/4.2.0/component/CollapsibleRegion.json",
   "ai/4.2.0/component/ConfirmActionDialog.json",
   "ai/4.2.0/component/DatePicker.json",
@@ -188,6 +191,9 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.2.0/component/EmptyState.json",
   "ai/4.2.0/component/EnvironmentBanner.json",
   "ai/4.2.0/component/ErrorState.json",
+  "ai/4.2.0/component/FilterBar.json",
+  "ai/4.2.0/component/FilterChip.json",
+  "ai/4.2.0/component/FoilPack.json",
   "ai/4.2.0/component/Heading.json",
   "ai/4.2.0/component/Highlight.json",
   "ai/4.2.0/component/Icon.json",
@@ -200,13 +206,16 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.2.0/component/Menu.json",
   "ai/4.2.0/component/MultiSelect.json",
   "ai/4.2.0/component/NumberInput.json",
+  "ai/4.2.0/component/Pagination.json",
   "ai/4.2.0/component/Popover.json",
   "ai/4.2.0/component/ProductLockup.json",
   "ai/4.2.0/component/ProductLogo.json",
   "ai/4.2.0/component/ProductShell.json",
+  "ai/4.2.0/component/Progress.json",
   "ai/4.2.0/component/PublicSiteFooter.json",
   "ai/4.2.0/component/PublicSiteHeader.json",
   "ai/4.2.0/component/RadioGroup.json",
+  "ai/4.2.0/component/RarityBadge.json",
   "ai/4.2.0/component/RawPayloadBox.json",
   "ai/4.2.0/component/RecordTable.json",
   "ai/4.2.0/component/SearchInput.json",
@@ -229,8 +238,10 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.2.0/component/Switch.json",
   "ai/4.2.0/component/TableShell.json",
   "ai/4.2.0/component/TableToolbar.json",
+  "ai/4.2.0/component/TactileCard.json",
   "ai/4.2.0/component/Text.json",
   "ai/4.2.0/component/Textarea.json",
+  "ai/4.2.0/component/Toast.json",
   "ai/4.2.0/component/Tooltip.json",
   "ai/4.2.0/global.json",
   "ai/4.2.0/index.json",
@@ -281,12 +292,26 @@ const BATCH3_ADOPTED_TOKENS = [
   { cssVar: "--tcrn-brand-suffix-voxward", group: "brand", light: "#0b6b65", dark: "#3fc7b7", halloween: "#f58a33" },
   { cssVar: "--tcrn-brand-suffix-platform", group: "brand", light: "#0b6b65", dark: "#3fc7b7", halloween: "#f58a33" }
 ];
+const COLLECTIBLES_CONTRAST_PAIRS = [
+  { role: "stage-ink", inkVar: "--tcrn-stage-ink", fillVar: "--tcrn-stage-bg", carrier: "stage-bg" },
+  { role: "stage-ink", inkVar: "--tcrn-stage-ink", fillVar: "--tcrn-stage-surface", carrier: "stage-surface" },
+  { role: "stage-ink", inkVar: "--tcrn-stage-ink", fillVar: "--tcrn-stage-surface-2", carrier: "stage-surface-2" },
+  { role: "stage-ink-2", inkVar: "--tcrn-stage-ink-2", fillVar: "--tcrn-stage-bg", carrier: "stage-bg" },
+  { role: "stage-ink-2", inkVar: "--tcrn-stage-ink-2", fillVar: "--tcrn-stage-surface", carrier: "stage-surface" },
+  { role: "stage-ink-2", inkVar: "--tcrn-stage-ink-2", fillVar: "--tcrn-stage-surface-2", carrier: "stage-surface-2" },
+  { role: "rarity-n-deep", inkVar: "--tcrn-rarity-n-deep", fillVar: "--tcrn-rarity-n-surface", carrier: "rarity-n-surface" },
+  { role: "rarity-r-deep", inkVar: "--tcrn-rarity-r-deep", fillVar: "--tcrn-rarity-r-surface", carrier: "rarity-r-surface" },
+  { role: "rarity-sr-deep", inkVar: "--tcrn-rarity-sr-deep", fillVar: "--tcrn-rarity-sr-surface", carrier: "rarity-sr-surface" },
+  { role: "rarity-ssr-deep", inkVar: "--tcrn-rarity-ssr-deep", fillVar: "--tcrn-rarity-ssr-surface", carrier: "rarity-ssr-surface" },
+  { role: "rarity-ur-deep", inkVar: "--tcrn-rarity-ur-deep", fillVar: "--tcrn-rarity-ur-surface", carrier: "rarity-ur-surface" },
+];
 export async function checkTokens(root=ROOT){
   const source=readApprovedSource(root),expected=extractTokens(source),bindings=extractPackageBindings(source),issues=[];
   const token=await compiled(root,"packages/ui-tokens/dist/index.js");
+  const collectibles=token.tcrnAdoptedCollectiblesTokens??[];
   const light=token.createResolvedTokenMap("light"),dark=token.createResolvedTokenMap("dark"),halloween=token.createResolvedTokenMap("halloween");
   for(const row of expected.themed){if(light[row.cssVar]!==row.light||dark[row.cssVar]!==row.dark)issues.push(`Published theme value drift ${row.cssVar}`);}
-  const variables=new Set([...expected.themed,...expected.fixed,...bindings,...extractBrandSuffixTokens(source),...BATCH3_ADOPTED_TOKENS].map(t=>t.cssVar));
+  const variables=new Set([...expected.themed,...expected.fixed,...bindings,...extractBrandSuffixTokens(source),...BATCH3_ADOPTED_TOKENS,...collectibles].map(t=>t.cssVar));
   for(const expectedRow of [...expected.fixed,...bindings,...extractBrandSuffixTokens(source)])if(token.tcrnTokens.find(t=>t.variable===expectedRow.cssVar)?.value!==expectedRow.value)issues.push(`Published fixed or bound value drift ${expectedRow.cssVar}`);
   for (const suffix of extractBrandSuffixTokens(source)) {
     if (light[suffix.cssVar] !== suffix.value || dark[suffix.cssVar] !== suffix.dark) issues.push(`Published suffix theme drift ${suffix.cssVar}`);
@@ -299,12 +324,26 @@ export async function checkTokens(root=ROOT){
       issues.push(`Batch 3 adopted token value drift ${adopted.cssVar}`);
     }
   }
+  for (const ext of collectibles) {
+    const registered = token.tcrnTokens.find((t) => t.variable === ext.cssVar);
+    if (!registered) issues.push(`Missing Collectibles adopted token ${ext.cssVar}`);
+    else if (registered.group !== ext.group || registered.scope !== "fixed") issues.push(`Collectibles adopted token metadata drift ${ext.cssVar}`);
+    if (light[ext.cssVar] !== ext.value || dark[ext.cssVar] !== ext.value || halloween[ext.cssVar] !== ext.value) {
+      issues.push(`Collectibles adopted token value drift ${ext.cssVar}`);
+    }
+  }
+  for (const pair of COLLECTIBLES_CONTRAST_PAIRS) {
+    const ink = light[pair.inkVar], fill = light[pair.fillVar];
+    if (!ink || !fill) { issues.push(`Missing Collectibles contrast token pair ${pair.inkVar}/${pair.fillVar}`); continue; }
+    const ratio = contrast(ink, fill);
+    if (ratio < 4.5) issues.push(`Collectibles contrast ${pair.role}/${pair.carrier} ${ratio.toFixed(2)} < 4.5`);
+  }
   for(const row of token.tcrnTokens)if(!variables.has(row.variable))issues.push(`Unpublished emitted token ${row.variable}`);
   for(const variable of variables)if(!token.tcrnTokens.some(t=>t.variable===variable))issues.push(`Missing published role token ${variable}`);
   if(token.tcrnDeprecatedTokens.length)issues.push("Retired aliases are emitted by the current token registry");
   const comparison=token.compareTokenThemeBlocks(token.tcrnTokenCss);if(!comparison.ok)issues.push("Theme key sets differ");
   const seasonalComparison=token.compareSeasonalThemeBlock(token.tcrnTokenCss,token.tcrnHalloweenThemeStylesheet);if(!seasonalComparison.ok)issues.push("Halloween seasonal theme key sets differ");
-  return {issues,themed:expected.themed.length,fixed:expected.fixed.length,bindings:bindings.length,adopted:BATCH3_ADOPTED_TOKENS.length};
+  return {issues,themed:expected.themed.length,fixed:expected.fixed.length,bindings:bindings.length,adopted:BATCH3_ADOPTED_TOKENS.length,collectibles:collectibles.length};
 }
 export function rgba(value){
   if(/^#[a-f\d]{6}$/i.test(value))return [1,3,5].map(i=>parseInt(value.slice(i,i+2),16)/255).concat(1);
@@ -512,6 +551,7 @@ export const EXTRA_DOCS_PAGES = Object.freeze([
   "feedback-data",
   "layout-overlays",
   "public-site",
+  "collectibles",
   "shell-extended",
 ]);
 export function expectedOutputPaths(root=ROOT){const source=readApprovedSource(root),faces=extractFontFaces(source),fonts=[...new Set(faces.map(f=>f.file))];return ["index.html","storybook.js","storybook.css","assets/ds-tile-deep.svg","fonts/fonts.css","fonts/manifest.json","ai-consumption-contract.json","design-authority.json","llms.txt","robots.txt","output-manifest.json",...AI_OUTPUT_FILES,...LOCALES.flatMap(l=>["index",...Object.keys(APPROVED_BOARD_IDS),...EXTRA_DOCS_PAGES,"api"].map(p=>`${l}/${p}.html`)),...fonts.map(f=>`fonts/${f}`),...["hanken-grotesk-OFL.txt","source-serif-4-OFL.txt","ibm-plex-mono-OFL.txt","noto-sans-sc-OFL.txt","noto-serif-sc-OFL.txt","approved-site-original-notice.txt"].map(f=>`licenses/${f}`)].sort();}
@@ -558,6 +598,7 @@ export function finish(label,result){const issues=result.issues??[];console.log(
 
 export const MANAGER_STORY_IDS = Object.freeze([
   ...Object.entries(APPROVED_API_BOARDS).filter(([name, board]) => board === "06-inputs" && name !== "Switch").map(([name]) => `components-${name.toLowerCase()}--form-submission`),
+  "adopted-support-batch-3-components-and-voxward-shell--collectibles-extension",
   "adopted-support-batch-3-components-and-voxward-shell--feedback-and-data-display",
   "adopted-support-batch-3-components-and-voxward-shell--layout-and-overlays",
   "adopted-support-batch-3-components-and-voxward-shell--public-site-and-editorial",
@@ -708,6 +749,7 @@ export const MANAGER_STORY_IDS = Object.freeze([
   "published-standards--brand-platform",
   "published-standards--brand-tms",
   "published-standards--brand-voxward",
+  "published-standards--collectibles",
   "published-standards--feedback-data",
   "published-standards--home",
   "published-standards--icons",

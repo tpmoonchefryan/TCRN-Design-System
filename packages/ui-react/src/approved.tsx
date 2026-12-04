@@ -46,7 +46,8 @@ export {
   EnvironmentBanner,
   EmptyState,
   ErrorState,
-  StateSurface
+  StateSurface,
+  Toast
 } from "./components/Feedback/index.js";
 export type {
   Tone,
@@ -57,13 +58,17 @@ export type {
   EnvironmentBannerProps,
   StateSurfaceProps,
   EmptyStateProps,
-  ErrorStateProps
+  ErrorStateProps,
+  ToastTone,
+  ToastProps
 } from "./components/Feedback/index.js";
 export {
   Card,
   Avatar,
   avatarInitials,
   StatCard,
+  Progress,
+  FilterBar,
   TableShell,
   TableToolbar,
   KeyValueList,
@@ -76,6 +81,8 @@ export type {
   AvatarProps,
   StatCardTone,
   StatCardProps,
+  ProgressProps,
+  FilterBarProps,
   TableColumn,
   TableShellProps,
   TableToolbarFilterOption,
@@ -143,6 +150,7 @@ export {
   resolveEnabledShellThemes,
   Tabs,
   SegmentedNav,
+  Pagination,
   readPreferenceCookieValues,
   useProductShellController
 } from "./components/Navigation/Navigation.js";
@@ -174,7 +182,8 @@ export type {
   TabItem,
   TabsVariant,
   SelectableNavProps,
-  NavItem
+  NavItem,
+  PaginationProps
 } from "./components/Navigation/Navigation.js";
 export { ShellBrandButton } from "./components/Navigation/ShellBrandButton.js";
 export type { ShellBrandButtonProps, ShellBrandButtonVersion } from "./components/Navigation/ShellBrandButton.js";
@@ -206,9 +215,61 @@ export type {
   MenuProps,
   PopoverProps,
   TooltipProps,
+  DialogSurface,
+  DialogSize,
   DialogProps,
   ConfirmTone,
   ConfirmActionDialogProps,
   InlineConfirmBarProps
 } from "./components/Overlay/index.js";
+export {
+  CollectibleStage,
+  RarityBadge,
+  TactileCard,
+  FoilPack,
+  CardDeckStack,
+  FilterChip,
+  BottomTabBar,
+  tcrnCollectibleRarities,
+  tcrnCollectibleTierSpecs,
+  tcrnCollectibleBackingSpecs,
+  tcrnCollectibleCardBackSpecs,
+  guillochePath,
+  renderDialTicksSvg,
+  renderCollectibleEmblemSvg,
+  renderCollectiblePackSvg,
+  renderCollectibleEnvelopeSvg,
+  renderBackingDefsSvg,
+  renderCollectibleCardFrameSvg,
+  renderCollectibleCardBackSvg,
+  createTcrnGyroController,
+  useTcrnGyro
+} from "./components/Collectibles/index.js";
+export type {
+  CollectibleRarity,
+  CollectibleStageHandle,
+  CollectibleStageProps,
+  RarityBadgeProps,
+  TactileCardProps,
+  FoilPackVariant,
+  FoilPackProps,
+  CardDeckItem,
+  CardDeckStackProps,
+  FilterChipProps,
+  BottomTabBarItem,
+  BottomTabBarProps,
+  CollectibleEmblemKind,
+  CollectibleTierSpec,
+  CollectibleBackingSpec,
+  CollectibleCardBackSpec,
+  RenderPackSvgOptions,
+  RenderEnvelopeSvgOptions,
+  RenderCardFrameSvgOptions,
+  TcrnGyroController,
+  GyroMode,
+  GyroStateSnapshot,
+  TcrnGyroControllerOptions,
+  GyroTargetOptions,
+  UseTcrnGyroResult
+} from "./components/Collectibles/index.js";
 export { tcrnComponentCss } from "./styles/index.js";

@@ -30,11 +30,12 @@ This pattern records the cross-product component families, adopted `voxward` pro
 
 Import all adopted components exclusively from `@tcrn/ui-react/approved` alongside `tcrnComponentCss`:
 
-- **Feedback**: `Badge`, `StatusBadge`, `StatusDot`, `InlineAlert`, `EnvironmentBanner`, `StateSurface`, `EmptyState`, `ErrorState`.
-- **DataDisplay**: `Card`, `Avatar`, `StatCard`, `TableShell`, `RecordTable`, `TableToolbar`, `KeyValueList`, `StagePipeline`, `RawPayloadBox`.
-- **Layout**: `Surface`, `Divider`, `SettingsLayout`, `SplitView`, `CollapsibleRegion`, `SegmentedNav`.
+- **Feedback**: `Badge`, `StatusBadge`, `StatusDot`, `InlineAlert`, `EnvironmentBanner`, `StateSurface`, `EmptyState`, `ErrorState`, `Toast`.
+- **DataDisplay**: `Card`, `Avatar`, `StatCard`, `Progress`, `FilterBar`, `FilterChip`, `TableShell`, `RecordTable`, `TableToolbar`, `KeyValueList`, `StagePipeline`, `RawPayloadBox`.
+- **Layout**: `Surface`, `Divider`, `SettingsLayout`, `SplitView`, `CollapsibleRegion`, `SegmentedNav`, `Pagination`, `BottomTabBar`.
 - **Public Site & Editorial**: `PublicSiteHeader`, `PublicSiteFooter`, `EditorialArticle`, `EditorialNote`, `BrandIcon` (`github`, separate from the closed 38-icon `Icon` stroke roster).
-- **Overlay**: `Menu`, `Popover`, `Tooltip`, `Dialog`, `ConfirmActionDialog`, `InlineConfirmBar`.
+- **Collectibles & Tactile Foil**: `CollectibleStage`, `RarityBadge`, `TactileCard`, `FoilPack`, `CardDeckStack`, plus `TcrnGyroController` / `createTcrnGyroController` / `useTcrnGyro` (81 theme-independent dark reveal stage, 5-tier mineral rarity, metallic foil texture, zero-idle-repaint motion, gyroscope ceiling, and strict 1:2 card geometry tokens).
+- **Overlay**: `Menu`, `Popover`, `Tooltip`, `Dialog` (supporting `surface="panel" | "stage"`, `size="sm" | "md" | "lg"`, `subtitle`, and `closeLabel`), `ConfirmActionDialog`, `InlineConfirmBar`.
 
 ## Geometry and Styling Rules
 

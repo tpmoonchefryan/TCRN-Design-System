@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { cloneElement, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Heading, Text } from "../Typography/index.js";
 import { Button } from "../Button/index.js";
+import { Icon } from "../Icon/index.js";
 import { childPropsOf, cx, mergeIds, requiredText } from "../../utils.js";
 
 export interface DrawerProps {
@@ -549,17 +550,43 @@ export function Popover({ title, open, children, className, placement = "bottom-
 const FOCUSABLE_SELECTOR =
   'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
+export type DialogSurface = "panel" | "stage";
+export type DialogSize = "sm" | "md" | "lg";
+
 export interface DialogProps {
   title: string;
   open: boolean;
   children: ReactNode;
+  /** Optional subtitle rendered beneath the dialog title. */
+  subtitle?: ReactNode;
+  /** Surface tone: "panel" (default paper/theme surface) or "stage" (dark archival showcase dialog). */
+  surface?: DialogSurface;
+  /** Width preset: "sm" (400px), "md" (480px, default), or "lg" (680px). */
+  size?: DialogSize;
+  /** Accessible label for the optional top-right close button (shown when onOpenChange is provided). */
+  closeLabel?: string;
+  /** Close the dialog when clicking directly on the backdrop (default true when onOpenChange is provided). */
+  closeOnBackdropClick?: boolean;
   className?: string;
   triggerRef?: RefObject<HTMLElement | null>;
   initialFocusRef?: RefObject<HTMLElement | null>;
   onOpenChange?: (open: boolean) => void;
 }
 
-export function Dialog({ title, open, children, className, triggerRef, initialFocusRef, onOpenChange }: DialogProps) {
+export function Dialog({
+  title,
+  open,
+  children,
+  subtitle,
+  surface = "panel",
+  size = "md",
+  closeLabel,
+  closeOnBackdropClick = true,
+  className,
+  triggerRef,
+  initialFocusRef,
+  onOpenChange
+}: DialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
   const wasOpenRef = useRef(false);
@@ -633,27 +660,62 @@ export function Dialog({ title, open, children, className, triggerRef, initialFo
     return null;
   }
 
+  const showHeader = Boolean(subtitle || (closeLabel && onOpenChange));
   const dialogContent = (
     <section
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className={cx("tcrn-dialog", className)}
+      className={cx(
+        "tcrn-dialog",
+        size !== "md" && `tcrn-dialog--${size}`,
+        surface === "stage" && "tcrn-dialog--stage",
+        className
+      )}
+      data-tcrn-theme={surface === "stage" ? "dark" : undefined}
+      data-dialog-surface={surface}
       data-focus-entry="implemented"
       data-tab-containment="implemented"
       data-escape-close={supportsEscapeClose ? "implemented" : "requires-on-open-change"}
       data-focus-return={supportsFocusReturn ? "implemented" : "requires-trigger-ref"}
       tabIndex={-1}
     >
-      <Heading id={titleId} level={3} className="tcrn-dialog__title">{title}</Heading>
+      {showHeader ? (
+        <header className="tcrn-dialog__header">
+          <div className="tcrn-dialog__heading">
+            <Heading id={titleId} level={3} className="tcrn-dialog__title">{title}</Heading>
+            {subtitle ? <p className="tcrn-dialog__subtitle">{subtitle}</p> : null}
+          </div>
+          {closeLabel && onOpenChange ? (
+            <button
+              type="button"
+              className="tcrn-dialog__close"
+              aria-label={closeLabel}
+              onClick={() => onOpenChange(false)}
+            >
+              <Icon name="x" />
+            </button>
+          ) : null}
+        </header>
+      ) : (
+        <Heading id={titleId} level={3} className="tcrn-dialog__title">{title}</Heading>
+      )}
       {children}
     </section>
   );
 
   return typeof document !== "undefined"
     ? createPortal(
-        <div className="tcrn-dialog-backdrop" data-dialog-backdrop="">
+        <div
+          className={cx("tcrn-dialog-backdrop", surface === "stage" && "tcrn-dialog-backdrop--stage")}
+          data-dialog-backdrop=""
+          onClick={(event) => {
+            if (closeOnBackdropClick && onOpenChange && event.target === event.currentTarget) {
+              onOpenChange(false);
+            }
+          }}
+        >
           {dialogContent}
         </div>,
         document.body

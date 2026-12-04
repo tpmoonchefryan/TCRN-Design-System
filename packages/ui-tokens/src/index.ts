@@ -76,11 +76,109 @@ export const tcrnAdoptedBrandTokens = [
   }
 ] as const;
 
+export const tcrnAdoptedCollectiblesTokens = [
+  // Dark reveal stage (archival gallery cabinet)
+  { key: "stage-bg", cssVar: "--tcrn-stage-bg", group: "color", value: "#141411", source: "Adopted Collectibles extension · dark reveal stage" },
+  { key: "stage-surface", cssVar: "--tcrn-stage-surface", group: "color", value: "#1d1c18", source: "Adopted Collectibles extension · dark reveal stage" },
+  { key: "stage-surface-2", cssVar: "--tcrn-stage-surface-2", group: "color", value: "#27251f", source: "Adopted Collectibles extension · dark reveal stage" },
+  { key: "stage-line", cssVar: "--tcrn-stage-line", group: "color", value: "rgba(239,238,234,.12)", source: "Adopted Collectibles extension · dark reveal stage" },
+  { key: "stage-ink", cssVar: "--tcrn-stage-ink", group: "color", value: "#f4f1e8", source: "Adopted Collectibles extension · dark reveal stage" },
+  { key: "stage-ink-2", cssVar: "--tcrn-stage-ink-2", group: "color", value: "#b8b2a4", source: "Adopted Collectibles extension · dark reveal stage" },
+
+  // 5-tier mineral & metallic foil rarity palette (N / R / SR / SSR / UR)
+  { key: "rarity-n-deep", cssVar: "--tcrn-rarity-n-deep", group: "color", value: "#3d3f3c", source: "Adopted Collectibles extension · N stone mineral" },
+  { key: "rarity-n-mid", cssVar: "--tcrn-rarity-n-mid", group: "color", value: "#747670", source: "Adopted Collectibles extension · N stone mineral" },
+  { key: "rarity-n-edge", cssVar: "--tcrn-rarity-n-edge", group: "color", value: "#c7c3b8", source: "Adopted Collectibles extension · N stone mineral" },
+  { key: "rarity-n-surface", cssVar: "--tcrn-rarity-n-surface", group: "color", value: "#f4f2ec", source: "Adopted Collectibles extension · N stone mineral" },
+  { key: "rarity-n-foil", cssVar: "--tcrn-rarity-n-foil", group: "color", value: "#dcd8ce", source: "Adopted Collectibles extension · N stone mineral" },
+  { key: "rarity-n-glow", cssVar: "--tcrn-rarity-n-glow", group: "color", value: "rgba(116,118,112,.18)", source: "Adopted Collectibles extension · N stone mineral" },
+
+  { key: "rarity-r-deep", cssVar: "--tcrn-rarity-r-deep", group: "color", value: "#143652", source: "Adopted Collectibles extension · R cobalt enamel" },
+  { key: "rarity-r-mid", cssVar: "--tcrn-rarity-r-mid", group: "color", value: "#28648f", source: "Adopted Collectibles extension · R cobalt enamel" },
+  { key: "rarity-r-edge", cssVar: "--tcrn-rarity-r-edge", group: "color", value: "#80b3d4", source: "Adopted Collectibles extension · R cobalt enamel" },
+  { key: "rarity-r-surface", cssVar: "--tcrn-rarity-r-surface", group: "color", value: "#f3f7fa", source: "Adopted Collectibles extension · R cobalt enamel" },
+  { key: "rarity-r-foil", cssVar: "--tcrn-rarity-r-foil", group: "color", value: "#c7dfef", source: "Adopted Collectibles extension · R cobalt enamel" },
+  { key: "rarity-r-brass", cssVar: "--tcrn-rarity-r-brass", group: "color", value: "#c2a05e", source: "Adopted Collectibles extension · R brushed brass" },
+  { key: "rarity-r-glow", cssVar: "--tcrn-rarity-r-glow", group: "color", value: "rgba(40,100,143,.34)", source: "Adopted Collectibles extension · R cobalt enamel" },
+
+  { key: "rarity-sr-deep", cssVar: "--tcrn-rarity-sr-deep", group: "color", value: "#351d52", source: "Adopted Collectibles extension · SR amethyst velvet" },
+  { key: "rarity-sr-mid", cssVar: "--tcrn-rarity-sr-mid", group: "color", value: "#6e459e", source: "Adopted Collectibles extension · SR amethyst velvet" },
+  { key: "rarity-sr-edge", cssVar: "--tcrn-rarity-sr-edge", group: "color", value: "#c3a6e6", source: "Adopted Collectibles extension · SR amethyst velvet" },
+  { key: "rarity-sr-surface", cssVar: "--tcrn-rarity-sr-surface", group: "color", value: "#f7f3fb", source: "Adopted Collectibles extension · SR amethyst velvet" },
+  { key: "rarity-sr-foil", cssVar: "--tcrn-rarity-sr-foil", group: "color", value: "#e4dcf2", source: "Adopted Collectibles extension · SR amethyst velvet" },
+  { key: "rarity-sr-silver", cssVar: "--tcrn-rarity-sr-silver", group: "color", value: "#e5e8f0", source: "Adopted Collectibles extension · SR sterling silver" },
+  { key: "rarity-sr-glow", cssVar: "--tcrn-rarity-sr-glow", group: "color", value: "rgba(110,69,158,.44)", source: "Adopted Collectibles extension · SR amethyst velvet" },
+
+  { key: "rarity-ssr-deep", cssVar: "--tcrn-rarity-ssr-deep", group: "color", value: "#5c3905", source: "Adopted Collectibles extension · SSR Florentine gold" },
+  { key: "rarity-ssr-mid", cssVar: "--tcrn-rarity-ssr-mid", group: "color", value: "#b37c19", source: "Adopted Collectibles extension · SSR Florentine gold" },
+  { key: "rarity-ssr-edge", cssVar: "--tcrn-rarity-ssr-edge", group: "color", value: "#efd07e", source: "Adopted Collectibles extension · SSR Florentine gold" },
+  { key: "rarity-ssr-surface", cssVar: "--tcrn-rarity-ssr-surface", group: "color", value: "#fcf8ec", source: "Adopted Collectibles extension · SSR Florentine gold" },
+  { key: "rarity-ssr-foil", cssVar: "--tcrn-rarity-ssr-foil", group: "color", value: "#faebbd", source: "Adopted Collectibles extension · SSR Florentine gold" },
+  { key: "rarity-ssr-glow", cssVar: "--tcrn-rarity-ssr-glow", group: "color", value: "rgba(217,166,56,.56)", source: "Adopted Collectibles extension · SSR Florentine gold" },
+
+  { key: "rarity-ur-deep", cssVar: "--tcrn-rarity-ur-deep", group: "color", value: "#6b152c", source: "Adopted Collectibles extension · UR crimson opal" },
+  { key: "rarity-ur-mid", cssVar: "--tcrn-rarity-ur-mid", group: "color", value: "#b83254", source: "Adopted Collectibles extension · UR crimson opal" },
+  { key: "rarity-ur-edge", cssVar: "--tcrn-rarity-ur-edge", group: "color", value: "#f5d896", source: "Adopted Collectibles extension · UR crimson opal" },
+  { key: "rarity-ur-surface", cssVar: "--tcrn-rarity-ur-surface", group: "color", value: "#fdf9f4", source: "Adopted Collectibles extension · UR crimson opal" },
+  { key: "rarity-ur-foil", cssVar: "--tcrn-rarity-ur-foil", group: "color", value: "#ffe5ee", source: "Adopted Collectibles extension · UR crimson opal" },
+  { key: "rarity-ur-prism-1", cssVar: "--tcrn-rarity-ur-prism-1", group: "color", value: "#d94b6b", source: "Adopted Collectibles extension · UR prism spectrum" },
+  { key: "rarity-ur-prism-2", cssVar: "--tcrn-rarity-ur-prism-2", group: "color", value: "#e8b85c", source: "Adopted Collectibles extension · UR prism spectrum" },
+  { key: "rarity-ur-prism-3", cssVar: "--tcrn-rarity-ur-prism-3", group: "color", value: "#4bb8a9", source: "Adopted Collectibles extension · UR prism spectrum" },
+  { key: "rarity-ur-prism-4", cssVar: "--tcrn-rarity-ur-prism-4", group: "color", value: "#8d6fd1", source: "Adopted Collectibles extension · UR prism spectrum" },
+  { key: "rarity-ur-glow", cssVar: "--tcrn-rarity-ur-glow", group: "color", value: "rgba(217,75,107,.62)", source: "Adopted Collectibles extension · UR crimson opal" },
+
+  // Tactile material textures & shadows
+  { key: "mat-cardstock-base", cssVar: "--tcrn-mat-cardstock-base", group: "texture", value: "linear-gradient(168deg,#fbf9f4 0%,#f3eee1 56%,#ebe4d4 100%)", source: "Adopted Collectibles extension · cardstock texture" },
+  { key: "mat-foil-pillow", cssVar: "--tcrn-mat-foil-pillow", group: "texture", value: "linear-gradient(90deg,rgba(0,0,0,.34) 0%,rgba(255,255,255,.08) 12%,rgba(255,255,255,.28) 24%,rgba(255,255,255,.04) 42%,rgba(0,0,0,.06) 62%,rgba(255,255,255,.14) 84%,rgba(0,0,0,.38) 100%)", source: "Adopted Collectibles extension · foil pillow specular" },
+  { key: "mat-foil-crimp", cssVar: "--tcrn-mat-foil-crimp", group: "texture", value: "repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0px,rgba(255,255,255,.08) 2px,rgba(0,0,0,.32) 3px,rgba(0,0,0,.08) 5px)", source: "Adopted Collectibles extension · foil crimp ribs" },
+  { key: "mat-gold-leaf", cssVar: "--tcrn-mat-gold-leaf", group: "texture", value: "linear-gradient(132deg,#6e4708 0%,#c99634 18%,#fae6a8 34%,#b57e1b 52%,#f6dc8d 72%,#87590c 90%,#e8c468 100%)", source: "Adopted Collectibles extension · gold leaf foil" },
+  { key: "mat-silver-leaf", cssVar: "--tcrn-mat-silver-leaf", group: "texture", value: "linear-gradient(132deg,#52586b 0%,#a9b2c9 22%,#f4f6fc 42%,#838ca6 60%,#e2e6f2 80%,#626980 100%)", source: "Adopted Collectibles extension · silver leaf foil" },
+  { key: "mat-opal-prism", cssVar: "--tcrn-mat-opal-prism", group: "texture", value: "linear-gradient(128deg,#781934 0%,#d94b6b 16%,#f5d78c 32%,#5bc7b6 48%,#7e6cd4 66%,#e36d8d 82%,#f8e4a8 100%)", source: "Adopted Collectibles extension · opal prism foil" },
+  { key: "mat-holo-diffraction", cssVar: "--tcrn-mat-holo-diffraction", group: "texture", value: "repeating-linear-gradient(-35deg,rgba(255,110,150,.22) 0px,rgba(255,224,130,.24) 14px,rgba(105,224,200,.22) 28px,rgba(148,130,240,.24) 42px,rgba(255,110,150,.22) 56px)", source: "Adopted Collectibles extension · holographic diffraction" },
+  { key: "elev-pack", cssVar: "--tcrn-elev-pack", group: "elevation", value: "0 22px 44px -14px rgba(14,13,10,.45),0 8px 18px -6px rgba(14,13,10,.28),inset 0 1px 0 rgba(255,255,255,.38)", source: "Adopted Collectibles extension · pack elevation" },
+  { key: "elev-card", cssVar: "--tcrn-elev-card", group: "elevation", value: "0 24px 52px -12px rgba(10,10,8,.56),0 6px 16px -4px rgba(10,10,8,.34)", source: "Adopted Collectibles extension · card elevation" },
+
+  // Zero-idle-repaint tactile motion & native gyroscope bounds
+  { key: "ease-tactile", cssVar: "--tcrn-ease-tactile", group: "motion", value: "cubic-bezier(.22,1,.36,1)", source: "Adopted Collectibles extension · tactile easing" },
+  { key: "ease-snap-back", cssVar: "--tcrn-ease-snap-back", group: "motion", value: "cubic-bezier(.34,1.48,.64,1)", source: "Adopted Collectibles extension · spring snap-back" },
+  { key: "ease-card-flip", cssVar: "--tcrn-ease-card-flip", group: "motion", value: "cubic-bezier(.18,.92,.26,1)", source: "Adopted Collectibles extension · card flip easing" },
+  { key: "ease-anticipation", cssVar: "--tcrn-ease-anticipation", group: "motion", value: "cubic-bezier(.65,0,.35,1)", source: "Adopted Collectibles extension · anticipation curve" },
+  { key: "ease-slash", cssVar: "--tcrn-ease-slash", group: "motion", value: "cubic-bezier(.12,.96,.24,1)", source: "Adopted Collectibles extension · tear slash curve" },
+  { key: "dur-tear-snap", cssVar: "--tcrn-dur-tear-snap", group: "motion", value: "280ms", source: "Adopted Collectibles extension · tear snap duration" },
+  { key: "dur-tear-slash", cssVar: "--tcrn-dur-tear-slash", group: "motion", value: "360ms", source: "Adopted Collectibles extension · tear slash duration" },
+  { key: "dur-tear-strip-fly", cssVar: "--tcrn-dur-tear-strip-fly", group: "motion", value: "540ms", source: "Adopted Collectibles extension · tear strip duration" },
+  { key: "dur-card-emerge", cssVar: "--tcrn-dur-card-emerge", group: "motion", value: "460ms", source: "Adopted Collectibles extension · card emerge duration" },
+  { key: "dur-flip-n", cssVar: "--tcrn-dur-flip-n", group: "motion", value: "420ms", source: "Adopted Collectibles extension · N flip duration" },
+  { key: "dur-flip-r", cssVar: "--tcrn-dur-flip-r", group: "motion", value: "520ms", source: "Adopted Collectibles extension · R flip duration" },
+  { key: "dur-flip-sr", cssVar: "--tcrn-dur-flip-sr", group: "motion", value: "720ms", source: "Adopted Collectibles extension · SR flip duration" },
+  { key: "dur-flip-ssr", cssVar: "--tcrn-dur-flip-ssr", group: "motion", value: "940ms", source: "Adopted Collectibles extension · SSR flip duration" },
+  { key: "dur-flip-ur", cssVar: "--tcrn-dur-flip-ur", group: "motion", value: "1240ms", source: "Adopted Collectibles extension · UR flip duration" },
+  { key: "dur-cutin-sr", cssVar: "--tcrn-dur-cutin-sr", group: "motion", value: "1150ms", source: "Adopted Collectibles extension · SR cut-in duration" },
+  { key: "dur-cutin-ssr", cssVar: "--tcrn-dur-cutin-ssr", group: "motion", value: "1650ms", source: "Adopted Collectibles extension · SSR cut-in duration" },
+  { key: "dur-cutin-ur", cssVar: "--tcrn-dur-cutin-ur", group: "motion", value: "2250ms", source: "Adopted Collectibles extension · UR cut-in duration" },
+  { key: "dur-stack-swipe", cssVar: "--tcrn-dur-stack-swipe", group: "motion", value: "340ms", source: "Adopted Collectibles extension · stack swipe duration" },
+  { key: "dur-sheen-sweep", cssVar: "--tcrn-dur-sheen-sweep", group: "motion", value: "720ms", source: "Adopted Collectibles extension · sheen sweep duration" },
+  { key: "dur-burst-decay", cssVar: "--tcrn-dur-burst-decay", group: "motion", value: "1050ms", source: "Adopted Collectibles extension · burst decay duration" },
+  { key: "gyro-max-deg", cssVar: "--tcrn-gyro-max-deg", group: "motion", value: "14deg", source: "Adopted Collectibles extension · gyro tilt ceiling" },
+  { key: "gyro-parallax-px", cssVar: "--tcrn-gyro-parallax-px", group: "motion", value: "8px", source: "Adopted Collectibles extension · gyro parallax ceiling" },
+
+  // Strict 1:2 collectible card & pack geometry
+  { key: "card-aspect", cssVar: "--tcrn-card-aspect", group: "container", value: "1 / 2", source: "Adopted Collectibles extension · strict 1:2 aspect ratio" },
+  { key: "card-w-desktop", cssVar: "--tcrn-card-w-desktop", group: "container", value: "323px", source: "Adopted Collectibles extension · desktop card width" },
+  { key: "card-h-desktop", cssVar: "--tcrn-card-h-desktop", group: "container", value: "646px", source: "Adopted Collectibles extension · desktop card height" },
+  { key: "card-w-mobile", cssVar: "--tcrn-card-w-mobile", group: "container", value: "280px", source: "Adopted Collectibles extension · mobile card width" },
+  { key: "card-h-mobile", cssVar: "--tcrn-card-h-mobile", group: "container", value: "560px", source: "Adopted Collectibles extension · mobile card height" },
+  { key: "card-radius", cssVar: "--tcrn-card-radius", group: "radius", value: "15px", source: "Adopted Collectibles extension · card corner radius" },
+  { key: "pack-w", cssVar: "--tcrn-pack-w", group: "container", value: "240px", source: "Adopted Collectibles extension · pack width" },
+  { key: "pack-h", cssVar: "--tcrn-pack-h", group: "container", value: "346px", source: "Adopted Collectibles extension · pack height" }
+] as const;
+
 const gplusThemedEntries:TokenEntry[]=tcrnGplusThemedTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.light,group:tokenGroup(t.cssVar),description:t.source??"Published 01 token table"},dark:t.dark}));
 const adoptedThemedEntries:TokenEntry[]=tcrnAdoptedThemedTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.light,group:tokenGroup(t.cssVar),description:t.source},dark:t.dark}));
 const gplusFixedEntries:TokenEntry[]=[...tcrnGplusFixedTokens,...tcrnGplusBrandTokens,...tcrnGplusTypeTokens].map((t:TcrnGplusBrandToken)=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:tokenGroup(t.cssVar),description:t.source??"Published board value"},dark:t.dark}));
 const adoptedBrandEntries:TokenEntry[]=tcrnAdoptedBrandTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:t.group,description:t.source},dark:t.dark}));
-const allEntries:TokenEntry[]=[...gplusThemedEntries,...adoptedThemedEntries,...gplusFixedEntries,...adoptedBrandEntries];
+const adoptedCollectiblesEntries:TokenEntry[]=tcrnAdoptedCollectiblesTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:t.group,description:t.source}}));
+const allEntries:TokenEntry[]=[...gplusThemedEntries,...adoptedThemedEntries,...gplusFixedEntries,...adoptedBrandEntries,...adoptedCollectiblesEntries];
 function referencedVariables(value: string): string[] {
   return [...value.matchAll(/var\(\s*(--[a-z0-9-]+)/g)].map((match) => match[1]);
 }

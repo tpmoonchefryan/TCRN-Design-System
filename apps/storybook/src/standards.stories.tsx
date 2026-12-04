@@ -64,6 +64,7 @@ export const Inputs = boardStory("06-inputs");
 export const FeedbackData = pageStory("feedback-data", "Feedback & Data Display");
 export const LayoutOverlays = pageStory("layout-overlays", "Layout & Overlays");
 export const PublicSite = pageStory("public-site", "Public Site & Editorial");
+export const Collectibles = pageStory("collectibles", "Collectibles & Tactile Foil");
 export const ShellUpper = boardStory("07a-shell-upper");
 export const ShellLower = boardStory("07b-shell-lower");
 export const ShellExtended = pageStory("shell-extended", "Extended shell · VoxWard");

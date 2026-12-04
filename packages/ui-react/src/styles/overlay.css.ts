@@ -220,11 +220,15 @@ export const overlayCss = `
 .tcrn-dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--tcrn-z-overlay);
+  z-index: 200;
   display: grid;
   place-items: center;
   padding: var(--tcrn-space-4);
   background-color: color-mix(in srgb, var(--tcrn-color-ink) 32%, transparent);
+}
+.tcrn-dialog-backdrop--stage {
+  background-color: rgba(10, 10, 8, 0.78);
+  backdrop-filter: blur(4px);
 }
 .tcrn-dialog {
   --tcrn-pair-dialog-fill: var(--tcrn-color-panel);
@@ -232,7 +236,7 @@ export const overlayCss = `
   --tcrn-pair-dialog-edge: var(--tcrn-elevation-s3);
   --tcrn-color-surface: var(--tcrn-color-panel);
   box-sizing: border-box;
-  z-index: var(--tcrn-z-overlay);
+  z-index: 201;
   display: flex;
   flex-direction: column;
   gap: var(--tcrn-space-3h);
@@ -246,6 +250,68 @@ export const overlayCss = `
   background-color: var(--tcrn-pair-dialog-fill);
   color: var(--tcrn-pair-dialog-ink);
   box-shadow: var(--tcrn-pair-dialog-edge);
+}
+.tcrn-dialog--sm {
+  inline-size: min(400px, calc(100vw - 2 * var(--tcrn-space-4)));
+}
+.tcrn-dialog--lg {
+  inline-size: min(680px, calc(100vw - 2 * var(--tcrn-space-4)));
+}
+.tcrn-dialog--stage {
+  --tcrn-pair-dialog-fill: var(--tcrn-stage-bg);
+  --tcrn-pair-dialog-ink: var(--tcrn-stage-ink);
+  --tcrn-pair-dialog-edge: 0 28px 64px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  --tcrn-color-surface: var(--tcrn-stage-bg);
+}
+.tcrn-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tcrn-space-3);
+}
+.tcrn-dialog__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tcrn-space-0h);
+  min-inline-size: 0;
+}
+.tcrn-dialog__subtitle {
+  margin: 0;
+  font-size: var(--tcrn-type-size-meta);
+  line-height: var(--tcrn-type-line-caption);
+  color: var(--tcrn-color-ink-2);
+}
+.tcrn-dialog--stage .tcrn-dialog__subtitle {
+  color: var(--tcrn-stage-ink-2);
+}
+.tcrn-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--tcrn-control-height-sm);
+  block-size: var(--tcrn-control-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--tcrn-radius-control);
+  background: transparent;
+  color: var(--tcrn-color-ink-2);
+  cursor: pointer;
+}
+.tcrn-dialog__close:hover {
+  background-color: var(--tcrn-color-hover);
+  color: var(--tcrn-color-ink);
+}
+.tcrn-dialog--stage .tcrn-dialog__close {
+  color: var(--tcrn-stage-ink-2);
+}
+.tcrn-dialog--stage .tcrn-dialog__close:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: var(--tcrn-stage-ink);
+}
+.tcrn-dialog__close:focus-visible {
+  outline: none;
+  box-shadow: var(--tcrn-focus-ring);
 }
 .tcrn-dialog:focus-visible {
   --tcrn-pair-dialog-edge: var(--tcrn-focus-ring), var(--tcrn-elevation-s3);
@@ -261,6 +327,9 @@ export const overlayCss = `
   gap: var(--tcrn-space-2h);
   min-inline-size: 0;
   color: var(--tcrn-color-ink-2);
+}
+.tcrn-dialog--stage .tcrn-dialog__body {
+  color: var(--tcrn-stage-ink);
 }
 .tcrn-dialog__actions {
   display: flex;

@@ -324,6 +324,28 @@ export const layoutCss = `
   display: none;
   content: none;
 }
+.tcrn-tabs__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.tcrn-tabs__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--tcrn-space-1);
+  border-radius: var(--tcrn-radius-pill);
+  background-color: var(--tcrn-color-wash);
+  color: var(--tcrn-color-ink-2);
+  font-family: var(--tcrn-type-family-mono);
+  font-size: var(--tcrn-type-size-caption);
+  line-height: var(--tcrn-type-line-caption);
+}
+.tcrn-shell-locale-menu--compact .tcrn-shell-locale-menu__trigger {
+  min-inline-size: 0;
+  padding-inline: var(--tcrn-space-2);
+}
 @media (prefers-reduced-motion: reduce) {
   .tcrn-tabs.tcrn-tabs--segmented .tcrn-tabs__tab,
   .tcrn-segmented-nav .tcrn-tabs__tab {

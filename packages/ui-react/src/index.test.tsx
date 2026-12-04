@@ -145,6 +145,8 @@ test("approved barrel exports all Batch 3 components and stays consistent with t
     "SettingsLayout", "SplitView", "CollapsibleRegion", "SegmentedNav",
     "Menu", "Popover", "Tooltip", "Dialog", "ConfirmActionDialog", "InlineConfirmBar",
     "BrandIcon", "PublicSiteHeader", "PublicSiteFooter", "EditorialArticle", "EditorialNote",
+    "CollectibleStage", "RarityBadge", "TactileCard", "FoilPack", "CardDeckStack", "FilterChip", "BottomTabBar",
+    "Toast", "Progress", "FilterBar", "Pagination",
     "ProductShell"
   ];
   for (const name of requiredBatch3) {

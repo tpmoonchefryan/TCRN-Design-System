@@ -268,6 +268,7 @@ const extraDocsPages = [
   'feedback-data',
   'layout-overlays',
   'public-site',
+  'collectibles',
   'shell-extended',
 ];
 const docsPages = ['index', ...Object.keys(APPROVED_BOARD_IDS), ...extraDocsPages, 'api'];
@@ -275,7 +276,7 @@ const primaryPages = ['index', '01-tokens', '04-brand', '05-actions', '07a-shell
 const topicPages = {
   foundations: ['01-tokens', '02-typography', '03-icons', 'seasonal-halloween'],
   brand: ['04-brand', 'brand-tms', 'brand-einzbern', 'brand-mana-orchestrate', 'brand-design-system', 'brand-voxward', 'brand-platform'],
-  components: ['05-actions', '06-inputs', 'feedback-data', 'layout-overlays', 'public-site', 'api'],
+  components: ['05-actions', '06-inputs', 'feedback-data', 'layout-overlays', 'public-site', 'collectibles', 'api'],
   shell: ['07a-shell-upper', '07b-shell-lower', 'shell-extended'],
 };
 const wrapperStories = {
@@ -291,6 +292,7 @@ const wrapperStories = {
   'feedback-data': 'feedback-data',
   'layout-overlays': 'layout-overlays',
   'public-site': 'public-site',
+  collectibles: 'collectibles',
   'shell-extended': 'shell-extended',
 };
 const docsStoryId = page => Object.hasOwn(wrapperStories, page)
@@ -312,7 +314,7 @@ function headerHref({base,entry,locale,managerUi,managerPath},page,fragment=''){
 const docsTopicPages={
  foundations:['01-tokens','02-typography','03-icons','seasonal-halloween'],
  brand:['04-brand','brand-tms','brand-einzbern','brand-mana-orchestrate','brand-design-system','brand-voxward','brand-platform'],
- components:['05-actions','06-inputs','feedback-data','layout-overlays','public-site','api'],
+ components:['05-actions','06-inputs','feedback-data','layout-overlays','public-site','collectibles','api'],
  shell:['07a-shell-upper','07b-shell-lower','shell-extended'],
 };
 const componentChapterCount = docsTopicPages.components.filter(pageId => pageId !== 'api').length;
