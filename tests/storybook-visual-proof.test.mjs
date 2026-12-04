@@ -1739,13 +1739,17 @@ test('original-size shell frames pan from real roster and open Sheet input', asy
        assert.equal(start.viewport, 390);
        assert.equal(start.scroll, 0);
        assert.ok(start.extent > 0 && start.shellRight > start.frameRight);
+       // Momentum can move a table cell away from the finger between hit-testing and touchstart.
+       await frame.evaluate(el => {
+        el.addEventListener('scrollend', () => { el.dataset.panSettledAt = String(el.scrollLeft); });
+       });
        const origins = [];
        const scrolls = [];
        let end = start;
        for (let attempt = 0; attempt < 10; attempt++) {
         origins.push(await sendInnerPan(page, session, frame, inner, isSheet, method));
         if (!oldContainment) {
-         await expect.poll(() => frame.evaluate(el => el.scrollLeft)).toBeGreaterThan(end.scroll);
+         await expect.poll(() => frame.evaluate(el => Number(el.dataset.panSettledAt ?? 0))).toBeGreaterThan(end.scroll);
         }
         const next = await readInnerPan(frame, isSheet);
         scrolls.push(next.scroll);
