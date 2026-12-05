@@ -13,9 +13,50 @@ matching published capability before completing their integration checks.
 `@tcrn/ui-react/approved` exports `ProductShellLocaleDefinition`,
 `ProductShellCopy`, `ProductShellChromeCopy`, `TcrnShellCopy`,
 `ShellLocaleOption`, the generic controller/request preference types,
-`productShellCopyFor`, `readPreferenceCookieValues` and the existing shell/controller.
+`productShellCopyFor`, `parseAcceptLanguageHeader`, `resolveBrowserTcrnLocale`,
+`readPreferenceCookieValues` and the existing shell/controller.
 These are support types and helpers for the existing shell entry, not additional
 formal component entries.
+
+## Default browser locale resolution and Simplified Chinese fallback
+
+Every DS-constrained frontend resolves its initial locale in this order:
+
+1. An explicit route or query locale (for example `?lang=en`), resolved by the
+   product's own router.
+2. The reader's saved preference.
+3. The user's browser language preference: HTTP `Accept-Language` during server
+   rendering, or `navigator.languages` / `navigator.language` in the browser,
+   resolved via `resolveBrowserTcrnLocale`.
+4. **Simplified Chinese fallback**: when no browser language matches a supported
+   locale in the product's locale list, default to Simplified Chinese (`zh-CN` for
+   the five built-in DS locales, or the product's Simplified Chinese definition
+   such as `zh_HANS` when `localeDefinitions` are supplied).
+
+A region or script tag names its language: `en-US` and `en-GB` select `en`,
+`ja-JP` selects `ja`, and `zh-Hans` selects Simplified Chinese. `zh-Hant`,
+`zh-TW` and `zh-HK` select the product's Traditional Chinese definition when it
+has one, and Simplified Chinese otherwise. `resolveTcrnLocale`, the language a
+page declares and `resolveBrowserTcrnLocale` all match tags this way.
+
+`useProductShellController` reads, in order: the value stored under
+`localeStorageKey` (browser storage, then the preference cookie),
+`requestPreferences.locale`, `initialLocale`, the browser language
+(`requestPreferences.acceptLanguage` when supplied, otherwise `navigator` in the
+browser), then the Simplified Chinese fallback. The router owns step 1: pass only
+its winner, as `requestPreferences.locale` or as `initialLocale` without a request
+locale. A stored choice still outranks both, so a product whose URL must override
+a saved choice applies the URL value with `setLocale`.
+
+`tcrnDefaultLocale` and `tcrnFallbackLocale` in `@tcrn/ui-copy-state` are both
+`"zh-CN"`. Server rendering never reads the Node.js host's `navigator`. Without
+`requestPreferences.acceptLanguage`, the server renders Simplified Chinese while
+the browser resolves its own language, and React reports a hydration mismatch.
+A server-rendered product passes the request's `Accept-Language` header as
+`requestPreferences.acceptLanguage` to both the server render and the hydrating
+client. Components that carry their own strings cannot read the document on the
+server either: in server-rendered pages, pass their `locale` (for example
+`resolveBrowserTcrnLocale(acceptLanguageHeader)`).
 
 ## Define the product's actual locale domain
 
@@ -54,14 +95,17 @@ const definitions = [
   { locale: "fr", lang: "fr", copy: productShellCopyFor("fr") }
 ] as const satisfies readonly ProductShellLocaleDefinition[];
 
-// In the product's request handler, pass only parsed preferences to the client.
-const preferences = readPreferenceCookieValues(cookieHeader, {
-  localeKey: productLocaleCookieKey,
-  localeDefinitions: definitions
-});
+// In the product's request handler, pass only parsed preferences and the
+// request's language list to the client.
+const preferences = {
+  ...readPreferenceCookieValues(cookieHeader, {
+    localeKey: productLocaleCookieKey,
+    localeDefinitions: definitions
+  }),
+  acceptLanguage: acceptLanguageHeader
+};
 
 const controller = useProductShellController({
-  initialLocale: "zh_HANT",
   localeDefinitions: definitions,
   requestPreferences: preferences,
   onLocaleChange: productSetLocale
@@ -89,8 +133,8 @@ exact configured ids. An unconfigured initial value or setter argument throws
 before mutation. A stale unconfigured browser value is ignored in favour of the
 valid request/initial value. The cookie helper accepts only configured ids and
 returns `undefined` for absent, invalid or malformed values. Without definitions,
-the controller and cookie helper preserve their original five-language behavior
-and their default `TcrnLocale` types. Product locale type inference comes from the
+the controller and cookie helper use the five built-in locales and their default
+`TcrnLocale` types. Product locale type inference comes from the
 supplied definitions, including the exact `zh_HANT` id.
 
 ## Scope and rendering

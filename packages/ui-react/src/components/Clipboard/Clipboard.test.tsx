@@ -22,7 +22,7 @@ test("clipboard copy button renders as a native button without exposing copied t
 
 test("clipboard copy button fails closed when the accessible label includes the copied value", () => {
   const html = renderToStaticMarkup(
-    <ClipboardCopyButton text="tenant-42" ariaLabel="Copy tenant-42" />
+    <ClipboardCopyButton locale="en" text="tenant-42" ariaLabel="Copy tenant-42" />
   );
 
   assert.match(html, /aria-label="Copy value"/);
@@ -66,10 +66,11 @@ test("clipboard copy button says its own five words in the reader's language", (
   assert.match(renderToStaticMarkup(<ClipboardCopyButton locale="fr" text="x" ariaLabel="Copier la valeur" />), />Copier</);
   assert.match(renderToStaticMarkup(<ClipboardCopyButton locale="ko" text="x" ariaLabel="값 복사" />), />복사</);
 
-  // A caller's own label still wins, and no locale keeps today's English.
+  // A caller's own label still wins, and omitting locale falls back to zh-CN when no browser/document locale is present.
   const explicit = renderToStaticMarkup(<ClipboardCopyButton locale="zh-CN" text="x" ariaLabel="复制" idleLabel="拷贝" />);
   assert.match(explicit, />拷贝</);
-  assert.match(renderToStaticMarkup(<ClipboardCopyButton text="x" ariaLabel="Copy value" />), />Copy</);
+  assert.match(renderToStaticMarkup(<ClipboardCopyButton locale="en" text="x" ariaLabel="Copy value" />), />Copy</);
+  assert.match(renderToStaticMarkup(<ClipboardCopyButton text="x" ariaLabel="复制该值" />), />复制</);
 });
 
 test("the static bridge is safe to import and call where there is no document", () => {
@@ -175,7 +176,7 @@ test("the copy button carries the loader for its busy state and repeats its labe
 
   // A disabled copy button puts the reason after its label in title (TCRN-DS-SUB-079).
   const blocked = renderToStaticMarkup(
-    <ClipboardCopyButton text="x" ariaLabel="Copy audit ID" disabledReason="Requires owning product permission" />
+    <ClipboardCopyButton locale="en" text="x" ariaLabel="Copy audit ID" disabledReason="Requires owning product permission" />
   );
   assert.match(blocked, /title="Copy — Requires owning product permission"/);
 });

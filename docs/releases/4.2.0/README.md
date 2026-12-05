@@ -25,6 +25,15 @@ commit `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`, published under
   primitives (`CollectibleStage`, `RarityBadge`, `TactileCard`, `FoilPack`,
   `CardDeckStack`), `TcrnGyroController` / `useTcrnGyro`, the `collectibles`
   documentation specimen page, and `ai/4.2.0/` contract shards.
+- `@tcrn/ui-copy-state`, `@tcrn/ui-react/approved`, and consumption rules: the
+  default language follows the browser and falls back to Simplified Chinese
+  (`tcrnDefaultLocale` and `tcrnFallbackLocale` are `zh-CN`; region and script
+  tags such as `en-US` match their language), with `parseAcceptLanguageHeader`,
+  `resolveBrowserTcrnLocale` and `requestPreferences.acceptLanguage`. Consumers
+  that relied on the English default pass `locale="en"` or `initialLocale`;
+  server-rendered products pass `Accept-Language` to both the server render and
+  the hydrating client. The global and layout rules add multi-page separation and
+  bounded pagination.
 - All `4.1.0` Batch 3 component families, VoxWard brand mark, right-hand
   backoffice navigation group, `topBanner`, and seasonal Halloween tokens remain
   present.

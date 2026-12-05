@@ -9,7 +9,7 @@ test("stateful components fail closed without product acceptance claims", () => 
   const badge = renderToStaticMarkup(<StatusBadge state={{ state: "future_live" }} />);
   assert.match(badge, /data-state="unknown"/);
 
-  const panel = renderToStaticMarkup(<StatusSummaryPanel state={presentCopyState({ state: "proof_required" })} />);
+  const panel = renderToStaticMarkup(<StatusSummaryPanel state={presentCopyState({ state: "proof_required" }, "en")} />);
   assert.match(panel, /Proof required/);
   assert.doesNotMatch(panel.toLowerCase(), /product accepted|final mvp accepted|release ready/);
 });
@@ -26,24 +26,24 @@ test("badges keep a single-line label and expose the full text", () => {
 });
 
 test("state labels reject caller-provided forbidden positive claims", () => {
-  const badge = renderToStaticMarkup(<StatusBadge state={{ state: "future_live", label: "Release ready" }} />);
+  const badge = renderToStaticMarkup(<StatusBadge locale="en" state={{ state: "future_live", label: "Release ready" }} />);
   assert.match(badge, /data-state="unknown"/);
   assert.match(badge, />Unknown</);
   assert.doesNotMatch(badge.toLowerCase(), /release ready/);
 
   const childOverride = renderToStaticMarkup(
-    <StatusBadge state={{ state: "local_only" }}>
+    <StatusBadge locale="en" state={{ state: "local_only" }}>
       Release ready
     </StatusBadge>
   );
   assert.match(childOverride, />Local proof only</);
   assert.doesNotMatch(childOverride.toLowerCase(), /release ready/);
 
-  const stateView = renderToStaticMarkup(<StateView state={{ state: "future_live", label: "Product accepted" }} />);
+  const stateView = renderToStaticMarkup(<StateView locale="en" state={{ state: "future_live", label: "Product accepted" }} />);
   assert.match(stateView, /Unknown/);
   assert.doesNotMatch(stateView.toLowerCase(), /product accepted/);
 
-  const titleOverride = renderToStaticMarkup(<StateView state={{ state: "local_only" }} title="Release ready" />);
+  const titleOverride = renderToStaticMarkup(<StateView locale="en" state={{ state: "local_only" }} title="Release ready" />);
   assert.match(titleOverride, /Local proof only/);
   assert.doesNotMatch(titleOverride.toLowerCase(), /release ready/);
 });
@@ -63,7 +63,7 @@ test("state components can render localized copy-state labels", () => {
 });
 
 test("state components reject raw enum label leakage", () => {
-  const badge = renderToStaticMarkup(<StatusBadge state={{ state: "external_proof_needed", label: "external_proof_required" }} />);
+  const badge = renderToStaticMarkup(<StatusBadge locale="en" state={{ state: "external_proof_needed", label: "external_proof_required" }} />);
   assert.match(badge, />External proof needed</);
   assert.doesNotMatch(badge, /external_proof_required/);
 });
@@ -71,6 +71,7 @@ test("state components reject raw enum label leakage", () => {
 test("STORY-116 keeps short operation status separate from full identity and receipt details", () => {
   const html = renderToStaticMarkup(
     <OperationFeedback
+      locale="en"
       phase="success"
       identity={{
         operation: "Rebuild local index",
@@ -110,6 +111,7 @@ test("STORY-116 gives each operation phase its own five-locale short status", ()
 test("STORY-116 rejects a contradictory optional operation state", () => {
   const html = renderToStaticMarkup(
     <OperationFeedback
+      locale="en"
       phase="success"
       state="loading"
       identity={{ operation: "Check fixture", actor: "Synthetic operator" }}

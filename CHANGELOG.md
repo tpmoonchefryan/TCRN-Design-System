@@ -38,6 +38,20 @@ publication remain separate pending decisions. See `docs/releases/4.2.0/README.m
   `TactileCard`, `FoilPack`, `CardDeckStack`), native `DeviceOrientationEvent`
   controller (`TcrnGyroController`, `createTcrnGyroController`, `useTcrnGyro`),
   interactive Storybook/portal page (`collectibles`), and `ai/4.2.0/` shards.
+- `@tcrn/ui-copy-state`, `@tcrn/ui-react/approved` & consumption rules: the
+  default language follows the browser with a Simplified Chinese fallback.
+  `tcrnDefaultLocale` and `tcrnFallbackLocale` change from `en` to `zh-CN`,
+  `useProductShellController` no longer defaults `initialLocale` to `en`, and
+  `parseAcceptLanguageHeader`, `resolveBrowserTcrnLocale` and
+  `requestPreferences.acceptLanguage` are added. `resolveTcrnLocale` and
+  page-declared languages match region and script tags (`en-US` is `en`,
+  `zh-Hans` is `zh-CN`). Behavior change: components and `presentCopyState`
+  without a locale now speak Simplified Chinese where they spoke English; pass
+  `locale="en"` or `initialLocale` to keep English. A server-rendered product
+  passes the request's `Accept-Language` as `requestPreferences.acceptLanguage`
+  to both the server render and the hydrating client, and `locale` to components
+  that carry their own strings, or React reports a hydration mismatch. The global
+  and layout consumption rules add multi-page separation and bounded pagination.
 
 ## 4.1.0
 

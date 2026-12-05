@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { act } from "react";
-import { ProductShell, ShellThemeToggle, useProductShellController, type ProductShellNavGroup } from "../index.js";
+import { Breadcrumb, ProductShell, ShellThemeToggle, useProductShellController, type ProductShellNavGroup } from "../index.js";
 import { createDomInteractionHarness } from "./dom-harness.js";
 
 /**
@@ -154,5 +154,66 @@ test("a reordered pin is kept in the pins preference: the product is told once, 
     assert.equal(harness.document.cookie.includes("pins"), false, "the pins never go into a cookie");
   } finally {
     await harness.cleanup();
+  }
+});
+
+function BrowserLocaleFixture() {
+  const controller = useProductShellController({ productId: "browser-locale-spec" });
+  return <output data-spec-locale={controller.locale} />;
+}
+
+test("useProductShellController defaults from browser language and falls back to zh-CN when unsupported", async () => {
+  const cases: ReadonlyArray<readonly [readonly string[], string]> = [
+    [["ja-JP", "en-US"], "ja"],
+    [["en-GB"], "en"],
+    [["de-DE", "es-MX"], "zh-CN"],
+    [[], "zh-CN"]
+  ];
+  for (const [languages, expected] of cases) {
+    const harness = createDomInteractionHarness();
+    try {
+      Object.defineProperty(harness.window.navigator, "languages", {
+        configurable: true,
+        value: languages
+      });
+      Object.defineProperty(harness.window.navigator, "language", {
+        configurable: true,
+        value: languages[0] ?? ""
+      });
+      await harness.render(<BrowserLocaleFixture />);
+      assert.equal(
+        harness.document.querySelector("output")?.getAttribute("data-spec-locale"),
+        expected,
+        `browser languages ${JSON.stringify(languages)} should resolve to ${expected}`
+      );
+    } finally {
+      await harness.cleanup();
+    }
+  }
+});
+
+test("a component without locale speaks the document's declared language, region tags included", async () => {
+  const cases: ReadonlyArray<readonly [string, string]> = [
+    ["en-US", "Breadcrumb"],
+    ["en-GB", "Breadcrumb"],
+    ["ko-KR", "이동 경로"],
+    ["fr-CA", "Fil d’Ariane"],
+    ["zh-Hans", "面包屑导航"],
+    ["zh-TW", "面包屑导航"]
+  ];
+  for (const [lang, expected] of cases) {
+    const harness = createDomInteractionHarness();
+    try {
+      Object.defineProperty(harness.window.navigator, "languages", { configurable: true, value: ["ja-JP"] });
+      harness.document.documentElement.lang = lang;
+      await harness.render(<Breadcrumb items={[{ id: "root", label: "TCRN" }]} />);
+      assert.equal(
+        harness.document.querySelector("nav.tcrn-breadcrumb")?.getAttribute("aria-label"),
+        expected,
+        `<html lang="${lang}"> should name the trail ${expected}`
+      );
+    } finally {
+      await harness.cleanup();
+    }
   }
 });

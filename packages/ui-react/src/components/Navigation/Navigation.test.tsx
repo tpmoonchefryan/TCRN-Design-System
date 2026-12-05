@@ -866,10 +866,13 @@ test("shell chrome says its own words in the reader's language", () => {
     assert.equal(zhShell.includes(englishDefault), false, `${englishDefault} is not shipped into a zh-CN shell`);
   }
 
-  // Two more locales, and no locale at all keeps today's English.
+  // Two more locales, and no locale at all falls back to zh-CN when no browser/document language is present.
   assert.match(renderToStaticMarkup(<ShellThemeToggle locale="fr" currentTheme="dark" />), /aria-label="Passer en mode clair"/);
   assert.match(renderToStaticMarkup(<Breadcrumb locale="ko" items={[{ id: "root", label: "TCRN" }]} />), /aria-label="이동 경로"/);
-  assert.match(renderToStaticMarkup(<Breadcrumb items={[{ id: "root", label: "TCRN" }]} />), /aria-label="Breadcrumb"/);
+  assert.match(renderToStaticMarkup(<Breadcrumb locale="en" items={[{ id: "root", label: "TCRN" }]} />), /aria-label="Breadcrumb"/);
+  assert.match(renderToStaticMarkup(<Breadcrumb items={[{ id: "root", label: "TCRN" }]} />), /aria-label="面包屑导航"/);
+  assert.match(renderToStaticMarkup(<Breadcrumb locale="en-US" items={[{ id: "root", label: "TCRN" }]} />), /aria-label="Breadcrumb"/);
+  assert.match(renderToStaticMarkup(<Breadcrumb locale="ja-JP" items={[{ id: "root", label: "TCRN" }]} />), /aria-label="パンくずリスト"/);
   // And a caller's own label still wins over the built-in.
   assert.match(
     renderToStaticMarkup(<Breadcrumb locale="zh-CN" label="调用方自己的名字" items={[{ id: "root", label: "TCRN" }]} />),
@@ -896,17 +899,19 @@ test("product shell controller reads preferences from the request cookie during 
     localeKey: "tcrn-locale"
   };
 
-  function ServerControllerFixture({ cookie }: { cookie?: string }) {
+  function ServerControllerFixture({ cookie, acceptLanguage }: { cookie?: string; acceptLanguage?: string }) {
     const controller = useProductShellController({
       productId: "tms",
       themeStorageKey: "tcrn-theme",
       localeStorageKey: "tcrn-locale",
-      // The parse happens on the consumer's server; only two narrowed values
-      // cross the package boundary. The raw header stays outside on purpose —
-      // an earlier shape of this prop took the whole header, which would have
-      // handed the shell every cookie the consumer's requests carry.
+      // The parse happens on the consumer's server; only narrowed display values
+      // cross the package boundary. The raw Cookie header stays outside on purpose.
       // The pins are the product backend's, passed beside the cookie values.
-      requestPreferences: { ...readPreferenceCookieValues(cookie, cookieKeys), pins: cookie ? ["roster"] : undefined }
+      requestPreferences: {
+        ...readPreferenceCookieValues(cookie, cookieKeys),
+        acceptLanguage,
+        pins: cookie ? ["roster"] : undefined
+      }
     });
     readings.push({
       pins: controller.pins,
@@ -922,10 +927,21 @@ test("product shell controller reads preferences from the request cookie during 
   assert.match(withCookie, /dark\/zh-CN\/roster/);
   assert.deepEqual(readings[0], { pins: ["roster"], theme: "dark", locale: "zh-CN" });
 
-  // No cookie is not a preference: the product's defaults still stand, so a
-  // client-only consumer that never passes preferences is unaffected.
+  // No cookie and no Accept-Language falls back deterministically to zh-CN (never server OS locale).
   const withoutCookie = renderToStaticMarkup(<ServerControllerFixture />);
-  assert.match(withoutCookie, /light\/en\/none/);
+  assert.match(withoutCookie, /light\/zh-CN\/none/);
+
+  // Browser Accept-Language selects the first supported locale, or falls back to zh-CN when unsupported.
+  const fromAcceptJapanese = renderToStaticMarkup(<ServerControllerFixture acceptLanguage="de-DE, ja-JP;q=0.9, en-US;q=0.8" />);
+  assert.match(fromAcceptJapanese, /light\/ja\/none/);
+  const fromAcceptUnsupported = renderToStaticMarkup(<ServerControllerFixture acceptLanguage="de-DE, es-ES;q=0.8" />);
+  assert.match(fromAcceptUnsupported, /light\/zh-CN\/none/);
+
+  // Explicit cookie preference still outranks Accept-Language.
+  const cookieWins = renderToStaticMarkup(
+    <ServerControllerFixture cookie="tcrn-locale=fr" acceptLanguage="en-US,en;q=0.9" />
+  );
+  assert.match(cookieWins, /light\/fr\/roster/);
 
   // A cookie naming a preference the shell does not govern changes nothing, and one
   // whose value cannot be percent-decoded is discarded rather than thrown out of the
@@ -933,7 +949,7 @@ test("product shell controller reads preferences from the request cookie during 
   const unrelated = renderToStaticMarkup(
     <ServerControllerFixture cookie="unrelated=dark; tcrn-locale=%E0%A4%A; tcrn-theme=dark" />
   );
-  assert.match(unrelated, /dark\/en\/roster/);
+  assert.match(unrelated, /dark\/zh-CN\/roster/);
 
   // The parser narrows to undefined, never to a default: garbage must not outrank
   // the product's own fallback, and an off-contract locale is garbage even when it
@@ -1225,7 +1241,7 @@ test("STORY-142 GWT2 a pinnable row's pin is a pressed-state button named after 
   const plainGroup = renderToStaticMarkup(<NavGroup label="Plain"><span /></NavGroup>);
   assert.match(plainGroup, /<div class="tcrn-nav-group__label"><span class="tcrn-nav-group__label-text" title="Plain">Plain<\/span><\/div>/);
 
-  // Five locales from the shell copy table; the default without a locale is English.
+  // Five locales from the shell copy table; omitting locale falls back to zh-CN.
   for (const [locale, [pin, unpin]] of Object.entries(pinNames)) {
     const name = pin.slice(Math.max(pin.lastIndexOf("："), pin.lastIndexOf(": ")) + 1).trim();
     const off = renderToStaticMarkup(<NavItem locale={locale} onPinnedChange={noop}>{name}</NavItem>);
@@ -1233,7 +1249,7 @@ test("STORY-142 GWT2 a pinnable row's pin is a pressed-state button named after 
     assert.match(off, new RegExp(`aria-pressed="false" aria-label="${pin}"`), `${locale} pin`);
     assert.match(on, new RegExp(`aria-pressed="true" aria-label="${unpin}"`), `${locale} unpin`);
   }
-  assert.match(renderToStaticMarkup(<NavItem onPinnedChange={noop}>合约</NavItem>), /aria-label="Pin to top bar: 合约"/);
+  assert.match(renderToStaticMarkup(<NavItem onPinnedChange={noop}>合约</NavItem>), /aria-label="固定到顶带：合约"/);
   // Children that are not plain text name the row through pinLabel.
   const labelled = renderToStaticMarkup(
     <NavItem locale="zh-CN" pinLabel="排期" onPinnedChange={noop}><span>排期</span><span>3</span></NavItem>

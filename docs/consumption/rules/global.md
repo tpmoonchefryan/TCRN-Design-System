@@ -28,6 +28,31 @@ them. Preserve native form values, controlled state and required/error feedback.
 Supply the selected complete product locale definition for a product with different
 locale identifiers; no partial fallback represents a sixth built-in DS language.
 
+Default language resolution must read the user's browser language first
+(`navigator.languages` / `navigator.language` on the client, or `Accept-Language` on
+the server) after any explicit route parameter or saved user preference. If the
+browser language is not in the product's supported locale list, default to Simplified
+Chinese (`zh-CN`, or the product's Simplified Chinese `ProductShellLocaleDefinition`
+entry when using custom locale identifiers). Use `resolveBrowserTcrnLocale`,
+`parseAcceptLanguageHeader`, or `useProductShellController` (with
+`requestPreferences.acceptLanguage` for server rendering and without a hardcoded
+English `initialLocale` fallback) so unsupported locales never default to English.
+A region or script tag is its language (`en-US` is `en`). Server rendering has
+no document: pass `locale` to components that carry their own strings, and pass the
+request's `Accept-Language` as `requestPreferences.acceptLanguage` to both the
+server render and the hydrating client.
+
+Separate distinct top-level functional modules into dedicated pages or switched views
+rather than stacking unrelated domains onto a single monolithic page. Navigate
+between pages or top-level views with published DS navigation primitives
+(`ProductShell`, `PublicSiteHeader`, `SegmentedNav`, `Tabs`, or `BottomTabBar`).
+Paginate long tables, galleries, catalogs, rosters, and feeds with bounded page
+sizes and page controls composed from DS `Button` / `Select`; reset to page 1
+whenever search or filter criteria change. `Pagination` is a link cursor with
+`shown/total` and supplies neither page sizes nor that reset. See
+`pattern/component-layout` for page separation, pagination, and paired-card geometry
+responsibilities.
+
 For an authenticated shell, use ProductShell with the actual ShellMenu, ShellPins
 and ShellDropdown. Connect pin/unpin and reorder callbacks. Load ordered preferences
 before mounting; remount on user, tenant or product changes. The product backend
