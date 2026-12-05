@@ -1,7 +1,7 @@
-# 4.0.0 local release candidate
+# 4.0.0 local release candidate, published as `v4.0.0`
 
-The three library packages and companion `@tcrn/ds-consumer-tools` are unpublished
-4.0.0 local candidates. The pinned author source is public Site v2, exact commit
+The three library packages and companion `@tcrn/ds-consumer-tools` are published in
+GitHub Release `v4.0.0`. The pinned author source is public Site v2, exact commit
 `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`, published under
 `minutes:024a8b72088fac0970916091#D2` with readback under
 `minutes:59b6c4ee489ab487482ca51b#D1`. Current source inputs, generated packages,
@@ -163,6 +163,7 @@ in the existing public GitHub repository's Releases and the existing connected
 Vercel project. No npm registry or GitHub Pages project is required. See
 [the public delivery procedure](public-distribution.md) for the combined build,
 pnpm 11.3.0 verified-download installation, exact internal dependency overrides, release order,
-readback and rollback. Local artifacts remain unpublished candidates. Author source publication is complete. DS publication authorization, remote
-release/deployment readback, actual TMS integration and the original final
-independent acceptance remain separate pending work.
+readback and rollback. The four archives, `SHA256SUMS` and `release-manifest.json` are
+attached to GitHub Release `v4.0.0`; [Releases](../README.md) explains which files state
+release facts. Author source publication is complete. Actual TMS integration and the
+original final independent acceptance remain separate pending work.

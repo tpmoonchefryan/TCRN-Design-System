@@ -36,6 +36,7 @@ for (const row of receipt.packages) {
 }
 const manifest = {
   schemaVersion: "tcrn.release-candidate.v1", publication: "unpublished",
+  recordScope: "packing-time: publication, plannedTag, plannedUrl and plannedUrlsReachability are recorded when the archives are packed and are never updated. A Release attaches this file unchanged; the Git tag and the GitHub Release establish publication, and the public entry /llms.txt gives the published tag and archive SHA-256.",
   repository: "tpmoonchefryan/TCRN-Design-System", plannedTag: `v${version}`,
   candidate: { version, commit, dirty }, identity: distribution.identity,
   docsManifestSha256: sha256(fs.readFileSync(path.join(docs, "distribution-manifest.json"))),
