@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { resolveTcrnLocale, type TcrnLocale } from "@tcrn/ui-copy-state";
+import { resolveBrowserTcrnLocale, resolveTcrnLocale, type TcrnLocale } from "@tcrn/ui-copy-state";
 
 export function cx(...classes: Array<string | undefined | false>): string {
   return classes.filter(Boolean).join(" ");
@@ -9,21 +9,20 @@ export function cx(...classes: Array<string | undefined | false>): string {
  * Which language a component's built-in strings are said in.
  *
  * Three steps, in order: an explicit `locale` prop, then the language the
- * document declares, then the package default. Reading the document is the
+ * document declares, then browser language detection with Simplified Chinese
+ * (`zh-CN`) fallback when unsupported or on SSR. Reading the document is the
  * middle step because a component carrying its own strings sits inside a page
- * that already states its language, and without that step a caller who forgets
- * the prop silently ships English into a translated page.
- *
- * This lives in `utils` rather than in one component file because three
- * components now need it, and three private copies of one resolver is how they
- * drift into answering the same question differently.
+ * that already states its language.
  */
 export function resolveDocumentLocale(locale: TcrnLocale | string | undefined): TcrnLocale {
   if (locale !== undefined) return resolveTcrnLocale(locale);
-  if (typeof document === "undefined") return resolveTcrnLocale(undefined);
-  return resolveTcrnLocale(
-    document.documentElement.getAttribute("data-current-locale")
-    ?? document.documentElement.lang);
+  if (typeof document !== "undefined") {
+    const declared =
+      document.documentElement.getAttribute("data-current-locale")
+      ?? document.documentElement.lang;
+    if (declared?.trim()) return resolveTcrnLocale(declared);
+  }
+  return resolveBrowserTcrnLocale();
 }
 
 export function requiredText(value: string | undefined, fallback: string): string {

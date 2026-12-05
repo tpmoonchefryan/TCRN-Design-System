@@ -17,7 +17,14 @@ import { IconButton, type IconButtonProps } from "../Button/index.js";
 import { PageHeader, type PageHeaderBreadcrumb, type PageHeaderProps } from "../DataDisplay/DomainDisplay.js";
 import { SearchInput, type SearchInputProps } from "../Form/index.js";
 import { Icon, type IconName } from "../Icon/index.js";
-import { resolveTcrnLocale, tcrnSupportedLocales, type TcrnLocale } from "@tcrn/ui-copy-state";
+import {
+  parseAcceptLanguageHeader,
+  resolveBrowserTcrnLocale,
+  resolveTcrnLocale,
+  tcrnSupportedLocales,
+  type ResolveBrowserLocaleOptions,
+  type TcrnLocale
+} from "@tcrn/ui-copy-state";
 import { tcrnTokens } from "@tcrn/ui-tokens";
 import { cx, mergeIds, requiredText, resolveDocumentLocale } from "../../utils.js";
 import { tcrnProductMarks, tcrnProductMarkViewBox, tcrnProductMarkWordmark, type TcrnProductMark } from "./product-marks.generated.js";
@@ -2565,9 +2572,14 @@ function ProductShellContent({
  * and submenus can be pinned, the band shows the first --tcrn-shell-pins-max (6) and
  * the full menu marks the rest as pinned.
  */
+export { parseAcceptLanguageHeader, resolveBrowserTcrnLocale };
+export type { ResolveBrowserLocaleOptions };
+
 export interface ProductShellRequestPreferences<Locale extends string = TcrnLocale> {
   theme?: ShellThemeMode | undefined;
   locale?: Locale | undefined;
+  /** Optional raw HTTP `Accept-Language` header used when no explicit preference or `initialLocale` is supplied. */
+  acceptLanguage?: string | undefined;
   pins?: readonly string[] | undefined;
 }
 
@@ -2627,7 +2639,7 @@ export function useProductShellController<Locale extends string = TcrnLocale>({
   initialTheme = "light",
   seasonalThemes,
   availableThemes,
-  initialLocale = "en",
+  initialLocale,
   localeDefinitions,
   initialPins,
   productId,
@@ -2659,7 +2671,7 @@ export function useProductShellController<Locale extends string = TcrnLocale>({
   const [theme, setThemeState] = useState<ShellThemeMode>(
     () => readStoredTheme(themeStorageKey, initialTheme, requestPreferences?.theme, enabledThemes));
   const [locale, setLocaleState] = useState<Locale>(
-    () => readStoredLocale(localeStorageKey, initialLocale, requestPreferences?.locale, localeDefinitions));
+    () => readStoredLocale(localeStorageKey, initialLocale, requestPreferences?.locale, localeDefinitions, requestPreferences?.acceptLanguage));
   const localeDefinition = localeDefinitions?.find((definition) => definition.locale === locale);
   if (localeDefinitions && !localeDefinition) throw new RangeError(`ProductShell: no copy is defined for locale "${locale}".`);
   const [localeMenuOpen, setLocaleMenuOpenState] = useState(false);
@@ -2976,18 +2988,24 @@ function resolveProductShellLocale<Locale extends string>(value: string, definit
 
 function readStoredLocale<Locale extends string>(
   key: string | undefined,
-  fallback: string,
+  fallback: string | undefined,
   requestValue?: Locale,
-  definitions?: readonly ProductShellLocaleDefinition<Locale>[]
+  definitions?: readonly ProductShellLocaleDefinition<Locale>[],
+  acceptLanguage?: string
 ): Locale {
   const value = readStoredPreference(key);
   if (definitions) {
     // A stale browser preference cannot replace the product's valid request or initial locale.
     const stored = definitions.find((entry) => entry.locale === value);
-    return stored?.locale ?? resolveProductShellLocale(requestValue ?? fallback, definitions);
+    if (stored) return stored.locale;
+    if (requestValue !== undefined) return resolveProductShellLocale(requestValue, definitions);
+    if (fallback !== undefined) return resolveProductShellLocale(fallback, definitions);
+    return resolveBrowserTcrnLocale(acceptLanguage, { localeDefinitions: definitions });
   }
   if (value !== null) return resolveTcrnLocale(value) as Locale;
-  return requestValue ?? resolveTcrnLocale(fallback) as Locale;
+  if (requestValue !== undefined) return requestValue;
+  if (fallback !== undefined) return resolveTcrnLocale(fallback) as Locale;
+  return resolveBrowserTcrnLocale(acceptLanguage) as Locale;
 }
 
 /**

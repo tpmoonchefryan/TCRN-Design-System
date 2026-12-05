@@ -151,10 +151,13 @@ export {
   Tabs,
   SegmentedNav,
   Pagination,
+  parseAcceptLanguageHeader,
+  resolveBrowserTcrnLocale,
   readPreferenceCookieValues,
   useProductShellController
 } from "./components/Navigation/Navigation.js";
 export type {
+  ResolveBrowserLocaleOptions,
   TcrnProductMark,
   TcrnProductMarkId,
   TcrnProductMarkVariant,

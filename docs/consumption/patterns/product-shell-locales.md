@@ -13,9 +13,34 @@ matching published capability before completing their integration checks.
 `@tcrn/ui-react/approved` exports `ProductShellLocaleDefinition`,
 `ProductShellCopy`, `ProductShellChromeCopy`, `TcrnShellCopy`,
 `ShellLocaleOption`, the generic controller/request preference types,
-`productShellCopyFor`, `readPreferenceCookieValues` and the existing shell/controller.
+`productShellCopyFor`, `parseAcceptLanguageHeader`, `resolveBrowserTcrnLocale`,
+`readPreferenceCookieValues` and the existing shell/controller.
 These are support types and helpers for the existing shell entry, not additional
 formal component entries.
+
+## Default browser locale resolution and Simplified Chinese fallback
+
+Every DS-constrained frontend resolves its initial locale in strict precedence:
+
+1. Explicit route/query locale selected by the URL (for example `?lang=en`).
+2. Saved user preference (`requestPreferences.locale` from cookies/server, or the
+   product's persisted preference storage).
+3. The user's browser language preference (`requestPreferences.acceptLanguage` from
+   HTTP `Accept-Language` during server rendering, or `navigator.languages` /
+   `navigator.language` in the browser), resolved via `resolveBrowserTcrnLocale`.
+4. **Simplified Chinese fallback**: when no browser language matches a supported
+   locale in the product's locale list, default to Simplified Chinese (`zh-CN` for
+   the five built-in DS locales, or the product's Simplified Chinese definition
+   such as `zh_HANS` when `localeDefinitions` are supplied).
+
+`tcrnDefaultLocale` and `tcrnFallbackLocale` in `@tcrn/ui-copy-state` are both
+`"zh-CN"`. When `useProductShellController` is called without an explicit
+`initialLocale`, it automatically resolves from `requestPreferences.locale`, then
+`requestPreferences.acceptLanguage` (on SSR) or `navigator.languages` /
+`navigator.language` (in the browser), falling back to Simplified Chinese when
+unsupported. Server-side rendering never reads the Node.js host OS `navigator`;
+pass `requestPreferences.acceptLanguage` so the first paint matches the visitor's
+browser language without hydration flicker.
 
 ## Define the product's actual locale domain
 

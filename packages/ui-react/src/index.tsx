@@ -169,6 +169,8 @@ export const componentLibraryPublicUtilityNames = [
   "mountStaticOverlayBoundary",
   "mountStaticMultiSelect",
   "mountStaticClipboardCopyButton",
+  "parseAcceptLanguageHeader",
+  "resolveBrowserTcrnLocale",
   "useProductShellController",
   "validateContentScope",
   "evaluateConsumerEvidence",

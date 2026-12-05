@@ -70,6 +70,7 @@ test("RecordRow exposes transient navigation target state without changing selec
 test("StagePipeline uses supporting references and remains presentation-only", () => {
   const html = renderToStaticMarkup(
     <StagePipeline
+      locale="en"
       stages={[{ id: "stage-1", label: "Review", state, owner: "QA", references: ["checklist"] }]}
     />
   );
@@ -99,6 +100,7 @@ test("RecordInspector composes core detail inspection for hierarchy and details"
 test("PageHeader keeps its trail on one line: every crumb carries its label as a title and the page is the last", () => {
   const html = renderToStaticMarkup(
     <PageHeader
+      locale="en"
       title="Roster"
       breadcrumbs={[
         { id: "talent", label: "Talent", href: "/talent" },

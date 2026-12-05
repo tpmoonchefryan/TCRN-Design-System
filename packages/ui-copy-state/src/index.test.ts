@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {
   findForbiddenPositiveClaimHits,
   findRawEnumLabelHits,
+  parseAcceptLanguageHeader,
   presentCopyState,
+  resolveBrowserTcrnLocale,
   resolveTcrnLocale,
   tcrnDefaultLocale,
   tcrnFallbackLocale,
@@ -14,7 +16,7 @@ import {
 test("known states present without acceptance claims", () => {
   const result = presentCopyState({ state: "proof_required" });
   assert.equal(result.state, "proof_required");
-  assert.equal(result.locale, "en");
+  assert.equal(result.locale, "zh-CN");
   assert.equal(result.tone, "warning");
   assert.equal(result.productAcceptanceClaim, false);
   assert.equal(result.finalMvpAcceptanceClaim, false);
@@ -23,14 +25,49 @@ test("known states present without acceptance claims", () => {
   assert.equal(result.ownerIntentActionClaim, false);
 });
 
-test("i18n contract fixes supported locale order and fallback", () => {
+test("i18n contract fixes supported locale order and zh-CN fallback", () => {
   assert.deepEqual([...tcrnSupportedLocales], ["zh-CN", "en", "ja", "ko", "fr"]);
-  assert.equal(tcrnDefaultLocale, "en");
-  assert.equal(tcrnFallbackLocale, "en");
+  assert.equal(tcrnDefaultLocale, "zh-CN");
+  assert.equal(tcrnFallbackLocale, "zh-CN");
+  assert.equal(tcrnI18nContract.browserLocaleDetection, "browser-first-zh-CN-fallback");
   assert.equal(tcrnI18nContract.rawEnumLabelsAllowed, false);
   assert.equal(tcrnI18nContract.untranslatedCopyStateAllowed, false);
   assert.equal(resolveTcrnLocale("zh-CN"), "zh-CN");
-  assert.equal(resolveTcrnLocale("de"), "en");
+  assert.equal(resolveTcrnLocale("en"), "en");
+  assert.equal(resolveTcrnLocale("de"), "zh-CN");
+  assert.equal(resolveTcrnLocale(undefined), "zh-CN");
+});
+
+test("browser locale resolution reads browser preference and falls back to zh-CN when unsupported", () => {
+  assert.deepEqual(
+    parseAcceptLanguageHeader("de-DE, de;q=0.9, ja-JP;q=0.8, en-US;q=0.7, *;q=0.5"),
+    ["de-DE", "de", "ja-JP", "en-US"]
+  );
+  assert.deepEqual(parseAcceptLanguageHeader("fr;q=0, en-GB;q=0.6, ko-KR;q=0.9"), ["ko-KR", "en-GB"]);
+
+  assert.equal(resolveBrowserTcrnLocale(["en-US", "zh-CN"]), "en");
+  assert.equal(resolveBrowserTcrnLocale(["de-DE", "ja-JP", "en-US"]), "ja");
+  assert.equal(resolveBrowserTcrnLocale(["ko-KR"]), "ko");
+  assert.equal(resolveBrowserTcrnLocale(["fr-CA"]), "fr");
+  assert.equal(resolveBrowserTcrnLocale(["zh-TW"]), "zh-CN");
+  assert.equal(resolveBrowserTcrnLocale("de-DE,es-ES;q=0.9,ru-RU;q=0.8"), "zh-CN");
+  assert.equal(resolveBrowserTcrnLocale(["de-DE", "es-MX"]), "zh-CN");
+  assert.equal(resolveBrowserTcrnLocale([]), "zh-CN");
+  assert.equal(resolveBrowserTcrnLocale(null), "zh-CN");
+
+  // Custom product locale definitions keep script fidelity and fall back to Simplified Chinese.
+  const definitions = [
+    { locale: "en", lang: "en" },
+    { locale: "zh_HANS", lang: "zh-Hans" },
+    { locale: "zh_HANT", lang: "zh-Hant" },
+    { locale: "ja", lang: "ja" },
+    { locale: "ko", lang: "ko" },
+    { locale: "fr", lang: "fr" }
+  ] as const;
+  assert.equal(resolveBrowserTcrnLocale(["zh-TW"], { localeDefinitions: definitions }), "zh_HANT");
+  assert.equal(resolveBrowserTcrnLocale(["zh-CN"], { localeDefinitions: definitions }), "zh_HANS");
+  assert.equal(resolveBrowserTcrnLocale(["de-DE", "es-ES"], { localeDefinitions: definitions }), "zh_HANS");
+  assert.equal(resolveBrowserTcrnLocale(["fr-FR"], { localeDefinitions: definitions }), "fr");
 });
 
 test("copy-state presentation is localized for required locales", () => {
@@ -74,19 +111,19 @@ test("raw blank or padded future enum values fail closed", () => {
 });
 
 test("custom labels with forbidden positive claims fail closed", () => {
-  const future = presentCopyState({ state: "future_live", label: "Release ready" });
+  const future = presentCopyState({ state: "future_live", label: "Release ready" }, "en");
   assert.equal(future.state, "unknown");
   assert.equal(future.label, "Unknown");
   assert.deepEqual(findForbiddenPositiveClaimHits(future.label), []);
 
-  const known = presentCopyState({ state: "local_only", label: "Product accepted" });
+  const known = presentCopyState({ state: "local_only", label: "Product accepted" }, "en");
   assert.equal(known.state, "local_only");
   assert.equal(known.label, "Local proof only");
   assert.deepEqual(findForbiddenPositiveClaimHits(known.label), []);
 });
 
 test("custom raw enum labels fail closed before reaching UI", () => {
-  const result = presentCopyState({ state: "external_proof_needed", label: "external_proof_required" });
+  const result = presentCopyState({ state: "external_proof_needed", label: "external_proof_required" }, "en");
   assert.equal(result.state, "external_proof_needed");
   assert.equal(result.label, "External proof needed");
   assert.deepEqual(findRawEnumLabelHits("external_proof_required"), ["external_proof_required"]);

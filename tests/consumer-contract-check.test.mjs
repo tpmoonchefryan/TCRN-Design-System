@@ -159,6 +159,16 @@ test("required closure has no cycles, every formal component has source types an
   const customer = loadRuleClosure(indexPath, { schemaVersion: "tcrn.consumer-contract.v1", identity: index.identity, components: ["Heading"], patterns: ["customer-list-boundary"] });
   assert.ok(customer.rules.has("pattern/product-locales"));
   assert.ok(customer.rules.has("global"));
+  assert.ok(customer.rules.has("pattern/component-layout"));
+  const globalText = customer.rules.get("global").content.content;
+  assert.match(globalText, /resolveBrowserTcrnLocale/);
+  assert.match(globalText, /Simplified\s+Chinese \(`zh-CN`/);
+  assert.match(globalText, /Separate distinct top-level functional modules into dedicated pages/);
+  assert.match(globalText, /Paginate long tables, galleries, catalogs, rosters, and feeds/);
+  const layoutText = customer.rules.get("pattern/component-layout").content.content;
+  assert.match(layoutText, /## Multi-page structure and collection pagination/);
+  const localesText = customer.rules.get("pattern/product-locales").content.content;
+  assert.match(localesText, /## Default browser locale resolution and Simplified Chinese fallback/);
   assert.deepEqual(complete.rules, [...index.rules].map(entry => JSON.parse(fs.readFileSync(path.join(producer, entry.path), "utf8"))).map(({ schemaVersion, identity, ...rule }) => rule));
 });
 

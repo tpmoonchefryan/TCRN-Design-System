@@ -156,3 +156,38 @@ test("a reordered pin is kept in the pins preference: the product is told once, 
     await harness.cleanup();
   }
 });
+
+function BrowserLocaleFixture() {
+  const controller = useProductShellController({ productId: "browser-locale-spec" });
+  return <output data-spec-locale={controller.locale} />;
+}
+
+test("useProductShellController defaults from browser language and falls back to zh-CN when unsupported", async () => {
+  const cases: ReadonlyArray<readonly [readonly string[], string]> = [
+    [["ja-JP", "en-US"], "ja"],
+    [["en-GB"], "en"],
+    [["de-DE", "es-MX"], "zh-CN"],
+    [[], "zh-CN"]
+  ];
+  for (const [languages, expected] of cases) {
+    const harness = createDomInteractionHarness();
+    try {
+      Object.defineProperty(harness.window.navigator, "languages", {
+        configurable: true,
+        value: languages
+      });
+      Object.defineProperty(harness.window.navigator, "language", {
+        configurable: true,
+        value: languages[0] ?? ""
+      });
+      await harness.render(<BrowserLocaleFixture />);
+      assert.equal(
+        harness.document.querySelector("output")?.getAttribute("data-spec-locale"),
+        expected,
+        `browser languages ${JSON.stringify(languages)} should resolve to ${expected}`
+      );
+    } finally {
+      await harness.cleanup();
+    }
+  }
+});

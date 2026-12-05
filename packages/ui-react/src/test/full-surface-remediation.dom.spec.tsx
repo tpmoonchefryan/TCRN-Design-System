@@ -247,6 +247,7 @@ test("STORY-116 operation feedback opens and closes full details without changin
   try {
     await harness.render(
       <OperationFeedback
+        locale="en"
         phase="error"
         identity={{ operation: "Sync fixture", operationId: "operation-with-a-long-id-2026-09-13", actor: "Synthetic operator", occurredAt: "2026-09-13T12:34:56.789Z" }}
         identityLabels={{ operation: "Operation", operationId: "Operation id", actor: "Actor", occurredAt: "Occurred at" }}

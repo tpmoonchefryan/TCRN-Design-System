@@ -47,7 +47,8 @@ publication and the existing integration checks.
 
 The actual product locale set is declared in TMS
 `packages/shared/src/constants/locale.ts`. Existing DS built-ins resolve exact
-`TcrnLocale` values and otherwise return English; they do not recognize TMS's
+`TcrnLocale` values (and browser languages via `resolveBrowserTcrnLocale`) and
+otherwise fall back to Simplified Chinese (`zh-CN`); they do not recognize TMS's
 underscore identifiers. Passing a TMS code directly to `ProductShell` is
 incorrect.
 

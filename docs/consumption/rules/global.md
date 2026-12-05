@@ -28,6 +28,26 @@ them. Preserve native form values, controlled state and required/error feedback.
 Supply the selected complete product locale definition for a product with different
 locale identifiers; no partial fallback represents a sixth built-in DS language.
 
+Default language resolution must read the user's browser language first
+(`navigator.languages` / `navigator.language` on the client, or `Accept-Language` on
+the server) after any explicit route parameter or saved user preference. If the
+browser language is not in the product's supported locale list, default to Simplified
+Chinese (`zh-CN`, or the product's Simplified Chinese `ProductShellLocaleDefinition`
+entry when using custom locale identifiers). Use `resolveBrowserTcrnLocale`,
+`parseAcceptLanguageHeader`, or `useProductShellController` (with
+`requestPreferences.acceptLanguage` for server rendering and without a hardcoded
+English `initialLocale` fallback) so unsupported locales never default to English.
+
+Separate distinct top-level functional modules into dedicated pages or switched views
+rather than stacking unrelated domains onto a single monolithic page. Navigate
+between pages or top-level views with published DS navigation primitives
+(`ProductShell`, `PublicSiteHeader`, `SegmentedNav`, `Tabs`, or `BottomTabBar`).
+Paginate long tables, galleries, catalogs, rosters, and feeds with DS pagination
+controls (`Pagination` or composed DS `Button` / `Select` page controls) and bounded
+page sizes; reset to page 1 whenever search or filter criteria change. See
+`pattern/component-layout` for page separation, pagination, and paired-card geometry
+responsibilities.
+
 For an authenticated shell, use ProductShell with the actual ShellMenu, ShellPins
 and ShellDropdown. Connect pin/unpin and reorder callbacks. Load ordered preferences
 before mounting; remount on user, tenant or product changes. The product backend
