@@ -19,7 +19,8 @@
     "./approved": {
       "types": "./dist/approved.d.ts",
       "default": "./dist/approved.js"
-    }
+    },
+    "./styles.css": "./dist/styles.css"
   },
   "peerDependencies": {
     "react": "^18.3.0 || ^19.0.0",
@@ -38,7 +39,7 @@
     "react-dom": "19.1.0"
   },
   "scripts": {
-    "build": "node ../../scripts/prepare-output.mjs --root packages/ui-react/dist && tsc -p tsconfig.json",
+    "build": "node ../../scripts/prepare-output.mjs --root packages/ui-react/dist && tsc -p tsconfig.json && node scripts/write-stylesheet.mjs",
     "test": "pnpm test:ssr",
     "test:dom": "pnpm build && node --test \"dist/test/**/*.dom.spec.js\"",
     "test:ssr": "node --test \"dist/**/*.test.js\"",
