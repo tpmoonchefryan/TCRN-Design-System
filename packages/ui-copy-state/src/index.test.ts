@@ -38,6 +38,19 @@ test("i18n contract fixes supported locale order and zh-CN fallback", () => {
   assert.equal(resolveTcrnLocale(undefined), "zh-CN");
 });
 
+test("region and script tags resolve to their language before the zh-CN fallback", () => {
+  for (const [tag, expected] of [
+    ["en-US", "en"], ["en-GB", "en"], [" EN ", "en"], ["ja-JP", "ja"], ["ko-KR", "ko"], ["fr-CA", "fr"],
+    ["zh-Hans", "zh-CN"], ["zh_HANS", "zh-CN"], ["zh-cn", "zh-CN"], ["zh-TW", "zh-CN"],
+    ["de-DE", "zh-CN"], ["*", "zh-CN"], ["", "zh-CN"]
+  ] as const) {
+    assert.equal(resolveTcrnLocale(tag), expected, tag);
+    assert.equal(resolveBrowserTcrnLocale([tag]), expected, `browser ${tag}`);
+  }
+  assert.equal(presentCopyState({ state: "proof_required" }, "en-US").label, "Proof required");
+  assert.equal(presentCopyState({ state: "proof_required" }, "ja-JP").locale, "ja");
+});
+
 test("browser locale resolution reads browser preference and falls back to zh-CN when unsupported", () => {
   assert.deepEqual(
     parseAcceptLanguageHeader("de-DE, de;q=0.9, ja-JP;q=0.8, en-US;q=0.7, *;q=0.5"),

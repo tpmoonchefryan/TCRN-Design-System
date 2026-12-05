@@ -46,11 +46,12 @@ publication and the existing integration checks.
 ## Six product locales and five DS locales
 
 The actual product locale set is declared in TMS
-`packages/shared/src/constants/locale.ts`. Existing DS built-ins resolve exact
-`TcrnLocale` values (and browser languages via `resolveBrowserTcrnLocale`) and
-otherwise fall back to Simplified Chinese (`zh-CN`); they do not recognize TMS's
-underscore identifiers. Passing a TMS code directly to `ProductShell` is
-incorrect.
+`packages/shared/src/constants/locale.ts`. Existing DS built-ins resolve
+`TcrnLocale` values and region or script tags of those languages (`en-US` is
+`en`; `resolveBrowserTcrnLocale` reads browser languages the same way) and
+otherwise fall back to Simplified Chinese (`zh-CN`). They have no Traditional
+Chinese locale, so TMS's `zh_HANT` would become Simplified Chinese. Passing a TMS
+code directly to `ProductShell` is incorrect.
 
 | TMS locale | DS built-in locale | Product locale kept by TMS |
 | --- | --- | --- |

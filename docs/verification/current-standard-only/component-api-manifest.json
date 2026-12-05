@@ -5383,14 +5383,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-        "line": 3146
+        "line": 3151
       },
       "propsType": "PaginationProps",
       "typeDefinitions": [
         {
           "name": "PaginationProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
-          "line": 3137,
+          "line": 3142,
           "declaration": "export interface PaginationProps {\n  label: string;\n  shown?: number;\n  total?: number;\n  nextHref?: string;\n  prevHref?: string;\n  locale?: TcrnLocale | string;\n}"
         }
       ]

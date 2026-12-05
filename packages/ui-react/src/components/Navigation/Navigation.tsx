@@ -2578,7 +2578,10 @@ export type { ResolveBrowserLocaleOptions };
 export interface ProductShellRequestPreferences<Locale extends string = TcrnLocale> {
   theme?: ShellThemeMode | undefined;
   locale?: Locale | undefined;
-  /** Optional raw HTTP `Accept-Language` header used when no explicit preference or `initialLocale` is supplied. */
+  /**
+   * Optional raw HTTP `Accept-Language` header used when no explicit preference or `initialLocale` is supplied.
+   * Pass the same value to the hydrating client, or the server's language and the browser's can differ.
+   */
   acceptLanguage?: string | undefined;
   pins?: readonly string[] | undefined;
 }
@@ -2612,6 +2615,8 @@ export interface ProductShellControllerConfig<Locale extends string = TcrnLocale
    * does the narrowing on the consumer's server, so what crosses the package
    * boundary from the cookie is exactly the two values this controller governs.
    * The pins never travel in a cookie: the product's backend passes them as `pins`.
+   * `acceptLanguage` is the one raw header it takes: the request's language list,
+   * which carries no credential.
    *
    * A query parameter still outranks this. The product resolves that itself and
    * passes the winner as `initialTheme`/`initialLocale`, because only the product

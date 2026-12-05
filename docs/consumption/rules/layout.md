@@ -103,7 +103,7 @@ DS-constrained frontends must not cram unrelated functional sections or unbounde
 datasets onto a single vertical page.
 
 - **Dedicated routes or views per top-level domain**: Keep landing/overview,
-  gameplay or workflow detail, searchable catalogs/rosters, community/activity
+  detail or workflow views, searchable catalogs/rosters, community/activity
   boards, and settings on separate routes or switched views navigated through
   `ProductShell`, `PublicSiteHeader`, `SegmentedNav`, `Tabs`, or `BottomTabBar`.
   An overview route may link to sibling pages with concise entry cards, but must
@@ -111,14 +111,15 @@ datasets onto a single vertical page.
 - **Paginate long collections**: Tables, card grids, rosters, and feeds whose item
   count can grow beyond one compact screen must be paginated with an explicit
   bounded page size, visible page status (`Page X / Y` or `shown / total`),
-  previous/next controls (`Pagination` or composed DS `Button` / `Select` page
-  controls per `pattern/customer-list-boundary`), and automatic reset to page 1
-  when filters or search queries change.
+  previous/next controls composed from DS `Button` / `Select` per
+  `pattern/customer-list-boundary`, and automatic reset to page 1 when filters or
+  search queries change. `Pagination` is a link cursor with `shown/total`; it
+  supplies neither page sizes nor that reset.
 - **Balanced sibling containers**: Side-by-side cards or paired `Surface` panels
   in the same desktop grid row must align heights cleanly (`align-items: stretch`
   with matching surface chrome and flex distribution) rather than pairing a tall
-  fixed-height stage (`CollectibleStage` studio viewport) directly beside a much
-  shorter summary card.
+  fixed-height stage (for example a `CollectibleStage` viewport) directly beside a
+  much shorter summary card.
 - **Verification**: Browser checks on desktop and narrow (`390px`) viewports must
   confirm each route renders only its active page scope, pagination bounds visible
   DOM items per page, and navigation controls remain reachable without horizontal

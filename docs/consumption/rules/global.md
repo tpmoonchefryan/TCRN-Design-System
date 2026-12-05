@@ -37,14 +37,19 @@ entry when using custom locale identifiers). Use `resolveBrowserTcrnLocale`,
 `parseAcceptLanguageHeader`, or `useProductShellController` (with
 `requestPreferences.acceptLanguage` for server rendering and without a hardcoded
 English `initialLocale` fallback) so unsupported locales never default to English.
+A region or script tag is its language (`en-US` is `en`). Server rendering has
+no document: pass `locale` to components that carry their own strings, and pass the
+request's `Accept-Language` as `requestPreferences.acceptLanguage` to both the
+server render and the hydrating client.
 
 Separate distinct top-level functional modules into dedicated pages or switched views
 rather than stacking unrelated domains onto a single monolithic page. Navigate
 between pages or top-level views with published DS navigation primitives
 (`ProductShell`, `PublicSiteHeader`, `SegmentedNav`, `Tabs`, or `BottomTabBar`).
-Paginate long tables, galleries, catalogs, rosters, and feeds with DS pagination
-controls (`Pagination` or composed DS `Button` / `Select` page controls) and bounded
-page sizes; reset to page 1 whenever search or filter criteria change. See
+Paginate long tables, galleries, catalogs, rosters, and feeds with bounded page
+sizes and page controls composed from DS `Button` / `Select`; reset to page 1
+whenever search or filter criteria change. `Pagination` is a link cursor with
+`shown/total` and supplies neither page sizes nor that reset. See
 `pattern/component-layout` for page separation, pagination, and paired-card geometry
 responsibilities.
 

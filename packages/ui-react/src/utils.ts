@@ -12,7 +12,13 @@ export function cx(...classes: Array<string | undefined | false>): string {
  * document declares, then browser language detection with Simplified Chinese
  * (`zh-CN`) fallback when unsupported or on SSR. Reading the document is the
  * middle step because a component carrying its own strings sits inside a page
- * that already states its language.
+ * that already states its language. A region or script tag (`en-US`, `zh-Hans`)
+ * names its language. The server has no document, so a server-rendered page
+ * passes `locale`, or its components speak the fallback.
+ *
+ * This lives in `utils` rather than in one component file because three
+ * components now need it, and three private copies of one resolver is how they
+ * drift into answering the same question differently.
  */
 export function resolveDocumentLocale(locale: TcrnLocale | string | undefined): TcrnLocale {
   if (locale !== undefined) return resolveTcrnLocale(locale);

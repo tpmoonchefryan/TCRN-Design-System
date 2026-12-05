@@ -235,7 +235,8 @@ export function normalizeState(state: string | undefined): ReadinessState {
 
 export function resolveTcrnLocale(locale: string | undefined): TcrnLocale {
   const normalized = locale?.trim();
-  return tcrnSupportedLocales.includes(normalized as TcrnLocale) ? (normalized as TcrnLocale) : tcrnFallbackLocale;
+  if (tcrnSupportedLocales.includes(normalized as TcrnLocale)) return normalized as TcrnLocale;
+  return (normalized ? matchLocaleTag(normalized, localeMatchTargets(tcrnSupportedLocales)) : undefined) ?? tcrnFallbackLocale;
 }
 
 export interface BrowserLocaleCandidate<Locale extends string = TcrnLocale> {
@@ -300,6 +301,41 @@ function isSimplifiedChineseTag(normalizedTag: string): boolean {
   return parts.length === 1 || parts.some((part) => part === "hans" || part === "cn" || part === "sg");
 }
 
+interface LocaleMatchTarget<Locale extends string> {
+  readonly locale: Locale;
+  readonly normLocale: string;
+  readonly normLang: string;
+}
+
+function localeMatchTargets<Locale extends string>(locales: readonly Locale[]): readonly LocaleMatchTarget<Locale>[] {
+  return locales.map((locale) => {
+    const normalized = normalizeLanguageTag(locale);
+    return { locale, normLocale: normalized, normLang: normalized };
+  });
+}
+
+function matchLocaleTag<Locale extends string>(rawCandidate: string, targets: readonly LocaleMatchTarget<Locale>[]): Locale | undefined {
+  const candidate = normalizeLanguageTag(rawCandidate);
+  if (!candidate || candidate === "*") return undefined;
+
+  const exact = targets.find((target) => target.normLang === candidate || target.normLocale === candidate);
+  if (exact) return exact.locale;
+
+  const primary = candidate.split("-")[0] ?? "";
+  if (primary === "zh") {
+    if (isTraditionalChineseTag(candidate)) {
+      const trad = targets.find((target) => isTraditionalChineseTag(target.normLang) || isTraditionalChineseTag(target.normLocale));
+      if (trad) return trad.locale;
+    }
+    const simp = targets.find((target) => isSimplifiedChineseTag(target.normLang) || isSimplifiedChineseTag(target.normLocale));
+    if (simp) return simp.locale;
+  }
+
+  return targets.find(
+    (target) => target.normLang.split("-")[0] === primary || target.normLocale.split("-")[0] === primary
+  )?.locale;
+}
+
 /**
  * Resolves a frontend's default locale from browser language preferences (`navigator.languages`,
  * `navigator.language`, or an HTTP `Accept-Language` header) against the supported locale list.
@@ -311,20 +347,18 @@ export function resolveBrowserTcrnLocale<Locale extends string = TcrnLocale>(
   browserLanguages?: readonly string[] | string | null,
   options?: ResolveBrowserLocaleOptions<Locale>
 ): Locale {
-  const targets: readonly { locale: Locale; normLocale: string; normLang: string }[] =
+  const targets: readonly LocaleMatchTarget<Locale>[] =
     options?.localeDefinitions && options.localeDefinitions.length > 0
       ? options.localeDefinitions.map((entry) => ({
           locale: entry.locale,
           normLocale: normalizeLanguageTag(entry.locale),
           normLang: normalizeLanguageTag(entry.lang ?? entry.locale)
         }))
-      : (options?.supportedLocales && options.supportedLocales.length > 0
-          ? options.supportedLocales
-          : (tcrnSupportedLocales as unknown as readonly Locale[])
-        ).map((locale) => {
-          const normalized = normalizeLanguageTag(locale);
-          return { locale, normLocale: normalized, normLang: normalized };
-        });
+      : localeMatchTargets(
+          options?.supportedLocales && options.supportedLocales.length > 0
+            ? options.supportedLocales
+            : (tcrnSupportedLocales as unknown as readonly Locale[])
+        );
 
   let candidates: string[];
   if (typeof browserLanguages === "string") {
@@ -349,26 +383,8 @@ export function resolveBrowserTcrnLocale<Locale extends string = TcrnLocale>(
   }
 
   for (const rawCandidate of candidates) {
-    const candidate = normalizeLanguageTag(rawCandidate);
-    if (!candidate || candidate === "*") continue;
-
-    const exact = targets.find((target) => target.normLang === candidate || target.normLocale === candidate);
-    if (exact) return exact.locale;
-
-    const primary = candidate.split("-")[0] ?? "";
-    if (primary === "zh") {
-      if (isTraditionalChineseTag(candidate)) {
-        const trad = targets.find((target) => isTraditionalChineseTag(target.normLang) || isTraditionalChineseTag(target.normLocale));
-        if (trad) return trad.locale;
-      }
-      const simp = targets.find((target) => isSimplifiedChineseTag(target.normLang) || isSimplifiedChineseTag(target.normLocale));
-      if (simp) return simp.locale;
-    }
-
-    const primaryMatch = targets.find(
-      (target) => target.normLang.split("-")[0] === primary || target.normLocale.split("-")[0] === primary
-    );
-    if (primaryMatch) return primaryMatch.locale;
+    const matched = matchLocaleTag(rawCandidate, targets);
+    if (matched !== undefined) return matched;
   }
 
   if (options?.fallbackLocale !== undefined) {

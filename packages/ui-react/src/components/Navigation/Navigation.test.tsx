@@ -871,6 +871,8 @@ test("shell chrome says its own words in the reader's language", () => {
   assert.match(renderToStaticMarkup(<Breadcrumb locale="ko" items={[{ id: "root", label: "TCRN" }]} />), /aria-label="이동 경로"/);
   assert.match(renderToStaticMarkup(<Breadcrumb locale="en" items={[{ id: "root", label: "TCRN" }]} />), /aria-label="Breadcrumb"/);
   assert.match(renderToStaticMarkup(<Breadcrumb items={[{ id: "root", label: "TCRN" }]} />), /aria-label="面包屑导航"/);
+  assert.match(renderToStaticMarkup(<Breadcrumb locale="en-US" items={[{ id: "root", label: "TCRN" }]} />), /aria-label="Breadcrumb"/);
+  assert.match(renderToStaticMarkup(<Breadcrumb locale="ja-JP" items={[{ id: "root", label: "TCRN" }]} />), /aria-label="パンくずリスト"/);
   // And a caller's own label still wins over the built-in.
   assert.match(
     renderToStaticMarkup(<Breadcrumb locale="zh-CN" label="调用方自己的名字" items={[{ id: "root", label: "TCRN" }]} />),
