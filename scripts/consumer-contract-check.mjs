@@ -4,6 +4,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
+import { gunzipSync } from "node:zlib";
 import ts from "typescript";
 export { checkConsumerPage } from "./consumer-layout-check.mjs";
 import { checkConsumerPage } from "./consumer-layout-check.mjs";
@@ -235,6 +236,59 @@ export function checkConsumerSources(files, declaration, closure, projectRoot) {
   return { findings, usedComponents: [...usedComponents].sort(), shellUsed };
 }
 
+/** The release manifest that local archive installations are checked against. */
+function readReleaseManifest(root, relative) {
+  // Relative to the project root; it may lead to a vendor directory that a workspace shares.
+  if (typeof relative !== "string" || !relative || path.isAbsolute(relative)) throw new Error("RELEASE_MANIFEST_PATH_INVALID: give release-manifest.json relative to the project root");
+  const release = json(path.resolve(root, relative), "RELEASE_MANIFEST_UNREADABLE");
+  if (release?.schemaVersion !== "tcrn.release-candidate.v1" || !Array.isArray(release.packages) || release.packages.some(row => typeof row?.name !== "string" || typeof row.version !== "string" || !/^[a-f0-9]{64}$/.test(row.sha256 ?? ""))) throw new Error("RELEASE_MANIFEST_INVALID");
+  return release;
+}
+
+/** Regular files of an npm-packed .tgz, keyed by their path below its top-level directory. */
+function archiveFiles(bytes) {
+  const tar = gunzipSync(bytes);
+  const files = new Map();
+  let longName;
+  for (let offset = 0; offset + 512 <= tar.length;) {
+    const header = tar.subarray(offset, offset + 512);
+    if (header.every(byte => byte === 0)) break;
+    const field = (start, length) => header.toString("utf8", start, start + length).replace(/\0[\s\S]*$/, "");
+    const size = Number.parseInt(field(124, 12).trim() || "0", 8);
+    if (!Number.isSafeInteger(size)) throw new Error("ARCHIVE_HEADER_INVALID");
+    const body = tar.subarray(offset + 512, offset + 512 + size);
+    const type = header[156] ? String.fromCharCode(header[156]) : "0";
+    offset += 512 + Math.ceil(size / 512) * 512;
+    if (type === "L") longName = body.toString("utf8").replace(/\0[\s\S]*$/, "");
+    else if (type === "x") {
+      // A pax record is "<length> <key>=<value>\n"; its path names the next entry.
+      for (let at = 0; at < body.length;) {
+        const space = body.indexOf(0x20, at);
+        const length = Number.parseInt(body.toString("utf8", at, space), 10);
+        if (space < 0 || !(length > space - at + 1)) throw new Error("ARCHIVE_HEADER_INVALID");
+        const record = body.toString("utf8", space + 1, at + length - 1);
+        if (record.startsWith("path=")) longName = record.slice("path=".length);
+        at += length;
+      }
+    } else {
+      const prefix = header.toString("latin1", 257, 263) === "ustar\0" ? field(345, 155) : "";
+      const name = longName ?? (prefix ? `${prefix}/${field(0, 100)}` : field(0, 100));
+      longName = undefined;
+      if (type === "0") files.set(name.slice(name.indexOf("/") + 1), body);
+    }
+  }
+  return files;
+}
+
+/** Archive files that are missing from, or differ in, the installed package directory. */
+function archiveDrift(files, directory) {
+  const read = file => { try { return fs.readFileSync(file); } catch { return undefined; } };
+  return [...files].filter(([file, bytes]) => {
+    const target = path.resolve(directory, file);
+    return !target.startsWith(directory + path.sep) || !read(target)?.equals(bytes);
+  }).map(([file]) => file);
+}
+
 export function checkConsumerContract({ projectRoot, indexPath, declarationPath }) {
   const root = path.resolve(projectRoot);
   const declaration = json(path.resolve(root, declarationPath), "CONSUMER_DECLARATION_UNREADABLE");
@@ -242,10 +296,27 @@ export function checkConsumerContract({ projectRoot, indexPath, declarationPath 
   const files = projectInputs(root, declaration.sourceRoots);
   const manifest = json(path.join(root, "package.json"), "CONSUMER_PACKAGE_UNREADABLE");
   const findings = [];
+  const release = declaration.releaseManifest === undefined ? undefined : readReleaseManifest(root, declaration.releaseManifest);
+  if (release && !equal(release.identity, closure.index.identity)) findings.push("RELEASE_MANIFEST_IDENTITY_MISMATCH: use the release-manifest.json of the release whose AI index is pinned");
   const require = createRequire(path.join(root, "package.json"));
   for (const [name, version] of Object.entries(closure.index.identity.packageVersions)) {
     const installed = manifest.dependencies?.[name] ?? manifest.devDependencies?.[name];
-    if (installed !== version) findings.push(`PACKAGE_VERSION_MISMATCH:${name}:${installed ?? "missing"}:${version}`);
+    // npm and pnpm record an installed local archive as file:<path from package.json>.
+    const archive = typeof installed === "string" && installed.startsWith("file:") ? path.resolve(root, installed.slice("file:".length)) : undefined;
+    const stat = archive && fs.statSync(archive, { throwIfNoEntry: false });
+    let archived;
+    if (installed !== version) {
+      if (!stat?.isFile()) findings.push(archive && !stat ? `PACKAGE_ARCHIVE_UNREADABLE:${name}:${installed}` : `PACKAGE_VERSION_MISMATCH:${name}:${installed ?? "missing"}:${version}`);
+      else if (!release) findings.push(`RELEASE_MANIFEST_REQUIRED:${name}:${installed}: declare the release's release-manifest.json as releaseManifest`);
+      else {
+        const bytes = fs.readFileSync(archive);
+        const digest = hash(bytes);
+        const expected = release.packages.find(row => row.name === name && row.version === version)?.sha256;
+        if (!expected) findings.push(`RELEASE_MANIFEST_PACKAGE_MISSING:${name}:${version}`);
+        else if (digest !== expected) findings.push(`PACKAGE_ARCHIVE_DIGEST_MISMATCH:${name}:${digest}:${expected}`);
+        else archived = archiveFiles(bytes);
+      }
+    }
     try {
       let directory = path.dirname(require.resolve(name));
       let actual;
@@ -258,6 +329,9 @@ export function checkConsumerContract({ projectRoot, indexPath, declarationPath 
         directory = path.dirname(directory);
       }
       if (actual !== version) findings.push(`INSTALLED_PACKAGE_VERSION_MISMATCH:${name}:${actual ?? "unresolved"}:${version}`);
+      // The release digest identifies the archive; the installed package must be its bytes.
+      const drift = archived && actual !== undefined ? archiveDrift(archived, directory) : [];
+      if (drift.length) findings.push(`INSTALLED_PACKAGE_ARCHIVE_MISMATCH:${name}:${drift.length}:${drift[0]}`);
     } catch (error) { findings.push(`INSTALLED_PACKAGE_UNREADABLE:${name}:${error.message}`); }
   }
   const scanned = checkConsumerSources(files, declaration, closure, root);
@@ -273,7 +347,7 @@ export function checkConsumerContract({ projectRoot, indexPath, declarationPath 
     ok: findings.length === 0, findings, identity: closure.index.identity,
     requiredRules: [...closure.rules.keys()], files: files.map(file => path.relative(root, file)),
     usedComponents: scanned.usedComponents,
-    limits: ["Selected source roots and explicit imports/JSX only; run TypeScript for types and indirect/dynamic wiring.", "Native ShellPins markers are explicit data-pins attributes and literal className tokens, including unused JSX; computed values, spreads and runtime reachability are not resolved.", "Adapter observations are caller-supplied, not authenticated by this checker; retain raw HTTP/session evidence.", "Static field checks trace literal ancestor classes to selected host CSS max-width/max-inline-size rules; they do not prove prior host approval or resolve tokens, grids, container components or the CSS cascade. Bind indirect layouts to their actual host rule and measure them. Static pass does not measure layout. Use --layout-url for real action and fill-field geometry at desktop/narrow sizes; keyboard/focus, permissions, publication and future model behavior remain outside this check."],
+    limits: ["Selected source roots and explicit imports/JSX only; run TypeScript for types and indirect/dynamic wiring.", "Native ShellPins markers are explicit data-pins attributes and literal className tokens, including unused JSX; computed values, spreads and runtime reachability are not resolved.", "Adapter observations are caller-supplied, not authenticated by this checker; retain raw HTTP/session evidence.", "Local archive installations are checked against the declared release-manifest.json, which this checker does not authenticate; download it from the GitHub Release itself.", "Static field checks trace literal ancestor classes to selected host CSS max-width/max-inline-size rules; they do not prove prior host approval or resolve tokens, grids, container components or the CSS cascade. Bind indirect layouts to their actual host rule and measure them. Static pass does not measure layout. Use --layout-url for real action and fill-field geometry at desktop/narrow sizes; keyboard/focus, permissions, publication and future model behavior remain outside this check."],
   };
 }
 

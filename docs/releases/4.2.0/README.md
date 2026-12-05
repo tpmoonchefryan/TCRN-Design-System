@@ -57,3 +57,8 @@ Consumer installation and rollback follow the same verified archive and
 `ai/4.2.0/index.json` lock workflow documented in
 [4.0.0 release procedure](../4.0.0/README.md), substituting `4.2.0` for the
 archive filenames and versioned `ai/4.2.0/` directory.
+
+The `4.2.0` `tcrn-ds-check` accepts only exact `4.2.0` declarations. Releases after
+`4.2.0` also accept archives that npm or pnpm installs as `file:` dependencies and
+check them against the release manifest, as
+[Install from a GitHub Release](../install.md) describes.

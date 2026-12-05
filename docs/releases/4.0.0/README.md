@@ -83,33 +83,40 @@ retains their input bytes/hashes, and declares exact TypeScript 5.8.3. Its relat
 The tool does not depend on a source checkout or pre-existing verification dist.
 It needs Node 22 or later. Node 24.16.0 is the locally exercised runtime.
 
-For the actual independent installation probe:
+For the actual independent installation probe, pass the directory that
+`pack:release-candidate` wrote, or a download of the same six Release files:
 
 ```sh
 pnpm pack:install-proof \
-  --archives <three-package-directory> \
-  --tools <tool-directory>/tcrn-ds-consumer-tools-4.0.0.tgz \
+  --release <release-candidate-directory> \
   --producer apps/storybook/storybook-static \
   --destination <new-directory-outside-the-monorepo>
 ```
 
-The probe copies the exact archives and offline `ai/` tree, installs each matrix
-with npm, retains archive URLs/integrities in its lock and exact version declarations
-in its manifest, then runs offline `npm ci`. There is no ancestor node_modules,
-workspace linkage, source symlink or compiler path mapping. It runs strict
-TypeScript including dependency declarations, SSR/hydration, actual Chromium form
-interaction at desktop/390 in both themes, exported CSS and font HTTP bytes,
-font loading with a blocked-font control, license checks, and the installed CLI's
-positive and unknown-token negative. Commands, stdout, stderr, exits, locks and
-screenshots remain with that external probe. This fixture is a package test, not
-a new model session or a real TMS/API/database test.
+The probe checks `SHA256SUMS` and `release-manifest.json` against the archives,
+then follows [Install from a GitHub Release](../install.md) in each consumer: the
+archives and offline `ai/` tree go into its `vendor/tcrn-ds/<version>/`, three React
+matrices install with npm and one with pnpm 11.3.0, all keeping the `file:`
+declarations, and each reinstalls offline from its lock (`npm ci`,
+`pnpm install --frozen-lockfile`). There is no ancestor node_modules, workspace
+linkage, source symlink or compiler path mapping. It runs strict TypeScript
+including dependency declarations, SSR/hydration, actual Chromium form interaction
+at desktop/390 in both themes, exported CSS and font HTTP bytes, font loading with
+a blocked-font control, license checks, and the installed CLI's positive run and
+its unknown-token, re-compressed-archive and changed-installed-file negatives.
+Commands, stdout, stderr, exits, locks and screenshots remain with that external
+probe. This fixture is a package test, not a new model session or a real
+TMS/API/database test.
 
 ## Use the installed tool
 
-Install the three exact matching archives and tool into a clean consumer, retaining
-the resulting `package-lock.json`. For an archive-only delivery, the installation
-probe demonstrates how exact `4.0.0` declarations coexist with local archive URLs
-and integrity records in the lock, followed by a successful offline `npm ci`.
+Install the three exact matching archives and tool into a clean consumer and retain
+the resulting lock. The 4.0.0 checker requires exact `4.0.0` declarations; for an
+archive-only delivery, the
+[pnpm override procedure](public-distribution.md#four-archives-and-verified-download-installation)
+writes them. Releases after 4.2.0 also accept the `file:` declarations that npm and
+pnpm write for local archives and check them against the release manifest, as
+[Install from a GitHub Release](../install.md) describes.
 A chosen registry can provide the same exact versions after actual publication.
 Never replace the lock with an unverified registry artifact of the same version.
 

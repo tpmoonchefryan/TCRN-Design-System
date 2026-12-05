@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { gzipSync } from "node:zlib";
 import { checkConsumerContract, checkConsumerSources, loadRuleClosure } from "../scripts/consumer-contract-check.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -255,6 +256,128 @@ test("the installed package's actual version is checked independently of the dec
   fs.writeFileSync(path.join(installed, "package.json"), JSON.stringify({ name: "@tcrn/ui-react", version: "3.0.0", main: "index.js" }));
   fs.writeFileSync(path.join(installed, "index.js"), "");
   assert.ok(input.run().findings.some(finding => finding.startsWith("INSTALLED_PACKAGE_VERSION_MISMATCH:@tcrn/ui-react:3.0.0")));
+});
+
+const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
+// npm-packed archive bytes: one ustar entry per file below package/; a pax header carries a long path.
+function packArchive(files) {
+  const entry = (name, body, type = "0") => {
+    const header = Buffer.alloc(512);
+    header.write(name.slice(0, 100), 0);
+    header.write(`${body.length.toString(8).padStart(11, "0")}\0`, 124);
+    header.write(type, 156);
+    header.write("ustar\u000000", 257, "latin1");
+    header.write(" ".repeat(8), 148);
+    header.write(`${header.reduce((sum, byte) => sum + byte, 0).toString(8).padStart(6, "0")}\0 `, 148);
+    return [header, body, Buffer.alloc(-body.length & 511)];
+  };
+  const blocks = Object.entries(files).flatMap(([file, content]) => {
+    const name = `package/${file}`;
+    if (name.length <= 100) return entry(name, Buffer.from(content));
+    const record = ` path=${name}\n`;
+    const length = String(record.length + String(record.length).length).length + record.length;
+    return [...entry("PaxHeader", Buffer.from(`${length}${record}`), "x"), ...entry(name, Buffer.from(content))];
+  });
+  return gzipSync(Buffer.concat([...blocks, Buffer.alloc(1024)]));
+}
+const longPath = `dist/${"nested/".repeat(16)}index.js`;
+const libraryFiles = (name, version, extra = {}) => ({ "package.json": JSON.stringify({ name, version, main: "index.js" }), "index.js": "export {};\n", ...extra });
+// Installs the three libraries as npm and pnpm install downloaded release archives: file: declarations,
+// the archive bytes in node_modules and the release's manifest beside the archives.
+function installReleaseArchives(input) {
+  const vendor = path.join(input.directory, "vendor/tcrn-ds");
+  fs.mkdirSync(vendor, { recursive: true });
+  const dependencies = {};
+  const packages = Object.entries(index.identity.packageVersions).map(([name, version]) => {
+    const archive = `${name.slice(1).replace("/", "-")}-${version}.tgz`;
+    const files = libraryFiles(name, version, name === "@tcrn/ui-react" ? { [longPath]: "export const deep = 1;\n" } : {});
+    const bytes = packArchive(files);
+    fs.writeFileSync(path.join(vendor, archive), bytes);
+    const installed = path.join(input.directory, "node_modules", name);
+    fs.rmSync(installed, { recursive: true });
+    for (const [file, content] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(installed, file)), { recursive: true });
+      fs.writeFileSync(path.join(installed, file), content);
+    }
+    dependencies[name] = `file:vendor/tcrn-ds/${archive}`;
+    return { name, version, archive, bytes: bytes.length, sha256: sha256(bytes) };
+  });
+  fs.writeFileSync(path.join(input.directory, "package.json"), JSON.stringify({ dependencies }));
+  const manifest = { schemaVersion: "tcrn.release-candidate.v1", identity: index.identity, packages };
+  const writeManifest = () => fs.writeFileSync(path.join(vendor, "release-manifest.json"), JSON.stringify(manifest));
+  writeManifest();
+  input.declaration.releaseManifest = "vendor/tcrn-ds/release-manifest.json";
+  input.write();
+  return { vendor, manifest, writeManifest, react: packages.find(row => row.name === "@tcrn/ui-react") };
+}
+
+test("file: archive installations pass when the archive and installed bytes are the release's", t => {
+  const input = fixture(t);
+  const release = installReleaseArchives(input);
+  const accepted = input.run();
+  assert.equal(accepted.ok, true, JSON.stringify(accepted.findings));
+  const archive = path.join(release.vendor, release.react.archive);
+  const published = fs.readFileSync(archive);
+  // A same-named, same-version archive with other bytes, like a retained pre-release candidate.
+  const candidate = packArchive(libraryFiles("@tcrn/ui-react", release.react.version, { [longPath]: "export const deep = 2;\n" }));
+  fs.writeFileSync(archive, candidate);
+  assert.deepEqual(input.run().findings, [`PACKAGE_ARCHIVE_DIGEST_MISMATCH:@tcrn/ui-react:${sha256(candidate)}:${release.react.sha256}`]);
+  fs.writeFileSync(archive, published);
+  // The archive is the release's, but the installed package was not reinstalled from it.
+  fs.writeFileSync(path.join(input.directory, "node_modules/@tcrn/ui-react", longPath), "export const deep = 2;\n");
+  assert.deepEqual(input.run().findings, [`INSTALLED_PACKAGE_ARCHIVE_MISMATCH:@tcrn/ui-react:1:${longPath}`]);
+  fs.rmSync(path.join(input.directory, "node_modules/@tcrn/ui-react", longPath));
+  assert.deepEqual(input.run().findings, [`INSTALLED_PACKAGE_ARCHIVE_MISMATCH:@tcrn/ui-react:1:${longPath}`]);
+  fs.writeFileSync(path.join(input.directory, "node_modules/@tcrn/ui-react", longPath), "export const deep = 1;\n");
+  // A workspace may keep one vendor directory above the checked project.
+  const shared = fs.mkdtempSync(path.join(os.tmpdir(), "tcrn-shared-vendor-"));
+  t.after(() => fs.rmSync(shared, { recursive: true }));
+  fs.cpSync(release.vendor, shared, { recursive: true });
+  fs.rmSync(release.vendor, { recursive: true });
+  const relative = path.relative(input.directory, shared);
+  const declared = JSON.parse(fs.readFileSync(path.join(input.directory, "package.json"), "utf8")).dependencies;
+  fs.writeFileSync(path.join(input.directory, "package.json"), JSON.stringify({ dependencies: Object.fromEntries(Object.entries(declared).map(([name, spec]) => [name, spec.replace("file:vendor/tcrn-ds", `file:${relative}`)])) }));
+  input.declaration.releaseManifest = `${relative}/release-manifest.json`;
+  input.write();
+  const shareable = input.run();
+  assert.equal(shareable.ok, true, JSON.stringify(shareable.findings));
+});
+
+test("file: archive installations need the pinned release's manifest and version", t => {
+  const input = fixture(t);
+  const release = installReleaseArchives(input);
+  const findings = () => input.run().findings;
+  delete input.declaration.releaseManifest;
+  input.write();
+  assert.deepEqual(findings().map(finding => finding.split(":")[0]), ["RELEASE_MANIFEST_REQUIRED", "RELEASE_MANIFEST_REQUIRED", "RELEASE_MANIFEST_REQUIRED"]);
+  input.declaration.releaseManifest = "vendor/tcrn-ds/release-manifest.json";
+  input.write();
+  const identity = release.manifest.identity;
+  release.manifest.identity = { ...identity, sourceDigest: "0".repeat(64) };
+  release.writeManifest();
+  assert.deepEqual(findings(), ["RELEASE_MANIFEST_IDENTITY_MISMATCH: use the release-manifest.json of the release whose AI index is pinned"]);
+  release.manifest.identity = identity;
+  release.manifest.packages = release.manifest.packages.filter(row => row !== release.react);
+  release.writeManifest();
+  assert.deepEqual(findings(), [`RELEASE_MANIFEST_PACKAGE_MISSING:@tcrn/ui-react:${release.react.version}`]);
+  release.manifest.packages.push(release.react);
+  release.writeManifest();
+  // A real installation of another version: its archive and its installed version both differ.
+  const other = packArchive(libraryFiles("@tcrn/ui-react", "3.0.0"));
+  fs.writeFileSync(path.join(release.vendor, "tcrn-ui-react-3.0.0.tgz"), other);
+  const installed = path.join(input.directory, "node_modules/@tcrn/ui-react");
+  fs.rmSync(installed, { recursive: true });
+  fs.mkdirSync(installed);
+  for (const [file, content] of Object.entries(libraryFiles("@tcrn/ui-react", "3.0.0"))) fs.writeFileSync(path.join(installed, file), content);
+  const manifest = JSON.parse(fs.readFileSync(path.join(input.directory, "package.json"), "utf8"));
+  const write = dependency => fs.writeFileSync(path.join(input.directory, "package.json"), JSON.stringify({ dependencies: { ...manifest.dependencies, "@tcrn/ui-react": dependency } }));
+  write("file:vendor/tcrn-ds/tcrn-ui-react-3.0.0.tgz");
+  assert.deepEqual(findings(), [`PACKAGE_ARCHIVE_DIGEST_MISMATCH:@tcrn/ui-react:${sha256(other)}:${release.react.sha256}`, `INSTALLED_PACKAGE_VERSION_MISMATCH:@tcrn/ui-react:3.0.0:${release.react.version}`]);
+  // Only archives qualify: a linked directory and a missing archive do not.
+  write("file:vendor/tcrn-ds");
+  assert.ok(findings().includes(`PACKAGE_VERSION_MISMATCH:@tcrn/ui-react:file:vendor/tcrn-ds:${release.react.version}`));
+  write("file:vendor/tcrn-ds/absent.tgz");
+  assert.ok(findings().includes("PACKAGE_ARCHIVE_UNREADABLE:@tcrn/ui-react:file:vendor/tcrn-ds/absent.tgz"));
 });
 
 test("the generator extracts executable example branches and fails missing formal types", async () => {
