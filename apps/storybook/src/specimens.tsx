@@ -493,6 +493,7 @@ export function ShellExample({
         menuShortcut={shortcut}
         landmarkLabel={`${c.roster} ${mode} ${theme}`}
         contentId={contentId}
+        contentRole="region"
       >
         <Roster locale={shownLocale}/>
       </ProductShell>
