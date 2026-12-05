@@ -1969,7 +1969,7 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
    * A name for this shell, which tells its landmarks from another shell's on the same page (axe
    * landmark-unique): every named landmark of the shell — the band, the pinned items, the full menu
    * (panel or Sheet) and its bottom bar's trail, the drop-downs, the avatar menu and its product
-   * switcher, the content region and the page header's trail — is named "{landmarkLabel} · {name}"
+   * switcher, the content landmark and the page header's trail — is named "{landmarkLabel} · {name}"
    * in the reader's language. A `contentLabel` or a page header's own `landmarkLabel` is used as it
    * is given. Omitted, they keep the built-in names (TCRN-DS-SUB-148, TCRN-DS-SUB-184).
    */
@@ -1985,7 +1985,18 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
   onThemeChange?: (theme: ShellThemeMode) => void;
   onLocaleMenuOpenChange?: (open: boolean, reason: ProductShellLocaleMenuChangeReason) => void;
   onLocaleChange?: (locale: string) => void;
+  /**
+   * The id of the content element, the target of the skip link; "product-shell-content" when omitted.
+   * A page with several shells gives each its own.
+   */
   contentId?: string;
+  /**
+   * The landmark of the content element: "main" when omitted. The content is then the page's one main
+   * landmark and the skip link lands on it, so a page built from a ProductShell needs no `main` of its
+   * own and must not add one. Pass "region" when the page already has a main — a shell shown inside
+   * another page's paper, or the second shell on a page — so that the content is a `section` named by
+   * `contentLabel` (or `landmarkLabel`) and not a second main (TCRN-DS-STORY-194).
+   */
   contentRole?: "main" | "region";
   contentLabel?: string;
   skipLinkLabel?: string;
@@ -2093,9 +2104,11 @@ function productShellInitials(account: ProductShellAccount): string {
  * the top-right cluster — the product's own controls, the bell and the avatar, whose menu holds
  * the product switcher, the theme and the language. The paper holds the page: space-3 from the
  * shell's sides and bottom, under the band, with the paper radius and shadow s1. Its first row is
- * the page header (`pageHeader`, required: TCRN-DS-SUB-129), then the page. One layer is open
- * at a time: opening the full menu, a drop-down or the avatar menu closes the other two. The phone
- * presentation is the full menu's own (C-7); the shell has no branch for it.
+ * the page header (`pageHeader`, required: TCRN-DS-SUB-129), then the page. That content is the
+ * page's `main` landmark and the skip link's target; a page that already has its own `main`
+ * passes `contentRole="region"` (TCRN-DS-STORY-194). One layer is open at a time: opening the
+ * full menu, a drop-down or the avatar menu closes the other two. The phone presentation is the
+ * full menu's own (C-7); the shell has no branch for it.
  */
 export function ProductShell(props: ProductShellProps) {
   const definition = props.localeDefinition;
@@ -2160,12 +2173,14 @@ function ProductShellContent({
   onLocaleMenuOpenChange,
   onLocaleChange,
   contentId = "product-shell-content",
-  contentRole = "region",
+  contentRole = "main",
   contentLabel,
   skipLinkLabel,
   className,
   ...props
 }: ProductShellProps) {
+  // The content is the page's main landmark unless the page has one already and says so with
+  // contentRole="region"; either way the skip link's target is this element.
   const ContentElement = contentRole === "main" ? "main" : "section";
   // Like `ShellLocaleMenu`, this needs no `locale` prop: `currentLocale` is required here, so the
   // shell already knows the reader's language and a second way to say it could only disagree.
