@@ -326,7 +326,7 @@ test("generated field usage and checker requirements share the actual AI closure
 
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
-  assert.equal(adoptedRules.length, 29);
+  assert.equal(adoptedRules.length, 45);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (
