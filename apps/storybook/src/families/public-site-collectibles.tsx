@@ -14,7 +14,7 @@ export const publicSiteCollectibles = {
   required: ["pattern/batch3-components-and-shell"],
   optional: ["pattern/seasonal-halloween-theme"],
   adopted: {
-    PublicSiteHeader: {},
+    PublicSiteHeader: { required: ["assets/brand"] },
     PublicSiteFooter: {},
     EditorialArticle: {},
     EditorialNote: {},

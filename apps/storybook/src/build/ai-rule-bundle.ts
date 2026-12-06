@@ -50,23 +50,26 @@ export function createAiRuleBundle(input: {
     if (!source || aiHash(source.content) !== source.sha256) throw new Error(`Required AI source missing or corrupt: ${file}`);
     return source;
   };
+  // Required edges carry what a task must read. Boards behind an asset rule, the
+  // per-file font digests and family-specific patterns stay optional or source reading.
   const patterns = [
-    { id: "component-layout", file: "docs/consumption/rules/layout.md", required: [] },
+    { id: "component-layout", file: "docs/consumption/rules/layout.md", required: [], optional: [] },
     {
       id: "shell-preferences", file: "docs/consumption/patterns/shell-preferences-and-navigation.md",
-      required: ["tokens/shell", "assets/brand", "standard/07a-shell-upper", "pattern/product-locales"],
+      required: ["tokens/shell", "assets/brand", "standard/07a-shell-upper", "pattern/product-locales"], optional: [],
     },
-    { id: "product-locales", file: "docs/consumption/patterns/product-shell-locales.md", required: [] },
-    { id: "customer-list-boundary", file: "docs/consumption/patterns/customer-list-support.md", required: ["pattern/product-locales"] },
-    { id: "seasonal-halloween-theme", file: "docs/consumption/patterns/seasonal-halloween-theme.md", required: ["tokens/core", "tokens/shell", "standard/01-tokens"] },
+    { id: "product-locales", file: "docs/consumption/patterns/product-shell-locales.md", required: [], optional: [] },
+    { id: "customer-list-boundary", file: "docs/consumption/patterns/customer-list-support.md", required: ["pattern/product-locales"], optional: [] },
+    { id: "seasonal-halloween-theme", file: "docs/consumption/patterns/seasonal-halloween-theme.md", required: ["tokens/core", "tokens/shell", "standard/01-tokens"], optional: [] },
     {
       id: "batch3-components-and-shell",
       file: "docs/consumption/patterns/batch3-components-and-shell.md",
-      required: ["tokens/core", "tokens/shell", "assets/brand", "assets/icons", "pattern/shell-preferences"],
+      required: ["tokens/core"], optional: ["tokens/shell", "assets/brand", "assets/icons", "pattern/shell-preferences"],
     },
   ];
   const rules: Rule[] = [{
-    id: "global", kind: "global", required: ["tokens/core", "assets/fonts", "standard/01-tokens", "pattern/component-layout"], optional: ["pattern/customer-list-boundary", "pattern/seasonal-halloween-theme", "pattern/batch3-components-and-shell"],
+    id: "global", kind: "global", required: ["tokens/core", "assets/fonts", "pattern/component-layout"],
+    optional: ["standard/01-tokens", "pattern/customer-list-boundary", "pattern/seasonal-halloween-theme", "pattern/batch3-components-and-shell"],
     content: requireSource("docs/consumption/rules/global.md"),
   }];
   for (const board of approvedSource.boards) rules.push({
@@ -89,14 +92,26 @@ export function createAiRuleBundle(input: {
     ["core", input.tokens.filter(token => !token.variable.startsWith("--tcrn-shell-"))],
     ["shell", input.tokens.filter(token => token.variable.startsWith("--tcrn-shell-"))],
   ] as const) rules.push({ id: `tokens/${id}`, kind: "tokens", required: [], optional: [], content: tokenClosure(seeds) });
+  const fontManifest = requireSource("packages/ui-tokens/fonts/manifest.json");
+  const fontInventory = JSON.parse(fontManifest.content) as { families: string[]; licenses: string[]; files: unknown[] };
+  if (fontInventory.files.length !== input.fonts.length) throw new Error("AI font files differ from their manifest");
   rules.push(
-    { id: "assets/fonts", kind: "assets", required: ["standard/02-typography"], optional: [], content: { source: "packages/ui-tokens/fonts/manifest.json", css: "@tcrn/ui-tokens/fonts.css", files: input.fonts } },
-    { id: "assets/icons", kind: "assets", required: ["standard/03-icons"], optional: [], content: { names: input.icons, viewBox: "0 0 20 20", strokeWidth: 1.25 } },
-    { id: "assets/brand", kind: "assets", required: ["standard/04-brand"], optional: [], content: { products: input.products, variants: ["color", "mono", "tile-tint", "tile-deep"] } },
+    {
+      id: "assets/fonts", kind: "assets", required: [], optional: ["standard/02-typography"],
+      content: {
+        css: "@tcrn/ui-tokens/fonts.css", families: fontInventory.families, licenses: fontInventory.licenses,
+        fileManifest: {
+          package: "@tcrn/ui-tokens/fonts/manifest.json", path: fontManifest.path, sha256: fontManifest.sha256, files: input.fonts.length,
+          readWhen: "Only to vendor or verify individual font files: it lists each file's SHA-256. fonts.css already loads every file.",
+        },
+      },
+    },
+    { id: "assets/icons", kind: "assets", required: [], optional: ["standard/03-icons"], content: { names: input.icons, viewBox: "0 0 20 20", strokeWidth: 1.25 } },
+    { id: "assets/brand", kind: "assets", required: [], optional: ["standard/04-brand"], content: { products: input.products, variants: ["color", "mono", "tile-tint", "tile-deep"] } },
   );
-  for (const { id, file, required } of patterns) rules.push({
+  for (const { id, file, required, optional } of patterns) rules.push({
     id: `pattern/${id}`, kind: "pattern",
-    required, optional: [], content: requireSource(file),
+    required, optional, content: requireSource(file),
   });
   // Each family's data file gives its members' rule dependencies and template fields.
   const sourceRef = (path: string) => ({ path, sha256: requireSource(path).sha256 });

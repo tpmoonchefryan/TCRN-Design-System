@@ -355,6 +355,48 @@ export function ModerationPanel() {
   assert.ok(missingTaskRule.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:InlineConfirmBar")));
 });
 
+test("required closures stay slim: global reads no board or font file list, and Badge or Divider read no shell, brand or icon board", t => {
+  const rules = new Map(index.rules.map(rule => [rule.id, rule]));
+  const shard = id => JSON.parse(fs.readFileSync(path.join(producer, rules.get(id).path), "utf8"));
+  const closure = ids => {
+    const seen = new Set();
+    const visit = id => { if (!seen.has(id)) { seen.add(id); rules.get(id).required.forEach(visit); } };
+    ids.forEach(visit);
+    return seen;
+  };
+  const global = closure(index.globalRequired);
+  assert.deepEqual([...global].filter(id => id.startsWith("standard/")), []);
+  assert.ok(global.has("assets/fonts"));
+  const fonts = shard("assets/fonts").content;
+  assert.equal(fonts.css, "@tcrn/ui-tokens/fonts.css");
+  assert.equal(fonts.files, undefined);
+  for (const id of global) assert.ok(!Array.isArray(shard(id).content?.files), `${id} carries a file list`);
+  const manifest = fs.readFileSync(path.join(root, fonts.fileManifest.path));
+  assert.equal(createHash("sha256").update(manifest).digest("hex"), fonts.fileManifest.sha256);
+  assert.equal(fonts.fileManifest.files, JSON.parse(manifest).files.length);
+  // The boards and shell pattern stay reachable as optional reading.
+  for (const [id, board] of [["global", "standard/01-tokens"], ["assets/fonts", "standard/02-typography"], ["assets/icons", "standard/03-icons"], ["assets/brand", "standard/04-brand"]]) {
+    assert.ok(rules.get(id).optional.includes(board), `${id} -> ${board}`);
+    assert.ok(!rules.get(id).required.includes(board), `${id} -> ${board}`);
+  }
+  assert.deepEqual(rules.get("pattern/batch3-components-and-shell").required, ["tokens/core"]);
+  assert.ok(rules.get("pattern/batch3-components-and-shell").optional.includes("pattern/shell-preferences"));
+  for (const name of ["Badge", "Divider"]) {
+    const input = fixture(t, `import { ${name} } from "@tcrn/ui-react/approved";\nexport const X = () => <${name} />;`, [name]);
+    const loaded = loadRuleClosure(indexPath, input.declaration);
+    for (const excluded of ["standard/03-icons", "standard/04-brand", "standard/07a-shell-upper", "standard/07b-shell-lower", "pattern/shell-preferences"]) {
+      assert.ok(!loaded.rules.has(excluded), `${name} closure reads ${excluded}`);
+    }
+    assert.ok(loaded.rules.has("pattern/batch3-components-and-shell"));
+    assert.equal(input.run().ok, true, name);
+  }
+  // A formal component still reads its own board; a shell component its shell boards.
+  for (const rule of index.rules.filter(rule => rule.kind === "component")) {
+    assert.ok(rule.required.includes(`standard/${shard(rule.id).content.board}`), rule.id);
+  }
+  assert.ok(closure(["component/ProductShell"]).has("standard/07a-shell-upper"));
+});
+
 test("each component family has one data file that declares its members' dependencies and template fields", () => {
   const components = index.rules.filter(rule => rule.kind === "component" || rule.kind === "adopted-component");
   const families = new Map();
@@ -383,4 +425,5 @@ test("each component family has one data file that declares its members' depende
     const declared = [...source.matchAll(/^    ([A-Z]\w+): \{/gm)].map(match => match[1]);
     assert.deepEqual(declared.sort(), [...family.members].sort(), id);
   }
+  assert.deepEqual(index.rules.find(rule => rule.id === "component/PublicSiteHeader").required, ["global", "pattern/batch3-components-and-shell", "assets/brand"]);
 });
