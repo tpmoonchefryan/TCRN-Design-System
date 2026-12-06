@@ -26,7 +26,7 @@ import {
   type TcrnLocale
 } from "@tcrn/ui-copy-state";
 import { tcrnTokens } from "@tcrn/ui-tokens";
-import { cx, mergeIds, requiredText, resolveDocumentLocale } from "../../utils.js";
+import { cx, inheritedLocaleContext, mergeIds, requiredText, resolveDocumentLocale, useInheritedLocale } from "../../utils.js";
 import { tcrnProductMarks, tcrnProductMarkViewBox, tcrnProductMarkWordmark, type TcrnProductMark } from "./product-marks.generated.js";
 import { tcrnAdoptedProductMarks } from "./adopted-product-marks.js";
 // The lookup of a mark by its product key and the mark's own id, shared with the brand button and
@@ -231,8 +231,13 @@ export function productShellCopyFor(locale: TcrnLocale): ProductShellCopy {
   };
 }
 
+/**
+ * A part's chrome copy: the product copy of the shell it sits in, or else the built-in copy in the
+ * part's own locale or, without one, in the language of that shell (TCRN-DS-STORY-193).
+ */
 function useShellChromeCopy(locale?: string): ProductShellChromeCopy {
-  return useProductShellLocale(locale)?.copy.chrome ?? chromeLabels(locale);
+  const inheritedLocale = useInheritedLocale(locale);
+  return useProductShellLocale(locale)?.copy.chrome ?? chromeLabels(inheritedLocale);
 }
 
 export interface NavItem {
@@ -469,7 +474,8 @@ function RegisteredProductLockup({productId,markVariant="color",scale="lockup",l
   const asset=getTcrnProductLogoAsset(productId);
   if(!asset) throw new Error(`Unregistered product logo ${productId}`);
   const shellLocale = useProductShellLocale(locale);
-  const tagline = shellLocale ? shellLocale.copy.productTagline(productId) : tcrnProductTagline(productId, locale);
+  const inheritedLocale = useInheritedLocale(locale);
+  const tagline = shellLocale ? shellLocale.copy.productTagline(productId) : tcrnProductTagline(productId, inheritedLocale);
   return <div {...props} className={cx("tcrn-product-logo",scale==="rail"&&"tcrn-product-logo--rail",asset.wordmark==="serif"&&"tcrn-product-logo--serif",className)} role="img" aria-label={`${asset.lineOne} ${tagline}`} data-component-source="@tcrn/ui-react" data-registered-product-logo="@tcrn/ui-react/ProductLogo" data-product-id={asset.productId} data-product-logo-asset-id={asset.assetId} data-product-wordmark={asset.wordmark}>
     <TcrnBrandMark productId={asset.markId} variant={markVariant} aria-hidden="true" data-logo={productMarkIdOf(asset.markId)} />
     <span className="tcrn-product-logo__copy" aria-hidden="true"><b className="tcrn-product-logo__line-one" title={asset.lineOne}><span className="tcrn-product-logo__line-one-base">{asset.lineOneBase}</span>{asset.lineOneSuffix ? <> <em className={cx("tcrn-product-logo__line-one-suffix",asset.suffixClassName??undefined)}>{asset.lineOneSuffix}</em></> : null}</b><small className="tcrn-product-logo__line-two" title={tagline}>{tagline}</small>{scale==="lockup"&&asset.byline?<span className="tcrn-product-logo__byline">{asset.byline}</span>:null}</span>
@@ -552,7 +558,7 @@ export function ShellThemeToggle({
   // Icon-only, so this label is the entire accessible name — there is no visible
   // text a reader could fall back on when it is in the wrong language.
   const labels = useShellChromeCopy(locale);
-  const fallbackLabels = chromeLabels(locale);
+  const fallbackLabels = chromeLabels(useInheritedLocale(locale));
   const enabledThemes = resolveEnabledShellThemes({ seasonalThemes, availableThemes });
   const hasHalloween = enabledThemes.includes("halloween");
   const resolvedLightLabel = lightLabel ?? labels.switchToLight;
@@ -775,8 +781,9 @@ export function ShellThemeMenu({
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : ownOpen;
-  const copy = useTcrnShellCopy(locale);
-  const baseCopy = tcrnShellCopyFor(locale);
+  const inheritedLocale = useInheritedLocale(locale);
+  const baseCopy = tcrnShellCopyFor(inheritedLocale);
+  const copy = useProductShellLocale(locale)?.copy.shell ?? baseCopy;
   const resolvedLabel = label ?? copy.themeLabel ?? baseCopy.themeLabel ?? "Theme";
   const enabledThemes = resolveEnabledShellThemes({ seasonalThemes, availableThemes });
   const normalizedTheme = normalizeShellTheme(currentTheme, enabledThemes);
@@ -1898,6 +1905,15 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
    */
   topBanner?: ReactNode;
   locales: readonly ShellLocaleOption[];
+  /**
+   * The shell's language, given once. The shell says its own strings in it, and so do the
+   * navigation components inside it that are not given a `locale` — Pagination, Breadcrumb,
+   * SegmentedNav and the other tab navs, NavItem and NavGroup, ProductShellSearch, ShellThemeToggle,
+   * ShellThemeMenu and ProductLockup — on the server as in the browser, so the page hydrates in one
+   * language (TCRN-DS-STORY-193). With `localeDefinition` it is the language of the definition's
+   * `lang`. A component given a `locale` keeps it. ClipboardCopyButton, the status and feedback
+   * components, the data displays and ShellIntro do not read the shell's language; give them `locale`.
+   */
   currentLocale: string;
   /** Complete product-owned copy and BCP 47 tag for currentLocale; scoped to this shell. */
   localeDefinition?: ProductShellLocaleDefinition;
@@ -2115,10 +2131,14 @@ export function ProductShell(props: ProductShellProps) {
   if (definition && definition.locale !== props.currentLocale) {
     throw new Error(`ProductShell: copy for "${definition.locale}" cannot render locale "${props.currentLocale}".`);
   }
-  // Every shell owns its scope, including a legacy shell nested inside a custom product locale.
+  // Every shell owns its scope, including a legacy shell nested inside a custom product locale. Its
+  // language reaches the components inside it that have no `locale` of their own: the language of
+  // the product copy, or currentLocale's (TCRN-DS-STORY-193).
   return (
     <productShellLocaleContext.Provider value={definition}>
-      <ProductShellContent {...props} />
+      <inheritedLocaleContext.Provider value={resolveTcrnLocale(definition?.lang ?? props.currentLocale)}>
+        <ProductShellContent {...props} />
+      </inheritedLocaleContext.Provider>
     </productShellLocaleContext.Provider>
   );
 }
@@ -3164,11 +3184,13 @@ export interface PaginationProps {
 }
 
 export function Pagination({ label, shown, total, nextHref, prevHref, locale }: PaginationProps) {
+  // Before the early return, so that every render calls the same hooks.
+  const inheritedLocale = useInheritedLocale(locale);
   // A missing count is not a count of zero. Without product data the component must not
   // manufacture a range, and a complete page must not leave an inert navigation landmark.
   if (typeof shown !== "number" || typeof total !== "number" || shown >= total) return null;
 
-  const copy = paginationLabels[resolveDocumentLocale(locale)];
+  const copy = paginationLabels[resolveDocumentLocale(inheritedLocale)];
   return (
     <nav className="tcrn-pagination" aria-label={label}>
       <span className="tcrn-pagination__range">{copy.range(shown, total)}</span>

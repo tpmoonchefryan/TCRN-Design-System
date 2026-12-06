@@ -16,6 +16,7 @@ import {
   ProductShellSearch,
   ShellBrandLockup,
   ShellLocaleMenu,
+  ShellThemeMenu,
   ShellThemeToggle,
   SideNavCollapseButton,
   SkipLink,
@@ -31,6 +32,7 @@ import {
   tcrnProductMarkIds,
   tcrnProductMarkSvg,
   tcrnProductTagline,
+  productShellCopyFor,
   readPreferenceCookieValues,
   useProductShellController,
   type ProductShellControllerConfig,
@@ -48,6 +50,7 @@ import * as shellSheetSegments from "../../styles/shell-sheet.css.js";
 import { PageHeader, TocRail, ViewTabs } from "../DataDisplay/DomainDisplay.js";
 import { Icon } from "../Icon/index.js";
 import { createResolvedTokenMap, createTokenMap } from "@tcrn/ui-tokens";
+import { tcrnSupportedLocales } from "@tcrn/ui-copy-state";
 import { createDomInteractionHarness } from "../../test/dom-harness.js";
 import { JSDOM } from "jsdom";
 
@@ -878,6 +881,106 @@ test("shell chrome says its own words in the reader's language", () => {
     renderToStaticMarkup(<Breadcrumb locale="zh-CN" label="调用方自己的名字" items={[{ id: "root", label: "TCRN" }]} />),
     /aria-label="调用方自己的名字"/
   );
+});
+
+/**
+ * A shell is told its language once, by `currentLocale`, and the navigation components inside it
+ * that have no `locale` of their own speak it too (TCRN-DS-STORY-193). They used to ask the
+ * document, and the server has no document: an English shell rendered its pagination in the zh-CN
+ * fallback, and a browser reading <html lang="en"> hydrated it in English.
+ *
+ * Each part is rendered twice in the same shell at the same place, once without a locale and once
+ * with the locale it should speak, so the two markups are equal only when every part spoke it.
+ */
+test("STORY-193 the navigation components inside a shell speak its currentLocale on the server when they have no locale of their own; an explicit locale keeps its own (TCRN-DS-STORY-193)", () => {
+  const groups: ProductShellNavGroup[] = [{ id: "talent", label: "Talent", items: [{ id: "customers", label: "Customers", href: "/customers", selected: true }] }];
+  const shell = (currentLocale: string, children: ReactNode, props: Partial<ProductShellProps> = {}) => renderToStaticMarkup(
+    <ProductShell
+      productName="TCRN TMS"
+      moduleName="Talent"
+      brandProductId="tms"
+      currentRouteLabel="Customers"
+      pageHeader={{ title: "Customers" }}
+      currentLocale={currentLocale}
+      locales={[{ locale: currentLocale, nativeName: currentLocale }]}
+      navGroups={groups}
+      menuShortcut={false}
+      {...props}
+    >
+      {children}
+    </ProductShell>
+  );
+  // Every part of this module with built-in strings, none given a label that would hide them.
+  const parts = (locale?: string) => (
+    <>
+      <Pagination label="Customer pages" shown={20} total={137} prevHref="?page=1" nextHref="?page=3" locale={locale} />
+      <Breadcrumb items={[{ id: "customers", label: "Customers", href: "/customers" }, { id: "hoshino", label: "Hoshino", selected: true }]} locale={locale} />
+      <SegmentedNav items={[{ id: "queue", label: "Queue", selected: true }]} locale={locale} />
+      <ModuleTabs items={[{ id: "overview", label: "Overview", selected: true }]} locale={locale} />
+      <SectionTabs items={[{ id: "detail", label: "Detail", selected: true }]} locale={locale} />
+      <NavGroup label="Reports" onPinnedChange={() => undefined} locale={locale}>
+        <NavItem disabled onPinnedChange={() => undefined} locale={locale}>Daily</NavItem>
+      </NavGroup>
+      <ProductShellSearch expanded query="zzz" locale={locale} />
+      <ShellThemeToggle currentTheme="light" locale={locale} />
+      <ShellThemeMenu currentTheme="light" locale={locale} />
+      <ProductLockup productId="tms" locale={locale} />
+    </>
+  );
+
+  // AC-LOCALE: an English shell holds no Chinese on the server, and every part reads as if given "en".
+  const english = shell("en", parts());
+  assert.equal(english, shell("en", parts("en")));
+  assert.doesNotMatch(english, /\p{Script=Han}/u);
+  assert.match(english, /Showing <b>20<\/b> of <b>137<\/b>/);
+  assert.match(english, />Previous<\/a>/);
+  assert.match(english, /aria-label="Breadcrumb"/);
+  assert.match(english, />Navigation item unavailable in this route</);
+  assert.match(english, /aria-label="Switch to dark mode"/);
+  // Every built-in locale, and region and script tags, which name their language (TCRN-DS-KB-050).
+  for (const locale of tcrnSupportedLocales) assert.equal(shell(locale, parts()), shell(locale, parts(locale)), locale);
+  for (const [tag, locale] of [["en-US", "en"], ["en-GB", "en"], ["ja-JP", "ja"], ["ko-KR", "ko"], ["fr-FR", "fr"], ["zh-Hans", "zh-CN"]] as const) {
+    assert.equal(shell(tag, parts()), shell(tag, parts(locale)), tag);
+  }
+  // The product's own controls in the cluster and the banner sit inside the shell too.
+  const japanese = shell("ja", <p>Content</p>, {
+    headerActions: <ShellThemeToggle currentTheme="light" />,
+    topBanner: <Pagination label="Banner pages" shown={1} total={2} nextHref="?page=2" />
+  });
+  assert.match(japanese, /aria-label="ダークモードに切り替え"/);
+  assert.match(japanese, />次へ<\/a>/);
+
+  // An explicit locale keeps its own language inside the shell, exactly as outside one.
+  for (const locale of ["fr", "zh-CN", "ja-JP"]) {
+    const own = <Pagination label="Pages" shown={20} total={137} nextHref="?page=2" locale={locale} />;
+    assert.ok(shell("en", own).includes(renderToStaticMarkup(own)), locale);
+  }
+  const ownBreadcrumb = <Breadcrumb locale="ko" items={[{ id: "root", label: "TCRN" }]} />;
+  assert.ok(shell("en", ownBreadcrumb).includes(renderToStaticMarkup(ownBreadcrumb)));
+
+  // Shells nest, and the nearest one's language wins.
+  const pages = (label: string, locale?: string) => <Pagination label={label} shown={20} total={137} nextHref="?page=2" locale={locale} />;
+  const nested = shell("en", (
+    <>
+      {pages("Outer pages")}
+      <ProductShell productName="TCRN TMS" moduleName="Inner" brandProductId="tms" currentRouteLabel="Customers" pageHeader={{ title: "Inner" }}
+        currentLocale="fr" locales={[{ locale: "fr", nativeName: "Français" }]} navGroups={groups} menuShortcut={false}
+        contentRole="region" contentId="inner-content" landmarkLabel="Inner">
+        {pages("Inner pages")}
+      </ProductShell>
+    </>
+  ));
+  assert.ok(nested.includes(renderToStaticMarkup(pages("Outer pages", "en"))));
+  assert.ok(nested.includes(renderToStaticMarkup(pages("Inner pages", "fr"))));
+
+  // With product copy, the language is the definition's `lang`: a product id says nothing about it.
+  const productLocale = { locale: "tenant_fr", lang: "fr", copy: productShellCopyFor("fr") };
+  const product = shell("tenant_fr", pages("Product pages"), { localeDefinition: productLocale, locales: [{ locale: "tenant_fr", lang: "fr", nativeName: "Français" }] });
+  assert.ok(product.includes(renderToStaticMarkup(pages("Product pages", "fr"))));
+  assert.match(product, /lang="fr"/);
+
+  // Outside a shell nothing changes: the server has no document, so the parts speak the zh-CN fallback.
+  assert.equal(renderToStaticMarkup(parts()), renderToStaticMarkup(parts("zh-CN")));
 });
 
 /**

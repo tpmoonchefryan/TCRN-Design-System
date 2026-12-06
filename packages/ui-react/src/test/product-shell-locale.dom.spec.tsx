@@ -1,12 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { act, useState, type ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { hydrateRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import {
+  Pagination,
+  ProductLockup,
   ProductShell,
   ProductShellSearch,
   productShellCopyFor,
+  SegmentedNav,
   ShellLocaleMenu,
+  ShellThemeMenu,
   ShellThemeToggle,
   readPreferenceCookieValues,
   useProductShellController,
@@ -277,5 +282,66 @@ test("the controller's standalone control props use the same complete product co
     assert.equal(element<HTMLInputElement>(harness.document, "input[type=search]").placeholder, "搜尋");
   } finally {
     await harness.cleanup();
+  }
+});
+
+
+// TCRN-DS-STORY-193: the AC-LOCALE page, an English shell holding components with built-in strings
+// and no locale of their own, as a consumer imports them.
+function EnglishShellPage() {
+  return (
+    <ProductShell
+      productName="TCRN TMS"
+      moduleName="Talent"
+      brandProductId="tms"
+      currentRouteLabel="Customers"
+      currentLocale="en"
+      locales={[{ locale: "en", nativeName: "English" }]}
+      navGroups={talentGroupsFor("en")}
+      pageHeader={{ title: "Customers" }}
+      menuShortcut={false}
+    >
+      <Pagination label="Customer pages" shown={20} total={137} prevHref="?page=1" nextHref="?page=3" />
+      <SegmentedNav items={[{ id: "queue", label: "Queue", selected: true }, { id: "history", label: "History" }]} />
+      <ProductShellSearch expanded query="zzz" />
+      <ShellThemeToggle currentTheme="light" />
+      <ShellThemeMenu currentTheme="light" />
+      <ProductLockup productId="tms" />
+    </ProductShell>
+  );
+}
+
+const visibleAndNamed = (root: Element) =>
+  [root.textContent ?? "", ...Array.from(root.querySelectorAll("[aria-label], [title], [placeholder]"), (node) =>
+    ["aria-label", "title", "placeholder"].map((name) => node.getAttribute(name) ?? "").join(" "))].join(" ");
+
+test("STORY-193 an English shell rendered on the server hydrates in English with no mismatch, whatever language the page declares (TCRN-DS-STORY-193)", async () => {
+  assert.equal(typeof document, "undefined", "the server render runs with no document");
+  const serverMarkup = renderToString(<EnglishShellPage />);
+  assert.doesNotMatch(serverMarkup, /\p{Script=Han}/u);
+  assert.match(serverMarkup, /Showing <b>20<\/b> of <b>137<\/b>/);
+  for (const pageLanguage of ["en", "zh-CN"]) {
+    const harness = createDomInteractionHarness({ shellContainerWidth: 1200 });
+    const reported: string[] = [];
+    const consoleError = console.error;
+    let root = null as Root | null;
+    try {
+      // Every React warning during hydration, a mismatch among them, and every recoverable error.
+      console.error = (...args: unknown[]) => reported.push(args.map(String).join(" "));
+      harness.document.documentElement.lang = pageLanguage;
+      const container = harness.document.createElement("div");
+      container.innerHTML = serverMarkup;
+      harness.document.body.append(container);
+      await act(async () => {
+        root = hydrateRoot(container, <EnglishShellPage />, { onRecoverableError: (error) => reported.push(`recoverable: ${String(error)}`) });
+      });
+      assert.deepEqual(reported, [], `the page declares ${pageLanguage}`);
+      assert.doesNotMatch(visibleAndNamed(container), /\p{Script=Han}/u, `the page declares ${pageLanguage}`);
+      assert.match(element(container, ".tcrn-pagination").textContent ?? "", /^Showing 20 of 137PreviousNext$/);
+    } finally {
+      console.error = consoleError;
+      await act(async () => root?.unmount());
+      await harness.cleanup();
+    }
   }
 });
