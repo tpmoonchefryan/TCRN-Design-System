@@ -425,7 +425,9 @@ export function EnvironmentBanner({ label, state = { state: "local_only" }, loca
 }
 
 export function StatusSummaryPanel({ state }: { state: CopyStatePresentation }) {
-  const safeLabel = sanitizeCopyStateLabel(state.label, presentCopyState({ state: state.state }).label);
+  // No locale prop: the name that replaces an empty or unsafe label speaks the shell's language,
+  // like the badge below (TCRN-DS-STORY-193).
+  const safeLabel = sanitizeCopyStateLabel(state.label, presentCopyState({ state: state.state }, useInheritedLocale(undefined)).label);
   return (
     <Surface className="tcrn-status-summary-panel" data-state={state.state}>
       <Heading level={3}>{safeLabel}</Heading>

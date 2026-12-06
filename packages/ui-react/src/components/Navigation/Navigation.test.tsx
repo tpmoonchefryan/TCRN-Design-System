@@ -50,10 +50,10 @@ import * as shellSheetSegments from "../../styles/shell-sheet.css.js";
 import { PageHeader, StagePipeline, TocRail, ViewTabs } from "../DataDisplay/DomainDisplay.js";
 import { TableToolbar } from "../DataDisplay/DataDisplay.js";
 import { ClipboardCopyButton } from "../Clipboard/index.js";
-import { EnvironmentBanner, StatusBadge } from "../Feedback/index.js";
+import { EnvironmentBanner, StatusBadge, StatusSummaryPanel } from "../Feedback/index.js";
 import { Icon } from "../Icon/index.js";
 import { createResolvedTokenMap, createTokenMap } from "@tcrn/ui-tokens";
-import { tcrnSupportedLocales } from "@tcrn/ui-copy-state";
+import { presentCopyState, tcrnSupportedLocales } from "@tcrn/ui-copy-state";
 import { createDomInteractionHarness } from "../../test/dom-harness.js";
 import { JSDOM } from "jsdom";
 
@@ -1001,6 +1001,11 @@ test("STORY-193 the navigation components inside a shell speak its currentLocale
   for (const locale of tcrnSupportedLocales) assert.equal(shell(locale, others()), shell(locale, others(locale)), `others ${locale}`);
   for (const [tag, locale] of [["en-US", "en"], ["ja-JP", "ja"]] as const) assert.equal(shell(tag, others()), shell(tag, others(locale)), `others ${tag}`);
   assert.equal(renderToStaticMarkup(others()), renderToStaticMarkup(others("zh-CN")));
+  // StatusSummaryPanel has no locale prop: the name that replaces an empty label follows the shell too.
+  const summary = <StatusSummaryPanel state={{ ...presentCopyState({ state: "unknown" }, "en"), label: "" }} />;
+  assert.match(shell("en", summary), /<h3[^>]*>Unknown<\/h3>/);
+  assert.doesNotMatch(shell("en", summary), /\p{Script=Han}/u);
+  assert.match(renderToStaticMarkup(summary), /<h3[^>]*>未知<\/h3>/);
 });
 
 /**
