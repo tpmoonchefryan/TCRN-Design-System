@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
@@ -7,6 +8,7 @@ import { docsNavigation, docsPinnedNavigation, managerFragment, pageHref, search
 import { approvedApi } from "./approved-api.js";
 import { approvedSource,supportedLocales } from "./approved-source.js";
 import { contractStories } from "./contract-stories/kernel.js";
+import type { ReleaseRecord, ReleaseStatus } from "./getting-started.js";
 const manager = { managerPath: "/docs/index.html" };
 const expected=["01-tokens","02-typography","03-icons","04-brand","05-actions","06-inputs","07a-shell-upper","07b-shell-lower"];
 test("V3 static registry is the fixed published eight-board set, not an independent old story/API catalogue",()=>{assert.deepEqual(contractStories.map(s=>s.id),expected);assert.equal(approvedApi.length,28);for(const name of ["TcrnBrandMark","StateView","Badge","Field","LineNumberedEditor","Tooltip","Dialog"])assert.ok(!approvedApi.some(a=>a.name===name));assert.equal(approvedSource.site.sourceCommit,"e76b7272d98c0359a57c42d49bf70d64e5b4c2ad");});
@@ -57,7 +59,7 @@ test("portal routes, topic membership and document paths agree in all three entr
       assert.deepEqual(nav.cards.map(card => card.href), destinations.slice(1));
       assert.deepEqual(nav.directory.map(group => group.id), ["portal", ...categoryIds]);
       assert.deepEqual(nav.directory.map(group => group.items.map(item => item.id)), [
-        ["index"],
+        ["index", "getting-started"],
         ["01-tokens", "02-typography", "03-icons", "seasonal-halloween"],
         ["04-brand", "brand-tms", "brand-einzbern", "brand-mana-orchestrate", "brand-design-system", "brand-voxward", "brand-platform"],
         ["05-actions", "06-inputs", "feedback-data", "layout-overlays", "public-site", "collectibles", "api-branch"],
@@ -236,4 +238,77 @@ test("split per-product brand pages and Batch 3 / seasonal portal pages render c
       assert.doesNotMatch(html, /tcrn-brand-mark\.svg|Style Guide|source\.html/);
     }
   }
+});
+
+const visibleText = (html: string) => html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
+  .replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
+const guideArticle = (html: string) => /<article[^>]*data-docs-specimen="getting-started"[^>]*>.*<\/article>/s.exec(html)?.[0] ?? "";
+
+test("every home page reaches Getting started in one click, and the page links llms.txt and the AI index", () => {
+  for (const locale of supportedLocales) for (const entry of ["static", "canvas", manager] as const) {
+    const home = renderToStaticMarkup(createElement(App, { page: "index", locale, entry }));
+    const actions = /<div class="portal-hero__actions">(.*?)<\/div>/.exec(home)?.[1] ?? "";
+    assert.ok(actions.includes(`href="${pageHref(locale, "getting-started", entry).replaceAll("&", "&amp;")}"`), `${locale} home links Getting started`);
+    assert.deepEqual(docsNavigation(locale, entry).directory[0].items.map(item => item.id), ["index", "getting-started"]);
+    const html = renderToStaticMarkup(createElement(App, { page: "getting-started", locale, entry }));
+    const article = guideArticle(html);
+    const agents = /<section[^>]*data-getting-started="agents"[^>]*>.*?<\/section>/s.exec(article)?.[0] ?? "";
+    assert.equal((html.match(/<main\b/g) ?? []).length, 1);
+    assert.ok(agents.includes('href="/llms.txt"'), `${locale} links llms.txt`);
+    assert.ok(agents.includes('href="/ai/index.json"'), `${locale} links the AI index`);
+    assert.match(html, /<nav class="tcrn-breadcrumb"/);
+    // The internal-vocabulary gate reads rendered text: the repository path stays in link targets.
+    assert.doesNotMatch(visibleText(html), /TCRN-DESIGN-SYSTEM/i);
+    if (["en", "fr", "ko"].includes(locale)) assert.doesNotMatch(visibleText(article), /\p{Script=Han}/u, `${locale} guide text`);
+    assert.ok(searchDocs(locale, "llms.txt", entry).some(hit => hit.id === "getting-started" && hit.href === pageHref(locale, "getting-started", entry)));
+  }
+});
+
+test("Getting started states the release facts that the build reads from the release records", () => {
+  const record = (version: string): ReleaseRecord => ({
+    version, tag: `v${version}`, commit: "a".repeat(40),
+    release: { url: `https://github.com/owner/repo/releases/tag/v${version}`, publishedAt: "2026-12-05T08:50:53Z" },
+    releaseManifest: { file: "release-manifest.json", bytes: 1, sha256: "1".repeat(64) },
+    checksums: { file: "SHA256SUMS", bytes: 1, sha256: "2".repeat(64) },
+    archives: [{ file: `tcrn-ui-react-${version}.tgz`, bytes: 1, sha256: "3".repeat(64) }],
+  });
+  const build = { version: "9.9.9", commit: "b".repeat(40), dirty: false };
+  for (const locale of supportedLocales) {
+    const render = (releases?: ReleaseStatus) => guideArticle(renderToStaticMarkup(createElement(App, { page: "getting-started", locale, releases })));
+    const released = render({ build, current: record("9.9.9"), latest: record("9.9.9"), releasedRules: true });
+    assert.ok(released.includes('data-release-status="published"') && released.includes('data-release-rules="released"'), locale);
+    assert.ok(released.includes('href="https://github.com/owner/repo/releases/tag/v9.9.9"'));
+    assert.ok(released.includes('href="https://github.com/owner/repo/releases/download/v9.9.9/tcrn-ui-react-9.9.9.tgz"'));
+    for (const value of ["a".repeat(40), "1".repeat(64), "2".repeat(64), "3".repeat(64), '="2026-12-05T08:50:53Z"', "2026-12-05 08:50:53 UTC"]) assert.ok(released.includes(value), value);
+    const changed = render({ build: { ...build, dirty: true }, current: record("9.9.9"), latest: record("9.10.0"), releasedRules: false });
+    assert.ok(changed.includes('data-release-rules="other"') && changed.includes("/ai/9.9.9/") && changed.includes("b".repeat(40)));
+    assert.ok(changed.includes('href="https://github.com/owner/repo/releases/tag/v9.10.0"'), "a newer release is linked");
+    assert.ok(changed.includes('data-release-files="9.9.9"'));
+    const unreleased = render({ build: { ...build, version: "9.10.1" }, current: null, latest: record("9.10.0"), releasedRules: false });
+    assert.ok(unreleased.includes('data-release-status="unreleased"') && unreleased.includes('data-release-files="9.10.0"'));
+    const none = render({ build, current: null, latest: null, releasedRules: false });
+    assert.ok(none.includes('data-release-status="unreleased"') && !none.includes("data-release-files"));
+    // Storybook stories have no release records; their page points to the published entry.
+    const story = render();
+    assert.ok(!story.includes("data-release-status") && story.includes('href="/llms.txt"'));
+  }
+});
+
+test("Getting started copy fills the same inline values in every language", async () => {
+  const { gettingStartedCopy } = await import("./getting-started-copy.js");
+  const marks = (value: unknown): unknown => typeof value === "string"
+    ? [...value.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort()
+    : Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([key, entry]) => [key, marks(entry)]));
+  for (const locale of supportedLocales) assert.deepEqual(marks(gettingStartedCopy[locale]), marks(gettingStartedCopy.en), locale);
+});
+
+test("Getting started and llms.txt show the commands of docs/releases/install.md", async () => {
+  const { installCode } = await import("./getting-started.js");
+  const guide = fs.readFileSync(new URL("../../../docs/releases/install.md", import.meta.url), "utf8");
+  const blocks = [...guide.matchAll(/^```[a-z]*\n([\s\S]*?)\n```$/gm)].map(match => match[1]);
+  for (const name of ["download", "rules", "npm", "pnpmOverrides", "pnpm", "identity", "declaration", "check"] as const) assert.ok(blocks.includes(installCode[name]), name);
+  // The page downloads through links; its other lines are the download block's own.
+  const download = installCode.download.split("\n");
+  for (const line of [...installCode.setup.split("\n"), installCode.verify]) assert.ok(download.includes(line), line);
+  for (const file of installCode.files) assert.ok(installCode.download.includes(file.replace("<version>", "$version")), file);
 });

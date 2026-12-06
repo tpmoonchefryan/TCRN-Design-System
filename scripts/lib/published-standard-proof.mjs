@@ -8,7 +8,7 @@ import { listFiles } from "./generated-output.mjs";
 export const OLD_MOTHER_SHA256="5f28f17c599c63a05a51c81be03f9ef7845299af1940ebe6aef61f7af47fc25b";
 export const OLD_MOTHER_GEOMETRY_SHA256="12704ec78903e1609d0bf0dcfbb833ad3a5f9d2a4827f823608fe9d27b2e2089";
 // Review records copied into generated files and proof reports. They cover Owner decisions and the
-// author source only; DS release facts come from the public entry named by buildStatus.releaseFacts.
+// author source only; DS release facts come from the public entries listed by buildStatus.releaseFacts.
 export const FORMAL_REVIEW_STATUS = Object.freeze({
   unconfirmedProposals: [],
   proposalState: "owner-adopted; author source v2 published",
@@ -119,6 +119,8 @@ export const CURRENT_STORY_SOURCE_FILES = Object.freeze([
   "contract-stories/gplus/generated/matrices.generated.ts",
   "contract-stories/kernel.ts",
   "docs.css",
+  "getting-started-copy.ts",
+  "getting-started.tsx",
   "locales.ts",
   "portal-copy.ts",
   "portal-navigation.ts",
@@ -543,6 +545,7 @@ export function checkFonts(root=ROOT){const source=readApprovedSource(root),face
   return {issues,files:expected.length,faces:faces.length,families:[...new Set(faces.map(f=>f.family))]};
 }
 export const EXTRA_DOCS_PAGES = Object.freeze([
+  "getting-started",
   "seasonal-halloween",
   "brand-tms",
   "brand-einzbern",
@@ -556,7 +559,7 @@ export const EXTRA_DOCS_PAGES = Object.freeze([
   "collectibles",
   "shell-extended",
 ]);
-export function expectedOutputPaths(root=ROOT){const source=readApprovedSource(root),faces=extractFontFaces(source),fonts=[...new Set(faces.map(f=>f.file))];return ["index.html","storybook.js","storybook.css","assets/ds-tile-deep.svg","fonts/fonts.css","fonts/manifest.json","ai-consumption-contract.json","design-authority.json","llms.txt","robots.txt","output-manifest.json",...AI_OUTPUT_FILES,...LOCALES.flatMap(l=>["index",...Object.keys(APPROVED_BOARD_IDS),...EXTRA_DOCS_PAGES,"api"].map(p=>`${l}/${p}.html`)),...fonts.map(f=>`fonts/${f}`),...["hanken-grotesk-OFL.txt","source-serif-4-OFL.txt","ibm-plex-mono-OFL.txt","noto-sans-sc-OFL.txt","noto-serif-sc-OFL.txt","approved-site-original-notice.txt"].map(f=>`licenses/${f}`)].sort();}
+export function expectedOutputPaths(root=ROOT){const source=readApprovedSource(root),faces=extractFontFaces(source),fonts=[...new Set(faces.map(f=>f.file))];return ["index.html","storybook.js","storybook.css","assets/ds-tile-deep.svg","fonts/fonts.css","fonts/manifest.json","ai-consumption-contract.json","design-authority.json","llms.txt","provenance.txt","robots.txt","output-manifest.json",...AI_OUTPUT_FILES,...LOCALES.flatMap(l=>["index",...Object.keys(APPROVED_BOARD_IDS),...EXTRA_DOCS_PAGES,"api"].map(p=>`${l}/${p}.html`)),...fonts.map(f=>`fonts/${f}`),...["hanken-grotesk-OFL.txt","source-serif-4-OFL.txt","ibm-plex-mono-OFL.txt","noto-sans-sc-OFL.txt","noto-serif-sc-OFL.txt","approved-site-original-notice.txt"].map(f=>`licenses/${f}`)].sort();}
 export function validateOutputMembers(actual,expected){return [...actual.filter(f=>!expected.includes(f)).map(f=>`Stale or unpublished output file: ${f}`),...expected.filter(f=>!actual.includes(f)).map(f=>`Missing current output file: ${f}`)];}
 export function rejectedSvgGeometry(text){return [...text.replace(/\\"/g,'"').matchAll(/<svg\b[^>]*>([\s\S]*?)<\/svg>/g)].some(svg=>sha256([...svg[1].matchAll(/<path[^>]*\bd="([^"]+)"/g)].map(m=>m[1].replace(/[\s,]/g,"")).sort().join("|"))===OLD_MOTHER_GEOMETRY_SHA256);}
 const retiredSourceDestination = /\/(?:zh-CN|en|ja|ko|fr)\/source\.html\b|published-standards--source\b/;
@@ -753,6 +756,7 @@ export const MANAGER_STORY_IDS = Object.freeze([
   "published-standards--brand-voxward",
   "published-standards--collectibles",
   "published-standards--feedback-data",
+  "published-standards--getting-started",
   "published-standards--home",
   "published-standards--icons",
   "published-standards--inputs",

@@ -7,10 +7,11 @@ later release.
 
 | File | Written by | States |
 | --- | --- | --- |
-| `/ai/index.json`, `/ai/<version>/index.json`, `/ai-consumption-contract.json`, `/design-authority.json`, `/distribution-manifest.json` | every documentation build | Only the build: `candidate` (package version, source commit, dirty state) and `identity`. `buildStatus.scope` is `build-time`. These files never say whether a version is published, and a release does not change them. |
+| `/ai/index.json`, `/ai/<version>/index.json`, `/ai-consumption-contract.json`, `/design-authority.json`, `/distribution-manifest.json` | every documentation build | Only the build: `candidate` (package version, source commit, dirty state) and `identity`. `buildStatus.scope` is `build-time`, and `buildStatus.releaseFacts` lists the public entries below. These files never say whether a version is published, and a release does not change them. |
 | `release-manifest.json`, `SHA256SUMS` | `pack:release-candidate` | The packing-time record. `publication`, `plannedTag`, `plannedUrl` and `plannedUrlsReachability` keep their packing values, as `recordScope` states. The Release attaches these files unchanged. |
 | `docs/releases/<version>/release-facts.json` | `scripts/release-facts.mjs`, once, after the Release is read back | The published tag and the commit it points to, the Release URL and publication time, the SHA-256 of both metadata files and of every archive, and the release's AI identity. |
-| `/llms.txt` | every documentation build | The public entry. Its release facts come from those records and are compared with the build that serves them. |
+| `/llms.txt`, `/<locale>/getting-started.html` | every documentation build | The public entries: `/llms.txt` for agents and the portal's Getting started page in each language (`zh-CN`, `en`, `ja`, `ko`, `fr`). Their release facts come from those records and are compared with the build that serves them. |
+| `/provenance.txt` | every documentation build | The pinned visual standard and the decision records and source commits behind the build, which `/llms.txt` points to. It states no release facts. |
 
 Records start with [4.2.0](4.2.0/release-facts.json). The `v4.0.0` and `v4.1.0`
 GitHub Releases predate them; their attached `SHA256SUMS` and `release-manifest.json`
@@ -53,9 +54,10 @@ It never overwrites an existing record. Retain the readback directory and the
 command output with the release evidence.
 
 Commit the record and deliver it through the normally authorized path. The next
-documentation build regenerates `/llms.txt`; generated JSON files keep describing
-their own build. That build's commit is later than the tag, so the deployed
-`/design-authority.json` and `/distribution-manifest.json` name it: compare their
-`identity` with the release, and take the tag, commit and SHA-256 values from
-`/llms.txt` or the record. Read the deployed `/llms.txt` back and compare those values
-with the readback before announcing the release.
+documentation build regenerates `/llms.txt` and the Getting started pages; generated
+JSON files keep describing their own build. That build's commit is later than the
+tag, so the deployed `/design-authority.json` and `/distribution-manifest.json` name
+it: compare their `identity` with the release, and take the tag, commit and SHA-256
+values from `/llms.txt`, a Getting started page or the record. Read the deployed
+`/llms.txt` and `/en/getting-started.html` back and compare those values with the
+readback before announcing the release.

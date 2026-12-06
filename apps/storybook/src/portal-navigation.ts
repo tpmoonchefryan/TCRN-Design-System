@@ -36,6 +36,7 @@ export const productToBrandPage: Readonly<Record<TcrnProductMarkId, BrandProduct
 });
 
 export const extraDocsPages: readonly { id: ExtraDocsPageId; iconName: IconName; keywords: string }[] = [
+  { id: "getting-started", iconName: "info", keywords: "getting started install npm pnpm release archive checker tcrn-ds-check llms.txt ai index example esbuild" },
   { id: "seasonal-halloween", iconName: "palette", keywords: "seasonal halloween theme pumpkin tokens" },
   { id: "brand-tms", iconName: "layout-grid", keywords: "brand mark logo lockup tms" },
   { id: "brand-einzbern", iconName: "layout-grid", keywords: "brand mark logo lockup einzbern" },
@@ -59,6 +60,7 @@ export const allDocsPages: readonly DocsPage[] = [
 
 const managerStories = {
   index: "home",
+  "getting-started": "getting-started",
   "01-tokens": "tokens",
   "02-typography": "typography",
   "03-icons": "icons",
@@ -157,8 +159,9 @@ export function docsNavigation(locale: DocsLocale, entry: DocsEntry) {
     pageId: card.id,
     items: card.chapters.map(chapter => chapter.id === "api" ? apiBranch : chapter),
   }));
+  // The portal group keeps the entry pages: home and Getting started.
   const directory: ShellMenuGroup[] = [
-    { id: "portal", label: labels.title, items: [home] },
+    { id: "portal", label: labels.title, items: [home, byPage.get("getting-started")!] },
     ...categories.map(category => ({ id: category.id, label: category.label, items: category.items })),
   ];
   return { home, cards, categories, directory, byPage };
