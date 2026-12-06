@@ -93,7 +93,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     searchEmpty: "没有结果",
     currentLocation: "当前位置",
     shellWorkspace: "产品外壳工作区",
-    skipToContent: "跳到外壳内容",
+    skipToContent: "跳到主要内容",
     navItemUnavailable: "该导航项在此路由下不可用",
     moduleSections: "模块分区",
     sectionNavigation: "分区导航",
@@ -120,7 +120,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     searchEmpty: "No results",
     currentLocation: "Current location",
     shellWorkspace: "Product shell workspace",
-    skipToContent: "Skip to shell content",
+    skipToContent: "Skip to main content",
     navItemUnavailable: "Navigation item unavailable in this route",
     moduleSections: "Module sections",
     sectionNavigation: "Section navigation",
@@ -147,7 +147,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     searchEmpty: "結果はありません",
     currentLocation: "現在の位置",
     shellWorkspace: "製品シェルのワークスペース",
-    skipToContent: "シェルの本文へスキップ",
+    skipToContent: "本文へスキップ",
     navItemUnavailable: "このルートではこのナビゲーション項目を使用できません",
     moduleSections: "モジュールのセクション",
     sectionNavigation: "セクションのナビゲーション",
@@ -174,7 +174,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     searchEmpty: "결과 없음",
     currentLocation: "현재 위치",
     shellWorkspace: "제품 셸 작업 공간",
-    skipToContent: "셸 본문으로 이동",
+    skipToContent: "본문으로 이동",
     navItemUnavailable: "이 경로에서는 이 내비게이션 항목을 사용할 수 없습니다",
     moduleSections: "모듈 섹션",
     sectionNavigation: "섹션 내비게이션",
@@ -201,7 +201,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     searchEmpty: "Aucun résultat",
     currentLocation: "Emplacement actuel",
     shellWorkspace: "Espace de travail de la coque produit",
-    skipToContent: "Aller au contenu de la coque",
+    skipToContent: "Aller au contenu principal",
     navItemUnavailable: "Élément de navigation indisponible sur cette route",
     moduleSections: "Sections du module",
     sectionNavigation: "Navigation des sections",
@@ -2012,6 +2012,11 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
    */
   contentRole?: "main" | "region";
   contentLabel?: string;
+  /**
+   * The skip link's text; without it, the shell copy's `skipToContent`. The built-in copy says that the
+   * link goes to the main content, where it lands with the default `contentRole` (TCRN-DS-STORY-193).
+   * With contentRole="region" it lands on this shell's own content instead, so give a label that says so.
+   */
   skipLinkLabel?: string;
 }
 

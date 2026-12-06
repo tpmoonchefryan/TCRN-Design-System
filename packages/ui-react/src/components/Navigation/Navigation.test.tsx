@@ -848,7 +848,7 @@ test("shell chrome says its own words in the reader's language", () => {
       <div>内容</div>
     </ProductShell>
   );
-  assert.match(zhShell, />跳到外壳内容</);
+  assert.match(zhShell, />跳到主要内容</);
   assert.match(zhShell, /aria-label="产品外壳工作区"/);
   assert.match(zhShell, />当前位置</);
   // Composed per locale: welding " shell controls" onto a name the consumer
@@ -866,7 +866,7 @@ test("shell chrome says its own words in the reader's language", () => {
   assert.match(zhShell, /<nav class="tcrn-breadcrumb" aria-label="面包屑导航">/);
   assert.match(zhShell, /title="已登记入口">已登记入口<\/span>/);
   for (const englishDefault of [
-    "Skip to shell content", "Product shell workspace", ">Current location<", " shell controls\"",
+    "Skip to main content", "Product shell workspace", ">Current location<", " shell controls\"",
     "Switch to dark mode", "Close navigation", "Notifications", "\"Account\"", "Search pages and content", "\"Breadcrumbs\""
   ]) {
     assert.equal(zhShell.includes(englishDefault), false, `${englishDefault} is not shipped into a zh-CN shell`);
@@ -1993,6 +1993,46 @@ test("STORY-194 the shell's content is the page's one main landmark by default a
       assert.equal(document.querySelector("a.tcrn-skip-link")?.getAttribute("href"), "#product-shell-content", locale);
       assert.equal(document.getElementById("product-shell-content"), mains[0], `${locale}: the skip link lands on the main`);
     });
+  }
+});
+
+/**
+ * The skip link lands on the page's main content (TCRN-DS-STORY-194), so its built-in text says it goes
+ * there, in every built-in language, instead of naming the shell (TCRN-DS-STORY-193).
+ */
+test("STORY-193 the skip link's built-in text says it goes to the main content it lands on, in every built-in language (TCRN-DS-STORY-193)", () => {
+  const expected: Record<string, string> = {
+    "zh-CN": "跳到主要内容",
+    en: "Skip to main content",
+    ja: "本文へスキップ",
+    ko: "본문으로 이동",
+    fr: "Aller au contenu principal"
+  };
+  assert.deepEqual(Object.keys(expected).sort(), [...tcrnSupportedLocales].sort());
+  for (const locale of tcrnSupportedLocales) {
+    assert.equal(productShellCopyFor(locale).chrome.skipToContent, expected[locale], locale);
+    const dom = new JSDOM(renderToStaticMarkup(
+      <ProductShell
+        productName="TCRN TMS"
+        moduleName="Talent"
+        brandProductId="tms"
+        currentRouteLabel="Customers"
+        pageHeader={{ title: "Customers" }}
+        currentLocale={locale}
+        locales={[{ locale, nativeName: locale }]}
+        navGroups={[{ id: "talent", label: "Talent", items: [{ id: "customers", label: "Customers", href: "/customers", selected: true }] }]}
+        menuShortcut={false}
+      >
+        <p>Content</p>
+      </ProductShell>
+    ));
+    try {
+      const skip = dom.window.document.querySelector("a.tcrn-skip-link");
+      assert.equal(skip?.textContent, expected[locale], locale);
+      assert.equal(dom.window.document.querySelector(skip?.getAttribute("href") ?? "")?.localName, "main", `${locale}: it lands on the main`);
+    } finally {
+      dom.window.close();
+    }
   }
 });
 
