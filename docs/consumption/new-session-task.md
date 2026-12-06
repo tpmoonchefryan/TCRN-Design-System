@@ -42,6 +42,13 @@ Fixed checks and recorded facts:
    are not a claim about all future models. Without comparable usage measurements,
    token/cost/time improvements remain unknown.
 
-Current status: not performed. Package B supplies the normal loader/checker,
-shared examples, negative-test cases and these reusable fixed inputs. The main
-decision role still owns arranging the fresh consumption worker.
+Current status: not performed against 4.2.0. Earlier candidates were exercised by
+fresh native sessions: `minutes:88d36a3bd64bb274aeaffbf7#D1` records the first
+full run (a 23-item required closure, 956,702 bytes of rule files read, an
+independent page, the normal type, build and checker runs and 16 browser/HTTP
+scenarios; its actual model, effort, token use and cost are unknown) and
+`minutes:542c8c2bc51759156674129f#D1` the later host-column layout run. Each is
+scoped to the candidate it received; neither accepts a release or substitutes for
+a run against one. Package B supplies the normal loader/checker, shared examples,
+negative-test cases and these reusable fixed inputs. The main decision role still
+owns arranging the fresh consumption worker.

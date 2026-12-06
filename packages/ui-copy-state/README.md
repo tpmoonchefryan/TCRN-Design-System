@@ -17,7 +17,15 @@ Supported locales are fixed at package level:
 - `ko` Korean
 - `fr` French
 
-`en` is the default and fallback locale. Copy-state labels and descriptions
-must be localized for every supported locale before a new state is added.
-Caller-provided labels are sanitized so raw enum-style labels such as
-`external_proof_required` do not leak into visible UI.
+`zh-CN` is the default and fallback locale: `tcrnDefaultLocale` and
+`tcrnFallbackLocale` are both `zh-CN` (they were `en` before 4.2.0), so
+`presentCopyState` and `resolveTcrnLocale` called without a locale resolve to
+`zh-CN`; pass `"en"` to keep English. Region and script tags match their
+language (`en-US` is `en`, `zh-Hans` is `zh-CN`) and only an unsupported
+language falls back to `zh-CN`. `resolveBrowserTcrnLocale` takes a frontend's
+default from `navigator.languages` or an `Accept-Language` header (see
+`parseAcceptLanguageHeader`) and falls back to `zh-CN`.
+
+Copy-state labels and descriptions must be localized for every supported locale
+before a new state is added. Caller-provided labels are sanitized so raw
+enum-style labels such as `external_proof_required` do not leak into visible UI.

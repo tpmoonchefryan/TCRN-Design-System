@@ -1,18 +1,51 @@
-# Unreleased candidate: published Sites standard only
-
-Storybook source, assets, routes, API projections and current proof inputs now derive only from the eight published Sites v1 boards (`a643d4cfcd239f6f81b1715ded6a63caead9d619`). The default mother mark, AOS brand registration and free-suffix brand fallback are removed. The explicit `@tcrn/ui-react/approved` boundary separates current documentation from independent engineering exports. Source fonts and the DS deep-tile favicon replace unmapped assets; exact output reconciliation prevents stale HTML/JS/font/API files from surviving incremental builds.
-
-K1/K5 remain unresolved source conflicts; this entry does not record a successful build, publication or Owner visual acceptance. The historical entries below retain their original facts.
-
 # Changelog
+
+The `Status:` lines in the 4.1.0 and older entries record the state when those
+entries were written; the git tags and GitHub Releases state what has been
+published.
+
+## Unreleased
+
+### Documentation matches the 4.2.0 facts (TCRN-DS-STORY-168)
+
+Documentation only: no package export, behavior, token or style change.
+
+- Root README and its four localized versions: the four packages are distributed
+  as GitHub Release archives and `v4.2.0` is published (they said "unpublished
+  4.2.0 candidates" and "local and unpublished"), the six registered product marks
+  replace the four named ones, the Storybook description covers the extension
+  families added in 4.1.0 and 4.2.0, and `@tcrn/ds-consumer-tools` is listed with
+  the other packages.
+- `@tcrn/ui-copy-state` README: the default and fallback locale is `zh-CN` (it said
+  `en`), with the browser-first resolution added in 4.2.0.
+- `@tcrn/ui-react` README: six registered product marks (it said five and omitted
+  `platform`), the 4.2.0 additions in the approved boundary, and the package is no
+  longer described as a local candidate.
+- `@tcrn/ui-tokens` README: the Sites v2 source resolves the K1 suffix-contrast
+  conflict (it said the conflict remained), the extension tokens are listed, and the
+  package is no longer described as a local candidate.
+- `docs/consumption/README.md`: the opening no longer calls this source a local
+  candidate with an unpublished author source and a v1 pin that keeps seven contrast
+  failures; the pinned source is v2 and its contrast proof reports none.
+- `docs/adoption/mvp-adoption-boundary.md`: the release and hosted-docs references
+  follow the current package version and the production site instead of v1.0.0.
+- `docs/consumption/new-session-task.md`: the status line records the earlier
+  fresh-session runs and that none has been run against 4.2.0.
+- This file: the stale "Unreleased candidate: published Sites standard only" block,
+  written against Sites v1 and shipped unchanged through the 4.0.0 tag, is replaced
+  by a 4.0.0 entry that states what shipped, and the 4.2.0 status line records the
+  publication.
 
 ## 4.2.0
 
 ### ShellThemeMenu preference dropdown, avatar user preferences section, and portaled Dialog backdrop
 
-Status: local `4.2.0` minor candidate across `@tcrn/ui-tokens`,
-`@tcrn/ui-copy-state`, and `@tcrn/ui-react`. Owner visual review and formal
-publication remain separate pending decisions. See `docs/releases/4.2.0/README.md`.
+Status: published as tag `v4.2.0` and GitHub Release `v4.2.0` on 2026-12-05
+(commit `614f201e36d739b377928407b1da178dc37d079d`) across `@tcrn/ui-tokens`,
+`@tcrn/ui-copy-state`, `@tcrn/ui-react` and the companion
+`@tcrn/ds-consumer-tools`. The Owner authorized the release by instruction
+(`minutes:610b5adf4a59437e4c2f5e1e#D3`); no separate Owner visual acceptance is
+recorded for the new 4.2.0 specimens. See `docs/releases/4.2.0/README.md`.
 
 - `@tcrn/ui-react`: add `ShellThemeMenu` dropdown selector for shell themes
   (exported from `@tcrn/ui-react` and `@tcrn/ui-react/approved`), add
@@ -105,6 +138,21 @@ TypeScript runtime dependency. Register the supporting preference validator, kee
 the 28 formal families, and reconcile the explicit component-story/AI closure.
 These are local candidate changes; integration, visual adoption and publication
 remain pending. See docs/releases/4.0.0/README.md.
+
+### Storybook, assets and proof inputs derive only from the published Sites standard
+
+Storybook source, assets, routes, API projections and current proof inputs derive
+only from the eight published Sites v2 boards
+(`e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`). The default mother mark, the AOS
+brand registration and the free-suffix brand fallback are removed: a registered
+product key is required, and `tcrnProductMarkIds` lists `tms`, `einzbern`,
+`mana-orchestrate` and `design-system`. This overtakes "without `productId` it
+renders the mother mark" and "AOS keeps its entry, its accent and the mother mark"
+in the entries below. The explicit `@tcrn/ui-react/approved` boundary separates
+current documentation from independent engineering exports. Source fonts and the DS
+deep-tile favicon replace unmapped assets, and exact output reconciliation prevents
+stale HTML/JS/font/API files from surviving incremental builds. K1/K5/C01 were
+adopted before the release and are carried by the v2 source.
 
 ### One release for two batches: the G+ renewal and the top-band shell (TCRN-DS-INIT-015, TCRN-DS-INIT-016)
 
