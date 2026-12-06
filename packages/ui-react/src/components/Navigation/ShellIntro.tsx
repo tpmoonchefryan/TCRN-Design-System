@@ -53,7 +53,7 @@ import {
 } from "react";
 import type { TcrnLocale } from "@tcrn/ui-copy-state";
 import { tcrnTokens } from "@tcrn/ui-tokens";
-import { cx, resolveDocumentLocale } from "../../utils.js";
+import { cx, resolveDocumentLocale, useInheritedLocale } from "../../utils.js";
 import { TcrnBrandMark, type TcrnProductMarkId } from "./Navigation.js";
 import { productMarkIdOf } from "./product-mark-id.js";
 import { tcrnProductMarks } from "./product-marks.generated.js";
@@ -320,8 +320,9 @@ export function ShellIntro({
     finishRef.current?.(state.played);
   }, [state]);
 
+  const inheritedLocale = useInheritedLocale(locale);
   if (state.status === "done") return null;
-  const copy = shellIntroCopy[resolveDocumentLocale(locale)];
+  const copy = shellIntroCopy[resolveDocumentLocale(inheritedLocale)];
   return (
     <>
       <div

@@ -8,7 +8,7 @@ import { Button } from "../Button/index.js";
 import { ClipboardCopyButton } from "../Clipboard/index.js";
 import { Heading, Text } from "../Typography/index.js";
 import { Surface } from "../Layout/index.js";
-import { cx } from "../../utils.js";
+import { cx, useInheritedLocale } from "../../utils.js";
 // PageHeader's trail is the Navigation family's Breadcrumb (TCRN-DS-SUB-124). Navigation.tsx imports
 // PageHeader from here in turn; each side uses the other only inside a function body, never while the
 // module is being evaluated, so the cycle is safe (C-4).
@@ -150,10 +150,11 @@ export interface SubNavProps {
 }
 
 export function SubNav({ label, items, locale }: SubNavProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   // The label here is the nav's accessible name and nothing else, so an English
   // default was invisible on screen and audible only to a screen-reader user on a
   // translated page — the reader least able to work around it.
-  const resolvedLabel = label ?? patternLabels(locale).subNav;
+  const resolvedLabel = label ?? patternLabels(inheritedLocale).subNav;
   return (
     <nav className="tcrn-sub-nav" aria-label={resolvedLabel} data-pattern="subnav">
       {items.map((item) => {
@@ -196,7 +197,8 @@ export interface SavedViewToolbarProps {
 }
 
 export function SavedViewToolbar({ label, views, filters, resetLabel, locale }: SavedViewToolbarProps) {
-  const labels = patternLabels(locale);
+  const inheritedLocale = useInheritedLocale(locale);
+  const labels = patternLabels(inheritedLocale);
   const resolvedLabel = label ?? labels.savedViewToolbar;
   // The two derived names are composed from whatever label the consumer passed, so
   // they are built per locale rather than concatenated with an English word: a
@@ -264,9 +266,10 @@ export interface PageHeaderProps {
  * every width: a crumb that does not fit ends in an ellipsis and carries its label as a title.
  */
 export function PageHeader({ title, description, breadcrumbs = [], meta, actions = [], density = "compact", locale, headingLevel, landmarkLabel }: PageHeaderProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   const shellLocale = useProductShellLocale(locale);
   const shellCopy = useTcrnShellCopy(locale);
-  const trailName = shellLocale?.copy.chrome.breadcrumb ?? patternLabels(locale).breadcrumbs;
+  const trailName = shellLocale?.copy.chrome.breadcrumb ?? patternLabels(inheritedLocale).breadcrumbs;
   const prefix = landmarkLabel?.trim();
   return (
     <header className="tcrn-page-header" data-pattern="page-header" data-density={density}>
@@ -333,8 +336,9 @@ export interface ViewTabsProps {
  * selected structure, the 6% wash and the strong weight.
  */
 export function ViewTabs({ label, tabs, locale }: ViewTabsProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   return (
-    <nav className="tcrn-tabs tcrn-tabs--nav tcrn-view-tabs" aria-label={label ?? patternLabels(locale).viewTabs} data-pattern="view-tabs" tabIndex={0}>
+    <nav className="tcrn-tabs tcrn-tabs--nav tcrn-view-tabs" aria-label={label ?? patternLabels(inheritedLocale).viewTabs} data-pattern="view-tabs" tabIndex={0}>
       {tabs.map((tab) => {
         const content = (
           <>
@@ -368,8 +372,9 @@ export interface QuickFiltersProps {
 }
 
 export function QuickFilters({ label, filters, density = "compact", locale }: QuickFiltersProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   return (
-    <section className={cx("tcrn-quick-filters", `tcrn-quick-filters--${density}`)} aria-label={label ?? patternLabels(locale).quickFilters} data-pattern="quick-filters" data-density={density} tabIndex={0}>
+    <section className={cx("tcrn-quick-filters", `tcrn-quick-filters--${density}`)} aria-label={label ?? patternLabels(inheritedLocale).quickFilters} data-pattern="quick-filters" data-density={density} tabIndex={0}>
       {filters.map((filter) => {
         const content = (
           <>
@@ -420,6 +425,7 @@ export interface RecordRowProps {
 }
 
 function RecordRowBody({ id, title, state, owner, rank, priority, summary, fields = [], relationships = [], density = "compact", locale }: RecordRowProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   return (
     <>
       <div className="tcrn-record-row__id">
@@ -444,7 +450,7 @@ function RecordRowBody({ id, title, state, owner, rank, priority, summary, field
       {relationships.length ? (
         // Composed per locale: the title is the consumer's own, so concatenating an
         // English word onto it produces a group name in neither language.
-        <div className="tcrn-record-row__relationships" aria-label={patternLabels(locale).relationshipsOf(title)}>
+        <div className="tcrn-record-row__relationships" aria-label={patternLabels(inheritedLocale).relationshipsOf(title)}>
           {relationships.map((relationship, index) => (
             <RelationshipChip key={`${relationship.relation}-${relationship.target}-${index}`} locale={locale} {...relationship} source={id} />
           ))}
@@ -494,6 +500,7 @@ export function RecordTable({
   getRowId = (row) => row.id,
   selectAllLabel = "Select all records"
 }: RecordTableProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   const [uncontrolledSelectedIds, setUncontrolledSelectedIds] = useState<string[]>([]);
   const activeSelectedIds = selectedRowIds ?? uncontrolledSelectedIds;
   const selectedSet = new Set(activeSelectedIds);
@@ -510,7 +517,7 @@ export function RecordTable({
   return (
     <section
       className={cx("tcrn-record-table", `tcrn-record-table--${density}`)}
-      aria-label={label ?? patternLabels(locale).recordTable}
+      aria-label={label ?? patternLabels(inheritedLocale).recordTable}
       data-pattern="record-table"
       data-density={density}
       data-selectable-rows={selectableRows ? "true" : undefined}
@@ -600,6 +607,7 @@ export interface SplitViewProps {
  * measure and the component renders at zero width.
  */
 export function SplitView({ label, list, detail, density = "compact", detailPopulated, locale }: SplitViewProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   return (
     // The frame exists because an element cannot answer a container query about
     // itself: the section's own grid has to change when space runs out, so the
@@ -607,7 +615,7 @@ export function SplitView({ label, list, detail, density = "compact", detailPopu
     <div className="tcrn-split-view-frame">
       <section
         className={cx("tcrn-split-view", `tcrn-split-view--${density}`)}
-        aria-label={label ?? patternLabels(locale).splitView}
+        aria-label={label ?? patternLabels(inheritedLocale).splitView}
         data-pattern="split-view"
         data-density={density}
         data-detail-populated={detailPopulated === undefined ? undefined : String(detailPopulated)}
@@ -628,9 +636,10 @@ export interface InlineCreateProps {
 }
 
 export function InlineCreate({ label, disabledReason, hint, locale }: InlineCreateProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   // Visible button text, so the English default read as an untranslated control
   // rather than as a missing one.
-  const resolvedLabel = label ?? patternLabels(locale).inlineCreate;
+  const resolvedLabel = label ?? patternLabels(inheritedLocale).inlineCreate;
   return (
     <div className="tcrn-inline-create" data-pattern="inline-create">
       <Button type="button" size="sm" disabled disabledReason={disabledReason}>
@@ -716,7 +725,8 @@ export interface LaneBoardProps {
 }
 
 export function LaneBoard({ label, lanes, toolbar, density = "comfortable", locale }: LaneBoardProps) {
-  const labels = patternLabels(locale);
+  const inheritedLocale = useInheritedLocale(locale);
+  const labels = patternLabels(inheritedLocale);
   return (
     <section className={cx("tcrn-lane-board", `tcrn-lane-board--${density}`)} aria-label={label ?? labels.laneBoard} data-pattern="lane-board" data-density={density}>
       {toolbar ? <div className="tcrn-lane-board__toolbar">{toolbar}</div> : null}
@@ -814,8 +824,9 @@ export interface RelationGraphProps {
 }
 
 export function RelationGraph({ label, nodes, edges, locale }: RelationGraphProps) {
-  const copy = relationGraphLabels[resolveDocumentLocale(locale)];
-  const labels = patternLabels(locale);
+  const inheritedLocale = useInheritedLocale(locale);
+  const copy = relationGraphLabels[resolveDocumentLocale(inheritedLocale)];
+  const labels = patternLabels(inheritedLocale);
   const resolvedLabel = label ?? labels.relationGraph;
   return (
     <section className="tcrn-relation-graph" aria-label={resolvedLabel} data-pattern="relation-graph">
@@ -886,7 +897,8 @@ export interface StagePipelineProps {
 }
 
 export function StagePipeline({ label, stages, density = "comfortable", locale }: StagePipelineProps) {
-  const copy = stagePipelineLabels[resolveDocumentLocale(locale)];
+  const inheritedLocale = useInheritedLocale(locale);
+  const copy = stagePipelineLabels[resolveDocumentLocale(inheritedLocale)];
   const heading = label ?? copy.title;
   return (
     <section className={cx("tcrn-stage-pipeline", `tcrn-stage-pipeline--${density}`)} aria-label={heading} data-pattern="stage-pipeline" data-density={density}>
@@ -938,8 +950,9 @@ export interface AttachmentListProps {
 }
 
 export function AttachmentList({ label, items, density = "compact", locale }: AttachmentListProps) {
-  const copy = attachmentTableLabels[resolveDocumentLocale(locale)];
-  const resolvedLabel = label ?? patternLabels(locale).attachments;
+  const inheritedLocale = useInheritedLocale(locale);
+  const copy = attachmentTableLabels[resolveDocumentLocale(inheritedLocale)];
+  const resolvedLabel = label ?? patternLabels(inheritedLocale).attachments;
   return (
     <section className={cx("tcrn-attachment-list", `tcrn-attachment-list--${density}`)} aria-label={resolvedLabel} data-pattern="attachment-list" data-density={density}>
       <TableShell
@@ -971,7 +984,8 @@ export interface MetadataRailProps {
 }
 
 export function MetadataRail({ title, items, labels = [], actions = [], density = "compact", locale }: MetadataRailProps) {
-  const resolvedTitle = title ?? patternLabels(locale).metadata;
+  const inheritedLocale = useInheritedLocale(locale);
+  const resolvedTitle = title ?? patternLabels(inheritedLocale).metadata;
   return (
     <aside className={cx("tcrn-metadata-rail", `tcrn-metadata-rail--${density}`)} data-pattern="metadata-rail" data-density={density}>
       <DetailInspector title={resolvedTitle} items={items} />
@@ -1007,7 +1021,8 @@ export interface ActivityFeedProps {
 }
 
 export function ActivityFeed({ label, items, density = "compact", locale }: ActivityFeedProps) {
-  const labels = patternLabels(locale);
+  const inheritedLocale = useInheritedLocale(locale);
+  const labels = patternLabels(inheritedLocale);
   return (
     <section className={cx("tcrn-activity-feed", `tcrn-activity-feed--${density}`)} aria-label={label ?? labels.activity} data-pattern="activity-feed" data-density={density}>
       {items.map((item) => (
@@ -1102,7 +1117,8 @@ export interface RecordInspectorProps {
 }
 
 export function RecordInspector({ title, summary, hierarchy, details, relationships, subtasks, attachments, actions, locale }: RecordInspectorProps) {
-  const copy = recordInspectorLabels[resolveDocumentLocale(locale)];
+  const inheritedLocale = useInheritedLocale(locale);
+  const copy = recordInspectorLabels[resolveDocumentLocale(inheritedLocale)];
   return (
     <Surface className="tcrn-record-inspector" data-pattern="record-inspector">
       <div className="tcrn-record-inspector__head">
@@ -1184,8 +1200,9 @@ function TreeNavItems({ items, locale }: { items: TreeNavItem[]; locale?: TcrnLo
 }
 
 export function TreeNav({ label, items, density = "compact", locale }: TreeNavProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   return (
-    <nav className={cx("tcrn-tree-nav", `tcrn-tree-nav--${density}`)} aria-label={label ?? patternLabels(locale).treeNav} data-pattern="tree-nav" data-density={density}>
+    <nav className={cx("tcrn-tree-nav", `tcrn-tree-nav--${density}`)} aria-label={label ?? patternLabels(inheritedLocale).treeNav} data-pattern="tree-nav" data-density={density}>
       <TreeNavItems items={items} locale={locale} />
     </nav>
   );
@@ -1200,8 +1217,9 @@ export interface LabelSetProps {
 }
 
 export function LabelSet({ labels, label, density = "compact", locale }: LabelSetProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   return (
-    <div className={cx("tcrn-label-set", `tcrn-label-set--${density}`)} aria-label={label ?? patternLabels(locale).labelSet} data-pattern="label-set" data-density={density}>
+    <div className={cx("tcrn-label-set", `tcrn-label-set--${density}`)} aria-label={label ?? patternLabels(inheritedLocale).labelSet} data-pattern="label-set" data-density={density}>
       {labels.map((item) => (
         <Badge key={item}>{item}</Badge>
       ))}
@@ -1269,11 +1287,12 @@ export interface TocRailProps {
 }
 
 export function TocRail({ label, items, density = "compact", locale, headingLevel = 3 }: TocRailProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   // Both the visible heading and the accessible name, so one resolution serves
   // both and they cannot drift into different languages. The rail's nav is named by
   // the same title, so two rails on a page, or a rail and another nav, are told
   // apart (axe landmark-unique; TCRN-DS-SUB-184).
-  const resolvedLabel = label ?? patternLabels(locale).tocRail;
+  const resolvedLabel = label ?? patternLabels(inheritedLocale).tocRail;
   return (
     <aside className={cx("tcrn-toc-rail", `tcrn-toc-rail--${density}`)} aria-label={resolvedLabel} data-pattern="toc-rail" data-density={density}>
       <Heading level={headingLevel} visualLevel={3}>{resolvedLabel}</Heading>
@@ -1306,8 +1325,9 @@ export interface InlineCommentListProps {
 }
 
 export function InlineCommentList({ label, comments, density = "compact", locale }: InlineCommentListProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   return (
-    <section className={cx("tcrn-inline-comment-list", `tcrn-inline-comment-list--${density}`)} aria-label={label ?? patternLabels(locale).inlineComments} data-pattern="inline-comment-list" data-density={density}>
+    <section className={cx("tcrn-inline-comment-list", `tcrn-inline-comment-list--${density}`)} aria-label={label ?? patternLabels(inheritedLocale).inlineComments} data-pattern="inline-comment-list" data-density={density}>
       {comments.map((comment) => (
         <article key={comment.id} className="tcrn-inline-comment-list__item">
           <div className="tcrn-inline-comment-list__head">
@@ -1338,8 +1358,9 @@ export interface VersionHistoryProps {
 }
 
 export function VersionHistory({ label, versions, density = "compact", locale }: VersionHistoryProps) {
+  const inheritedLocale = useInheritedLocale(locale);
   return (
-    <section className={cx("tcrn-version-history", `tcrn-version-history--${density}`)} aria-label={label ?? patternLabels(locale).versionHistory} data-pattern="version-history" data-density={density}>
+    <section className={cx("tcrn-version-history", `tcrn-version-history--${density}`)} aria-label={label ?? patternLabels(inheritedLocale).versionHistory} data-pattern="version-history" data-density={density}>
       {versions.map((version) => (
         <article key={version.id} className="tcrn-version-history__item">
           <MachineTokenCell token={version.id} kind="generic" density={density} />
@@ -1383,9 +1404,10 @@ export interface SearchResultListProps {
 }
 
 export function SearchResultList({ label, query, results, density = "compact", locale }: SearchResultListProps) {
-  const copy = searchResultsLabels[resolveDocumentLocale(locale)];
+  const inheritedLocale = useInheritedLocale(locale);
+  const copy = searchResultsLabels[resolveDocumentLocale(inheritedLocale)];
   return (
-    <section className={cx("tcrn-search-result-list", `tcrn-search-result-list--${density}`)} aria-label={label ?? patternLabels(locale).searchResults} data-pattern="search-result-list" data-density={density} data-search-capability="static-local-fixture">
+    <section className={cx("tcrn-search-result-list", `tcrn-search-result-list--${density}`)} aria-label={label ?? patternLabels(inheritedLocale).searchResults} data-pattern="search-result-list" data-density={density} data-search-capability="static-local-fixture">
       {query ? <Text>{copy.scope(query)}</Text> : null}
       {results.map((result) => {
         const title = result.href ? <a href={result.href}>{result.title}</a> : <span>{result.title}</span>;

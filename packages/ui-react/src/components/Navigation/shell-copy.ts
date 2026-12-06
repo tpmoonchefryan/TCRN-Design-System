@@ -25,7 +25,7 @@
 import { createContext, useContext } from "react";
 import type { TcrnProductLogoId } from "./Navigation.js";
 import type { TcrnLocale } from "@tcrn/ui-copy-state";
-import { resolveDocumentLocale } from "../../utils.js";
+import { resolveDocumentLocale, useInheritedLocale } from "../../utils.js";
 
 export interface TcrnShellCopy {
   /** Brand button name while the full menu is closed: pressing it opens the navigation. */
@@ -314,5 +314,6 @@ export function useProductShellLocale(locale?: string): ProductShellLocaleDefini
 }
 
 export function useTcrnShellCopy(locale?: string): TcrnShellCopy {
-  return useProductShellLocale(locale)?.copy.shell ?? tcrnShellCopyFor(locale);
+  const inheritedLocale = useInheritedLocale(locale);
+  return useProductShellLocale(locale)?.copy.shell ?? tcrnShellCopyFor(inheritedLocale);
 }

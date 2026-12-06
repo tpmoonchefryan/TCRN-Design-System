@@ -47,7 +47,10 @@ import { tcrnShellCopyFor } from "./shell-copy.js";
 import * as shellSegments from "../../styles/shell.css.js";
 import * as shellIntroSegments from "../../styles/shell-intro.css.js";
 import * as shellSheetSegments from "../../styles/shell-sheet.css.js";
-import { PageHeader, TocRail, ViewTabs } from "../DataDisplay/DomainDisplay.js";
+import { PageHeader, StagePipeline, TocRail, ViewTabs } from "../DataDisplay/DomainDisplay.js";
+import { TableToolbar } from "../DataDisplay/DataDisplay.js";
+import { ClipboardCopyButton } from "../Clipboard/index.js";
+import { EnvironmentBanner, StatusBadge } from "../Feedback/index.js";
 import { Icon } from "../Icon/index.js";
 import { createResolvedTokenMap, createTokenMap } from "@tcrn/ui-tokens";
 import { tcrnSupportedLocales } from "@tcrn/ui-copy-state";
@@ -981,6 +984,23 @@ test("STORY-193 the navigation components inside a shell speak its currentLocale
 
   // Outside a shell nothing changes: the server has no document, so the parts speak the zh-CN fallback.
   assert.equal(renderToStaticMarkup(parts()), renderToStaticMarkup(parts("zh-CN")));
+
+  // The other families with built-in strings read the shell's language the same way.
+  const others = (locale?: string) => (
+    <>
+      <ClipboardCopyButton text="PRJ-2026-0412" ariaLabel="Copy project code" locale={locale} />
+      <StatusBadge state={{ state: "unknown" }} locale={locale} />
+      <EnvironmentBanner label="Staging" locale={locale} />
+      <StagePipeline stages={[{ id: "draft", label: "Draft", state: { state: "review_required" }, owner: "Hoshino", references: ["PRJ-1"] }]} locale={locale} />
+      <TableToolbar label="Customers" controlsId="customers" searchLabel="Find customers" filterOptions={[{ id: "active", label: "Active" }]} locale={locale} />
+      <PageHeader title="Notes" breadcrumbs={[{ id: "customers", label: "Customers", href: "/customers" }, { id: "notes", label: "Notes" }]} locale={locale} />
+      <ViewTabs tabs={[{ id: "all", label: "All", current: true }]} locale={locale} />
+    </>
+  );
+  assert.doesNotMatch(shell("en", others()), /\p{Script=Han}/u);
+  for (const locale of tcrnSupportedLocales) assert.equal(shell(locale, others()), shell(locale, others(locale)), `others ${locale}`);
+  for (const [tag, locale] of [["en-US", "en"], ["ja-JP", "ja"]] as const) assert.equal(shell(tag, others()), shell(tag, others(locale)), `others ${tag}`);
+  assert.equal(renderToStaticMarkup(others()), renderToStaticMarkup(others("zh-CN")));
 });
 
 /**

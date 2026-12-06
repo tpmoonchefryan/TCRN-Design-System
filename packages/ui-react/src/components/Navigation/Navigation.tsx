@@ -781,9 +781,8 @@ export function ShellThemeMenu({
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : ownOpen;
-  const inheritedLocale = useInheritedLocale(locale);
-  const baseCopy = tcrnShellCopyFor(inheritedLocale);
-  const copy = useProductShellLocale(locale)?.copy.shell ?? baseCopy;
+  const copy = useTcrnShellCopy(locale);
+  const baseCopy = tcrnShellCopyFor(useInheritedLocale(locale));
   const resolvedLabel = label ?? copy.themeLabel ?? baseCopy.themeLabel ?? "Theme";
   const enabledThemes = resolveEnabledShellThemes({ seasonalThemes, availableThemes });
   const normalizedTheme = normalizeShellTheme(currentTheme, enabledThemes);
@@ -1906,13 +1905,11 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
   topBanner?: ReactNode;
   locales: readonly ShellLocaleOption[];
   /**
-   * The shell's language, given once. The shell says its own strings in it, and so do the
-   * navigation components inside it that are not given a `locale` — Pagination, Breadcrumb,
-   * SegmentedNav and the other tab navs, NavItem and NavGroup, ProductShellSearch, ShellThemeToggle,
-   * ShellThemeMenu and ProductLockup — on the server as in the browser, so the page hydrates in one
-   * language (TCRN-DS-STORY-193). With `localeDefinition` it is the language of the definition's
-   * `lang`. A component given a `locale` keeps it. ClipboardCopyButton, the status and feedback
-   * components, the data displays and ShellIntro do not read the shell's language; give them `locale`.
+   * The shell's language, given once. The shell says its own strings in it, and so does every
+   * component inside it that has built-in strings and is not given a `locale` — Pagination,
+   * PageHeader, StatusBadge, ClipboardCopyButton and the rest — on the server as in the browser, so
+   * the page hydrates in one language (TCRN-DS-STORY-193). With `localeDefinition` it is the language
+   * of the definition's `lang`. A component given a `locale` keeps it.
    */
   currentLocale: string;
   /** Complete product-owned copy and BCP 47 tag for currentLocale; scoped to this shell. */

@@ -8,7 +8,7 @@ import { Badge, EmptyState, InlineAlert, Skeleton, StatusBadge, StateView } from
 import { Heading, Text } from "../Typography/index.js";
 import { Surface } from "../Layout/index.js";
 import { SearchInput } from "../Form/index.js";
-import { cx, requiredText, resolveDocumentLocale } from "../../utils.js";
+import { cx, requiredText, resolveDocumentLocale, useInheritedLocale } from "../../utils.js";
 
 export interface TableColumn {
   key: string;
@@ -1034,7 +1034,8 @@ export function TableToolbar({
 }: TableToolbarProps) {
   // Visible chip text sitting beside consumer-supplied filter labels, so an
   // English default put one untranslated word in an otherwise translated row.
-  const resolvedAllFilterLabel = allFilterLabel ?? genericLabels(locale).allFilter;
+  const inheritedLocale = useInheritedLocale(locale);
+  const resolvedAllFilterLabel = allFilterLabel ?? genericLabels(inheritedLocale).allFilter;
   const hasSelection = typeof selectedCount === "number" && selectedCount > 0;
   return (
     <div role="group" className="tcrn-table-toolbar" aria-label={label} data-table-toolbar="true" data-table-toolbar-target={controlsId}>
@@ -1191,9 +1192,10 @@ export interface TemplateGalleryProps {
 }
 
 export function TemplateGallery({ label, templates, density = "compact", locale }: TemplateGalleryProps) {
-  const copy = templateGalleryLabels[resolveDocumentLocale(locale)];
+  const inheritedLocale = useInheritedLocale(locale);
+  const copy = templateGalleryLabels[resolveDocumentLocale(inheritedLocale)];
   return (
-    <section className={cx("tcrn-template-gallery", `tcrn-template-gallery--${density}`)} aria-label={label ?? genericLabels(locale).templateGallery} data-pattern="template-gallery" data-density={density}>
+    <section className={cx("tcrn-template-gallery", `tcrn-template-gallery--${density}`)} aria-label={label ?? genericLabels(inheritedLocale).templateGallery} data-pattern="template-gallery" data-density={density}>
       {templates.map((template) => (
         <Surface key={template.id} className="tcrn-template-gallery__card">
           <Heading level={3}>{template.title}</Heading>
@@ -1353,7 +1355,7 @@ export function SearchableList({
   locale
 }: SearchableListProps) {
   const [ownQuery, setOwnQuery] = useState("");
-  const copy = searchableListLabels[resolveDocumentLocale(locale)];
+  const copy = searchableListLabels[resolveDocumentLocale(useInheritedLocale(locale))];
   const activeQuery = query ?? ownQuery;
   const setQuery = (next: string) => {
     if (onQueryChange) onQueryChange(next);
