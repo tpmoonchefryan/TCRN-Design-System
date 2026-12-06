@@ -24,20 +24,71 @@ test('all28 API semantics require complete formal text and actual behavior, not 
  const icon=apis.find(a=>a.name==='IconButton');assert.ok(checkProjection(registry,apis.map(a=>a===icon?{...a,props:a.props.filter(p=>!p.includes('children'))}:a)).length);
 });
 test('manager emitted CSF closure rejects hidden, extra or wrong-module stories',()=>{
- const entries=JSON.parse(fs.readFileSync(path.join(ROOT,'apps/storybook/storybook-preview-static/index.json'),'utf8')).entries;assert.deepEqual(managerIndexIssues({entries}),[]);
- assert.ok(managerIndexIssues({entries:{...entries,legacy:{id:'legacy',type:'story',title:'Style Guide',importPath:'./src/legacy.stories.tsx'}}}).length);
- const changed=structuredClone(entries);changed[MANAGER_STORY_IDS[0]].importPath='./src/renamed-legacy.stories.tsx';assert.ok(managerIndexIssues({entries:changed}).length);
+ const output=path.join(ROOT,'apps/storybook/storybook-preview-static'),adopted=adoptedStateStories(ROOT,output).members;
+ const entries=JSON.parse(fs.readFileSync(path.join(output,'index.json'),'utf8')).entries;assert.deepEqual(managerIndexIssues({entries},adopted),[]);
+ assert.ok(managerIndexIssues({entries:{...entries,legacy:{id:'legacy',type:'story',title:'Style Guide',importPath:'./src/legacy.stories.tsx'}}},adopted).length);
+ const changed=structuredClone(entries);changed[MANAGER_STORY_IDS[0]].importPath='./src/renamed-legacy.stories.tsx';assert.ok(managerIndexIssues({entries:changed},adopted).length);
  const sourceId = 'published-standards--source';
  const source = { ...entries[MANAGER_STORY_IDS[0]], id: sourceId };
- assert.ok(managerIndexIssues({ entries: { ...entries, [sourceId]: source } }).length);
+ assert.ok(managerIndexIssues({ entries: { ...entries, [sourceId]: source } }, adopted).length);
  const miskeyed = { ...entries, [sourceId]: entries[MANAGER_STORY_IDS[0]] };
  delete miskeyed[MANAGER_STORY_IDS[0]];
- assert.ok(managerIndexIssues({ entries: miskeyed }).length);
+ assert.ok(managerIndexIssues({ entries: miskeyed }, adopted).length);
  for (const name of ['home', 'api']) {
    const missing = { ...entries };
    delete missing[`published-standards--${name}`];
-   assert.ok(managerIndexIssues({ entries: missing }).length);
+   assert.ok(managerIndexIssues({ entries: missing }, adopted).length);
  }
+});
+
+import os from 'node:os';
+import { sha256 } from '../scripts/lib/approved-site-source.mjs';
+import { adoptedStateStories } from '../scripts/lib/published-standard-proof.mjs';
+test('manager emitted CSF closure admits an adopted member\'s state stories only as its family data file registers them',()=>{
+ const output=path.join(ROOT,'apps/storybook/storybook-preview-static'),entries=JSON.parse(fs.readFileSync(path.join(output,'index.json'),'utf8')).entries;
+ const registry=adoptedStateStories(ROOT,output);assert.deepEqual(registry.issues,[]);assert.deepEqual(managerIndexIssues({entries},registry.members),[]);
+ // Badge with two states registered in families/feedback.tsx, beside whatever the build registers for other members.
+ const others=registry.members.filter(member=>member.name!=='Badge');
+ const base=Object.fromEntries(Object.entries(entries).filter(([id])=>!id.startsWith('components-badge--')));
+ const badge={name:'Badge',group:'Feedback',file:'components/Badge.stories.tsx',stories:['components-badge--default','components-badge--tones']};
+ const story=(id,exportName,overrides={})=>({type:'story',subtype:'story',id,name:exportName,title:'Components/Feedback/Badge',importPath:'./src/components/Badge.stories.tsx',tags:['dev','test','manifest'],exportName,...overrides});
+ const served={...base,'components-badge--default':story('components-badge--default','Default'),'components-badge--tones':story('components-badge--tones','Tones')};
+ assert.deepEqual(managerIndexIssues({entries:served},[...others,badge]),[]);
+ const unlisted=id=>[`Manager stories: Stale or unpublished output file: ${id}`];
+ // Not registered: no states in the family file, or a story beyond the registered states.
+ assert.deepEqual(managerIndexIssues({entries:served},others),[...unlisted('components-badge--default'),...unlisted('components-badge--tones'),'Unapproved manager CSF module components-badge--default','Unapproved manager CSF module components-badge--tones']);
+ assert.deepEqual(managerIndexIssues({entries:served},[...others,{...badge,stories:['components-badge--default']}]),[...unlisted('components-badge--tones'),'Unapproved manager CSF module components-badge--tones']);
+ // Registered but not served.
+ const partial={...served};delete partial['components-badge--tones'];
+ assert.deepEqual(managerIndexIssues({entries:partial},[...others,badge]),['Manager stories: Missing current output file: components-badge--tones']);
+ // A story of a member that does not exist.
+ const ghost={...served,'components-ghost--default':story('components-ghost--default','Default',{title:'Components/Feedback/Ghost',importPath:'./src/components/Ghost.stories.tsx'})};
+ assert.deepEqual(managerIndexIssues({entries:ghost},[...others,badge]),[...unlisted('components-ghost--default'),'Unapproved manager CSF module components-ghost--default']);
+ // A registered story served from another module or under another group.
+ for(const moved of [{importPath:'./src/components/Toast.stories.tsx'},{title:'Components/Overlays/Badge'},{title:'Adopted support/Batch 3 components and VoxWard shell',importPath:'./src/voxward-batch3.stories.tsx'}]){
+  assert.deepEqual(managerIndexIssues({entries:{...served,'components-badge--tones':story('components-badge--tones','Tones',moved)}},[...others,badge]),['Unapproved manager CSF module components-badge--tones']);
+ }
+});
+test('adopted state stories are read from the built AI shards and their family data files',t=>{
+ const built=path.join(ROOT,'apps/storybook/storybook-static'),index=JSON.parse(fs.readFileSync(path.join(built,'ai/index.json'),'utf8'));
+ const rule=index.rules.find(entry=>entry.id==='component/Badge'),shard=JSON.parse(fs.readFileSync(path.join(built,rule.path),'utf8'));
+ const output=fs.mkdtempSync(path.join(os.tmpdir(),'tcrn-adopted-stories-'));t.after(()=>fs.rmSync(output,{recursive:true}));
+ const registryOf=(stories,content={})=>{
+  const bytes=JSON.stringify({...shard,content:{...shard.content,stories,...content}});
+  fs.mkdirSync(path.join(output,path.dirname(rule.path)),{recursive:true});fs.writeFileSync(path.join(output,rule.path),bytes);
+  fs.writeFileSync(path.join(output,'ai/index.json'),JSON.stringify({...index,rules:[{...rule,sha256:sha256(bytes)}]}));
+  return adoptedStateStories(ROOT,output);
+ };
+ const states=[{state:'default',id:'components-badge--default'},{state:'tones',id:'components-badge--tones'}],label=`Adopted state stories (${path.basename(output)})`;
+ assert.deepEqual(registryOf(states),{issues:[],members:[{name:'Badge',group:'Feedback',file:'components/Badge.stories.tsx',stories:['components-badge--default','components-badge--tones']}]});
+ assert.deepEqual(registryOf([]),{issues:[],members:[]});
+ // A story of a member that does not exist, of another member or without a state registers nothing.
+ for(const id of ['components-ghost--default','components-toast--default','components-badge--'])assert.deepEqual(registryOf([...states,{state:'other',id}]),{issues:[`${label}: Badge lists story ${id}, which is not its own`],members:[]});
+ // Nor does a family data file changed since the build, a shard that differs from its index entry or a missing index.
+ assert.deepEqual(registryOf(states,{familySource:{...shard.content.familySource,sha256:'0'.repeat(64)}}),{issues:[`${label}: Badge family data file ${shard.content.familySource.path} differs from the build`],members:[]});
+ registryOf(states);fs.appendFileSync(path.join(output,rule.path),' ');
+ assert.deepEqual(adoptedStateStories(ROOT,output),{issues:[`${label}: component/Badge shard is missing or differs from the index`],members:[]});
+ assert.deepEqual(adoptedStateStories(ROOT,path.join(output,'missing')),{issues:['Adopted state stories (missing): AI index missing'],members:[]});
 });
 
 import { formalLockupExpectations,lockupRoleIssues,shellBrandNameIssues,SHELL_BRAND_NAMES } from '../scripts/lib/published-api-browser.mjs';
