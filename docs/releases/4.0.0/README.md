@@ -104,6 +104,8 @@ including dependency declarations, SSR/hydration, actual Chromium form interacti
 at desktop/390 in both themes, exported CSS and font HTTP bytes, font loading with
 a blocked-font control, license checks, and the installed CLI's positive run and
 its unknown-token, re-compressed-archive and changed-installed-file negatives.
+The page gets the component styles from `@tcrn/ui-react/styles.css` through its
+client bundle, like the token and font stylesheets, and inlines no style element.
 Commands, stdout, stderr, exits, locks and screenshots remain with that external
 probe. This fixture is a package test, not a new model session or a real
 TMS/API/database test.

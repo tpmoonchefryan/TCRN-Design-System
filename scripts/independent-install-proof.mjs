@@ -80,6 +80,7 @@ import { hydrateRoot } from "react-dom/client";
 import { App } from "./App.js";
 import "@tcrn/ui-tokens/tokens.css";
 import "@tcrn/ui-tokens/fonts.css";
+import "@tcrn/ui-react/styles.css";
 import "./fixture.css";
 hydrateRoot(document.getElementById("root")!, <App />);
 `;
@@ -129,8 +130,7 @@ for (const matrix of matrices) {
   const app = await import(pathToFileURL(path.join(consumer, "server.js")).href);
   const react = await import(pathToFileURL(path.join(consumer, "node_modules/react/index.js")).href);
   const ssr = await import(pathToFileURL(path.join(consumer, "node_modules/react-dom/server.node.js")).href);
-  const ui = await import(pathToFileURL(path.join(consumer, "node_modules/@tcrn/ui-react/dist/index.js")).href);
-  fs.writeFileSync(path.join(consumer, "public/index.html"), `<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><link rel="stylesheet" href="/client.css"><style>${ui.tcrnComponentCss}</style><div id="root">${ssr.renderToString(react.createElement(app.App))}</div><script type="module" src="/client.js"></script></html>`);
+  fs.writeFileSync(path.join(consumer, "public/index.html"), `<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><link rel="stylesheet" href="/client.css"><div id="root">${ssr.renderToString(react.createElement(app.App))}</div><script type="module" src="/client.js"></script></html>`);
   const bin = path.join(consumer, "node_modules/.bin/tcrn-ds-check");
   const cliArgs = ["--project", ".", "--index", `${vendorRelative}/ai/${version}/index.json`, "--declaration", ".tcrn-ds.json"];
   run(consumer, bin, cliArgs);
