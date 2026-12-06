@@ -1,13 +1,21 @@
 # Consume the matching design-system release
 
-This source is a local 4.2.0 producer candidate. The pinned visual Site is v2.
-The package, documentation and AI index have separate publication facts. Do not
-point a production consumer at this candidate before its required producer delivery.
+This source is version 4.2.0. The 4.2.0 package archives are published as GitHub
+Release `v4.2.0`, and the 4.2.0 documentation and AI index are served at
+`https://design.tcrn-platform.com` (`ai/4.2.0/index.json`). The pinned visual Site
+is v2. The package, documentation and AI index have separate publication facts: a
+Release's `SHA256SUMS` and `release-manifest.json` identify the published archives,
+while the `publication` fields in a build's own index and manifests describe that
+build when it was made, not a later release state. Point a production consumer only
+at a published release's archives and its matching `ai/` index, never at a locally
+built candidate or an unreleased commit.
 Owner adopted the visual amendments and customer-list/product-locale support under
-`minutes:6f3e0a9a1e07e3980867d82e#D1-D2`. The revised author source and producer
-are unpublished; Owner deferred source publication under
-`minutes:00710c786ec8423e5dce0186#D1-D2`. The current v1 pin retains its seven
-contrast failures and original icon panel labels/menu width wording.
+`minutes:6f3e0a9a1e07e3980867d82e#D1-D2`. The revised author source is published as
+Site v2 under `minutes:024a8b72088fac0970916091#D2` and read back under
+`minutes:59b6c4ee489ab487482ca51b#D1`, which superseded the source hold in
+`minutes:00710c786ec8423e5dce0186#D1-D2`. The pinned v2 carries the K1/K5/C01
+amendments, the solid-panel icon labels and the menu width wording; its contrast
+proof reports no failures (the seven failures belonged to the earlier v1 pin).
 
 Start with the producer artifact's `llms.txt` and `ai/index.json`. An offline copy
 must retain the `ai/` directory structure. The versioned alias is
