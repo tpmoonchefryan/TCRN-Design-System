@@ -31,6 +31,19 @@ Documentation only: no package export, behavior, token or style change.
   follow the current package version and the production site instead of v1.0.0.
 - `docs/consumption/new-session-task.md`: the status line records the earlier
   fresh-session runs and that none has been run against 4.2.0.
+- `docs/design/README.md`: the status line no longer says the DS packages, portal,
+  Storybook, AI outputs and Vercel delivery remain local candidates; the packages
+  are distributed as GitHub Release archives (`v4.2.0` is published) and the portal,
+  Storybook and AI outputs are served at `https://design.tcrn-platform.com`.
+- `docs/contract/README.md`: the design source is Sites v2 (it said v1 and commit
+  `a643d4cf`), K1/K5/C01 are adopted and published in it (it said they were
+  unconfirmed and unapplied, that the K1 and K5 conflicts stayed real and that the 06
+  night shortcut still failed the 4.5 threshold), and v2 is the baseline (it said v1).
+- `apps/storybook/README.md`: both entrypoints present the home page, the eight
+  boards, the extension pages that 4.1.0 and 4.2.0 add and the API page, and the
+  static entry emits each page once per locale (it said "the same eight published
+  source boards" and one board page per locale); the manager admits the story files
+  declared in `.storybook/main.ts` (it said only `standards.stories.tsx`).
 - This file: the stale "Unreleased candidate: published Sites standard only" block,
   written against Sites v1 and shipped unchanged through the 4.0.0 tag, is replaced
   by a 4.0.0 entry that states what shipped, and the 4.2.0 status line records the
