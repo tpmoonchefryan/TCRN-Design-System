@@ -1,0 +1,61 @@
+# Releases
+
+Each version directory keeps that version's notes and build/pack procedure. The Git
+tag and the GitHub Release establish that a version is published. The files below
+divide what each one may state, so that a pinned or copied file never contradicts a
+later release.
+
+| File | Written by | States |
+| --- | --- | --- |
+| `/ai/index.json`, `/ai/<version>/index.json`, `/ai-consumption-contract.json`, `/design-authority.json`, `/distribution-manifest.json` | every documentation build | Only the build: `candidate` (package version, source commit, dirty state) and `identity`. `buildStatus.scope` is `build-time`. These files never say whether a version is published, and a release does not change them. |
+| `release-manifest.json`, `SHA256SUMS` | `pack:release-candidate` | The packing-time record. `publication`, `plannedTag`, `plannedUrl` and `plannedUrlsReachability` keep their packing values, as `recordScope` states. The Release attaches these files unchanged. |
+| `docs/releases/<version>/release-facts.json` | `scripts/release-facts.mjs`, once, after the Release is read back | The published tag and the commit it points to, the Release URL and publication time, the SHA-256 of both metadata files and of every archive, and the release's AI identity. |
+| `/llms.txt` | every documentation build | The public entry. Its release facts come from those records and are compared with the build that serves them. |
+
+Records start with [4.2.0](4.2.0/release-facts.json). The `v4.0.0` and `v4.1.0`
+GitHub Releases predate them; their attached `SHA256SUMS` and `release-manifest.json`
+remain their record.
+
+## Record a release and refresh the public entry
+
+Do this after the authorized tag and GitHub Release exist and the
+[publication readback](4.0.0/public-distribution.md#publication-sequence-and-actual-readback)
+is complete. Keep the directory that `pack:release-candidate` wrote for this version.
+Read the Release back and download every asset into a new directory:
+
+```sh
+version=4.2.0
+repo=tpmoonchefryan/TCRN-Design-System
+readback=<new-absolute-directory>
+mkdir -p "$readback/assets"
+curl --fail --location "https://api.github.com/repos/$repo/releases/tags/v$version" -o "$readback/release.json"
+for name in $(jq -r '.assets[].name' "$readback/release.json"); do
+  curl --fail --location "https://github.com/$repo/releases/download/v$version/$name" -o "$readback/assets/$name"
+done
+git fetch origin "refs/tags/v$version:refs/tags/v$version"
+node scripts/release-facts.mjs --tag "v$version" --release "$readback/release.json" \
+  --assets "$readback/assets" --packed <retained-pack-release-candidate-directory>
+```
+
+The command writes `docs/releases/<version>/release-facts.json` only when all of these
+agree:
+
+- the readback is the published, non-draft Release of that tag;
+- the downloads are exactly the Release assets, with the sizes and, where the
+  readback reports them, the SHA-256 digests it states;
+- every asset, `release-manifest.json` and `SHA256SUMS` included, is byte-identical to
+  the packed candidate;
+- `SHA256SUMS` covers every other asset, and the manifest names this repository, this
+  version, a clean source and the same archive bytes;
+- the tag points to the commit recorded in the manifest.
+
+It never overwrites an existing record. Retain the readback directory and the
+command output with the release evidence.
+
+Commit the record and deliver it through the normally authorized path. The next
+documentation build regenerates `/llms.txt`; generated JSON files keep describing
+their own build. That build's commit is later than the tag, so the deployed
+`/design-authority.json` and `/distribution-manifest.json` name it: compare their
+`identity` with the release, and take the tag, commit and SHA-256 values from
+`/llms.txt` or the record. Read the deployed `/llms.txt` back and compare those values
+with the readback before announcing the release.

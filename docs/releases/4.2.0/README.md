@@ -1,7 +1,8 @@
-# 4.2.0 local release candidate
+# 4.2.0 local release candidate, published as `v4.2.0`
 
-The three library packages and companion `@tcrn/ds-consumer-tools` are unpublished
-`4.2.0` local candidates. The pinned author source remains public Site v2, exact
+The three library packages and companion `@tcrn/ds-consumer-tools` are published in
+GitHub Release `v4.2.0`; [release-facts.json](release-facts.json) records its tag,
+commit and archive SHA-256. The pinned author source remains public Site v2, exact
 commit `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`, published under
 `minutes:024a8b72088fac0970916091#D2` with readback under
 `minutes:59b6c4ee489ab487482ca51b#D1`.
@@ -41,7 +42,7 @@ commit `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`, published under
 Prior Owner visual decisions (`minutes:b34cc50d61d03ab4bb4e2b40#D1` at
 `ca0c8c199cb394377f1b6328244d0c8d7efe8d8e` and `minutes:024a8b72088fac0970916091#D1`
 at `69e37265d0f5bfa766cbf97f85aa3d289fb9abc`) remain scoped to their recorded
-commits. New `4.2.0` visual specimens remain local candidates until Owner review.
+commits and do not cover the new `4.2.0` visual specimens.
 
 ## Build, verify, and pack
 
@@ -52,6 +53,10 @@ node scripts/with-build-trash.mjs pnpm verify
 pnpm public-docs:vercel-build
 pnpm pack:release-candidate --destination <new-absolute-directory>
 ```
+
+Keep that directory. After the authorized Release is published and read back, record it
+and refresh the public entry as described in
+[Releases](../README.md#record-a-release-and-refresh-the-public-entry).
 
 Consumer installation and rollback follow the same verified archive and
 `ai/4.2.0/index.json` lock workflow documented in

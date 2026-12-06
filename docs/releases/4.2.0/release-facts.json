@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "tcrn.release-facts.v1",
+  "version": "4.2.0",
+  "tag": "v4.2.0",
+  "commit": "614f201e36d739b377928407b1da178dc37d079d",
+  "release": {
+    "url": "https://github.com/tpmoonchefryan/TCRN-Design-System/releases/tag/v4.2.0",
+    "publishedAt": "2026-12-05T08:50:53Z"
+  },
+  "releaseManifest": {
+    "file": "release-manifest.json",
+    "bytes": 2722,
+    "sha256": "70c557494f34976e92011133feb7f812426890b62f55d82c2dd525538dce4883"
+  },
+  "checksums": {
+    "file": "SHA256SUMS",
+    "bytes": 375,
+    "sha256": "7f7cdae6302254b7a10e56d0adcdfa77b20b6e9e949abb56448b386d02a7d7da"
+  },
+  "archives": [
+    {
+      "file": "tcrn-ui-tokens-4.2.0.tgz",
+      "bytes": 11552459,
+      "sha256": "ea43dae2497fce54886eb7e38ce3d892888b304a8dc6e22cc094d253ec7bf49b"
+    },
+    {
+      "file": "tcrn-ui-copy-state-4.2.0.tgz",
+      "bytes": 14611,
+      "sha256": "bb90ae565dd49d0793fde839641589a73603959b4766d3aaff54f17d8b2eaa78"
+    },
+    {
+      "file": "tcrn-ui-react-4.2.0.tgz",
+      "bytes": 408544,
+      "sha256": "db753aa44ff1695ed5c8c6360208fea139152df68414a2d32bba5655ead88f66"
+    },
+    {
+      "file": "tcrn-ds-consumer-tools-4.2.0.tgz",
+      "bytes": 21097,
+      "sha256": "37b587dd4ba69b9f5f2d3253f8da44358eb051cc4cfacc5f2a3bc8a4d96d4c6e"
+    }
+  ],
+  "identity": {
+    "packageVersions": {
+      "@tcrn/ui-react": "4.2.0",
+      "@tcrn/ui-tokens": "4.2.0",
+      "@tcrn/ui-copy-state": "4.2.0"
+    },
+    "standardSource": {
+      "projectId": "appgprj_6ad4ec31ec7c8191aa3b577750b37a34",
+      "versionNumber": 2,
+      "versionId": "appgprj_6ad4ec31ec7c8191aa3b577750b37a34~appgver_d2ede1fba6088191ab19e40407436d67",
+      "deploymentId": "appgdep_6af139e94a488191b76843d9bd904deb",
+      "deploymentStatus": "succeeded",
+      "url": "https://tcrn-ds-visual-standards.zbnubhmldz3270.chatgpt.site",
+      "sourceCommit": "e76b7272d98c0359a57c42d49bf70d64e5b4c2ad",
+      "originalDocumentSha256": "6c8a9f442a59632744f4af97ae9ae66223197098e3b87f5506381a771211731d"
+    },
+    "sourceDigest": "067967a8e0f875f962cf398ab1ea4b3bf1e377051cc8a0d587bb372fa0377442"
+  }
+}

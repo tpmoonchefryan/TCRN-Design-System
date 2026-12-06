@@ -19,6 +19,13 @@ export interface AiSource { path: string; sha256: string; content: string }
 export interface Rule { id: string; kind: string; required: string[]; optional: string[]; content: unknown }
 export const aiJson = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 export const aiHash = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+// Generated files are pinned and copied by hash, so they state only their own build.
+// Release facts belong to the public entry, which is rebuilt after each release.
+export const AI_BUILD_STATUS = Object.freeze({
+  scope: "build-time",
+  meaning: "candidate is the package version, source commit and dirty state this file was built from, and identity is the AI rule identity of that build. These fields, and any status wording copied from source records, are fixed when the file is built: a release does not change them, and they do not state whether a version is published. releaseFacts names the public entry that gives the published tag, GitHub Release and archive SHA-256.",
+  releaseFacts: "/llms.txt",
+});
 
 export const ADOPTED_BATCH3_COMPONENTS = Object.freeze([
   "Avatar",
@@ -215,7 +222,7 @@ export function createAiRuleBundle(input: {
   entries.forEach(entry => visit(entry.id, []));
   const index = {
     schemaVersion: "tcrn.ai-index.v1", identity, candidate, sourceManifest: { path: `${prefix}/sources.json`, sha256: sourceDigest },
-    publication: "local-candidate-only", globalRequired: ["global"], rules: entries,
+    buildStatus: AI_BUILD_STATUS, globalRequired: ["global"], rules: entries,
     refresh: { invalidateOn: ["packageVersions", "standardSource", "sourceDigest", "shard sha256", "required dependency"], action: "Refresh the index and required closure atomically from one trusted producer build; rerun consumer-contract-check." },
     compatibility: "ai-consumption-contract.json", coverage: { formalComponents: approvedApi.length, engineeringExportsAreFormal: false },
   };

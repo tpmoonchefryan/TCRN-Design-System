@@ -1,6 +1,6 @@
 import { approvedSource } from "../approved-source.js";
 import { approvedApi } from "../approved-api.js";
-import type { createAiRuleBundle, AiCandidate } from "./ai-rule-bundle.js";
+import { AI_BUILD_STATUS, type createAiRuleBundle, type AiCandidate } from "./ai-rule-bundle.js";
 
 export interface AiReviewStatus {
   unconfirmedProposals: string[];
@@ -53,7 +53,7 @@ export function createAiConsumptionContract(candidate: AiCandidate, fontFiles: u
       commit: "69e37265d0f5bfa766cb6f97f85aa3d289fb9abc",
       scope: "S11 local candidate checklist: button/field widths, category/status display, Storybook entry, date focus and new states of the existing 28 components; only at its recorded commit",
     },
-    publication: "local-candidate-only", identity: bundle.identity,
+    buildStatus: AI_BUILD_STATUS, identity: bundle.identity,
     aiIndex: "ai/index.json", rules: bundle.rules,
   };
 }
