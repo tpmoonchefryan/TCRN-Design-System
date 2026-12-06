@@ -354,3 +354,33 @@ export function ModerationPanel() {
   assert.equal(missingTaskRule.ok, false);
   assert.ok(missingTaskRule.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:InlineConfirmBar")));
 });
+
+test("each component family has one data file that declares its members' dependencies and template fields", () => {
+  const components = index.rules.filter(rule => rule.kind === "component" || rule.kind === "adopted-component");
+  const families = new Map();
+  for (const rule of components) {
+    const { content } = JSON.parse(fs.readFileSync(path.join(producer, rule.path), "utf8"));
+    assert.match(content.familySource.path, new RegExp(`^apps/storybook/src/families/${content.family}\\.tsx?$`), rule.id);
+    const bytes = fs.readFileSync(path.join(root, content.familySource.path));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), content.familySource.sha256, rule.id);
+    const family = families.get(content.family) ?? { members: [], source: content.familySource.path };
+    family.members.push(content.name);
+    assert.equal(family.source, content.familySource.path);
+    families.set(content.family, family);
+    assert.ok(content.template.missing.every(field => content.template.fields.includes(field)), rule.id);
+    if (rule.kind === "component") {
+      assert.deepEqual(content.template, { fields: ["readerSummary", "normativeText", "layout", "example", "stories"], missing: [] }, rule.id);
+    } else {
+      assert.deepEqual(content.template.fields, ["readerSummary", "guidance", "layout", "example", "stories"], rule.id);
+      for (const field of content.template.missing) assert.ok(field === "stories" ? content.stories.length === 0 : content[field] === null, `${rule.id} ${field}`);
+    }
+  }
+  // Every family data file has shards, and each file names exactly its own members.
+  const files = fs.readdirSync(path.join(root, "apps/storybook/src/families")).filter(file => !["index.ts", "types.ts"].includes(file));
+  assert.deepEqual([...families.values()].map(family => path.basename(family.source)).sort(), files.sort());
+  for (const [id, family] of families) {
+    const source = fs.readFileSync(path.join(root, family.source), "utf8");
+    const declared = [...source.matchAll(/^    ([A-Z]\w+): \{/gm)].map(match => match[1]);
+    assert.deepEqual(declared.sort(), [...family.members].sort(), id);
+  }
+});

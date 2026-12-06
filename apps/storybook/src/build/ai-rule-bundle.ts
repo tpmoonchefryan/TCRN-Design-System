@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { componentLayouts, needsHostFormColumn } from "../component-layout.js";
-import { componentUsage } from "../component-usage.js";
+import { familyUsage } from "../component-usage.js";
 import { approvedApi } from "../approved-api.js";
 import { approvedSource } from "../approved-source.js";
-import { componentStates, componentStoryId, componentExamplesSource } from "../component-catalog.js";
+import { componentStoryId, componentExamplesSource } from "../component-catalog.js";
+import { adoptedComponentNames, familyMember, formalComponentNames, type ComponentFamily, type ComponentTemplate } from "../families/index.js";
 
 export interface AiCandidate { version: string; commit: string; dirty: boolean }
 export interface AiApiEntry {
@@ -27,53 +27,8 @@ export const AI_BUILD_STATUS = Object.freeze({
   releaseFacts: "/llms.txt",
 });
 
-export const ADOPTED_BATCH3_COMPONENTS = Object.freeze([
-  "Avatar",
-  "Badge",
-  "BottomTabBar",
-  "BrandIcon",
-  "Card",
-  "CardDeckStack",
-  "CollectibleStage",
-  "CollapsibleRegion",
-  "ConfirmActionDialog",
-  "Dialog",
-  "Divider",
-  "EditorialArticle",
-  "EditorialNote",
-  "EmptyState",
-  "EnvironmentBanner",
-  "ErrorState",
-  "FilterBar",
-  "FilterChip",
-  "FoilPack",
-  "InlineAlert",
-  "InlineConfirmBar",
-  "KeyValueList",
-  "Menu",
-  "Pagination",
-  "Popover",
-  "Progress",
-  "PublicSiteFooter",
-  "PublicSiteHeader",
-  "RarityBadge",
-  "RawPayloadBox",
-  "RecordTable",
-  "SegmentedNav",
-  "SettingsLayout",
-  "SplitView",
-  "StagePipeline",
-  "StatCard",
-  "StateSurface",
-  "StatusBadge",
-  "StatusDot",
-  "Surface",
-  "TableShell",
-  "TableToolbar",
-  "TactileCard",
-  "Toast",
-  "Tooltip",
-] as const);
+// The adopted members of every family data file; write-static extracts their types.
+export const ADOPTED_BATCH3_COMPONENTS = adoptedComponentNames;
 
 export function createAiRuleBundle(input: {
   candidate: AiCandidate;
@@ -143,59 +98,88 @@ export function createAiRuleBundle(input: {
     id: `pattern/${id}`, kind: "pattern",
     required, optional: [], content: requireSource(file),
   });
+  // Each family's data file gives its members' rule dependencies and template fields.
+  const sourceRef = (path: string) => ({ path, sha256: requireSource(path).sha256 });
+  const usageExample = (name: string, family: ComponentFamily, member: ComponentTemplate) => {
+    const usage = familyUsage(name, family, member);
+    if (usage === null) return null;
+    const field = member.layout?.parent === "host-form-column";
+    if (field && !family.hostColumn) throw new Error(`Host form column template missing: ${family.id}/${name}`);
+    const { checks, ...hostColumn } = family.hostColumn?.contract ?? { checks: [] };
+    return {
+      usage,
+      usageSource: sourceRef("apps/storybook/src/component-usage.ts"),
+      contextSources: ["apps/storybook/src/docs.css", "apps/storybook/src/component-layout.ts", ...(member.layout ? [`packages/ui-react/src/styles/${member.layout.implementation}`] : [])].map(sourceRef),
+      hostLayout: field ? { required: true, ...hostColumn, checks: checks.map(sourceRef) } : null,
+      productInputs: family.productInputs ?? null,
+    };
+  };
+  const template = (fields: Record<string, boolean>) => ({
+    fields: Object.keys(fields), missing: Object.entries(fields).flatMap(([field, present]) => present ? [] : [field]),
+  });
+  for (const name of adoptedComponentNames) if (approvedApi.some(api => api.name === name)) throw new Error(`Adopted member has a formal API contract: ${name}`);
+  for (const name of formalComponentNames) if (!approvedApi.some(api => api.name === name)) throw new Error(`Formal member without a published API contract: ${name}`);
   for (const api of approvedApi) {
+    const { family, member, adopted } = familyMember(api.name);
+    if (adopted) throw new Error(`Formal component listed as adopted: ${family.id}/${api.name}`);
     const types = input.api.components[api.name];
     if (!types || types.extractionError || !types.source) throw new Error(`Required component type missing: ${api.name}`);
     const example = input.examples[api.name];
     if (!example?.snippet) throw new Error(`Executable component example missing: ${api.name}`);
-    const states = componentStates[api.name as keyof typeof componentStates];
+    const states = member.states;
     if (!states?.length) throw new Error(`Required component stories missing: ${api.name}`);
+    if (!member.layout) throw new Error(`Required component layout missing: ${api.name}`);
+    const usage = usageExample(api.name, family, member);
+    if (!usage) throw new Error(`Required component usage missing: ${api.name}`);
     const board = requireSource(`docs/design/approved-site-v2/src/boards/${api.board}/index.dc.html`);
-    const shell = api.name === "ProductShell" || api.name.startsWith("Shell");
     rules.push({
       id: `component/${api.name}`, kind: "component",
-      required: ["global", `standard/${api.board}`, ...(shell ? ["pattern/shell-preferences"] : []), ...(api.board === "04-brand" ? ["assets/brand"] : []), ...(api.name === "Icon" || shell ? ["assets/icons"] : [])],
-      optional: shell ? ["pattern/customer-list-boundary"] : [],
+      required: ["global", `standard/${api.board}`, ...family.required, ...(member.required ?? [])],
+      optional: [...family.optional, ...(member.optional ?? [])],
       content: {
-        name: api.name, board: api.board, source: { path: board.path, sha256: board.sha256, line: api.line },
+        name: api.name, family: family.id, board: api.board, source: { path: board.path, sha256: board.sha256, line: api.line },
         normativeText: api.formal, readerSummary: api.summary, types,
-        layout: componentLayouts[api.name as keyof typeof componentLayouts],
-        implementationSource: { path: types.source.path, sha256: requireSource(types.source.path).sha256 },
+        layout: member.layout,
+        implementationSource: sourceRef(types.source.path),
         example: {
           ...example, sha256: requireSource(componentExamplesSource).sha256,
           snippetKind: "producer scenario excerpt; helpers and imports are in the source module",
-          usage: componentUsage(api.name as keyof typeof componentStates),
-          usageSource: { path: "apps/storybook/src/component-usage.ts", sha256: requireSource("apps/storybook/src/component-usage.ts").sha256 },
-          contextSources: ["apps/storybook/src/docs.css", "apps/storybook/src/component-layout.ts", `packages/ui-react/src/styles/${componentLayouts[api.name as keyof typeof componentLayouts].implementation}`].map(path => ({ path, sha256: requireSource(path).sha256 })),
-          hostLayout: needsHostFormColumn(api.name as keyof typeof componentStates) ? {
-            required: true,
-            owner: "target consumer project",
-            inspectBeforeGeneration: "Read the target project's existing form-column token, layout rule or container component. Reuse it and record the source in declaration.fieldColumns; do not copy the documentation cap or invent a DS width token.",
-            missing: "HOST_FORM_COLUMN_DECISION_REQUIRED: surface the missing host decision before generating the field layout.",
-            templateInput: "formColumnClassName has no default. Bind it to the inspected host class; literal class/source bindings are checked statically, computed or indirect layouts also require the real browser check.",
-            checks: ["scripts/consumer-contract-check.mjs", "scripts/consumer-layout-check.mjs"].map(path => ({ path, sha256: requireSource(path).sha256 })),
-          } : null,
-          productInputs: shell ? "Supply the typed component props and read pattern/shell-preferences; the snippet does not invent product data or a backend adapter." : null,
+          ...usage,
         },
         stories: states.map(state => ({ state, id: componentStoryId(api.name, state) })),
+        template: template({ readerSummary: true, normativeText: true, layout: true, example: true, stories: true }),
+        familySource: sourceRef(family.source),
       },
     });
   }
-  const batch3Specimen = requireSource("apps/storybook/src/voxward-batch3.stories.tsx");
   for (const name of ADOPTED_BATCH3_COMPONENTS) {
+    const { family, member } = familyMember(name);
     const types = input.api.components[name];
     if (!types || types.extractionError || !types.source) throw new Error(`Required adopted Batch 3 component type missing: ${name}`);
+    if (!family.specimen) throw new Error(`Specimen module missing for adopted member ${family.id}/${name}`);
+    const required = ["global", ...family.required, ...(member.required ?? [])];
+    // The consumer checker accepts an adopted shard only with this shared pattern.
+    if (!required.includes("pattern/batch3-components-and-shell")) throw new Error(`Adopted component must require pattern/batch3-components-and-shell: ${name}`);
+    const example = usageExample(name, family, member);
     rules.push({
       id: `component/${name}`,
       kind: "adopted-component",
-      required: ["global", "pattern/batch3-components-and-shell"],
-      optional: ["pattern/seasonal-halloween-theme"],
+      required,
+      optional: [...family.optional, ...(member.optional ?? [])],
       content: {
         name,
+        family: family.id,
         status: "adopted-batch3-candidate",
+        readerSummary: member.summary ?? null,
+        guidance: member.guidance ?? null,
+        layout: member.layout ?? null,
+        example,
+        stories: (member.states ?? []).map(state => ({ state, id: componentStoryId(name, state) })),
+        template: template({ readerSummary: Boolean(member.summary), guidance: Boolean(member.guidance), layout: Boolean(member.layout), example: example !== null, stories: Boolean(member.states?.length) }),
         types,
-        implementationSource: { path: types.source.path, sha256: requireSource(types.source.path).sha256 },
-        specimenSource: { path: batch3Specimen.path, sha256: batch3Specimen.sha256 },
+        implementationSource: sourceRef(types.source.path),
+        specimenSource: sourceRef(family.specimen),
+        familySource: sourceRef(family.source),
       },
     });
   }
