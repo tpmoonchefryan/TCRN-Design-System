@@ -275,7 +275,7 @@ export const publicSiteCollectibles = {
       layout: { sizing: "fill", constraint: "Inline, it fills its container with a tall dark viewport; presentation=\"fullscreen\" pins it to the viewport edges. Page content, not the stage, owns surrounding width.", implementation: "collectibles.css.ts" },
       usage: {
         imports: ["RarityBadge", "TactileCard"],
-        element: '<CollectibleStage eyebrow="ARCHIVAL CABINET" title="Collectibles" ambientRarity="ur">\n        <RarityBadge rarity="ur" />\n        <TactileCard rarity="ur" size="sm" title="Crimson Opal" edition="Prism Crown" />\n      </CollectibleStage>',
+        element: '<CollectibleStage eyebrow="ARCHIVAL CABINET" title="Collectibles" ambientRarity="ur">\n        <RarityBadge rarity="ur" />\n        <TactileCard rarity="ur" size="sm" title="Crimson Opal" edition="Vol. I" />\n      </CollectibleStage>',
       },
       states: ["default", "ambient-ur"],
       render: ({ state, locale }) => (
@@ -342,19 +342,20 @@ export const publicSiteCollectibles = {
           "flippable makes the card a role=\"button\" in the tab order with aria-pressed, and Enter or Space flips it; without it the card is non-interactive.",
           "The reducedMotion prop replaces the UR spin (urSpin) with a plain flip; the OS reduced-motion setting shortens the flip to 140–200 ms but keeps the UR spin. Neither stops pointer tilt or the showSweep sheen, which is hidden only inside a CollectibleStage given reducedMotion.",
           "Omitted edition, serial, snapshot, quote, stats, tags and moreLabel fall back to built-in demo values; pass empty strings or empty arrays to blank them.",
+          "The headline, title · edition, is one line that is never shortened: a long one runs under the score at its right end. The archival note's quote is one line as well: text past its box runs on to the card's edge and is cut off there, with no ellipsis. Keep both short at the sizes you use.",
         ],
       },
       layout: { sizing: "mixed", constraint: "Holds a strict 1:2 aspect ratio: size=\"fluid\" fills the parent width, the sm/md/lg/zoom presets are fixed widths. The card never distorts.", implementation: "collectibles.css.ts" },
       usage: {
-        element: '<TactileCard rarity="ssr" title="Florentine Gold" edition="Relief Crest" metaLine="Burnished Gold Leaf · 1:2" />',
+        element: '<TactileCard rarity="ssr" title="Florentine Gold" edition="Vol. I" metaLine="Burnished Gold Leaf · 1:2" />',
       },
       states: ["default", "tiers", "flippable"],
       render: ({ state, locale }) =>
         state === "tiers"
           ? <>{RARITIES.map(rarity => <TactileCard key={rarity} rarity={rarity} size="sm" title={rarity.toUpperCase()} edition="Vol. I" tags={traitTags[locale][rarity]} />)}</>
           : state === "flippable"
-            ? <TactileCard rarity="ur" title="Crimson Opal" edition="Prism Crown" metaLine="Opal Prism · 1:2" flippable flipLabel="Flip card" tags={traitTags[locale].ur} />
-            : <TactileCard rarity="ssr" title="Florentine Gold" edition="Relief Crest" metaLine="Burnished Gold Leaf · 1:2" tags={traitTags[locale].ssr} />,
+            ? <TactileCard rarity="ur" title="Crimson Opal" edition="Vol. I" metaLine="Opal Prism · 1:2" flippable flipLabel="Flip card" tags={traitTags[locale].ur} />
+            : <TactileCard rarity="ssr" title="Florentine Gold" edition="Vol. I" metaLine="Burnished Gold Leaf · 1:2" tags={traitTags[locale].ssr} />,
     },
     FoilPack: {
       summary: {
@@ -415,22 +416,27 @@ export const publicSiteCollectibles = {
       },
       layout: { sizing: "fill", constraint: "Fills its parent width and centers a fixed card arena; the HUD, hint and controls stack above and below. Use it inside a CollectibleStage or a dark panel.", implementation: "collectibles.css.ts" },
       usage: {
-        element: '<CardDeckStack\n        items={[{ id: "s1", rarity: "r", title: "Prussian Cobalt", edition: "Vol. I" }, { id: "s2", rarity: "sr", title: "Amethyst Velvet", edition: "Vol. II" }, { id: "s3", rarity: "ur", title: "Crimson Opal", edition: "Vol. III" }]}\n        deckProgressLabel="Deck progress"\n        flipActionLabel="Flip card"\n        nextLabel="Next"\n        skipLabel="Skip to summary"\n        hintLabel="Click to flip; drag or press the arrow keys to advance"\n      />',
+        imports: ["CollectibleStage"],
+        element: '<CollectibleStage eyebrow="ARCHIVAL CABINET" title="Collectibles">\n        <CardDeckStack\n          items={[{ id: "s1", rarity: "r", title: "Prussian Cobalt", edition: "Vol. I" }, { id: "s2", rarity: "sr", title: "Amethyst Velvet", edition: "Vol. II" }, { id: "s3", rarity: "ur", title: "Crimson Opal", edition: "Vol. III" }]}\n          deckProgressLabel="Deck progress"\n          flipActionLabel="Flip card"\n          nextLabel="Next"\n          skipLabel="Skip to summary"\n          hintLabel="Click to flip; drag or press the arrow keys to advance"\n        />\n      </CollectibleStage>',
       },
       states: ["default"],
+      // The deck's counter, Skip, hint and second button use the stage's light inks, so the example sits on the
+      // dark stage that the layout constraint asks for.
       render: ({ locale }) => (
-        <CardDeckStack
-          items={[
-            { id: "s1", rarity: "r", title: "Prussian Cobalt", edition: "Vol. I", tags: traitTags[locale].r },
-            { id: "s2", rarity: "sr", title: "Amethyst Velvet", edition: "Vol. II", tags: traitTags[locale].sr },
-            { id: "s3", rarity: "ur", title: "Crimson Opal", edition: "Vol. III", tags: traitTags[locale].ur },
-          ]}
-          deckProgressLabel="Deck progress"
-          flipActionLabel="Flip card"
-          nextLabel="Next"
-          skipLabel="Skip to summary"
-          hintLabel="Click to flip; drag or press the arrow keys to advance"
-        />
+        <CollectibleStage eyebrow="ARCHIVAL CABINET" title="Collectibles">
+          <CardDeckStack
+            items={[
+              { id: "s1", rarity: "r", title: "Prussian Cobalt", edition: "Vol. I", tags: traitTags[locale].r },
+              { id: "s2", rarity: "sr", title: "Amethyst Velvet", edition: "Vol. II", tags: traitTags[locale].sr },
+              { id: "s3", rarity: "ur", title: "Crimson Opal", edition: "Vol. III", tags: traitTags[locale].ur },
+            ]}
+            deckProgressLabel="Deck progress"
+            flipActionLabel="Flip card"
+            nextLabel="Next"
+            skipLabel="Skip to summary"
+            hintLabel="Click to flip; drag or press the arrow keys to advance"
+          />
+        </CollectibleStage>
       ),
     },
   },
