@@ -6,7 +6,6 @@ import { gettingStartedCopy } from "./getting-started-copy.js";
 // The GitHub Releases of this repository carry the archives. The page uses it in links
 // only; reader-facing text names a Release by its tag, never by the repository path.
 export const releaseRepository = "https://github.com/tpmoonchefryan/TCRN-Design-System";
-export const docsSite = "https://design.tcrn-platform.com";
 // The 4.2.0 checker accepts only exact declarations; its own procedure installs 4.2.0.
 export const procedure420 = `${releaseRepository}/blob/v4.2.0/docs/releases/4.0.0/public-distribution.md#four-archives-and-verified-download-installation`;
 
@@ -18,7 +17,7 @@ vendor="vendor/tcrn-ds/$version"
 mkdir -p vendor/tcrn-ds
 mkdir "$vendor"
 for file in SHA256SUMS release-manifest.json "tcrn-ui-tokens-$version.tgz" "tcrn-ui-copy-state-$version.tgz" \
-  "tcrn-ui-react-$version.tgz" "tcrn-ds-consumer-tools-$version.tgz"; do
+  "tcrn-ui-react-$version.tgz" "tcrn-ds-consumer-tools-$version.tgz" "tcrn-ds-ai-rules-$version.tgz"; do
   curl --fail --location "$release_base/$file" -o "$vendor/$file"
 done
 (cd "$vendor" && sha256sum -c SHA256SUMS)`,
@@ -28,13 +27,8 @@ vendor="vendor/tcrn-ds/$version"
 mkdir -p vendor/tcrn-ds
 mkdir "$vendor"`,
   verify: String.raw`(cd "$vendor" && sha256sum -c SHA256SUMS)`,
-  files: ["SHA256SUMS", "release-manifest.json", "tcrn-ui-tokens-<version>.tgz", "tcrn-ui-copy-state-<version>.tgz", "tcrn-ui-react-<version>.tgz", "tcrn-ds-consumer-tools-<version>.tgz"],
-  rules: String.raw`site=${docsSite}
-curl --fail --location --create-dirs "$site/ai/$version/index.json" -o "$vendor/ai/$version/index.json"
-node -e 'const index = require(process.argv[1]); for (const entry of [index.sourceManifest, ...index.rules]) console.log(entry.path)' \
-  "./$vendor/ai/$version/index.json" | while read -r file; do
-  curl --fail --location --create-dirs "$site/$file" -o "$vendor/$file"
-done`,
+  files: ["SHA256SUMS", "release-manifest.json", "tcrn-ui-tokens-<version>.tgz", "tcrn-ui-copy-state-<version>.tgz", "tcrn-ui-react-<version>.tgz", "tcrn-ds-consumer-tools-<version>.tgz", "tcrn-ds-ai-rules-<version>.tgz"],
+  rules: String.raw`tar -xzf "$vendor/tcrn-ds-ai-rules-$version.tgz" -C "$vendor"`,
   npm: String.raw`npm install --save-exact "./$vendor/tcrn-ui-tokens-$version.tgz" "./$vendor/tcrn-ui-copy-state-$version.tgz" \
   "./$vendor/tcrn-ui-react-$version.tgz" "./$vendor/tcrn-ds-consumer-tools-$version.tgz" react react-dom`,
   pnpmOverrides: `overrides:
@@ -188,8 +182,9 @@ export function GettingStarted({ locale, releases }: { locale: DocsLocale; relea
     },
     {
       id: "rules", title: c.rulesTitle, body: <>
-        <Text>{rich(c.rules, { ai: code("ai/") })}</Text>
+        <Text>{rich(c.rules, { archive: code("tcrn-ds-ai-rules-<version>.tgz"), ai: code("ai/<version>/") })}</Text>
         {block(installCode.rules, "rules")}
+        <Text>{rich(c.rulesKeep, { releases: link(`${releaseRepository}/releases`, c.releases) })}</Text>
       </>,
     },
     {

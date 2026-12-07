@@ -1,7 +1,23 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { gzipSync } from "node:zlib";
 import { ROOT, sha256 } from "./lib/approved-site-source.mjs";
+
+// npm gives packed files this modification time; the rules pack uses it too, so one site always packs to the same bytes.
+const PACKED_MTIME = 499162500;
+/** A gzipped ustar archive of regular files, in the given order. */
+function tarGz(entries) {
+  const blocks = entries.flatMap(([name, bytes]) => {
+    if (Buffer.byteLength(name) > 100) throw new Error(`Rules pack path is longer than a ustar name: ${name}`);
+    const header = Buffer.alloc(512);
+    for (const [offset, value] of [[0, name], [100, "0000644"], [108, "0000000"], [116, "0000000"], [124, bytes.length.toString(8).padStart(11, "0")],
+      [136, PACKED_MTIME.toString(8).padStart(11, "0")], [148, " ".repeat(8)], [156, "0"], [257, "ustar\u000000"]]) header.write(value, offset, "utf8");
+    header.write(`${header.reduce((sum, byte) => sum + byte, 0).toString(8).padStart(6, "0")}\0 `, 148);
+    return [header, bytes, Buffer.alloc(-bytes.length & 511)];
+  });
+  return gzipSync(Buffer.concat([...blocks, Buffer.alloc(1024)]), { level: 9 });
+}
 
 const args = process.argv.slice(2);
 if (args.length !== 2 || args[0] !== "--destination") throw new Error("Usage: node scripts/pack-release-candidate.mjs --destination <new-directory>");
@@ -34,6 +50,13 @@ for (const row of receipt.packages) {
     if (name.startsWith("@tcrn/") && !packages.some(candidate => candidate.name === name && candidate.version === dependency)) throw new Error(`Internal dependency is not in this exact release: ${name}@${dependency}`);
   }
 }
+// The rules pack: this site's ai/<version>/ files under their own paths, so that a project pinned to
+// this version keeps the rules after the site moves on. Unpacked, it is the layout tcrn-ds-check reads.
+const rules = distribution.files.filter(file => file.path.startsWith(`ai/${version}/`)).sort((a, b) => (a.path < b.path ? -1 : 1));
+const index = JSON.parse(fs.readFileSync(path.join(docs, `ai/${version}/index.json`), "utf8"));
+if ([index.sourceManifest, ...index.rules].some(entry => !rules.some(file => file.path === entry.path))) throw new Error(`The AI index lists a file outside ai/${version}/`);
+const rulesPack = { archive: `tcrn-ds-ai-rules-${version}.tgz`, bytes: tarGz(rules.map(file => [file.path, fs.readFileSync(path.join(docs, file.path))])) };
+fs.writeFileSync(path.join(destination, rulesPack.archive), rulesPack.bytes);
 const manifest = {
   schemaVersion: "tcrn.release-candidate.v1", publication: "unpublished",
   recordScope: "packing-time: publication, plannedTag, plannedUrl and plannedUrlsReachability are recorded when the archives are packed and are never updated. A Release attaches this file unchanged; the Git tag and the GitHub Release establish publication, and the public entry /llms.txt gives the published tag and archive SHA-256.",
@@ -44,5 +67,7 @@ const manifest = {
   packages,
 };
 fs.writeFileSync(path.join(destination, "release-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
-fs.writeFileSync(path.join(destination, "SHA256SUMS"), packages.map(row => `${row.sha256}  ${row.archive}\n`).join(""));
+// SHA256SUMS covers every archive the Release attaches, the rules pack included.
+fs.writeFileSync(path.join(destination, "SHA256SUMS"), [...packages, { archive: rulesPack.archive, sha256: sha256(rulesPack.bytes) }].map(row => `${row.sha256}  ${row.archive}\n`).join(""));
 console.log(JSON.stringify(manifest, null, 2));
+console.log(JSON.stringify({ rulesPack: { archive: rulesPack.archive, bytes: rulesPack.bytes.length, sha256: sha256(rulesPack.bytes), files: rules.length, root: `ai/${version}/` } }, null, 2));

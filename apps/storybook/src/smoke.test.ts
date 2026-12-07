@@ -302,6 +302,19 @@ test("Getting started copy fills the same inline values in every language", asyn
   for (const locale of supportedLocales) assert.deepEqual(marks(gettingStartedCopy[locale]), marks(gettingStartedCopy.en), locale);
 });
 
+test("Getting started keeps the release's rules pack and says where to get it back", async () => {
+  const { installCode, releaseRepository } = await import("./getting-started.js");
+  // The rules step unpacks an archive that the download step fetches and SHA256SUMS covers.
+  const pack = /"\$vendor\/(tcrn-ds-ai-rules-\$version\.tgz)"/.exec(installCode.rules)?.[1];
+  assert.ok(pack && installCode.download.includes(`"${pack}"`), installCode.rules);
+  for (const locale of supportedLocales) {
+    const article = guideArticle(renderToStaticMarkup(createElement(App, { page: "getting-started", locale })));
+    const rules = /<section[^>]*data-getting-started="rules"[^>]*>.*?<\/section>/s.exec(article)?.[0] ?? "";
+    assert.ok(rules.includes("tcrn-ds-ai-rules-&lt;version&gt;.tgz"), `${locale} names the rules pack`);
+    assert.ok(rules.includes(`href="${releaseRepository}/releases"`), `${locale} links where the rules come back from`);
+  }
+});
+
 test("Getting started and llms.txt show the commands of docs/releases/install.md", async () => {
   const { installCode } = await import("./getting-started.js");
   const guide = fs.readFileSync(new URL("../../../docs/releases/install.md", import.meta.url), "utf8");

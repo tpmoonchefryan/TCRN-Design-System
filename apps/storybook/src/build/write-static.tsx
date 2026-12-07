@@ -68,7 +68,7 @@ function llmsText(candidate: { version: string; commit: string; dirty: boolean }
     "",
     fence("sh", installCode.download),
     "",
-    "2. Keep the release's AI rules in the same directory, in their ai/ layout. This site serves only the rules of its current release, so keep this copy.",
+    "2. Keep the AI rules. tcrn-ds-ai-rules-<version>.tgz, verified with the other files, holds the release's AI rules; unpack it into the same directory to get the ai/<version>/ layout of this site. This site serves only the rules of its current release, so a project pinned to a version keeps this copy in the vendor directory and commits it with the project. If the copy is lost, run steps 1 and 2 again for the same version to get the same files back from its GitHub Release.",
     "",
     fence("sh", installCode.rules),
     "",

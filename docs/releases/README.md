@@ -9,13 +9,22 @@ later release.
 | --- | --- | --- |
 | `/ai/index.json`, `/ai/<version>/index.json`, `/ai-consumption-contract.json`, `/design-authority.json`, `/distribution-manifest.json` | every documentation build | Only the build: `candidate` (package version, source commit, dirty state) and `identity`. `buildStatus.scope` is `build-time`, and `buildStatus.releaseFacts` lists the public entries below. These files never say whether a version is published, and a release does not change them. |
 | `release-manifest.json`, `SHA256SUMS` | `pack:release-candidate` | The packing-time record. `publication`, `plannedTag`, `plannedUrl` and `plannedUrlsReachability` keep their packing values, as `recordScope` states. The Release attaches these files unchanged. |
+| `tcrn-ds-ai-rules-<version>.tgz` | `pack:release-candidate` | The version's AI rules: the `ai/<version>/` files of the documentation build it is packed from, each under its own path with the same bytes. `SHA256SUMS` lists it with the four package archives. The site serves the rules of its current release only, so a project pinned to a version gets its rules back from this asset. |
 | `docs/releases/<version>/release-facts.json` | `scripts/release-facts.mjs`, once, after the Release is read back | The published tag and the commit it points to, the Release URL and publication time, the SHA-256 of both metadata files and of every archive, and the release's AI identity. |
 | `/llms.txt`, `/<locale>/getting-started.html` | every documentation build | The public entries: `/llms.txt` for agents and the portal's Getting started page in each language (`zh-CN`, `en`, `ja`, `ko`, `fr`). Their release facts come from those records and are compared with the build that serves them. |
 | `/provenance.txt` | every documentation build | The pinned visual standard and the decision records and source commits behind the build, which `/llms.txt` points to. It states no release facts. |
 
 Records start with [4.2.0](4.2.0/release-facts.json). The `v4.0.0` and `v4.1.0`
 GitHub Releases predate them; their attached `SHA256SUMS` and `release-manifest.json`
-remain their record.
+remain their record. Releases up to `v4.2.0` attach no rules pack.
+
+## Attach the packed files
+
+`pack:release-candidate --destination <new-directory>` writes the four package
+archives, the rules pack, `SHA256SUMS` and `release-manifest.json` at the top of that
+directory. The authorized GitHub Release attaches exactly these seven files,
+unchanged. The recorder below refuses a Release that lacks one of them, carries
+another file or differs in any byte.
 
 ## Record a release and refresh the public entry
 
@@ -50,8 +59,9 @@ agree:
   version, a clean source and the same archive bytes;
 - the tag points to the commit recorded in the manifest.
 
-It never overwrites an existing record. Retain the readback directory and the
-command output with the release evidence.
+It never overwrites an existing record. The record lists the rules pack with the
+package archives, so `/llms.txt` and the Getting started pages do too. Retain the
+readback directory and the command output with the release evidence.
 
 Commit the record and deliver it through the normally authorized path. The next
 documentation build regenerates `/llms.txt` and the Getting started pages; generated
