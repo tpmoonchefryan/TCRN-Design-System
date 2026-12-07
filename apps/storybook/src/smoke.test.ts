@@ -213,11 +213,11 @@ test("the contract details are written in the page language and translate the cu
   // text changes, change the en, ja, ko and fr texts to match, then the digest here.
   const translated: Record<string, string> = {
     Heading: "21bb883b53b49c6d", Text: "60c0441ee076bd1b", Highlight: "d2b10f10d61e8590", Icon: "d71bcc4b16e73f4a",
-    ProductLogo: "3d0af665bd315ea0", ProductLockup: "f9e5a6655ecd156f", Button: "6b34d3036ee6fc14", IconButton: "a95916e3f9c51b90",
-    LinkButton: "9795980a5de23086", ClipboardCopyButton: "c7479e2ecd869265", ButtonGroup: "8459a104ca4307b9", Input: "a9070db336c69cac",
-    Textarea: "a9070db336c69cac", SearchInput: "2fb1c1671a765d1c", SuggestInput: "0ad21ad844271cbe", Select: "1a0718958d9ae9c2",
-    MultiSelect: "e81f8e46a5effe50", NumberInput: "6cf9e116a5041889", DatePicker: "4a259a575cba8fd9", Checkbox: "9887c30c02b80c52",
-    RadioGroup: "c9f0226e5ea2199d", Switch: "dd24ab51f1214ad5", ProductShell: "2927c110832132f4", ShellBrandButton: "f1c315393df163cd",
+    ProductLogo: "3d0af665bd315ea0", ProductLockup: "f9e5a6655ecd156f", Button: "b9c860e7d569d8f7", IconButton: "a95916e3f9c51b90",
+    LinkButton: "9795980a5de23086", ClipboardCopyButton: "c7479e2ecd869265", ButtonGroup: "22fcebd23418f43c", Input: "25c4c071b6756353",
+    Textarea: "25c4c071b6756353", SearchInput: "2fb1c1671a765d1c", SuggestInput: "0ad21ad844271cbe", Select: "23f1e17e06486d56",
+    MultiSelect: "e81f8e46a5effe50", NumberInput: "23496ab5970cff6c", DatePicker: "4a259a575cba8fd9", Checkbox: "9887c30c02b80c52",
+    RadioGroup: "c9f0226e5ea2199d", Switch: "dd24ab51f1214ad5", ProductShell: "50200f9d7fa4d57f", ShellBrandButton: "f1c315393df163cd",
     ShellMenu: "9d7aa9c666cea05d", ShellPins: "064e54038f747281", ShellDropdown: "c3721c74b01cec3c", ShellIntro: "25b6de116a370a0b",
   };
   const tokens = (text: string) => new Set(text.match(/[A-Za-z0-9]+(?:[._#-][A-Za-z0-9]+)*/g));
