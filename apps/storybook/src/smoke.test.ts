@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import fs, { readFileSync } from "node:fs";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
@@ -8,6 +8,7 @@ import { docsNavigation, docsPinnedNavigation, managerFragment, pageHref, search
 import { approvedApi } from "./approved-api.js";
 import { approvedSource,supportedLocales } from "./approved-source.js";
 import { contractStories } from "./contract-stories/kernel.js";
+import type { ReleaseRecord, ReleaseStatus } from "./getting-started.js";
 const manager = { managerPath: "/docs/index.html" };
 const expected=["01-tokens","02-typography","03-icons","04-brand","05-actions","06-inputs","07a-shell-upper","07b-shell-lower"];
 test("V3 static registry is the fixed published eight-board set, not an independent old story/API catalogue",()=>{assert.deepEqual(contractStories.map(s=>s.id),expected);assert.equal(approvedApi.length,28);for(const name of ["TcrnBrandMark","StateView","Badge","Field","LineNumberedEditor","Tooltip","Dialog"])assert.ok(!approvedApi.some(a=>a.name===name));assert.equal(approvedSource.site.sourceCommit,"e76b7272d98c0359a57c42d49bf70d64e5b4c2ad");});
@@ -58,7 +59,7 @@ test("portal routes, topic membership and document paths agree in all three entr
       assert.deepEqual(nav.cards.map(card => card.href), destinations.slice(1));
       assert.deepEqual(nav.directory.map(group => group.id), ["portal", ...categoryIds]);
       assert.deepEqual(nav.directory.map(group => group.items.map(item => item.id)), [
-        ["index"],
+        ["index", "getting-started"],
         ["01-tokens", "02-typography", "03-icons", "seasonal-halloween"],
         ["04-brand", "brand-tms", "brand-einzbern", "brand-mana-orchestrate", "brand-design-system", "brand-voxward", "brand-platform"],
         ["05-actions", "06-inputs", "feedback-data", "layout-overlays", "public-site", "collectibles", "api-branch"],
@@ -191,6 +192,56 @@ test("Select and DatePicker errors keep their field copy and accessible associat
   }
 });
 
+test("the root page opens the home page of the browser language, and Simplified Chinese otherwise", async () => {
+  const { rootLocaleRedirect } = await import("./build/write-static.js");
+  const { resolveBrowserTcrnLocale } = await import("@tcrn/ui-copy-state");
+  const vm = await import("node:vm");
+  const browsers = [["zh-CN"], ["en-US"], ["ja-JP"], ["ko-KR"], ["fr-FR"], ["de-DE"], ["de-DE", "fr-CA"], ["zh-TW"], ["zh-Hant-HK", "en"], ["EN_gb"], ["*", "ko"], ["pt-BR", "es-ES"], ["", "ja"], []];
+  for (const languages of browsers) for (const language of [languages[0] ?? "", "fr-FR"]) {
+    const opened: string[] = [];
+    vm.runInNewContext(rootLocaleRedirect, { navigator: { languages, language }, location: { search: "?q=1", hash: "#standards", replace: (url: string) => opened.push(url) } });
+    // A browser reads navigator.language when navigator.languages is empty.
+    const locale = resolveBrowserTcrnLocale(languages.length ? languages : [language], { supportedLocales });
+    assert.deepEqual(opened, locale === "zh-CN" ? [] : [`/${locale}/index.html?q=1#standards`], JSON.stringify({ languages, language }));
+  }
+});
+
+test("the contract details are written in the page language and translate the current zh-CN text", async () => {
+  const { apiReaderDetails } = await import("./approved-api.js");
+  const { createHash } = await import("node:crypto");
+  // SHA-256 (first 16 hex digits) of the zh-CN details that each component's translations translate. When the zh-CN
+  // text changes, change the en, ja, ko and fr texts to match, then the digest here.
+  const translated: Record<string, string> = {
+    Heading: "21bb883b53b49c6d", Text: "60c0441ee076bd1b", Highlight: "d2b10f10d61e8590", Icon: "d71bcc4b16e73f4a",
+    ProductLogo: "3d0af665bd315ea0", ProductLockup: "f9e5a6655ecd156f", Button: "6b34d3036ee6fc14", IconButton: "a95916e3f9c51b90",
+    LinkButton: "9795980a5de23086", ClipboardCopyButton: "c7479e2ecd869265", ButtonGroup: "8459a104ca4307b9", Input: "a9070db336c69cac",
+    Textarea: "a9070db336c69cac", SearchInput: "2fb1c1671a765d1c", SuggestInput: "0ad21ad844271cbe", Select: "1a0718958d9ae9c2",
+    MultiSelect: "e81f8e46a5effe50", NumberInput: "6cf9e116a5041889", DatePicker: "4a259a575cba8fd9", Checkbox: "9887c30c02b80c52",
+    RadioGroup: "c9f0226e5ea2199d", Switch: "dd24ab51f1214ad5", ProductShell: "2927c110832132f4", ShellBrandButton: "f1c315393df163cd",
+    ShellMenu: "9d7aa9c666cea05d", ShellPins: "064e54038f747281", ShellDropdown: "c3721c74b01cec3c", ShellIntro: "25b6de116a370a0b",
+  };
+  const tokens = (text: string) => new Set(text.match(/[A-Za-z0-9]+(?:[._#-][A-Za-z0-9]+)*/g));
+  const hanCount = (text: string) => (text.match(/\p{Script=Han}/gu) ?? []).length;
+  for (const api of approvedApi) {
+    const source = apiReaderDetails(api.name, api.formal);
+    assert.equal(createHash("sha256").update(source).digest("hex").slice(0, 16), translated[api.name], `${api.name}: the zh-CN details changed`);
+    for (const locale of supportedLocales.filter(locale => locale !== "zh-CN")) {
+      const text = apiReaderDetails(api.name, api.formal, locale);
+      // Identifiers and values carry the conditions: every one of the zh-CN text stays in the translation.
+      const kept = tokens(text);
+      assert.deepEqual([...tokens(source)].filter(token => !kept.has(token)), [], `${api.name}/${locale} keeps the identifiers and values`);
+      assert.equal(text.split("\n").length, source.split("\n").length, `${api.name}/${locale} keeps the lines`);
+      // Japanese is written with Han characters too; no Chinese wording of the source stays in it.
+      if (locale === "ja") for (const piece of source.split(/[\s，。；：、（）「」]+/u)) assert.ok(hanCount(piece) < 4 || !text.includes(piece), `${api.name}/ja: ${piece}`);
+      else assert.equal(hanCount(text), 0, `${api.name}/${locale} has no Han characters`);
+    }
+  }
+  for (const locale of supportedLocales) {
+    const html = renderToStaticMarkup(createElement(App, { page: "api", locale }));
+    assert.deepEqual([...html.matchAll(/<p lang="([^"]+)" data-api-formal="">/g)].map(match => match[1]), approvedApi.map(() => locale));
+  }
+});
+
 
 test("static portal pages expose a named persistent Storybook route in every language", () => {
   for (const locale of supportedLocales) {
@@ -265,4 +316,90 @@ test("adopted state cells carry their member's layout sizing, and only content a
   assert.match(rule.selector, /^\.component-comparison\b.*> :not\(\.tcrn-heading\)$/);
   assert.match(rule.body, /justify-self:\s*start/);
   assert.doesNotMatch(rule.body, /(?:inline-size|width)\s*:/);
+});
+
+const visibleText = (html: string) => html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
+  .replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
+const guideArticle = (html: string) => /<article[^>]*data-docs-specimen="getting-started"[^>]*>.*<\/article>/s.exec(html)?.[0] ?? "";
+
+test("every home page reaches Getting started in one click, and the page links llms.txt and the AI index", () => {
+  for (const locale of supportedLocales) for (const entry of ["static", "canvas", manager] as const) {
+    const home = renderToStaticMarkup(createElement(App, { page: "index", locale, entry }));
+    const actions = /<div class="portal-hero__actions">(.*?)<\/div>/.exec(home)?.[1] ?? "";
+    assert.ok(actions.includes(`href="${pageHref(locale, "getting-started", entry).replaceAll("&", "&amp;")}"`), `${locale} home links Getting started`);
+    assert.deepEqual(docsNavigation(locale, entry).directory[0].items.map(item => item.id), ["index", "getting-started"]);
+    const html = renderToStaticMarkup(createElement(App, { page: "getting-started", locale, entry }));
+    const article = guideArticle(html);
+    const agents = /<section[^>]*data-getting-started="agents"[^>]*>.*?<\/section>/s.exec(article)?.[0] ?? "";
+    assert.equal((html.match(/<main\b/g) ?? []).length, 1);
+    assert.ok(agents.includes('href="/llms.txt"'), `${locale} links llms.txt`);
+    assert.ok(agents.includes('href="/ai/index.json"'), `${locale} links the AI index`);
+    assert.match(html, /<nav class="tcrn-breadcrumb"/);
+    // The internal-vocabulary gate reads rendered text: the repository path stays in link targets.
+    assert.doesNotMatch(visibleText(html), /TCRN-DESIGN-SYSTEM/i);
+    if (["en", "fr", "ko"].includes(locale)) assert.doesNotMatch(visibleText(article), /\p{Script=Han}/u, `${locale} guide text`);
+    assert.ok(searchDocs(locale, "llms.txt", entry).some(hit => hit.id === "getting-started" && hit.href === pageHref(locale, "getting-started", entry)));
+  }
+});
+
+test("Getting started states the release facts that the build reads from the release records", () => {
+  const record = (version: string): ReleaseRecord => ({
+    version, tag: `v${version}`, commit: "a".repeat(40),
+    release: { url: `https://github.com/owner/repo/releases/tag/v${version}`, publishedAt: "2026-12-05T08:50:53Z" },
+    releaseManifest: { file: "release-manifest.json", bytes: 1, sha256: "1".repeat(64) },
+    checksums: { file: "SHA256SUMS", bytes: 1, sha256: "2".repeat(64) },
+    archives: [{ file: `tcrn-ui-react-${version}.tgz`, bytes: 1, sha256: "3".repeat(64) }],
+  });
+  const build = { version: "9.9.9", commit: "b".repeat(40), dirty: false };
+  for (const locale of supportedLocales) {
+    const render = (releases?: ReleaseStatus) => guideArticle(renderToStaticMarkup(createElement(App, { page: "getting-started", locale, releases })));
+    const released = render({ build, current: record("9.9.9"), latest: record("9.9.9"), releasedRules: true });
+    assert.ok(released.includes('data-release-status="published"') && released.includes('data-release-rules="released"'), locale);
+    assert.ok(released.includes('href="https://github.com/owner/repo/releases/tag/v9.9.9"'));
+    assert.ok(released.includes('href="https://github.com/owner/repo/releases/download/v9.9.9/tcrn-ui-react-9.9.9.tgz"'));
+    for (const value of ["a".repeat(40), "1".repeat(64), "2".repeat(64), "3".repeat(64), '="2026-12-05T08:50:53Z"', "2026-12-05 08:50:53 UTC"]) assert.ok(released.includes(value), value);
+    const changed = render({ build: { ...build, dirty: true }, current: record("9.9.9"), latest: record("9.10.0"), releasedRules: false });
+    assert.ok(changed.includes('data-release-rules="other"') && changed.includes("/ai/9.9.9/") && changed.includes("b".repeat(40)));
+    assert.ok(changed.includes('href="https://github.com/owner/repo/releases/tag/v9.10.0"'), "a newer release is linked");
+    assert.ok(changed.includes('data-release-files="9.9.9"'));
+    const unreleased = render({ build: { ...build, version: "9.10.1" }, current: null, latest: record("9.10.0"), releasedRules: false });
+    assert.ok(unreleased.includes('data-release-status="unreleased"') && unreleased.includes('data-release-files="9.10.0"'));
+    const none = render({ build, current: null, latest: null, releasedRules: false });
+    assert.ok(none.includes('data-release-status="unreleased"') && !none.includes("data-release-files"));
+    // Storybook stories have no release records; their page points to the published entry.
+    const story = render();
+    assert.ok(!story.includes("data-release-status") && story.includes('href="/llms.txt"'));
+  }
+});
+
+test("Getting started copy fills the same inline values in every language", async () => {
+  const { gettingStartedCopy } = await import("./getting-started-copy.js");
+  const marks = (value: unknown): unknown => typeof value === "string"
+    ? [...value.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort()
+    : Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([key, entry]) => [key, marks(entry)]));
+  for (const locale of supportedLocales) assert.deepEqual(marks(gettingStartedCopy[locale]), marks(gettingStartedCopy.en), locale);
+});
+
+test("Getting started keeps the release's rules pack and says where to get it back", async () => {
+  const { installCode, releaseRepository } = await import("./getting-started.js");
+  // The rules step unpacks an archive that the download step fetches and SHA256SUMS covers.
+  const pack = /"\$vendor\/(tcrn-ds-ai-rules-\$version\.tgz)"/.exec(installCode.rules)?.[1];
+  assert.ok(pack && installCode.download.includes(`"${pack}"`), installCode.rules);
+  for (const locale of supportedLocales) {
+    const article = guideArticle(renderToStaticMarkup(createElement(App, { page: "getting-started", locale })));
+    const rules = /<section[^>]*data-getting-started="rules"[^>]*>.*?<\/section>/s.exec(article)?.[0] ?? "";
+    assert.ok(rules.includes("tcrn-ds-ai-rules-&lt;version&gt;.tgz"), `${locale} names the rules pack`);
+    assert.ok(rules.includes(`href="${releaseRepository}/releases"`), `${locale} links where the rules come back from`);
+  }
+});
+
+test("Getting started and llms.txt show the commands of docs/releases/install.md", async () => {
+  const { installCode } = await import("./getting-started.js");
+  const guide = fs.readFileSync(new URL("../../../docs/releases/install.md", import.meta.url), "utf8");
+  const blocks = [...guide.matchAll(/^```[a-z]*\n([\s\S]*?)\n```$/gm)].map(match => match[1]);
+  for (const name of ["download", "rules", "npm", "pnpmOverrides", "pnpm", "identity", "declaration", "check"] as const) assert.ok(blocks.includes(installCode[name]), name);
+  // The page downloads through links; its other lines are the download block's own.
+  const download = installCode.download.split("\n");
+  for (const line of [...installCode.setup.split("\n"), installCode.verify]) assert.ok(download.includes(line), line);
+  for (const file of installCode.files) assert.ok(installCode.download.includes(file.replace("<version>", "$version")), file);
 });

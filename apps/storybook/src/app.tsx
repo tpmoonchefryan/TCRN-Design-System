@@ -7,6 +7,7 @@ import {
 import { ApiReference } from "./api-reference.js";
 import { DocsTopicNav } from "./DocsTopicNav.js";
 import { approvedSource, type DocsLocale } from "./approved-source.js";
+import { GettingStarted, type ReleaseStatus } from "./getting-started.js";
 import { docsCopy } from "./locales.js";
 import { Portal } from "./portal.js";
 import { portalCopy } from "./portal-copy.js";
@@ -39,6 +40,8 @@ export interface PageProps {
   theme?: ShellThemeMode;
   entry?: DocsEntry;
   onLocaleChange?: (locale: DocsLocale) => void;
+  /** Release facts for the Getting started page, read from the release records at build time. */
+  releases?: ReleaseStatus;
 }
 
 export const docsPreferenceKey = "tcrn-published-docs:anonymous:design-system";
@@ -132,7 +135,7 @@ function useDocsMenuPlacement(shellRef: RefObject<HTMLDivElement | null>, open: 
   }, [shellRef, open, presentation]);
 }
 
-export function App({ page, locale, theme: initialTheme = "light", entry = "static", onLocaleChange }: PageProps) {
+export function App({ page, locale, theme: initialTheme = "light", entry = "static", onLocaleChange, releases }: PageProps) {
   const inStorybook = entry !== "static";
   const inManager = typeof entry === "object";
   const labels = docsCopy(locale);
@@ -352,6 +355,10 @@ export function App({ page, locale, theme: initialTheme = "light", entry = "stat
                       <section id="api"><ApiReference board={board.slug} locale={locale} entry={entry} /></section>
                     )}
                   </>
+                ) : page === "getting-started" ? (
+                  <article lang={locale} data-docs-specimen={page} className="tcrn-doc-board">
+                    <GettingStarted locale={locale} releases={releases} />
+                  </article>
                 ) : isBrandProductPage(page) ? (
                   <article lang={locale} data-docs-specimen={page} data-brand-product={brandProductPageMap[page]} className="tcrn-doc-board">
                     <BrandProductSpecimen productId={brandProductPageMap[page]} locale={locale} entry={entry} />

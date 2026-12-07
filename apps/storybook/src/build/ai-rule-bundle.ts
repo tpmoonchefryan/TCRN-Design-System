@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { familyUsage } from "../component-usage.js";
 import { apiReaderDetails, approvedApi } from "../approved-api.js";
-import { approvedSource } from "../approved-source.js";
+import { approvedSource, supportedLocales } from "../approved-source.js";
 import { componentStoryId, componentExamplesSource } from "../component-catalog.js";
 import { adoptedComponentNames, familyMember, formalComponentNames, type ComponentFamily, type ComponentTemplate } from "../families/index.js";
 
@@ -20,11 +20,11 @@ export interface Rule { id: string; kind: string; required: string[]; optional: 
 export const aiJson = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 export const aiHash = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 // Generated files are pinned and copied by hash, so they state only their own build.
-// Release facts belong to the public entry, which is rebuilt after each release.
+// Release facts belong to the public entries, which are rebuilt after each release.
 export const AI_BUILD_STATUS = Object.freeze({
   scope: "build-time",
-  meaning: "candidate is the package version, source commit and dirty state this file was built from, and identity is the AI rule identity of that build. These fields, and any status wording copied from source records, are fixed when the file is built: a release does not change them, and they do not state whether a version is published. releaseFacts names the public entry that gives the published tag, GitHub Release and archive SHA-256.",
-  releaseFacts: "/llms.txt",
+  meaning: "candidate is the package version, source commit and dirty state this file was built from, and identity is the AI rule identity of that build. These fields, and any status wording copied from source records, are fixed when the file is built: a release does not change them, and they do not state whether a version is published. releaseFacts lists the public entries that give the published tag, GitHub Release and archive SHA-256: /llms.txt and the Getting started page in each documentation language.",
+  releaseFacts: Object.freeze(["/llms.txt", ...supportedLocales.map(locale => `/${locale}/getting-started.html`)]),
 });
 
 // The adopted members of every family data file; write-static extracts their types.

@@ -353,6 +353,43 @@ html[data-tcrn-theme="dark"] .docs-shell:not([data-tcrn-theme]) .docs-preference
   min-inline-size: 0;
 }
 
+/* Getting started reads as a guide: headings and commands wrap rather than clip, lists keep
+   their markers, and each command or file sits on its own panel. */
+.tcrn-doc-board[data-docs-specimen="getting-started"] .tcrn-heading {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tcrn-doc-board[data-docs-specimen="getting-started"] :is(ul, ol) {
+  display: grid;
+  gap: var(--tcrn-space-1h);
+  margin: 0;
+  padding-inline-start: calc(var(--tcrn-space-4) + var(--tcrn-space-1));
+  color: var(--tcrn-color-ink-2);
+}
+
+.tcrn-doc-board[data-docs-specimen="getting-started"] pre.tcrn-doc-code {
+  margin: 0;
+  padding: var(--tcrn-space-2h) var(--tcrn-space-3);
+  white-space: pre-wrap;
+  border-radius: var(--tcrn-radius-control);
+  background: var(--tcrn-color-panel-2);
+  box-shadow: var(--tcrn-elevation-s1);
+}
+
+.tcrn-doc-board[data-docs-specimen="getting-started"] [data-release-files] {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.tcrn-doc-board[data-docs-specimen="getting-started"] [data-release-files] > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--tcrn-space-2);
+  min-inline-size: 0;
+}
+
 .tcrn-doc-intro-start {
   align-self: start;
 }

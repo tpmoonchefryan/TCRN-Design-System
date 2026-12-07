@@ -145,12 +145,16 @@ test("required closure has no cycles, every formal component has source types an
   assert.notEqual(complete.ownerVisualAcceptanceCommit, complete.candidate.commit);
   assert.equal(complete.priorOwnerVisualAcceptance.minute, "minutes:024a8b72088fac0970916091#D1");
   assert.equal(complete.priorOwnerVisualAcceptance.commit, "69e37265d0f5bfa766cb6f97f85aa3d289fb9abc");
+  // llms.txt is the public entry for users; the decision records it points to are in provenance.txt.
   const llms = fs.readFileSync(path.join(producer, "llms.txt"), "utf8");
-  assert.ok(llms.includes(complete.ownerVisualAcceptanceMinute));
-  assert.ok(llms.includes(complete.ownerVisualAcceptanceCommit));
-  assert.ok(llms.includes(complete.ownerVisualAcceptanceScope));
-  assert.ok(llms.includes(complete.priorOwnerVisualAcceptance.minute));
-  assert.ok(llms.includes(complete.priorOwnerVisualAcceptance.commit));
+  const provenance = fs.readFileSync(path.join(producer, "provenance.txt"), "utf8");
+  assert.doesNotMatch(llms, /minutes:/);
+  assert.ok(llms.includes("/provenance.txt"));
+  assert.ok(provenance.includes(complete.ownerVisualAcceptanceMinute));
+  assert.ok(provenance.includes(complete.ownerVisualAcceptanceCommit));
+  assert.ok(provenance.includes(complete.ownerVisualAcceptanceScope));
+  assert.ok(provenance.includes(complete.priorOwnerVisualAcceptance.minute));
+  assert.ok(provenance.includes(complete.priorOwnerVisualAcceptance.commit));
   assert.deepEqual(complete.unconfirmedProposals, []);
   assert.equal(complete.adoptedAmendments.minute, "minutes:6f3e0a9a1e07e3980867d82e#D1");
   assert.equal(complete.adoptedAmendments.priorPublicationHoldMinute, "minutes:00710c786ec8423e5dce0186#D1-D2");

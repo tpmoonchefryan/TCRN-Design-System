@@ -1,6 +1,7 @@
 import type { DocsLocale } from "./approved-source.js";
 
 export type ExtraDocsPageId =
+  | "getting-started"
   | "seasonal-halloween"
   | "brand-tms"
   | "brand-einzbern"
@@ -18,10 +19,11 @@ type ExtraPageMeta = { readonly title: string; readonly summary: string };
 
 export const portalCopy = {
   "zh-CN": {
-    storybookNavigation: "组件开发与测试", home: "首页", overview: "概览", chapters: "章节", skip: "跳到正文",
+    storybookNavigation: "组件开发与测试", home: "首页", overview: "概览", chapters: "章节", skip: "跳到主要内容",
     title: ['从设计基础', '到产品界面'],
     lead: '查阅 TCRN 的色彩、排版、品牌与组件用法，以及产品工作台的布局和交互规范。',
     browse: '浏览设计规范',
+    start: '开始使用',
     topics: {
       foundations: ['视觉基础', '查看色彩、排版、图标与季节主题如何搭配，建立一致的视觉层级。'],
       brand: ['品牌标志', '查看品牌规范与六枚产品标的三主题、字标及标语组合，选择适合场景的锁定块。'],
@@ -30,6 +32,10 @@ export const portalCopy = {
     },
     captions: ['排版与色彩', '产品锁定块', '表单与动作'],
     extraPages: {
+      "getting-started": {
+        title: "开始使用",
+        summary: "从 GitHub Release 安装各个包，渲染第一个页面，并用 tcrn-ds-check 检查。",
+      },
       "seasonal-halloween": {
         title: "季节主题 · 万圣节",
         summary: "可选万圣节季节层与浅色、夜间三主题的语义令牌、控件表面和壳层对照。",
@@ -81,10 +87,11 @@ export const portalCopy = {
     } satisfies Record<ExtraDocsPageId, ExtraPageMeta>,
   },
   "en": {
-    storybookNavigation: "Component development and testing", home: "Home", overview: "Overview", chapters: "Chapters", skip: "Skip to content",
+    storybookNavigation: "Component development and testing", home: "Home", overview: "Overview", chapters: "Chapters", skip: "Skip to main content",
     title: ['Design standards', 'for TCRN products'],
     lead: 'Explore the foundations, brand marks, interactive components, and workspace patterns used across TCRN products.',
     browse: 'Browse the standards',
+    start: 'Get started',
     topics: {
       foundations: ['Visual foundations', 'See how color, type, icons, and seasonal themes work together to organize an interface.'],
       brand: ['Brand marks', 'Explore brand guidelines and all six product marks across three themes, wordmarks, and taglines.'],
@@ -93,6 +100,10 @@ export const portalCopy = {
     },
     captions: ['Typography and color', 'Product lockups', 'Forms and actions'],
     extraPages: {
+      "getting-started": {
+        title: "Getting started",
+        summary: "Install the packages from a GitHub Release, render a first page and check it with tcrn-ds-check.",
+      },
       "seasonal-halloween": {
         title: "Seasonal theme · Halloween",
         summary: "Opt-in Halloween seasonal layer compared alongside Day and Night across tokens, controls, and shell.",
@@ -144,10 +155,11 @@ export const portalCopy = {
     } satisfies Record<ExtraDocsPageId, ExtraPageMeta>,
   },
   "ja": {
-    storybookNavigation: "コンポーネントの開発とテスト", home: "ホーム", overview: "概要", chapters: "章", skip: "本文へ移動",
+    storybookNavigation: "コンポーネントの開発とテスト", home: "ホーム", overview: "概要", chapters: "章", skip: "本文へスキップ",
     title: ['デザインの基礎から', 'プロダクトの画面へ'],
     lead: 'TCRN の配色、タイポグラフィ、ブランド、コンポーネント、作業画面の仕様を確認できます。',
     browse: 'デザイン仕様を見る',
+    start: '使い始める',
     topics: {
       foundations: ['ビジュアルの基礎', '色、文字、アイコン、季節テーマを組み合わせて、情報に一貫した階層をつけます。'],
       brand: ['ブランドマーク', 'ブランド規定と 6 つのプロダクトマークの 3 テーマ・ワードマーク・タグラインを確認します。'],
@@ -156,6 +168,10 @@ export const portalCopy = {
     },
     captions: ['タイポグラフィと配色', 'ブランドの組み合わせ', 'フォームと操作'],
     extraPages: {
+      "getting-started": {
+        title: "スタートガイド",
+        summary: "GitHub Release からパッケージをインストールし、最初のページを表示して tcrn-ds-check で確認します。",
+      },
       "seasonal-halloween": {
         title: "季節テーマ · ハロウィン",
         summary: "オプトインのハロウィン層とライト・ナイトの 3 テーマにおけるトークン、コントロール、シェルの比較。",
@@ -211,6 +227,7 @@ export const portalCopy = {
     title: ['디자인 기초부터', '제품 화면까지'],
     lead: 'TCRN 제품의 색상, 타이포그래피, 브랜드, 컴포넌트, 작업 화면 규격을 살펴보세요.',
     browse: '디자인 규격 보기',
+    start: '시작하기',
     topics: {
       foundations: ['시각적 기초', '색상, 글꼴, 아이콘과 시즌 테마로 일관된 시각 위계를 만듭니다.'],
       brand: ['브랜드 마크', '브랜드 가이드라인과 여섯 가지 제품 마크의 3테마, 워드마크, 태그라인 조합을 확인합니다.'],
@@ -219,6 +236,10 @@ export const portalCopy = {
     },
     captions: ['타이포그래피와 색상', '제품 로고 조합', '폼과 동작'],
     extraPages: {
+      "getting-started": {
+        title: "시작하기",
+        summary: "GitHub Release에서 패키지를 설치하고 첫 페이지를 렌더링한 뒤 tcrn-ds-check로 검사합니다.",
+      },
       "seasonal-halloween": {
         title: "시즌 테마 · 할로윈",
         summary: "선택형 할로윈 시즌 레이어와 라이트·나이트 3테마의 토큰, 컨트롤 및 셸 비교.",
@@ -270,10 +291,11 @@ export const portalCopy = {
     } satisfies Record<ExtraDocsPageId, ExtraPageMeta>,
   },
   "fr": {
-    storybookNavigation: "Développement et test des composants", home: "Accueil", overview: "Aperçu", chapters: "Chapitres", skip: "Aller au contenu",
+    storybookNavigation: "Développement et test des composants", home: "Accueil", overview: "Aperçu", chapters: "Chapitres", skip: "Aller au contenu principal",
     title: ['Des fondations', 'aux interfaces produit'],
     lead: 'Retrouvez les couleurs, la typographie, les marques, les composants et les modèles de navigation des produits TCRN.',
     browse: 'Consulter les normes',
+    start: 'Commencer',
     topics: {
       foundations: ['Fondations visuelles', 'Associez couleurs, typographie, icônes et thèmes saisonniers pour structurer une interface.'],
       brand: ['Marques produit', 'Découvrez le guide de marque et les six symboles produit en trois thèmes, signatures et slogans.'],
@@ -282,6 +304,10 @@ export const portalCopy = {
     },
     captions: ['Typographie et couleurs', 'Signatures de marque', 'Formulaires et actions'],
     extraPages: {
+      "getting-started": {
+        title: "Prise en main",
+        summary: "Installer les paquets depuis une GitHub Release, afficher une première page et la vérifier avec tcrn-ds-check.",
+      },
       "seasonal-halloween": {
         title: "Thème saisonnier · Halloween",
         summary: "Couche saisonnière Halloween optionnelle comparée à Clair et Nuit sur les tokens, contrôles et coque.",

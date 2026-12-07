@@ -48,6 +48,7 @@ const boardStory = (id: ApprovedBoardId) => {
 };
 
 export const Home = pageStory("index", "Home");
+export const GettingStarted = pageStory("getting-started", "Getting started");
 export const Tokens = boardStory("01-tokens");
 export const Typography = boardStory("02-typography");
 export const Icons = boardStory("03-icons");

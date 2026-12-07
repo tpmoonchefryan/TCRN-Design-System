@@ -1054,7 +1054,7 @@ export async function proveDocsRoutes({root=ROOT,entry='static'}={}){return with
      if(JSON.stringify(facts.apis.map(a=>a.name).sort())!==JSON.stringify(expectedApis.sort()))issues.push(`${entry}/${locale}/${id}: emitted API membership differs`);
      for (const api of facts.apis) {
        const contract = formal[api.name];
-       if (!contract || api.formal !== apiReaderDetails(api.name, contract.formal) ||
+       if (!contract || api.formal !== apiReaderDetails(api.name, contract.formal, locale) ||
            api.summaryLang !== locale || !api.example?.includes(`<${api.name}`)) {
          issues.push(`${entry}/${locale}/${api.name}: required/use/forbidden/behavior text or concrete example missing`);
        }

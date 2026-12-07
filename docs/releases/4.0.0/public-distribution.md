@@ -192,11 +192,15 @@ prove GitHub reachability or real TMS use.
 
 Before installing, download the published `SHA256SUMS`, `release-manifest.json` and
 four archives into a new retained directory using fail-on-HTTP-error downloads.
-Check `shasum -a 256 -c SHA256SUMS`, compare the manifest's source/identity with the
-actual deployed `/design-authority.json` and `/distribution-manifest.json`, and
-confirm the Release tag points to that exact final source commit. Download and
-check the versioned AI tree using the index's source and shard hashes, preserving
-its `ai/4.0.0/` hierarchy, and pin the complete identity in `.tcrn-ds.json`.
+Check `shasum -a 256 -c SHA256SUMS`, confirm the Release tag points to the commit that
+the manifest records, and compare the manifest's `identity` with the actual deployed
+`/design-authority.json` and `/distribution-manifest.json`. Once the release record is
+deployed, those two files name a build whose commit is later than the tag, as
+[Releases](../README.md#record-a-release-and-refresh-the-public-entry) describes; take
+the tag, commit and SHA-256 values from `/llms.txt`, a Getting started page or the
+record. Download and check the versioned AI tree using the index's source and shard
+hashes, preserving its `ai/4.0.0/` hierarchy, and pin the complete identity in
+`.tcrn-ds.json`.
 Then run the installed CLI as described in the [release overview](README.md).
 Do not run `npm install @tcrn/ui-react@4.0.0`: no npm publication is selected.
 
