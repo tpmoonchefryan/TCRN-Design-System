@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from "node:util";
 import { renderToString } from "react-dom/server";
 import { tcrnComponentCss, tcrnProductMarkSvg, tcrnIconNames, tcrnProductMarkIds } from "@tcrn/ui-react/approved";
 import { tcrnHalloweenThemeCss, tcrnTokenCss, tcrnTokens } from "@tcrn/ui-tokens";
+import { tcrnFallbackLocale } from "@tcrn/ui-copy-state";
 import { App, docsPreferenceKey } from "../app.js";
 import { allDocsPages, docsNavigation, type DocsPage } from "../portal-navigation.js";
 import { approvedSource, supportedLocales, type DocsLocale } from "../approved-source.js";
@@ -20,13 +21,18 @@ const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 // Apply the saved token set before CSS paints. React hydrates the stable tree under #app.
 const themeBootstrap = `try{const saved=JSON.parse(localStorage.getItem(${JSON.stringify(docsPreferenceKey)})??"null");if(saved?.theme==="light"||saved?.theme==="dark")document.documentElement.dataset.tcrnTheme=saved.theme;}catch{}`;
+// The root page is the home page in the fallback language, Simplified Chinese. Before it paints, a browser language
+// that the portal has opens that language's home page instead: the first of navigator.languages (or
+// navigator.language) whose primary subtag is a portal language, which is what resolveBrowserTcrnLocale returns for
+// these locales (smoke.test.ts compares the two). The portal saves no language choice; /<locale>/ is the explicit route.
+export const rootLocaleRedirect = `try{const portal=${JSON.stringify(supportedLocales)};const tags=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];let locale=${JSON.stringify(tcrnFallbackLocale)};for(const tag of tags){const language=String(tag??"").trim().replaceAll("_","-").toLowerCase().split("-")[0];const match=portal.find(item=>item.toLowerCase().split("-")[0]===language);if(match){locale=match;break;}}if(locale!==${JSON.stringify(tcrnFallbackLocale)})location.replace("/"+locale+"/index.html"+location.search+location.hash);}catch{}`;
 
-function pageHtml(page: DocsPage, locale: DocsLocale, releases: ReleaseStatus) {
+function pageHtml(page: DocsPage, locale: DocsLocale, releases: ReleaseStatus, root = false) {
   const c = docsCopy(locale);
   // Only the Getting started page states release facts; the client hydrates it with the same record.
   const state = { page, locale, ...(page === "getting-started" ? { releases } : {}) };
   const title = page === "index" ? c.title : `${docsNavigation(locale, "static").byPage.get(page)!.label} · ${c.title}`;
-  return `<!doctype html><html lang="${locale}" data-tcrn-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="standard-source-commit" content="${approvedSource.site.sourceCommit}"><title>${escape(title)}</title><script>${themeBootstrap}</script><link rel="icon" type="image/svg+xml" href="/assets/ds-tile-deep.svg"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/storybook.css"></head><body style="margin:0"><div id="app">${renderToString(<App {...state} />)}</div><script id="page-state" type="application/json">${JSON.stringify(state).replaceAll("<", "\\u003c")}</script><script type="module" src="/storybook.js"></script></body></html>`;
+  return `<!doctype html><html lang="${locale}" data-tcrn-theme="light"><head><meta charset="utf-8">${root ? `<script>${rootLocaleRedirect}</script>` : ""}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="standard-source-commit" content="${approvedSource.site.sourceCommit}"><title>${escape(title)}</title><script>${themeBootstrap}</script><link rel="icon" type="image/svg+xml" href="/assets/ds-tile-deep.svg"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/storybook.css"></head><body style="margin:0"><div id="app">${renderToString(<App {...state} />)}</div><script id="page-state" type="application/json">${JSON.stringify(state).replaceAll("<", "\\u003c")}</script><script type="module" src="/storybook.js"></script></body></html>`;
 }
 
 function sourceFiles(directory: string): string[] {
@@ -233,7 +239,7 @@ export async function writeStorybookStaticBuild(bundle: Uint8Array) {
   for (const locale of supportedLocales) for (const page of allDocsPages) {
     files.set(`${locale}/${page}.html`, pageHtml(page, locale, releaseStatus));
   }
-  files.set("index.html", pageHtml("index", "en", releaseStatus));
+  files.set("index.html", pageHtml("index", tcrnFallbackLocale, releaseStatus, true));
   files.set("storybook.js", bundle);
   files.set("storybook.css", tcrnTokenCss + "\n" + tcrnHalloweenThemeCss + "\n" + tcrnComponentCss + "\n" + fs.readFileSync(path.join(root, "apps/storybook/src/docs.css"), "utf8"));
   files.set("assets/ds-tile-deep.svg", tcrnProductMarkSvg("design-system", "tile-deep", { size: 48 }));

@@ -41,7 +41,7 @@ export function ApiReference({ locale, board, entry = "static" }: {
           </details>
           <details>
             <summary>{copy.details}</summary>
-            <p lang="zh-CN" data-api-formal="">{apiReaderDetails(api.name, api.formal)}</p>
+            <p lang={locale} data-api-formal="">{apiReaderDetails(api.name, api.formal, locale)}</p>
           </details>
           {!board && (
             <a className="tcrn-link" href={pageHref(locale, api.board, entry)}>
