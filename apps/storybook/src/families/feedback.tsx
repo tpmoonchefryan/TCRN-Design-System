@@ -218,7 +218,7 @@ export const feedback = {
           "Values outside the roster: they are not mapped and render as unknown.",
         ],
         behavior: [
-          "Only the ten roster values are recognized, compared exactly after trimming spaces: Ready or READY is not ready. Any other value, a missing or empty one included, renders the unknown state: data-state=\"unknown\", the neutral tone and the localized Unknown label (未知 in zh-CN).",
+          "Only the ten roster values are recognized, compared exactly after trimming spaces: Ready or READY is not ready. Any other value, a missing or empty one included, renders the unknown state: data-state=\"unknown\", the neutral tone and the Unknown label of @tcrn/ui-copy-state in the badge's locale.",
           "The tone follows the state and cannot be set: ready is positive; external_proof_needed, proof_required and review_required are warning; blocked is danger; the others and unknown are neutral.",
           "A label is shown only when it is not empty and contains no phrase from forbiddenPositiveClaims and no snake_case value; otherwise the localized label of the state is shown. A safe label is kept for an unknown state too, so { state: \"shipped\", label: \"Shipped\" } shows Shipped in the neutral tone with data-state=\"unknown\": use Badge for such states.",
           "children are ignored; title and aria-label are set to the shown label.",

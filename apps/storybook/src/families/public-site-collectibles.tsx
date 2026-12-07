@@ -2,9 +2,53 @@ import {
   BrandIcon, CardDeckStack, CollectibleStage, EditorialArticle, EditorialNote, FoilPack,
   PublicSiteFooter, PublicSiteHeader, RarityBadge, ShellThemeToggle, TactileCard,
 } from "@tcrn/ui-react/approved";
+import type { DocsLocale } from "../approved-source.js";
 import type { ComponentFamily } from "./types.js";
 
 const RARITIES = ["n", "r", "sr", "ssr", "ur"] as const;
+
+/**
+ * Trait tags of the card examples in each documentation locale. A card without tags
+ * shows its tier's built-in Chinese demo tags on every page; zh-CN repeats them. The
+ * card shows only the first five characters of a name, so every name has five or fewer.
+ */
+const traitTags: Readonly<Record<DocsLocale, Readonly<Record<(typeof RARITIES)[number], readonly [string, string][]>>>> = {
+  "zh-CN": {
+    n: [["N", "标准印版"]],
+    r: [["R", "钴蓝精印"], ["N", "黄铜铆边"]],
+    sr: [["SR", "紫晶银叶"], ["R", "切角雕扣"]],
+    ssr: [["SSR", "鎏金日冕"], ["SSR", "星徽浮雕"]],
+    ur: [["UR", "蛋白石虹彩"], ["UR", "星冕秘印"]],
+  },
+  en: {
+    n: [["N", "Plate"]],
+    r: [["R", "Print"], ["N", "Brass"]],
+    sr: [["SR", "Leaf"], ["R", "Clasp"]],
+    ssr: [["SSR", "Gilt"], ["SSR", "Crest"]],
+    ur: [["UR", "Opal"], ["UR", "Crown"]],
+  },
+  ja: {
+    n: [["N", "標準版"]],
+    r: [["R", "藍刷り"], ["N", "真鍮縁"]],
+    sr: [["SR", "紫水晶"], ["R", "角留め"]],
+    ssr: [["SSR", "金冠"], ["SSR", "星章"]],
+    ur: [["UR", "オパール"], ["UR", "星冠印"]],
+  },
+  ko: {
+    n: [["N", "표준판"]],
+    r: [["R", "코발트"], ["N", "황동"]],
+    sr: [["SR", "자수정"], ["R", "모서리"]],
+    ssr: [["SSR", "금관"], ["SSR", "별문장"]],
+    ur: [["UR", "오팔"], ["UR", "별왕관"]],
+  },
+  fr: {
+    n: [["N", "Base"]],
+    r: [["R", "Encre"], ["N", "Rivet"]],
+    sr: [["SR", "Mauve"], ["R", "Coin"]],
+    ssr: [["SSR", "Doré"], ["SSR", "Écu"]],
+    ur: [["UR", "Opale"], ["UR", "Sceau"]],
+  },
+};
 
 /**
  * Adopted public site, editorial and collectible components. Each member takes the
@@ -234,14 +278,14 @@ export const publicSiteCollectibles = {
         element: '<CollectibleStage eyebrow="ARCHIVAL CABINET" title="Collectibles" ambientRarity="ur">\n        <RarityBadge rarity="ur" />\n        <TactileCard rarity="ur" size="sm" title="Crimson Opal" edition="Prism Crown" />\n      </CollectibleStage>',
       },
       states: ["default", "ambient-ur"],
-      render: ({ state }) => (
+      render: ({ state, locale }) => (
         <CollectibleStage
           eyebrow="ARCHIVAL CABINET"
           title="Collectibles"
           ambientRarity={state === "ambient-ur" ? "ur" : undefined}
         >
           <RarityBadge rarity={state === "ambient-ur" ? "ur" : "n"} />
-          <TactileCard rarity={state === "ambient-ur" ? "ur" : "n"} size="sm" title={state === "ambient-ur" ? "Crimson Opal" : "Archival Stone"} edition="Vol. I" />
+          <TactileCard rarity={state === "ambient-ur" ? "ur" : "n"} size="sm" title={state === "ambient-ur" ? "Crimson Opal" : "Archival Stone"} edition="Vol. I" tags={traitTags[locale][state === "ambient-ur" ? "ur" : "n"]} />
         </CollectibleStage>
       ),
     },
@@ -305,12 +349,12 @@ export const publicSiteCollectibles = {
         element: '<TactileCard rarity="ssr" title="Florentine Gold" edition="Relief Crest" metaLine="Burnished Gold Leaf · 1:2" />',
       },
       states: ["default", "tiers", "flippable"],
-      render: ({ state }) =>
+      render: ({ state, locale }) =>
         state === "tiers"
-          ? <>{RARITIES.map(rarity => <TactileCard key={rarity} rarity={rarity} size="sm" title={rarity.toUpperCase()} edition="Vol. I" />)}</>
+          ? <>{RARITIES.map(rarity => <TactileCard key={rarity} rarity={rarity} size="sm" title={rarity.toUpperCase()} edition="Vol. I" tags={traitTags[locale][rarity]} />)}</>
           : state === "flippable"
-            ? <TactileCard rarity="ur" title="Crimson Opal" edition="Prism Crown" metaLine="Opal Prism · 1:2" flippable flipLabel="Flip card" />
-            : <TactileCard rarity="ssr" title="Florentine Gold" edition="Relief Crest" metaLine="Burnished Gold Leaf · 1:2" />,
+            ? <TactileCard rarity="ur" title="Crimson Opal" edition="Prism Crown" metaLine="Opal Prism · 1:2" flippable flipLabel="Flip card" tags={traitTags[locale].ur} />
+            : <TactileCard rarity="ssr" title="Florentine Gold" edition="Relief Crest" metaLine="Burnished Gold Leaf · 1:2" tags={traitTags[locale].ssr} />,
     },
     FoilPack: {
       summary: {
@@ -326,7 +370,7 @@ export const publicSiteCollectibles = {
         use: ["The pre-reveal pack in a CollectibleStage.", "A gallery of pack and envelope styles across the five tiers."],
         avoid: ["A generic container or button.", "Showing the cards inside; the pack is only the sealed state."],
         behavior: [
-          "Without tierPillLabel the pack name defaults to a Chinese tier name (for example 稀有包) that does not follow the shell or document language, so pass tierPillLabel when the surrounding language is not Chinese; the minimal example passes it.",
+          "Without tierPillLabel a foil pack's name defaults to a built-in Chinese tier name that does not follow the shell or document language, so pass tierPillLabel when the surrounding language is not Chinese; the minimal example passes it.",
           "tearable defaults to true at size=\"md\" and false at sm and fluid. Dragging the tear strip to the right by at least tearThreshold (0.62 by default) of 185 px and releasing ruptures the pack, a shorter drag snaps back, and Enter or Space on the strip tears it automatically.",
           "Pointer tilt and a shared gyroController drive tilt and sheen. With reducedMotion, or the OS setting, the automatic tear skips its twelve-step shake and ruptures at once; a drag still follows the pointer.",
           "The pack body and tear-strip layers are given distinct SVG ids so the two never collide.",
@@ -374,12 +418,12 @@ export const publicSiteCollectibles = {
         element: '<CardDeckStack\n        items={[{ id: "s1", rarity: "r", title: "Prussian Cobalt", edition: "Vol. I" }, { id: "s2", rarity: "sr", title: "Amethyst Velvet", edition: "Vol. II" }, { id: "s3", rarity: "ur", title: "Crimson Opal", edition: "Vol. III" }]}\n        deckProgressLabel="Deck progress"\n        flipActionLabel="Flip card"\n        nextLabel="Next"\n        skipLabel="Skip to summary"\n        hintLabel="Click to flip; drag or press the arrow keys to advance"\n      />',
       },
       states: ["default"],
-      render: (_input) => (
+      render: ({ locale }) => (
         <CardDeckStack
           items={[
-            { id: "s1", rarity: "r", title: "Prussian Cobalt", edition: "Vol. I" },
-            { id: "s2", rarity: "sr", title: "Amethyst Velvet", edition: "Vol. II" },
-            { id: "s3", rarity: "ur", title: "Crimson Opal", edition: "Vol. III" },
+            { id: "s1", rarity: "r", title: "Prussian Cobalt", edition: "Vol. I", tags: traitTags[locale].r },
+            { id: "s2", rarity: "sr", title: "Amethyst Velvet", edition: "Vol. II", tags: traitTags[locale].sr },
+            { id: "s3", rarity: "ur", title: "Crimson Opal", edition: "Vol. III", tags: traitTags[locale].ur },
           ]}
           deckProgressLabel="Deck progress"
           flipActionLabel="Flip card"

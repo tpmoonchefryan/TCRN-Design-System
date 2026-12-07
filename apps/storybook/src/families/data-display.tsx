@@ -717,7 +717,7 @@ export const dataDisplay = {
           "Data that needs column headers or aligned columns: RecordTable rows have no columns; use TableShell.",
         ],
         behavior: [
-          "Each row's state.state must be one of the ten roster values, matched exactly after trimming (Ready does not match ready). Any other value, or none, renders the fail-closed Unknown badge: neutral tone, data-state=\"unknown\" and the locale's word for unknown (未知, Unknown, 不明, 알 수 없음, Inconnu).",
+          "Each row's state.state must be one of the ten roster values, matched exactly after trimming (Ready does not match ready). Any other value, or none, renders the fail-closed Unknown badge: neutral tone, data-state=\"unknown\" and the Unknown label of @tcrn/ui-copy-state in the table's locale.",
           "state.label replaces the badge text unless it is empty, contains a forbidden positive claim or contains a snake_case word; then the roster label is used. A custom label on a state outside the roster still has the neutral tone and data-state=\"unknown\".",
           "Pass locale. Without it the state badges are in zh-CN whatever the page language, while the table's default name (Record table) follows the page language, which server rendering takes as zh-CN.",
           "selectAllLabel defaults to the English Select all records and is shown next to the select-all box; the row checkboxes are always named Select <title> in English.",
@@ -762,7 +762,7 @@ export const dataDisplay = {
           "It filters, toggles and counts nothing itself. The search field (data-table-toolbar-search), the chips (data-table-toolbar-filter with the option id, empty for the all chip) and the count element (data-table-toolbar-count holding matchCountFormat, default {shown} / {total}) are hooks for your code. The chips keep their initial aria-pressed (the all chip true, the others false) and the count element stays empty until your code updates them.",
           "controlsId is the aria-controls of the search field and the collapse button and the toolbar's data-table-toolbar-target. TableShell takes no id, so put that id on an element around the table.",
           "selectedCount above 0 shows the bulk bar: the English text <n> selected, bulkActions, and a clear button when onClearSelection is given (clearSelectionLabel, default Clear).",
-          "The all chip shows allFilterLabel, or the locale's word (全部, All, すべて, 전체, Tous). Without locale it follows the page language, and server rendering uses zh-CN, so pass locale.",
+          "The all chip shows allFilterLabel, or else the toolbar's built-in All label in its locale. Without locale it follows the page language, and server rendering uses zh-CN, so pass locale.",
           "collapseLabel adds a button with aria-expanded=\"true\" that holds both the collapse and the expand label, and the package styles show both. Your code toggles aria-expanded and which label shows; leave collapseLabel out unless you do.",
         ],
       },
