@@ -19,25 +19,36 @@ component's content/fill/fixed/mixed responsibility and implementation owner.
 The parent provides available width and a usable narrow layout. Action text
 ellipsizes at its available width; never shrink type, padding or icon tokens to
 force a fit. On narrow ButtonGroup rows the members shrink and ellipsize inside
-the joined frame. Preserve title/accessibility text. Field values do not decide
-field width; the native select/date/suggestion UI still needs browser testing.
+the joined frame. Preserve title/accessibility text. A field's value does not
+decide its width; the native select/date/suggestion UI still needs browser testing.
 
-A self-contained action example is:
+An action example is:
 
 ```tsx
-import { Button, ButtonGroup, tcrnComponentCss } from "@tcrn/ui-react/approved";
+import { Button, ButtonGroup } from "@tcrn/ui-react/approved";
 import "@tcrn/ui-tokens/tokens.css";
 import "@tcrn/ui-tokens/fonts.css";
+import "@tcrn/ui-react/styles.css";
 
 export function Actions() {
-  return <><style>{tcrnComponentCss}</style><div style={{ display: "grid", justifyItems: "start", gap: "var(--tcrn-space-2)" }}>
+  return <div style={{ display: "grid", justifyItems: "start", gap: "var(--tcrn-space-2)" }}>
     <Button>Save changes</Button>
     <ButtonGroup ariaLabel="Status">
       <Button>All</Button><Button>Signed</Button><Button>Trial</Button>
     </ButtonGroup>
-  </div></>;
+  </div>;
 }
 ```
+
+Load the component styles once per document, in one of two ways. Where the build
+processes CSS imports, as it must for the token and font files above, import the
+static file `@tcrn/ui-react/styles.css` once at the application entry: it holds the
+same bytes as `tcrnComponentCss`, and the browser fetches and caches it once instead
+of each page inlining the string. Where CSS imports are not processed (HTML rendered
+to a string without a CSS pipeline, a shadow root, or a single module that must carry
+its own styles, as the generated usage examples in the component shards do), inline
+the string instead: `<style>{tcrnComponentCss}</style>`, with `tcrnTokenCss` from
+`@tcrn/ui-tokens` for the tokens. Do not load both.
 
 The normal static check rejects explicit DS style overrides and direct literal
 stretch layouts with action children when no explicit start alignment is present.
@@ -105,7 +116,7 @@ datasets onto a single vertical page.
 - **Dedicated routes or views per top-level domain**: Keep landing/overview,
   detail or workflow views, searchable catalogs/rosters, community/activity
   boards, and settings on separate routes or switched views navigated through
-  `ProductShell`, `PublicSiteHeader`, `SegmentedNav`, `Tabs`, or `BottomTabBar`.
+  `ProductShell`, `PublicSiteHeader`, `SegmentedNav`, or `BottomTabBar`.
   An overview route may link to sibling pages with concise entry cards, but must
   not embed full sibling pages inline beneath it.
 - **Paginate long collections**: Tables, card grids, rosters, and feeds whose item

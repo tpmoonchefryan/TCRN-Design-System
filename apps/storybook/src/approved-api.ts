@@ -55,6 +55,13 @@ const readerSummaries: Readonly<Record<string, ApprovedApi["summary"]>> = {
     ko: "productId와 locale로 등록 문구와 태그라인을 선택합니다. 전체·레일·첫 줄은 같은 마크를 사용합니다. TCRN 워드마크의 접미부에는 해당 제품의 짙은 색을 사용합니다.",
     fr: "Fournir productId et locale pour les textes et slogans enregistrés. Les blocs complet, rail et première ligne partagent le symbole. Les suffixes TCRN utilisent la couleur foncée de leur produit.",
   },
+  NumberInput: {
+    "zh-CN": "提供标签与单位，以 min/max 约束范围。原生 number 保留键盘、粘贴、校验并隐藏 spin。",
+    en: "Supply label and unit, min/max for limits. Native number preserves typing, paste and validation; spin buttons are hidden.",
+    ja: "ラベルと単位、範囲の min/max を指定します。number の入力・貼付・検証を保ち、スピンは隠します。",
+    ko: "레이블·단위와 min/max를 제공합니다. number의 입력·붙여넣기·검증을 유지하고 스핀은 숨깁니다.",
+    fr: "Fournir libellé, unité et min/max. Le nombre natif garde saisie, collage et validation ; masquer les flèches.",
+  },
 };
 
 const readerProps: Readonly<Record<string, string>> = {
@@ -81,12 +88,15 @@ const readerDetailEdits: Readonly<Record<string, readonly (readonly [string, str
     ["I 标语", "标语"],
     ["（Owner 2026-10-11）", ""],
   ],
-  Button: [[" size 的 lg 为本批新增值。", ""], ["（C8）", ""]],
-  ButtonGroup: [["ButtonGroup 新增 ·", "ButtonGroup ·"]],
-  Input: [["Field（第五批）", "Field"]],
-  Textarea: [["Field（第五批）", "Field"]],
+  Button: [[" size 的 lg 为本批新增值。", ""], ["（C8）", ""], ["导航（用 NavItem / Tabs）", "导航（用 LinkButton 或 SegmentedNav）"]],
+  ButtonGroup: [["ButtonGroup 新增 ·", "ButtonGroup ·"], ["（用 Tabs / SegmentedNav）", "（用 SegmentedNav）"]],
+  Input: [["Field（第五批）或表单网格定宽", "产品的表单列或表单网格定宽"]],
+  Textarea: [["Field（第五批）或表单网格定宽", "产品的表单列或表单网格定宽"]],
+  Select: [["超过两项或二值放不下时由 SettingChoice 落到它。", "设置值超过两项、或两项放不下时用它。"]],
+  NumberInput: [["；Stepper 只表达流程位置。", "。"]],
   ProductShell: [
     ["三版都出自 Logos 板：标（A 段）、侧栏尺度（E 段侧栏）、锁定块（E 段）", "使用产品标、侧栏尺度首行与完整锁定块"],
+    ["（TocRail、书签栏）", ""],
     ["所有可见字符串五语同源", "所有可见字符串共用同一套五语文案"],
   ],
   ShellBrandButton: [

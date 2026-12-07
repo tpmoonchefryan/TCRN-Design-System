@@ -13,6 +13,28 @@ Select for a closed single value, MultiSelect for a collection, SuggestInput for
 an open value, and the shell family for menus, pins and dropdowns. Native semantic
 HTML remains appropriate for business text, labels, headings and table cells.
 
+A component is published for use when the AI index has its shard. These approved
+exports have no shard of their own. `PageHeader`, `ProductShellSearch`,
+`ShellBrandLockup`, `ShellLocaleMenu`, `ShellThemeMenu`, `ShellThemeToggle`,
+`SkipLink` and `TcrnBrandMark` are parts that published components render: use
+them through `ProductShell` (`pageHeader`, `searchProvider`, its locale and theme
+controls and `skipLinkLabel`), `ShellMenu`, `ShellDropdown`, `PublicSiteHeader`,
+`ProductLogo` and `ProductLockup`. `Tabs` stays exported for compatibility while
+its promotion awaits Owner visual review; until it has a shard, switch views with
+`SegmentedNav` or separate routes. The normal checker reports importing or
+rendering any of these exports as `UNPUBLISHED_COMPONENT_FAMILY`.
+
+The pinned boards quote Site v2 as published and also name components that are not
+approved exports. Instead of `Field`, label the control natively and keep it in the
+host form column; instead of the `NavItem` component (the approved `NavItem` type
+only describes `SegmentedNav` items), use `LinkButton`, `SegmentedNav` or the shell
+navigation; instead of `SettingChoice`, use `Select`, or `RadioGroup` for two values
+whose labels fit. `Stepper`, a process-position indicator, and `TocRail` have no
+published counterpart: numbers use `NumberInput`, and the page provides its own
+contents list. A formal shard's `normativeText` is the reader text of its board
+line that the portal shows, with these references replaced or removed; its `source`
+gives the exact pinned line.
+
 Use registered `--tcrn-*` tokens and published component variants. Do not redefine
 these tokens, add bare colors, override a component's paint or typography, or
 invent a parallel family. Product-owned CSS variables may carry business geometry;
@@ -45,7 +67,7 @@ server render and the hydrating client.
 Separate distinct top-level functional modules into dedicated pages or switched views
 rather than stacking unrelated domains onto a single monolithic page. Navigate
 between pages or top-level views with published DS navigation primitives
-(`ProductShell`, `PublicSiteHeader`, `SegmentedNav`, `Tabs`, or `BottomTabBar`).
+(`ProductShell`, `PublicSiteHeader`, `SegmentedNav`, or `BottomTabBar`).
 Paginate long tables, galleries, catalogs, rosters, and feeds with bounded page
 sizes and page controls composed from DS `Button` / `Select`; reset to page 1
 whenever search or filter criteria change. `Pagination` is a link cursor with
@@ -74,8 +96,10 @@ Keep text ≥4.5, icon/edge ≥3, the 28 formal entries and five built-in locale
 The customer table/cards, pagination, five business states, confirmation and
 explicit product Traditional Chinese shell copy are adopted under
 `minutes:6f3e0a9a1e07e3980867d82e#D2`. Their support contracts are
-`pattern/customer-list-boundary` and `pattern/product-locales`. DS package and
-documentation artifacts remain unpublished candidates. Author source publication
+`pattern/customer-list-boundary` and `pattern/product-locales`. Whether a package
+version is published is stated by its Git tag and GitHub Release (`SHA256SUMS`),
+which the public `/llms.txt` records, not by this rule; the `buildStatus` of a
+build's own index and manifests describes only that build. Author source publication
 does not establish producer delivery, actual TMS use or final independent acceptance.
 
 Invalidate the local rule cache when any package version, standard identity,

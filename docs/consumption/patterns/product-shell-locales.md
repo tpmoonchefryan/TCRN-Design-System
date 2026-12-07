@@ -1,14 +1,14 @@
 # Product shell locale and complete copy contract
 
-This is the local producer candidate API for a product whose locale identifiers or
-languages differ from the five built-in DS locales. The pinned standard and the
-five built-in dictionaries remain unchanged. A product locale definition supplies
-complete shell copy; it does not add a sixth built-in language to every DS component.
+This is the API for a product whose locale identifiers or languages differ from
+the five built-in DS locales. The pinned standard and the five built-in
+dictionaries remain unchanged. A product locale definition supplies complete shell
+copy; it does not add a sixth built-in language to every DS component.
 Owner adopted the explicit product Traditional Chinese shell wording in
 `minutes:6f3e0a9a1e07e3980867d82e#D2`; its retained samples and the customer-list
-support contract are linked from `customer-list-support.md`. The API remains a
-local producer candidate awaiting formal publication. Real consumers use the
-matching published capability before completing their integration checks.
+support contract are linked from `customer-list-support.md`. The API ships in the
+published packages; real consumers use it from a published release and still
+complete their own integration checks.
 
 `@tcrn/ui-react/approved` exports `ProductShellLocaleDefinition`,
 `ProductShellCopy`, `ProductShellChromeCopy`, `TcrnShellCopy`,
@@ -55,8 +55,10 @@ the browser resolves its own language, and React reports a hydration mismatch.
 A server-rendered product passes the request's `Accept-Language` header as
 `requestPreferences.acceptLanguage` to both the server render and the hydrating
 client. Components that carry their own strings cannot read the document on the
-server either: in server-rendered pages, pass their `locale` (for example
-`resolveBrowserTcrnLocale(acceptLanguageHeader)`).
+server either. Inside a `ProductShell` they need no `locale`: they follow the
+shell's `currentLocale` on the server and in the browser alike (see "Scope and
+rendering"). Outside a shell, in server-rendered pages, pass their `locale` (for
+example `resolveBrowserTcrnLocale(acceptLanguageHeader)`).
 
 ## Define the product's actual locale domain
 
@@ -149,8 +151,8 @@ another shell's locale.
 The definition reaches the actual brand button, pinned strip, full menu and phone
 sheet, cascade/drop-down rows and pin actions, search field/results/empty state,
 account/products/theme/language controls, page-header breadcrumb and registered
-brand lockup/tagline. Components inside that shell inherit its copy unless an
-explicit different locale is supplied. Every nested `ProductShell` owns its own
+brand lockup/tagline. These shell parts inherit its copy unless an explicit
+different locale is supplied. Every nested `ProductShell` owns its own
 scope, including a shell using only the five built-in languages. A separate
 English documentation shell therefore cannot turn a nested TMS shell into English,
 and a nested legacy shell cannot inherit a Traditional Chinese dictionary by accident.
@@ -160,8 +162,18 @@ the labels derived from the selected complete copy.
 Business navigation, page titles, search records, account names, route builders,
 number/date formatting and locale-native names remain product-owned. Give a
 `ShellLocaleOption.lang` when its `locale` is a product id such as `zh_HANT`.
-Other DS families retain their own locale contracts; this shell API does not
-translate arbitrary business content or declare a new global DS locale.
+
+Other DS components with built-in strings anywhere inside the shell, including
+`headerActions` and `topBanner` (`Pagination`, `TableToolbar`, `StatusBadge`,
+`ClipboardCopyButton` and the rest), follow the shell's language when they have no
+`locale` of their own: `currentLocale`, or the `lang` of the `localeDefinition`
+when one is supplied, resolved to one of the five built-in DS languages. A product
+id itself names no language, and `zh-Hant` resolves to Simplified Chinese because
+the built-in strings have no Traditional Chinese. This holds on the server and in
+the browser alike, so the page hydrates in one language. The nearest shell wins
+when shells nest, and a component given a `locale` keeps it. Outside a shell they
+resolve their language as described above. This shell API does not translate
+arbitrary business content or declare a new global DS locale.
 
 The published font tokens and assets are unchanged. Load the package token and
 font CSS as usual; the BCP 47 subtree tag is semantic language metadata, not a font

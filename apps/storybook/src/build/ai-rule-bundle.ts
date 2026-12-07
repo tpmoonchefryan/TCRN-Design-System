@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { familyUsage } from "../component-usage.js";
-import { approvedApi } from "../approved-api.js";
+import { apiReaderDetails, approvedApi } from "../approved-api.js";
 import { approvedSource } from "../approved-source.js";
 import { componentStoryId, componentExamplesSource } from "../component-catalog.js";
 import { adoptedComponentNames, familyMember, formalComponentNames, type ComponentFamily, type ComponentTemplate } from "../families/index.js";
@@ -153,7 +153,9 @@ export function createAiRuleBundle(input: {
       optional: [...family.optional, ...(member.optional ?? [])],
       content: {
         name: api.name, family: family.id, board: api.board, source: { path: board.path, sha256: board.sha256, line: api.line },
-        normativeText: api.formal, readerSummary: api.summary, types,
+        // The portal's reading of the pinned line: references to unpublished components
+        // are replaced or removed. `source` locates the exact pinned text.
+        normativeText: apiReaderDetails(api.name, api.formal), readerSummary: api.summary, types,
         layout: member.layout,
         implementationSource: sourceRef(types.source.path),
         example: {
