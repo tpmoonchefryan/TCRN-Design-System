@@ -1,40 +1,45 @@
-import { needsHostFormColumn } from "./component-layout.js";
-import { componentContract, type FormalComponentName } from "./component-catalog.js";
+import { approvedApi } from "./approved-api.js";
+import { familyMember, type ComponentFamily, type ComponentTemplate, type MemberText, type UsageTemplate } from "./families/index.js";
+
+const resolve = (value: MemberText | undefined, name: string) => typeof value === "function" ? value(name) : value;
 
 /** Complete consumer module. Shell inputs stay explicit at the product boundary. */
-export function componentUsage(name: FormalComponentName) {
-  const contract = componentContract(name);
-  const shell = contract.board.startsWith("07");
-  const field = needsHostFormColumn(name);
-  const contentAligned = contract.board === "05-actions" || name === "ProductLogo" || name === "ShellBrandButton";
-  const imports = [name, ...(name === "ButtonGroup" ? ["Button"] : []), "tcrnComponentCss"];
+export function componentUsage(name: string): string | null {
+  const { family, member } = familyMember(name);
+  return familyUsage(name, family, member);
+}
+
+/**
+ * The family data file supplies the parts: family defaults, then the host-column
+ * template of fill fields, then the member's own. Null when no example is given.
+ */
+export function familyUsage(name: string, family: ComponentFamily, member: ComponentTemplate): string | null {
+  const field = member.layout?.parent === "host-form-column";
+  const parts = [family.usage, field ? family.hostColumn?.usage : undefined, member.usage]
+    .filter((part): part is UsageTemplate => part !== undefined);
+  const lines = (pick: (part: UsageTemplate) => readonly string[] | undefined) => parts.flatMap(part => pick(part) ?? []);
+  const last = <T>(pick: (part: UsageTemplate) => T | undefined) => parts.reduce<T | undefined>((value, part) => pick(part) ?? value, undefined);
+  const element = resolve(last(part => part.element), name) ?? approvedApi.find(api => api.name === name)?.example;
+  if (!element) return null;
+  const content = parts.flatMap(part => part.edits ?? []).reduce((jsx, [from, to]) => jsx.replace(from, to), element);
   const declarations = [
-    ...(shell ? ['import type { ComponentProps } from "react";'] : []),
-    `import { ${imports.join(", ")} } from "@tcrn/ui-react/approved";`,
+    ...lines(part => part.typeImports),
+    `import { ${[name, ...lines(part => part.imports), "tcrnComponentCss"].join(", ")} } from "@tcrn/ui-react/approved";`,
     'import { tcrnTokenCss } from "@tcrn/ui-tokens";',
     'import "@tcrn/ui-tokens/fonts.css";',
   ];
-  const signature = shell ? `props: ComponentProps<typeof ${name}>`
-    : field ? '{ formColumnClassName }: { formColumnClassName: string }' : "";
-  const content = shell ? `<${name} {...props} />`
-    : contract.example.replace("text={secret}", 'text="PRJ-2026-0412"').replace(" shortcut=\"auto\" fill", ' shortcut="auto"');
-  const options = ["MultiSelect", "RadioGroup"].includes(name)
-    ? '  const options = [{ value: "review", label: "Review" }, { value: "release", label: "Release" }];\n'
-    : "";
-  const error = name === "Input" ? '      <p id="error">Name is required.</p>\n' : "";
-  const alignment = contentAligned ? ' justifyItems: "start",' : "";
+  const preamble = lines(part => part.preamble).map(line => `${line}\n`).join("");
+  const setup = lines(part => part.setup).map(line => `  ${line}\n`).join("");
+  const after = lines(part => part.after).map(line => `      ${line}\n`).join("");
+  const alignment = last(part => part.alignStart) ? ' justifyItems: "start",' : "";
   return `${declarations.join("\n")}
 
-${field ? `// Before using this template, inspect the target project's existing form-column
-// token, layout rule or container. Bind its class below and record its source in
-// declaration.fieldColumns. Do not copy the documentation-only 28rem context.
-// If no host rule exists, stop for the host layout decision; never invent a DS token.
-` : ""}export function Example(${signature}) {
-${field ? '  if (!formColumnClassName) throw new Error("HOST_FORM_COLUMN_DECISION_REQUIRED");\n' : ""}${options}  return <>
+${preamble}export function Example(${resolve(last(part => part.parameters), name) ?? ""}) {
+${setup}  return <>
     <style>{tcrnTokenCss + "\\n" + tcrnComponentCss}</style>
-    <div data-tcrn-root data-tcrn-theme="light"${field ? ' className={formColumnClassName} data-tcrn-field-column=""' : ""} style={{ display: "grid",${alignment} gap: "var(--tcrn-space-2)" }}>
+    <div data-tcrn-root data-tcrn-theme="light"${last(part => part.rootAttributes) ?? ""} style={{ display: "grid",${alignment} gap: "var(--tcrn-space-2)" }}>
       ${content}
-${error}    </div>
+${after}    </div>
   </>;
 }
 `;

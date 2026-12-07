@@ -7,15 +7,17 @@ import { listFiles } from "./generated-output.mjs";
 
 export const OLD_MOTHER_SHA256="5f28f17c599c63a05a51c81be03f9ef7845299af1940ebe6aef61f7af47fc25b";
 export const OLD_MOTHER_GEOMETRY_SHA256="12704ec78903e1609d0bf0dcfbb833ad3a5f9d2a4827f823608fe9d27b2e2089";
+// Review records copied into generated files and proof reports. They cover Owner decisions and the
+// author source only; DS release facts come from the public entry named by buildStatus.releaseFacts.
 export const FORMAL_REVIEW_STATUS = Object.freeze({
   unconfirmedProposals: [],
-  proposalState: "owner-adopted; author source v2 published; producer-unpublished",
+  proposalState: "owner-adopted; author source v2 published",
   proposalMinutes: {
     K1K5: "minutes:876fc874ed2380b3daddb0aa#D1-D4",
     C01: "minutes:3d37207504a1caf4af9aca05#D1-D4",
   },
   ownerClarificationMinute: "minutes:3244c7ac6adef4fc078d413e#D1-D4",
-  publicationRequest: "author-source-published; producer-authorization-pending",
+  publicationRequest: "author-source-published",
   ownerVisualAcceptance: "scoped-to-recorded-source",
   ownerVisualAcceptanceMinute: "minutes:b34cc50d61d03ab4bb4e2b40#D1",
   ownerVisualAcceptanceCommit: "ca0c8c199cb394377f1b6328244d0c8d7efe8d8e",
@@ -31,7 +33,7 @@ export const FORMAL_REVIEW_STATUS = Object.freeze({
   },
   adoptedSupport: {
     minute: "minutes:6f3e0a9a1e07e3980867d82e#D2",
-    state: "owner-adopted; producer-unpublished",
+    state: "owner-adopted",
     patterns: ["pattern/customer-list-boundary", "pattern/product-locales"],
     formalComponents: 28,
     builtInLocales: 5,
@@ -117,6 +119,19 @@ export const CURRENT_STORY_SOURCE_FILES = Object.freeze([
   "contract-stories/gplus/generated/matrices.generated.ts",
   "contract-stories/kernel.ts",
   "docs.css",
+  "families/actions.ts",
+  "families/brand.ts",
+  "families/data-display.tsx",
+  "families/feedback.tsx",
+  "families/icons.ts",
+  "families/index.ts",
+  "families/inputs.ts",
+  "families/layout-navigation.tsx",
+  "families/overlays.tsx",
+  "families/public-site-collectibles.tsx",
+  "families/shell.ts",
+  "families/types.ts",
+  "families/typography.ts",
   "locales.ts",
   "portal-copy.ts",
   "portal-navigation.ts",

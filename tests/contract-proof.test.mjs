@@ -150,5 +150,6 @@ test('C01 published v2 and its emitted metadata agree on all shortcut contexts a
  assert.equal(metadata.ownerVisualAcceptanceCommit, result.ownerVisualAcceptanceCommit);
  assert.equal(metadata.ownerVisualAcceptanceScope, result.ownerVisualAcceptanceScope);
  assert.deepEqual(metadata.publishedStandardConflicts, []);
- assert.equal(metadata.publication, 'local-candidate-only');
+ assert.equal(metadata.publication, undefined);
+ assert.equal(metadata.buildStatus.scope, 'build-time');
 });

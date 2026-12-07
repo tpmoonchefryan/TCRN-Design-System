@@ -4,7 +4,30 @@ Status: local `4.2.0` candidate · awaiting Owner visual review and formal publi
 
 This pattern records the cross-product component families, adopted `voxward` product mark, semantic surface tokens, and `ProductShell` extensions promoted into `@tcrn/ui-tokens` and `@tcrn/ui-react/approved` in `4.2.0`. The pinned Site v2 boards (`01` through `07b`), their 28 normative API entries, and the five built-in documentation locales remain unchanged.
 
+## Reading This Pattern
+
+Every adopted component shard requires this pattern, and this pattern requires only `tokens/core`. Read the family sections your task uses. The shell, brand and icon material below is optional reading: `pattern/shell-preferences` and `tokens/shell` for the `ProductShell` extensions, `assets/brand` for product marks, and `assets/icons` for the icon roster. A formal shell, brand or icon component requires them through its own family.
+
+## Adopted Component Families on `@tcrn/ui-react/approved`
+
+Import all adopted components exclusively from `@tcrn/ui-react/approved` alongside `tcrnComponentCss`. Each family has one data file under `apps/storybook/src/families/` that declares its members' rule dependencies and template fields. A component shard names that file as `familySource`; its `template.missing` lists the fields the family has not documented yet. Until a field is documented, use the shard's `types`, `implementationSource` and `specimenSource`.
+
+- **Feedback** (`feedback`): `Badge`, `StatusBadge`, `StatusDot`, `InlineAlert`, `EnvironmentBanner`, `StateSurface`, `EmptyState`, `ErrorState`, `Toast`.
+- **Data display** (`data-display`): `Card`, `Avatar`, `StatCard`, `Progress`, `FilterBar`, `FilterChip`, `TableShell`, `RecordTable`, `TableToolbar`, `KeyValueList`, `StagePipeline`, `RawPayloadBox`.
+- **Layout and navigation** (`layout-navigation`): `Surface`, `Divider`, `SettingsLayout`, `SplitView`, `CollapsibleRegion`, `SegmentedNav`, `Pagination`, `BottomTabBar`.
+- **Overlays** (`overlays`): `Menu`, `Popover`, `Tooltip`, `Dialog` (supporting `surface="panel" | "stage"`, `size="sm" | "md" | "lg"`, `subtitle`, and `closeLabel`), `ConfirmActionDialog`, `InlineConfirmBar`.
+- **Public site and collectibles** (`public-site-collectibles`):
+  - Public site and editorial: `PublicSiteHeader`, `PublicSiteFooter`, `EditorialArticle`, `EditorialNote`, `BrandIcon` (`github`, separate from the closed 38-icon `Icon` stroke roster). `PublicSiteHeader` takes a registered `productId` and also requires `assets/brand`.
+  - Collectibles and tactile foil: `CollectibleStage`, `RarityBadge`, `TactileCard`, `FoilPack`, `CardDeckStack`, plus `TcrnGyroController` / `createTcrnGyroController` / `useTcrnGyro` (81 theme-independent dark reveal stage, 5-tier mineral rarity, metallic foil texture, zero-idle-repaint motion, gyroscope ceiling, and strict 1:2 card geometry tokens).
+
+## Geometry and Styling Rules
+
+- **Zero consumer `tcrn-*` overrides**: never author custom `.tcrn-*` selectors or inline `style` overrides on Design System components; compose layout via `Surface`, `Card`, `SettingsLayout`, `SplitView`, and host container rules.
+- **Floating overlays (`Menu`, `Popover`)**: portal to `document.body` (`position: fixed`), causing `0px` vertical shift on following document-flow content when opened or closed, and aligning `placement="bottom-end"` right edges within `< 1px` of the trigger right edge.
+
 ## Adopted Token and Brand Additions
+
+The token values are in `tokens/core`; the registered product marks are in the optional `assets/brand`.
 
 - **Semantic alert and badge surfaces (`@tcrn/ui-tokens`)**:
   - `--tcrn-color-warn-bg`: `rgba(138,90,8,.08)` (`light`), `rgba(217,171,82,.10)` (`dark`), `rgba(235,181,82,.11)` (`halloween`), maintaining `>= 4.5:1` nominal text contrast for `--tcrn-color-warn` across `bg`, `panel`, and `panel-2`.
@@ -18,6 +41,8 @@ This pattern records the cross-product component families, adopted `voxward` pro
 
 ## Extended `ProductShell` Capabilities
 
+These extend the formal shell family, whose components already require `pattern/shell-preferences`. Read this section when a task uses one of the extensions.
+
 - **Right-hand backoffice navigation group (`align: "end"`)**:
   - `ProductShellNavGroup`, `ProductShellNavItem`, and `ShellPinItem` support `align: "end"` (as well as `rightNavGroups` / `rightNavItems` / `rightPinnedIds`) for secondary/backoffice items anchored before the right utility cluster, separated by a `1x16` vertical divider (`--tcrn-color-line-2`) with equal internal item spacing matching the primary pin group.
   - Navigation items support `external: true` (rendering a trailing external-link glyph with safe `rel="noopener noreferrer"` semantics) and `disabled: true` (`aria-disabled="true"`, non-activating).
@@ -25,19 +50,3 @@ This pattern records the cross-product component families, adopted `voxward` pro
   - Renders immediately beneath the 52 px top strip aligned to the 12 px (`--tcrn-space-3`) horizontal paper edges. When omitted, zero extra vertical space is reserved.
 - **Opt-in seasonal theme cycling (`seasonalThemes={["halloween"]}`)**:
   - Keeps default `"light" | "dark"` toggling unchanged unless `seasonalThemes` or `availableThemes` is explicitly provided on `ProductShell`, `ShellThemeToggle`, or `useProductShellController`.
-
-## Adopted Component Families on `@tcrn/ui-react/approved`
-
-Import all adopted components exclusively from `@tcrn/ui-react/approved` alongside `tcrnComponentCss`:
-
-- **Feedback**: `Badge`, `StatusBadge`, `StatusDot`, `InlineAlert`, `EnvironmentBanner`, `StateSurface`, `EmptyState`, `ErrorState`, `Toast`.
-- **DataDisplay**: `Card`, `Avatar`, `StatCard`, `Progress`, `FilterBar`, `FilterChip`, `TableShell`, `RecordTable`, `TableToolbar`, `KeyValueList`, `StagePipeline`, `RawPayloadBox`.
-- **Layout**: `Surface`, `Divider`, `SettingsLayout`, `SplitView`, `CollapsibleRegion`, `SegmentedNav`, `Pagination`, `BottomTabBar`.
-- **Public Site & Editorial**: `PublicSiteHeader`, `PublicSiteFooter`, `EditorialArticle`, `EditorialNote`, `BrandIcon` (`github`, separate from the closed 38-icon `Icon` stroke roster).
-- **Collectibles & Tactile Foil**: `CollectibleStage`, `RarityBadge`, `TactileCard`, `FoilPack`, `CardDeckStack`, plus `TcrnGyroController` / `createTcrnGyroController` / `useTcrnGyro` (81 theme-independent dark reveal stage, 5-tier mineral rarity, metallic foil texture, zero-idle-repaint motion, gyroscope ceiling, and strict 1:2 card geometry tokens).
-- **Overlay**: `Menu`, `Popover`, `Tooltip`, `Dialog` (supporting `surface="panel" | "stage"`, `size="sm" | "md" | "lg"`, `subtitle`, and `closeLabel`), `ConfirmActionDialog`, `InlineConfirmBar`.
-
-## Geometry and Styling Rules
-
-- **Zero consumer `tcrn-*` overrides**: never author custom `.tcrn-*` selectors or inline `style` overrides on Design System components; compose layout via `Surface`, `Card`, `SettingsLayout`, `SplitView`, and host container rules.
-- **Floating overlays (`Menu`, `Popover`)**: portal to `document.body` (`position: fixed`), causing `0px` vertical shift on following document-flow content when opened or closed, and aligning `placement="bottom-end"` right edges within `< 1px` of the trigger right edge.

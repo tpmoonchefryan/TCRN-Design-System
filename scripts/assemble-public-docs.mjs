@@ -9,6 +9,7 @@ const output = path.join(ROOT, "apps/storybook/distribution-static");
 const authority = JSON.parse(fs.readFileSync(path.join(portal, "design-authority.json"), "utf8"));
 const index = JSON.parse(fs.readFileSync(path.join(portal, "ai/index.json"), "utf8"));
 if (JSON.stringify(authority.identity) !== JSON.stringify(index.identity)) throw new Error("Portal/AI identity mismatch");
+if (JSON.stringify(authority.buildStatus) !== JSON.stringify(index.buildStatus)) throw new Error("Portal/AI build status mismatch");
 
 // The portal keeps the root. The official build owns only its own subdirectory.
 const files = new Map();
@@ -25,7 +26,8 @@ for (const required of ["index.html", "storybook/index.html", "storybook/iframe.
 const inventory = [...files].map(([file, bytes]) => ({ path: file, bytes: bytes.length, sha256: sha256(bytes) }));
 const manifest = {
   schemaVersion: "tcrn.distribution-output.v1",
-  publication: "local-candidate-only",
+  // Like the portal files it lists, this manifest states its build, never a release.
+  buildStatus: authority.buildStatus,
   candidate: authority.candidate,
   identity: authority.identity,
   entries: { portal: "/", storybook: "/storybook/", preview: "/storybook/iframe.html", ai: "/ai/index.json", llms: "/llms.txt", authority: "/design-authority.json" },

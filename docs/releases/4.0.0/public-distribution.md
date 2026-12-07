@@ -13,9 +13,11 @@ created by the scripts or workflow in this change.
 The exact adopted author source `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`
 was published as Site v2 under `minutes:024a8b72088fac0970916091#D2` and read
 back under `minutes:59b6c4ee489ab487482ca51b#D1`. Producer inputs now pin that
-identity. The source hold and v1 conflicts remain historical records. DS archives,
-combined documentation and delivery material are local candidates. No push,
-tag, remote Release or Vercel deployment is performed by this preparation.
+identity. The source hold and v1 conflicts remain historical records. The
+preparation commands build local candidates and perform no push, tag, remote
+Release or Vercel deployment; publication is the separate sequence below. Whether
+a version is published is recorded per version and shown in `/llms.txt`, as
+[Releases](../README.md) describes.
 
 ## Verify, build and retain one candidate
 
@@ -87,16 +89,17 @@ missing JSON or assets as a successful HTML response. The combined output keeps:
 | `/storybook/`, `/storybook/iframe.html`, `/storybook/index.json` | Official Manager, preview, CSF index |
 | `/ai/index.json`, `/ai/4.0.0/index.json` | Current and versioned AI index from one rule bundle |
 | `/ai/4.0.0/global.json` and index-listed rule paths | Global and task-required rules |
-| `/llms.txt`, `/ai-consumption-contract.json` | Human/agent navigation and full compatibility contract |
+| `/llms.txt`, `/ai-consumption-contract.json` | Human/agent navigation with release facts, and full compatibility contract |
 | `/design-authority.json` | Published standard and candidate identity, separately labelled |
 | `/distribution-manifest.json` | Same candidate/identity and hashes of both outputs |
 
 The merger copies actual builds into disjoint directories, checks identity and
 required files, and records every output hash. `output-manifest.json` still owns
 the portal's exact inventory; `distribution-manifest.json` owns the combined one.
-Its `publication` remains `local-candidate-only`: local preparation does not establish production delivery. Production identity
-must be read from the actual final deployed build.
-No unobserved deployment URL is written into identity.
+Like the AI index, AI contract and design authority, it states only its own build:
+`buildStatus.scope` is `build-time`, and no field says whether a version is published.
+Production identity must be read from the actual final deployed build; release facts
+come from `/llms.txt`. No unobserved deployment URL is written into identity.
 
 Vercel documents that repository `buildCommand` and `outputDirectory` override
 their dashboard values in [static configuration](https://vercel.com/docs/project-configuration/vercel-json).
@@ -117,6 +120,8 @@ library packages through their existing pnpm prepack chain, packs the existing
 consumer CLI, and retains four root `.tgz` files plus `SHA256SUMS` and
 `release-manifest.json`. The manifest records the exact source commit/dirty status,
 candidate identity, docs manifest hash, archive bytes/hashes and planned URLs.
+Its `publication` and planned-URL fields are a packing-time record, as its
+`recordScope` states; the Release attaches the manifest unchanged.
 It checks that every internal `@tcrn` dependency resolves to a member at the exact
 same version. It never creates a tag, pushes, uploads or creates a Release.
 
@@ -237,6 +242,12 @@ Do not run `npm install @tcrn/ui-react@4.0.0`: no npm publication is selected.
    Recheck deployed identity against the release manifest. Only then is producer
    delivery evidence available for the real TMS integration. Its behavior and
    original final independent acceptance remain separate responsibilities.
+7. Record the Release with `scripts/release-facts.mjs` and refresh the public entry
+   as described in [Releases](../README.md#record-a-release-and-refresh-the-public-entry).
+   The recorder checks the readback, the downloads, the retained packed bytes and the
+   tag together and writes the version's `release-facts.json` once. Commit it through
+   the authorized path, then read the rebuilt `/llms.txt` back. Generated JSON files
+   keep their build-time statements; none is rewritten for the release.
 
 ## Upgrade and rollback
 
