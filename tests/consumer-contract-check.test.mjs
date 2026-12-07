@@ -224,6 +224,100 @@ function savePins(pins: readonly string[]) { return fetch("/preferences/tms", {m
   assert.ok(input.run().findings.includes("adapter_evidence_source_invalid"));
 });
 
+const productShellExample = () => {
+  const rule = index.rules.find(entry => entry.id === "component/ProductShell");
+  return JSON.parse(fs.readFileSync(path.join(producer, rule.path), "utf8")).content.example;
+};
+
+test("the ProductShell shard example is a complete page that type-checks and renders on the server as written", async t => {
+  const { default: ts } = await import("typescript");
+  const { registerHooks } = await import("node:module");
+  const { pathToFileURL } = await import("node:url");
+  const { createElement } = await import("react");
+  const { renderToString } = await import("react-dom/server");
+  const example = productShellExample();
+  // Nothing for the reader to supply, the browser-only path is named, and the markup sets no contentRole.
+  assert.match(example.usage, /^export function Example\(\) \{$/m);
+  assert.match(example.usage, /"shellPreferences": "browser-only"/);
+  assert.match(example.productInputs, /"shellPreferences": "browser-only"/);
+  assert.doesNotMatch(example.usage.split("\n").filter(line => !line.trimStart().startsWith("//")).join("\n"), /contentRole/);
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "tcrn-shell-example-"));
+  t.after(() => fs.rmSync(directory, { recursive: true }));
+  fs.mkdirSync(path.join(directory, "src"));
+  fs.mkdirSync(path.join(directory, "node_modules/@tcrn"), { recursive: true });
+  fs.mkdirSync(path.join(directory, "node_modules/@types"));
+  for (const name of ["ui-react", "ui-tokens", "ui-copy-state"]) fs.symlinkSync(path.join(root, "packages", name), path.join(directory, "node_modules/@tcrn", name));
+  for (const name of ["react", "react-dom", "@types/react", "@types/react-dom"]) fs.symlinkSync(fs.realpathSync(path.join(root, "node_modules", name)), path.join(directory, "node_modules", name));
+  const page = path.join(directory, "src/page.tsx");
+  fs.writeFileSync(page, example.usage);
+  const program = ts.createProgram([page], {
+    strict: true, noUnusedLocals: true, noUnusedParameters: true, noEmit: true, skipLibCheck: true, types: [],
+    jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
+  });
+  assert.deepEqual(ts.getPreEmitDiagnostics(program).map(diagnostic => ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n")), []);
+  const compiled = ts.transpileModule(example.usage, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+  fs.writeFileSync(path.join(directory, "src/page.mjs"), compiled.outputText);
+  // As a bundler does for the server, the stylesheet import loads as an empty module.
+  const hooks = registerHooks({ load: (url, context, next) => url.endsWith(".css") ? { format: "module", source: "", shortCircuit: true } : next(url, context) });
+  t.after(() => hooks.deregister());
+  const { Example } = await import(pathToFileURL(path.join(directory, "src/page.mjs")).href);
+  const errors = [];
+  const consoleError = console.error;
+  console.error = (...values) => errors.push(values.join(" "));
+  let html;
+  try { html = renderToString(createElement(Example)); } finally { console.error = consoleError; }
+  assert.deepEqual(errors, []);
+  const shellRoot = html.match(/<div[^>]*class="tcrn-product-shell"[^>]*>/)?.[0] ?? "";
+  assert.match(shellRoot, /data-product-shell-pattern="top-band"/);
+  assert.match(shellRoot, /data-tcrn-theme="light"/);
+  assert.match(html, /data-shell-account=""/);
+  assert.match(html, /<h1[^>]*>Customers<\/h1>/);
+  assert.match(html, /<p>Customer list<\/p>/);
+});
+
+test("a shell without an account backend passes as browser-only and still rejects account sync without evidence", t => {
+  const { usage } = productShellExample();
+  const input = fixture(t, usage, ["ProductShell"]);
+  const source = path.join(input.directory, "src/customer.tsx");
+  const codes = (page, change = {}) => {
+    fs.writeFileSync(source, page);
+    Object.assign(input.declaration, { shellPreferences: undefined, adapterEvidence: undefined }, change);
+    input.write();
+    return input.run().findings.map(finding => finding.replace(`${source}: `, "").split(":")[0]);
+  };
+  const browserOnly = { shellPreferences: "browser-only" };
+  // The variants below edit these two lines of the example.
+  const spread = "        {...controller.productShellControlProps}\n";
+  assert.ok(usage.includes("useProductShellController()") && usage.includes(spread));
+  const controller = options => usage.replace("useProductShellController()", `useProductShellController(${options})`);
+  const ownState = `import { useState } from "react";
+import { ProductShell } from "@tcrn/ui-react/approved";
+export function Page() {
+  const [pins, setPins] = useState<readonly string[]>([]);
+  return <ProductShell productName="TCRN TMS" brandProductId="tms" moduleName="Talent" currentRouteLabel="Customers" navGroups={[]} locales={[]} currentLocale="en" pageHeader={{ title: "Customers" }}
+    pinnedIds={pins} onPinnedChange={(id, pinned) => setPins(pinned ? [...pins, id] : pins.filter(pin => pin !== id))} onPinsReorder={setPins}><p>Customer list</p></ProductShell>;
+}`;
+  // Without the declaration the shard example still needs the account adapter and its HTTP evidence.
+  assert.deepEqual(codes(usage), ["SHELL_CONTROLLER_ADAPTER_MISSING", "SHELL_ADAPTER_EVIDENCE_MISSING"]);
+  const accepted = [
+    ["the shard example as written", usage],
+    ["pins kept in this browser under the anonymous product key", controller('{ productId: "tms" }')],
+    ["the request language for server rendering", controller('{ requestPreferences: { acceptLanguage: "en-US,en;q=0.9" } }')],
+    ["pins in the page's own state", ownState],
+  ];
+  for (const [label, page] of accepted) assert.deepEqual(codes(page, browserOnly), [], label);
+  const rejected = [
+    ["pins sent to an account store", controller('{ onPinsChange: pins => void fetch("/api/preferences/pins", { method: "PUT", body: JSON.stringify(pins) }) }'), browserOnly, ["SHELL_ACCOUNT_SYNC_WITHOUT_EVIDENCE"]],
+    ["pins read from an account store", controller('{ requestPreferences: { pins: ["customers"] } }'), browserOnly, ["SHELL_ACCOUNT_SYNC_WITHOUT_EVIDENCE"]],
+    ["adapter evidence beside browser-only", usage, { ...browserOnly, adapterEvidence: "adapter.json" }, ["SHELL_PREFERENCES_CONFLICT"]],
+    ["pins written to local storage by hand", `${usage}export const rememberPins = (pins: readonly string[]) => localStorage.setItem("tcrn-shell-pins", JSON.stringify(pins));\n`, browserOnly, ["LOCAL_STORAGE_IS_NOT_ACCOUNT_SYNC"]],
+    ["a shell without pin callbacks", usage.replace(spread, ""), browserOnly, ["SHELL_PIN_CALLBACKS_MISSING"]],
+    ["another declared value", usage, { shellPreferences: "browser" }, ["SHELL_PREFERENCES_INVALID", "SHELL_CONTROLLER_ADAPTER_MISSING", "SHELL_ADAPTER_EVIDENCE_MISSING"]],
+    ["pins in the page's own state without the declaration", ownState, {}, ["SHELL_ADAPTER_MISSING", "SHELL_ADAPTER_EVIDENCE_MISSING"]],
+  ];
+  for (const [label, page, change, expected] of rejected) assert.deepEqual(codes(page, change), expected, label);
+});
+
 test("required rule parser rejects malformed content and cyclic dependencies through the normal loader", t => {
   const input = fixture(t);
   const artifact = path.join(input.directory, "artifact");

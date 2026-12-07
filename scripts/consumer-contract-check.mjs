@@ -89,6 +89,9 @@ function projectInputs(root, sourceRoots) {
 
 const designProperty = /^(?:color|background(?:Color|Image)?|border(?:Color|Width|Radius)?|boxShadow|font(?:Family|Size|Weight)?|lineHeight|letterSpacing|fill|stroke)$/;
 const bareColor = /#[a-f0-9]{3,8}\b|\b(?:rgba?|hsla?|oklch|lab|color)\s*\(/i;
+// A prototype or static site without an account backend declares that its shell
+// preferences stay in the browser; it then needs no account adapter or its evidence.
+const browserOnlyShell = declaration => declaration.shellPreferences === "browser-only";
 export function checkConsumerSources(files, declaration, closure, projectRoot) {
   const findings = [];
   const usedComponents = new Set();
@@ -97,6 +100,8 @@ export function checkConsumerSources(files, declaration, closure, projectRoot) {
   let shellInstances = 0;
   let controllers = 0;
   const report = (file, message) => findings.push(`${file}: ${message}`);
+  const browserOnly = browserOnlyShell(declaration);
+  if (declaration.shellPreferences !== undefined && !browserOnly) findings.push(`SHELL_PREFERENCES_INVALID:${JSON.stringify(declaration.shellPreferences)}: the only declared value is "browser-only"`);
   const fieldColumns = new Set();
   for (const binding of declaration.fieldColumns ?? []) {
     if (!projectRoot || typeof binding?.className !== "string" || !/^[a-zA-Z_][\w-]*$/.test(binding.className) || typeof binding.source !== "string") {
@@ -163,8 +168,15 @@ export function checkConsumerSources(files, declaration, closure, projectRoot) {
         controllers++;
         const options = node.arguments[0];
         const properties = options && ts.isObjectLiteralExpression(options) ? options.properties.map(property => property.name?.getText()).filter(Boolean) : [];
-        if (!properties.includes("requestPreferences") || !properties.includes("onPinsChange")) report(file, "SHELL_CONTROLLER_ADAPTER_MISSING");
-        if (properties.includes("productId") && !properties.includes("pinsStorageKey")) report(file, "ANONYMOUS_PIN_FALLBACK");
+        if (browserOnly) {
+          // These inputs connect an account store, which a browser-only declaration has no evidence for.
+          const request = options && ts.isObjectLiteralExpression(options) ? options.properties.find(property => property.name?.getText() === "requestPreferences") : undefined;
+          const requestPins = request && ts.isPropertyAssignment(request) && ts.isObjectLiteralExpression(request.initializer) && request.initializer.properties.some(property => property.name?.getText() === "pins");
+          if (properties.includes("onPinsChange") || requestPins) report(file, "SHELL_ACCOUNT_SYNC_WITHOUT_EVIDENCE: onPinsChange and requestPreferences.pins connect an account store; omit them for a browser-only shell, or remove shellPreferences and supply adapterEvidence");
+        } else {
+          if (!properties.includes("requestPreferences") || !properties.includes("onPinsChange")) report(file, "SHELL_CONTROLLER_ADAPTER_MISSING");
+          if (properties.includes("productId") && !properties.includes("pinsStorageKey")) report(file, "ANONYMOUS_PIN_FALLBACK");
+        }
       }
       if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
         const component = imported(node.tagName);
@@ -232,7 +244,7 @@ export function checkConsumerSources(files, declaration, closure, projectRoot) {
   const shellUsed = [...usedComponents, ...declaration.components].some(name => name === "ProductShell" || name.startsWith("Shell"));
   if (!usedComponents.size) findings.push("DS_COMPONENT_USE_MISSING");
   if (shellUsed && !shellInstances) findings.push("SHELL_COMPOSITION_MISSING: render ProductShell and its real family");
-  if (shellUsed && !controllers && !declaration.adapterEvidence) findings.push("SHELL_ADAPTER_MISSING");
+  if (shellUsed && !controllers && !declaration.adapterEvidence && !browserOnly) findings.push("SHELL_ADAPTER_MISSING");
   return { findings, usedComponents: [...usedComponents].sort(), shellUsed };
 }
 
@@ -337,7 +349,9 @@ export function checkConsumerContract({ projectRoot, indexPath, declarationPath 
   const scanned = checkConsumerSources(files, declaration, closure, root);
   findings.push(...scanned.findings);
   if (scanned.shellUsed) {
-    if (!declaration.adapterEvidence) findings.push("SHELL_ADAPTER_EVIDENCE_MISSING");
+    if (browserOnlyShell(declaration)) {
+      if (declaration.adapterEvidence) findings.push("SHELL_PREFERENCES_CONFLICT: browser-only states that no account backend keeps the pins; remove shellPreferences or adapterEvidence");
+    } else if (!declaration.adapterEvidence) findings.push("SHELL_ADAPTER_EVIDENCE_MISSING");
     else {
       const evidence = json(within(root, declaration.adapterEvidence), "SHELL_ADAPTER_EVIDENCE_UNREADABLE");
       findings.push(...evaluateShellPreferenceEvidence(evidence).findings);
@@ -347,7 +361,7 @@ export function checkConsumerContract({ projectRoot, indexPath, declarationPath 
     ok: findings.length === 0, findings, identity: closure.index.identity,
     requiredRules: [...closure.rules.keys()], files: files.map(file => path.relative(root, file)),
     usedComponents: scanned.usedComponents,
-    limits: ["Selected source roots and explicit imports/JSX only; run TypeScript for types and indirect/dynamic wiring.", "Native ShellPins markers are explicit data-pins attributes and literal className tokens, including unused JSX; computed values, spreads and runtime reachability are not resolved.", "Adapter observations are caller-supplied, not authenticated by this checker; retain raw HTTP/session evidence.", "Local archive installations are checked against the declared release-manifest.json, which this checker does not authenticate; download it from the GitHub Release itself.", "Static field checks trace literal ancestor classes to selected host CSS max-width/max-inline-size rules; they do not prove prior host approval or resolve tokens, grids, container components or the CSS cascade. Bind indirect layouts to their actual host rule and measure them. Static pass does not measure layout. Use --layout-url for real action and fill-field geometry at desktop/narrow sizes; keyboard/focus, permissions, publication and future model behavior remain outside this check."],
+    limits: ["Selected source roots and explicit imports/JSX only; run TypeScript for types and indirect/dynamic wiring.", "Native ShellPins markers are explicit data-pins attributes and literal className tokens, including unused JSX; computed values, spreads and runtime reachability are not resolved.", "Adapter observations are caller-supplied, not authenticated by this checker; retain raw HTTP/session evidence.", "shellPreferences \"browser-only\" is the consumer's own statement that no account backend keeps shell preferences; beside it the checker rejects the controller's account inputs and adapterEvidence, but it does not see other code that sends pins to a server.", "Local archive installations are checked against the declared release-manifest.json, which this checker does not authenticate; download it from the GitHub Release itself.", "Static field checks trace literal ancestor classes to selected host CSS max-width/max-inline-size rules; they do not prove prior host approval or resolve tokens, grids, container components or the CSS cascade. Bind indirect layouts to their actual host rule and measure them. Static pass does not measure layout. Use --layout-url for real action and fill-field geometry at desktop/narrow sizes; keyboard/focus, permissions, publication and future model behavior remain outside this check."],
   };
 }
 
