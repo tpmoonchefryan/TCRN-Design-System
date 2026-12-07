@@ -1036,7 +1036,9 @@ test('responsive document columns align every board and API page through resize'
      assertDocumentColumn(reading, width);
      if (board === '01-tokens') assert.equal(reading.tables.length, 1);
      if (board === 'api') {
-      assert.equal(reading.examples.length, apis.length);
+      // One usage example per formal contract, plus one per adopted member whose family file
+      // documents it: 9 feedback members.
+      assert.equal(reading.examples.length, apis.length + 9);
       assert.equal(reading.details.length, width === 390 ? 1 : 0);
      }
      t.diagnostic(JSON.stringify({entry, board, width, viewport: reading.viewport, column: reading.column, insets: reading.insets,
