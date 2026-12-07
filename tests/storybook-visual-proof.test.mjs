@@ -984,6 +984,7 @@ async function readDocumentColumn(content) {
    phones: [...root.querySelectorAll('.tcrn-doc-shell-frame[data-phone]')].map(edges),
    tables: tables.map(edges),
    examples: examples.map(edges),
+   formalExamples: examples.filter(el => el.closest('[data-approved-api]')).length,
    details: details.map(edges),
    embeddedShells: [...root.querySelectorAll('[data-shared-component-example] .tcrn-doc-shell-tools, [data-shared-component-example] .tcrn-doc-shell-frame')]
     .filter(el => el.checkVisibility()).map(el => ({box: edges(el), owner: edges(el.closest('.tcrn-doc-api'))})),
@@ -1036,7 +1037,8 @@ test('responsive document columns align every board and API page through resize'
      assertDocumentColumn(reading, width);
      if (board === '01-tokens') assert.equal(reading.tables.length, 1);
      if (board === 'api') {
-      assert.equal(reading.examples.length, apis.length);
+      // Every formal contract has its usage example; adopted members documented in their family data file add theirs.
+      assert.equal(reading.formalExamples, apis.length);
       assert.equal(reading.details.length, width === 390 ? 1 : 0);
      }
      t.diagnostic(JSON.stringify({entry, board, width, viewport: reading.viewport, column: reading.column, insets: reading.insets,
