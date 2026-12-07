@@ -2,8 +2,8 @@
 
 This is a technical description of the existing shell interface, audited in
 INIT-086 package A. It grants no production release or new visual authority.
-`@tcrn/ui-react/approved` exports the existing controller and, in this candidate,
-also exposes its `ProductShellControllerConfig`, `ProductShellRequestPreferences`,
+`@tcrn/ui-react/approved` exports the existing controller and also exposes its
+`ProductShellControllerConfig`, `ProductShellRequestPreferences`,
 `ProductShellProps`, `ProductShellNavItem` and `ProductShellNavGroup` types.
 There is no new runtime entry or storage service.
 
@@ -95,6 +95,6 @@ pointer leaves focus at the pointer destination. The account locale list owns
 its first Escape before the account layer. These behaviors are covered by the
 package DOM tests and the retained Chromium fixture.
 
-The normal root package's engineering `Dialog`, `Menu`, `Tree` and `DataGrid`
-received behavior repairs during the audit. They retain their existing exports
-and are not promoted into the 28-entry design catalogue by this document.
+The audit also repaired behavior in engineering exports of the root package.
+`Dialog` and `Menu` have since been adopted on `@tcrn/ui-react/approved`; this
+document promotes nothing into the 28-entry design catalogue.

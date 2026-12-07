@@ -1,16 +1,16 @@
 # Seasonal Halloween Theme Pattern (`halloween`)
 
-Status: local candidate · awaiting Owner visual review and formal release.
+Status: published in `v4.1.0` after Owner visual review on 2026-11-24 (`minutes:4f696ae027c1424439cb7403#D1`).
 
 This pattern defines an opt-in seasonal Halloween surface palette (`data-tcrn-theme="halloween"`) layered over the pinned Site v2 token system without modifying the default `light` or `dark` themes, formal component geometry, typography, spacing, border radii, icon strokes, or motion timings.
 
 ## Boundaries
 
-- **Core shell contract unchanged**: `ShellThemeMode` (`"light" | "dark"`), pinned `light` and `dark` token values, the 28 formal component APIs, and the five built-in documentation locales remain unchanged.
-- **Opt-in stylesheet import**: consumers load the seasonal layer explicitly after the core token stylesheet and component stylesheet:
+- **Core shell contract unchanged**: the shell enables only `"light"` and `"dark"` unless `seasonalThemes` or `availableThemes` opts in (`ShellThemeMode` also admits `"halloween"`); pinned `light` and `dark` token values, the 28 formal component APIs, and the five built-in documentation locales remain unchanged.
+- **Opt-in stylesheet import**: consumers load the seasonal layer explicitly, after the core token stylesheet and beside the component styles:
   - `@tcrn/ui-tokens/tokens.css`
   - `@tcrn/ui-tokens/halloween.css`
-  - `@tcrn/ui-react/styles.css`
+  - `@tcrn/ui-react/styles.css` (or the `tcrnComponentCss` string where CSS imports are not processed; see `pattern/component-layout`)
 - **Scoped activation**: apply `data-tcrn-theme="halloween"` on an application root, container, or `ProductShell` wrapper alongside `color-scheme: dark` where native form popups inherit color scheme. Portal popups such as `MultiSelect` dropdowns synchronize `data-tcrn-theme="halloween"` automatically from the closest themed ancestor.
 
 ## Color Roles and Accessibility Thresholds
@@ -25,4 +25,4 @@ The seasonal palette uses deep plum-obsidian canvases paired with warm parchment
 
 ## Verification Scope
 
-Token completeness (`compareSeasonalThemeBlock`), nominal WCAG AA contrast (`checkSeasonalHalloweenContrast`), body-mounted popup inheritance (`MultiSelect`), and static closure proofs run automatically. Visual acceptance and formal publication require a separate Owner review decision.
+Token completeness (`compareSeasonalThemeBlock`), nominal WCAG AA contrast (`checkSeasonalHalloweenContrast`), body-mounted popup inheritance (`MultiSelect`), and static closure proofs run automatically. They do not replace Owner visual review; the Owner's acceptance is recorded above.

@@ -1,8 +1,8 @@
 # Batch 3 Components, VoxWard Mark, and Extended Shell Pattern (`4.2.0`)
 
-Status: local `4.2.0` candidate · awaiting Owner visual review and formal publication.
+Status: published. The families, semantic surface tokens, VoxWard mark and shell extensions of `4.1.0` passed Owner visual review on 2026-11-24 (`minutes:4f696ae027c1424439cb7403#D1`) and shipped in `v4.1.0`. In `4.2.0`, the TCRN Platform mark, `BrandIcon`, the public site and editorial components and `ShellThemeMenu` passed Owner visual review on 2026-11-26 (`minutes:c6e279c5aa8a46cc4b277c59#D1`). The collectibles extension and the components added with it (`Toast`, `Progress`, `FilterBar`, `FilterChip`, `Pagination`, `BottomTabBar`) have no separate Owner visual acceptance record; `v4.2.0` shipped on Owner instruction (`minutes:610b5adf4a59437e4c2f5e1e#D3`).
 
-This pattern records the cross-product component families, adopted `voxward` product mark, semantic surface tokens, and `ProductShell` extensions promoted into `@tcrn/ui-tokens` and `@tcrn/ui-react/approved` in `4.2.0`. The pinned Site v2 boards (`01` through `07b`), their 28 normative API entries, and the five built-in documentation locales remain unchanged.
+This pattern records the cross-product component families, adopted `voxward` product mark, semantic surface tokens, and `ProductShell` extensions promoted into `@tcrn/ui-tokens` and `@tcrn/ui-react/approved` in `4.1.0` and `4.2.0`. The pinned Site v2 boards (`01` through `07b`), their 28 normative API entries, and the five built-in documentation locales remain unchanged.
 
 ## Reading This Pattern
 
@@ -10,10 +10,10 @@ Every adopted component shard requires this pattern, and this pattern requires o
 
 ## Adopted Component Families on `@tcrn/ui-react/approved`
 
-Import all adopted components exclusively from `@tcrn/ui-react/approved` alongside `tcrnComponentCss`. Each family has one data file under `apps/storybook/src/families/` that declares its members' rule dependencies and template fields. A component shard names that file as `familySource`; its `template.missing` lists the fields the family has not documented yet. Until a field is documented, use the shard's `types`, `implementationSource` and `specimenSource`.
+Import all adopted components exclusively from `@tcrn/ui-react/approved`, and load the component styles once: `@tcrn/ui-react/styles.css`, or the `tcrnComponentCss` string where CSS imports are not processed (see `pattern/component-layout`). Each family has one data file under `apps/storybook/src/families/` that declares its members' rule dependencies and template fields. A component shard names that file as `familySource`; its `template.missing` lists the fields the family has not documented yet. Until a field is documented, use the shard's `types`, `implementationSource` and `specimenSource`.
 
 - **Feedback** (`feedback`): `Badge`, `StatusBadge`, `StatusDot`, `InlineAlert`, `EnvironmentBanner`, `StateSurface`, `EmptyState`, `ErrorState`, `Toast`.
-- **Data display** (`data-display`): `Card`, `Avatar`, `StatCard`, `Progress`, `FilterBar`, `FilterChip`, `TableShell`, `RecordTable`, `TableToolbar`, `KeyValueList`, `StagePipeline`, `RawPayloadBox`.
+- **Data display** (`data-display`): `Card`, `Avatar`, `StatCard`, `Progress`, `FilterBar`, `FilterChip`, `TableShell`, `RecordTable`, `TableToolbar`, `KeyValueList`, `StagePipeline`, `RawPayloadBox`. Render a data list with `TableShell`; `RecordTable` is only for records that carry a governance readiness state and an owner. `pattern/customer-list-boundary` applies the same rule to the customer ledger.
 - **Layout and navigation** (`layout-navigation`): `Surface`, `Divider`, `SettingsLayout`, `SplitView`, `CollapsibleRegion`, `SegmentedNav`, `Pagination`, `BottomTabBar`.
 - **Overlays** (`overlays`): `Menu`, `Popover`, `Tooltip`, `Dialog` (supporting `surface="panel" | "stage"`, `size="sm" | "md" | "lg"`, `subtitle`, and `closeLabel`), `ConfirmActionDialog`, `InlineConfirmBar`.
 - **Public site and collectibles** (`public-site-collectibles`):
@@ -37,7 +37,7 @@ The token values are in `tokens/core`; the registered product marks are in the o
 - **VoxWard brand mark (`productId="voxward"`)**:
   - Registered in `tcrnAdoptedProductMarks` and `tcrnProductMarkIds` alongside the four Site v2 marks (`tms`, `einzbern`, `mana-orchestrate`, `design-system`) across all four renditions (`color`, `mono`, `tile-tint`, `tile-deep`) and five localized taglines (`zh-CN`, `en`, `ja`, `ko`, `fr`).
 - **TCRN Platform mother mark (`productId="platform"`)**:
-  - Registered in `tcrnAdoptedProductMarks` and `tcrnProductMarkIds` across all four renditions (`color`, `mono`, `tile-tint`, `tile-deep`) and five localized taglines (`zh-CN`, `en`, `ja`, `ko`, `fr`), awaiting Owner visual acceptance.
+  - Registered in `tcrnAdoptedProductMarks` and `tcrnProductMarkIds` across all four renditions (`color`, `mono`, `tile-tint`, `tile-deep`) and five localized taglines (`zh-CN`, `en`, `ja`, `ko`, `fr`); Owner visual acceptance `minutes:c6e279c5aa8a46cc4b277c59#D1`.
 
 ## Extended `ProductShell` Capabilities
 
@@ -49,4 +49,4 @@ These extend the formal shell family, whose components already require `pattern/
 - **Optional `topBanner` slot**:
   - Renders immediately beneath the 52 px top strip aligned to the 12 px (`--tcrn-space-3`) horizontal paper edges. When omitted, zero extra vertical space is reserved.
 - **Opt-in seasonal theme cycling (`seasonalThemes={["halloween"]}`)**:
-  - Keeps default `"light" | "dark"` toggling unchanged unless `seasonalThemes` or `availableThemes` is explicitly provided on `ProductShell`, `ShellThemeToggle`, or `useProductShellController`.
+  - Keeps default `"light" | "dark"` toggling unchanged unless `seasonalThemes` or `availableThemes` is explicitly provided on `ProductShell` or `useProductShellController`.
