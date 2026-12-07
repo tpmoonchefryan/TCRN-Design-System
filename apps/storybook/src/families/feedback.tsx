@@ -457,7 +457,7 @@ export const feedback = {
           "A panel, list or page section whose data request failed, with a retry action.",
         ],
         avoid: [
-          "Field or form validation: use the field’s error state or InlineAlert.",
+          "Validation of a form or of one of its fields: use the field’s error state or InlineAlert.",
           "Failures the user must notice at once: InlineAlert with tone=\"danger\" is announced, ErrorState is not.",
           "Short notices about a background action: use Toast.",
         ],
