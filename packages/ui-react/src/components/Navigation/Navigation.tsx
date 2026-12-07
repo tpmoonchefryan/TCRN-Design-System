@@ -26,7 +26,7 @@ import {
   type TcrnLocale
 } from "@tcrn/ui-copy-state";
 import { tcrnTokens } from "@tcrn/ui-tokens";
-import { cx, mergeIds, requiredText, resolveDocumentLocale } from "../../utils.js";
+import { cx, inheritedLocaleContext, mergeIds, requiredText, resolveDocumentLocale, useInheritedLocale } from "../../utils.js";
 import { tcrnProductMarks, tcrnProductMarkViewBox, tcrnProductMarkWordmark, type TcrnProductMark } from "./product-marks.generated.js";
 import { tcrnAdoptedProductMarks } from "./adopted-product-marks.js";
 // The lookup of a mark by its product key and the mark's own id, shared with the brand button and
@@ -93,7 +93,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     searchEmpty: "没有结果",
     currentLocation: "当前位置",
     shellWorkspace: "产品外壳工作区",
-    skipToContent: "跳到外壳内容",
+    skipToContent: "跳到主要内容",
     navItemUnavailable: "该导航项在此路由下不可用",
     moduleSections: "模块分区",
     sectionNavigation: "分区导航",
@@ -120,7 +120,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     searchEmpty: "No results",
     currentLocation: "Current location",
     shellWorkspace: "Product shell workspace",
-    skipToContent: "Skip to shell content",
+    skipToContent: "Skip to main content",
     navItemUnavailable: "Navigation item unavailable in this route",
     moduleSections: "Module sections",
     sectionNavigation: "Section navigation",
@@ -147,7 +147,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     searchEmpty: "結果はありません",
     currentLocation: "現在の位置",
     shellWorkspace: "製品シェルのワークスペース",
-    skipToContent: "シェルの本文へスキップ",
+    skipToContent: "本文へスキップ",
     navItemUnavailable: "このルートではこのナビゲーション項目を使用できません",
     moduleSections: "モジュールのセクション",
     sectionNavigation: "セクションのナビゲーション",
@@ -174,7 +174,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     searchEmpty: "결과 없음",
     currentLocation: "현재 위치",
     shellWorkspace: "제품 셸 작업 공간",
-    skipToContent: "셸 본문으로 이동",
+    skipToContent: "본문으로 이동",
     navItemUnavailable: "이 경로에서는 이 내비게이션 항목을 사용할 수 없습니다",
     moduleSections: "모듈 섹션",
     sectionNavigation: "섹션 내비게이션",
@@ -201,7 +201,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     searchEmpty: "Aucun résultat",
     currentLocation: "Emplacement actuel",
     shellWorkspace: "Espace de travail de la coque produit",
-    skipToContent: "Aller au contenu de la coque",
+    skipToContent: "Aller au contenu principal",
     navItemUnavailable: "Élément de navigation indisponible sur cette route",
     moduleSections: "Sections du module",
     sectionNavigation: "Navigation des sections",
@@ -231,8 +231,13 @@ export function productShellCopyFor(locale: TcrnLocale): ProductShellCopy {
   };
 }
 
+/**
+ * A part's chrome copy: the product copy of the shell it sits in, or else the built-in copy in the
+ * part's own locale or, without one, in the language of that shell (TCRN-DS-STORY-193).
+ */
 function useShellChromeCopy(locale?: string): ProductShellChromeCopy {
-  return useProductShellLocale(locale)?.copy.chrome ?? chromeLabels(locale);
+  const inheritedLocale = useInheritedLocale(locale);
+  return useProductShellLocale(locale)?.copy.chrome ?? chromeLabels(inheritedLocale);
 }
 
 export interface NavItem {
@@ -469,7 +474,8 @@ function RegisteredProductLockup({productId,markVariant="color",scale="lockup",l
   const asset=getTcrnProductLogoAsset(productId);
   if(!asset) throw new Error(`Unregistered product logo ${productId}`);
   const shellLocale = useProductShellLocale(locale);
-  const tagline = shellLocale ? shellLocale.copy.productTagline(productId) : tcrnProductTagline(productId, locale);
+  const inheritedLocale = useInheritedLocale(locale);
+  const tagline = shellLocale ? shellLocale.copy.productTagline(productId) : tcrnProductTagline(productId, inheritedLocale);
   return <div {...props} className={cx("tcrn-product-logo",scale==="rail"&&"tcrn-product-logo--rail",asset.wordmark==="serif"&&"tcrn-product-logo--serif",className)} role="img" aria-label={`${asset.lineOne} ${tagline}`} data-component-source="@tcrn/ui-react" data-registered-product-logo="@tcrn/ui-react/ProductLogo" data-product-id={asset.productId} data-product-logo-asset-id={asset.assetId} data-product-wordmark={asset.wordmark}>
     <TcrnBrandMark productId={asset.markId} variant={markVariant} aria-hidden="true" data-logo={productMarkIdOf(asset.markId)} />
     <span className="tcrn-product-logo__copy" aria-hidden="true"><b className="tcrn-product-logo__line-one" title={asset.lineOne}><span className="tcrn-product-logo__line-one-base">{asset.lineOneBase}</span>{asset.lineOneSuffix ? <> <em className={cx("tcrn-product-logo__line-one-suffix",asset.suffixClassName??undefined)}>{asset.lineOneSuffix}</em></> : null}</b><small className="tcrn-product-logo__line-two" title={tagline}>{tagline}</small>{scale==="lockup"&&asset.byline?<span className="tcrn-product-logo__byline">{asset.byline}</span>:null}</span>
@@ -552,7 +558,7 @@ export function ShellThemeToggle({
   // Icon-only, so this label is the entire accessible name — there is no visible
   // text a reader could fall back on when it is in the wrong language.
   const labels = useShellChromeCopy(locale);
-  const fallbackLabels = chromeLabels(locale);
+  const fallbackLabels = chromeLabels(useInheritedLocale(locale));
   const enabledThemes = resolveEnabledShellThemes({ seasonalThemes, availableThemes });
   const hasHalloween = enabledThemes.includes("halloween");
   const resolvedLightLabel = lightLabel ?? labels.switchToLight;
@@ -776,7 +782,7 @@ export function ShellThemeMenu({
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : ownOpen;
   const copy = useTcrnShellCopy(locale);
-  const baseCopy = tcrnShellCopyFor(locale);
+  const baseCopy = tcrnShellCopyFor(useInheritedLocale(locale));
   const resolvedLabel = label ?? copy.themeLabel ?? baseCopy.themeLabel ?? "Theme";
   const enabledThemes = resolveEnabledShellThemes({ seasonalThemes, availableThemes });
   const normalizedTheme = normalizeShellTheme(currentTheme, enabledThemes);
@@ -1898,6 +1904,13 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
    */
   topBanner?: ReactNode;
   locales: readonly ShellLocaleOption[];
+  /**
+   * The shell's language, given once. The shell says its own strings in it, and so does every
+   * component inside it that has built-in strings and is not given a `locale` — Pagination,
+   * PageHeader, StatusBadge, ClipboardCopyButton and the rest — on the server as in the browser, so
+   * the page hydrates in one language (TCRN-DS-STORY-193). With `localeDefinition` it is the language
+   * of the definition's `lang`. A component given a `locale` keeps it.
+   */
   currentLocale: string;
   /** Complete product-owned copy and BCP 47 tag for currentLocale; scoped to this shell. */
   localeDefinition?: ProductShellLocaleDefinition;
@@ -1969,7 +1982,7 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
    * A name for this shell, which tells its landmarks from another shell's on the same page (axe
    * landmark-unique): every named landmark of the shell — the band, the pinned items, the full menu
    * (panel or Sheet) and its bottom bar's trail, the drop-downs, the avatar menu and its product
-   * switcher, the content region and the page header's trail — is named "{landmarkLabel} · {name}"
+   * switcher, the content landmark and the page header's trail — is named "{landmarkLabel} · {name}"
    * in the reader's language. A `contentLabel` or a page header's own `landmarkLabel` is used as it
    * is given. Omitted, they keep the built-in names (TCRN-DS-SUB-148, TCRN-DS-SUB-184).
    */
@@ -1985,9 +1998,25 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
   onThemeChange?: (theme: ShellThemeMode) => void;
   onLocaleMenuOpenChange?: (open: boolean, reason: ProductShellLocaleMenuChangeReason) => void;
   onLocaleChange?: (locale: string) => void;
+  /**
+   * The id of the content element, the target of the skip link; "product-shell-content" when omitted.
+   * A page with several shells gives each its own.
+   */
   contentId?: string;
+  /**
+   * The landmark of the content element: "main" when omitted. The content is then the page's one main
+   * landmark and the skip link lands on it, so a page built from a ProductShell needs no `main` of its
+   * own and must not add one. Pass "region" when the page already has a main — a shell shown inside
+   * another page's paper, or the second shell on a page — so that the content is a `section` named by
+   * `contentLabel` (or `landmarkLabel`) and not a second main (TCRN-DS-STORY-194).
+   */
   contentRole?: "main" | "region";
   contentLabel?: string;
+  /**
+   * The skip link's text; without it, the shell copy's `skipToContent`. The built-in copy says that the
+   * link goes to the main content, where it lands with the default `contentRole` (TCRN-DS-STORY-193).
+   * With contentRole="region" it lands on this shell's own content instead, so give a label that says so.
+   */
   skipLinkLabel?: string;
 }
 
@@ -2093,19 +2122,25 @@ function productShellInitials(account: ProductShellAccount): string {
  * the top-right cluster — the product's own controls, the bell and the avatar, whose menu holds
  * the product switcher, the theme and the language. The paper holds the page: space-3 from the
  * shell's sides and bottom, under the band, with the paper radius and shadow s1. Its first row is
- * the page header (`pageHeader`, required: TCRN-DS-SUB-129), then the page. One layer is open
- * at a time: opening the full menu, a drop-down or the avatar menu closes the other two. The phone
- * presentation is the full menu's own (C-7); the shell has no branch for it.
+ * the page header (`pageHeader`, required: TCRN-DS-SUB-129), then the page. That content is the
+ * page's `main` landmark and the skip link's target; a page that already has its own `main`
+ * passes `contentRole="region"` (TCRN-DS-STORY-194). One layer is open at a time: opening the
+ * full menu, a drop-down or the avatar menu closes the other two. The phone presentation is the
+ * full menu's own (C-7); the shell has no branch for it.
  */
 export function ProductShell(props: ProductShellProps) {
   const definition = props.localeDefinition;
   if (definition && definition.locale !== props.currentLocale) {
     throw new Error(`ProductShell: copy for "${definition.locale}" cannot render locale "${props.currentLocale}".`);
   }
-  // Every shell owns its scope, including a legacy shell nested inside a custom product locale.
+  // Every shell owns its scope, including a legacy shell nested inside a custom product locale. Its
+  // language reaches the components inside it that have no `locale` of their own: the language of
+  // the product copy, or currentLocale's (TCRN-DS-STORY-193).
   return (
     <productShellLocaleContext.Provider value={definition}>
-      <ProductShellContent {...props} />
+      <inheritedLocaleContext.Provider value={resolveTcrnLocale(definition?.lang ?? props.currentLocale)}>
+        <ProductShellContent {...props} />
+      </inheritedLocaleContext.Provider>
     </productShellLocaleContext.Provider>
   );
 }
@@ -2160,12 +2195,14 @@ function ProductShellContent({
   onLocaleMenuOpenChange,
   onLocaleChange,
   contentId = "product-shell-content",
-  contentRole = "region",
+  contentRole = "main",
   contentLabel,
   skipLinkLabel,
   className,
   ...props
 }: ProductShellProps) {
+  // The content is the page's main landmark unless the page has one already and says so with
+  // contentRole="region"; either way the skip link's target is this element.
   const ContentElement = contentRole === "main" ? "main" : "section";
   // Like `ShellLocaleMenu`, this needs no `locale` prop: `currentLocale` is required here, so the
   // shell already knows the reader's language and a second way to say it could only disagree.
@@ -3149,11 +3186,13 @@ export interface PaginationProps {
 }
 
 export function Pagination({ label, shown, total, nextHref, prevHref, locale }: PaginationProps) {
+  // Before the early return, so that every render calls the same hooks.
+  const inheritedLocale = useInheritedLocale(locale);
   // A missing count is not a count of zero. Without product data the component must not
   // manufacture a range, and a complete page must not leave an inert navigation landmark.
   if (typeof shown !== "number" || typeof total !== "number" || shown >= total) return null;
 
-  const copy = paginationLabels[resolveDocumentLocale(locale)];
+  const copy = paginationLabels[resolveDocumentLocale(inheritedLocale)];
   return (
     <nav className="tcrn-pagination" aria-label={label}>
       <span className="tcrn-pagination__range">{copy.range(shown, total)}</span>

@@ -3,7 +3,7 @@ import { forwardRef, useCallback, useEffect, useId, useRef, useState } from "rea
 import type { TcrnLocale } from "@tcrn/ui-copy-state";
 import { Button, type ButtonProps } from "../Button/index.js";
 import { Icon, type IconName } from "../Icon/index.js";
-import { mergeIds } from "../../utils.js";
+import { mergeIds, useInheritedLocale } from "../../utils.js";
 import {
   DEFAULT_RESET_DELAY_MS,
   clipboardLabelsFor,
@@ -141,7 +141,7 @@ export const ClipboardCopyButton = forwardRef<HTMLButtonElement, ClipboardCopyBu
     [disabled, disabledReason, emitState, scheduleReset, text]
   );
 
-  const labels = clipboardLabelsFor(locale);
+  const labels = clipboardLabelsFor(useInheritedLocale(locale));
   const accessibleLabel = safeCopyActionLabel(ariaLabel, text, labels.copyValue);
   const isDisabled = Boolean(disabled || disabledReason);
   const liveMessage =

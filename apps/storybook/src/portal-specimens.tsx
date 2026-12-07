@@ -231,6 +231,7 @@ export function SeasonalHalloweenSpecimen({ locale }: { locale: DocsLocale }) {
             onThemeChange={handleThemeSelect}
             landmarkLabel="Seasonal workspace"
             contentId="portal-seasonal-shell-workspace"
+            contentRole="region"
             pageHeader={{
               title: "Seasonal theme shell check",
               description: `Rendering ProductShell inside data-tcrn-theme="${activeTheme}"`,
@@ -779,6 +780,7 @@ function ExtendedShellCard({ initialTheme, locale }: { initialTheme: ShellThemeM
           notifications={{ unread: 2 }}
           landmarkLabel={`VoxWard ${initialTheme}`}
           contentId={`portal-voxward-shell-${initialTheme}`}
+          contentRole="region"
           pageHeader={{
             title: "Live stream moderation queue",
             description: `VoxWard shell specimen (${themeNames[controller.theme]})`,

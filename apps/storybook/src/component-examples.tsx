@@ -75,7 +75,7 @@ function ProductLocaleExample() {
   return <div>
     <ProductShell productName="TCRN TMS" brandProductId="tms" moduleName={docsCopy(locale).roster} currentRouteLabel={docsCopy(locale).roster} navGroups={rosterGroups(locale)}
       locales={[{ locale: "en_PRODUCT", nativeName: "English", lang: "en" }, { locale: "fr_PRODUCT", nativeName: "Français", lang: "fr" }]}
-      {...controller.productShellControlProps} pageHeader={{ title: docsCopy(locale).roster }}>
+      {...controller.productShellControlProps} contentRole="region" pageHeader={{ title: docsCopy(locale).roster }}>
       <Text>{docsCopy(locale).body}</Text>
     </ProductShell>
     <output data-product-locale="">{controller.locale}</output>

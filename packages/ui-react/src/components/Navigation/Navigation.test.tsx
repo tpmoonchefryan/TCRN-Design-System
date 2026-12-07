@@ -16,6 +16,7 @@ import {
   ProductShellSearch,
   ShellBrandLockup,
   ShellLocaleMenu,
+  ShellThemeMenu,
   ShellThemeToggle,
   SideNavCollapseButton,
   SkipLink,
@@ -31,6 +32,7 @@ import {
   tcrnProductMarkIds,
   tcrnProductMarkSvg,
   tcrnProductTagline,
+  productShellCopyFor,
   readPreferenceCookieValues,
   useProductShellController,
   type ProductShellControllerConfig,
@@ -45,9 +47,13 @@ import { tcrnShellCopyFor } from "./shell-copy.js";
 import * as shellSegments from "../../styles/shell.css.js";
 import * as shellIntroSegments from "../../styles/shell-intro.css.js";
 import * as shellSheetSegments from "../../styles/shell-sheet.css.js";
-import { PageHeader, TocRail, ViewTabs } from "../DataDisplay/DomainDisplay.js";
+import { PageHeader, StagePipeline, TocRail, ViewTabs } from "../DataDisplay/DomainDisplay.js";
+import { TableToolbar } from "../DataDisplay/DataDisplay.js";
+import { ClipboardCopyButton } from "../Clipboard/index.js";
+import { EnvironmentBanner, StatusBadge, StatusSummaryPanel } from "../Feedback/index.js";
 import { Icon } from "../Icon/index.js";
 import { createResolvedTokenMap, createTokenMap } from "@tcrn/ui-tokens";
+import { presentCopyState, tcrnSupportedLocales } from "@tcrn/ui-copy-state";
 import { createDomInteractionHarness } from "../../test/dom-harness.js";
 import { JSDOM } from "jsdom";
 
@@ -299,7 +305,7 @@ test("STORY-140 GWT2 product shell renders one shell: the band, the cluster and 
   assert.match(html, /class="tcrn-shell-bell__dot" aria-hidden="true"/);
   assert.match(html, /aria-label="Lin Xiao · Account, switch product, theme and language" aria-haspopup="dialog" aria-expanded="false"/);
   assert.match(html, /<span aria-hidden="true">L<\/span>/);
-  assert.match(html, /<div class="tcrn-product-shell__paper" data-paper="" data-product-shell-region="paper"><section id="product-shell-content" class="tcrn-product-shell__main" data-product-shell-region="content" aria-label="Product shell workspace" tabindex="0">/);
+  assert.match(html, /<div class="tcrn-product-shell__paper" data-paper="" data-product-shell-region="paper"><main id="product-shell-content" class="tcrn-product-shell__main" data-product-shell-region="content" aria-label="Product shell workspace" tabindex="0">/);
   assert.match(html, /Fixture-safe roster content/);
   // One shell: no side rail, no collapse control, no drawer toggle, no top bar; closed layers render nothing.
   for (const retired of [
@@ -842,7 +848,7 @@ test("shell chrome says its own words in the reader's language", () => {
       <div>内容</div>
     </ProductShell>
   );
-  assert.match(zhShell, />跳到外壳内容</);
+  assert.match(zhShell, />跳到主要内容</);
   assert.match(zhShell, /aria-label="产品外壳工作区"/);
   assert.match(zhShell, />当前位置</);
   // Composed per locale: welding " shell controls" onto a name the consumer
@@ -860,7 +866,7 @@ test("shell chrome says its own words in the reader's language", () => {
   assert.match(zhShell, /<nav class="tcrn-breadcrumb" aria-label="面包屑导航">/);
   assert.match(zhShell, /title="已登记入口">已登记入口<\/span>/);
   for (const englishDefault of [
-    "Skip to shell content", "Product shell workspace", ">Current location<", " shell controls\"",
+    "Skip to main content", "Product shell workspace", ">Current location<", " shell controls\"",
     "Switch to dark mode", "Close navigation", "Notifications", "\"Account\"", "Search pages and content", "\"Breadcrumbs\""
   ]) {
     assert.equal(zhShell.includes(englishDefault), false, `${englishDefault} is not shipped into a zh-CN shell`);
@@ -878,6 +884,128 @@ test("shell chrome says its own words in the reader's language", () => {
     renderToStaticMarkup(<Breadcrumb locale="zh-CN" label="调用方自己的名字" items={[{ id: "root", label: "TCRN" }]} />),
     /aria-label="调用方自己的名字"/
   );
+});
+
+/**
+ * A shell is told its language once, by `currentLocale`, and the navigation components inside it
+ * that have no `locale` of their own speak it too (TCRN-DS-STORY-193). They used to ask the
+ * document, and the server has no document: an English shell rendered its pagination in the zh-CN
+ * fallback, and a browser reading <html lang="en"> hydrated it in English.
+ *
+ * Each part is rendered twice in the same shell at the same place, once without a locale and once
+ * with the locale it should speak, so the two markups are equal only when every part spoke it.
+ */
+test("STORY-193 the navigation components inside a shell speak its currentLocale on the server when they have no locale of their own; an explicit locale keeps its own (TCRN-DS-STORY-193)", () => {
+  const groups: ProductShellNavGroup[] = [{ id: "talent", label: "Talent", items: [{ id: "customers", label: "Customers", href: "/customers", selected: true }] }];
+  const shell = (currentLocale: string, children: ReactNode, props: Partial<ProductShellProps> = {}) => renderToStaticMarkup(
+    <ProductShell
+      productName="TCRN TMS"
+      moduleName="Talent"
+      brandProductId="tms"
+      currentRouteLabel="Customers"
+      pageHeader={{ title: "Customers" }}
+      currentLocale={currentLocale}
+      locales={[{ locale: currentLocale, nativeName: currentLocale }]}
+      navGroups={groups}
+      menuShortcut={false}
+      {...props}
+    >
+      {children}
+    </ProductShell>
+  );
+  // Every part of this module with built-in strings, none given a label that would hide them.
+  const parts = (locale?: string) => (
+    <>
+      <Pagination label="Customer pages" shown={20} total={137} prevHref="?page=1" nextHref="?page=3" locale={locale} />
+      <Breadcrumb items={[{ id: "customers", label: "Customers", href: "/customers" }, { id: "hoshino", label: "Hoshino", selected: true }]} locale={locale} />
+      <SegmentedNav items={[{ id: "queue", label: "Queue", selected: true }]} locale={locale} />
+      <ModuleTabs items={[{ id: "overview", label: "Overview", selected: true }]} locale={locale} />
+      <SectionTabs items={[{ id: "detail", label: "Detail", selected: true }]} locale={locale} />
+      <NavGroup label="Reports" onPinnedChange={() => undefined} locale={locale}>
+        <NavItem disabled onPinnedChange={() => undefined} locale={locale}>Daily</NavItem>
+      </NavGroup>
+      <ProductShellSearch expanded query="zzz" locale={locale} />
+      <ShellThemeToggle currentTheme="light" locale={locale} />
+      <ShellThemeMenu currentTheme="light" locale={locale} />
+      <ProductLockup productId="tms" locale={locale} />
+    </>
+  );
+
+  // AC-LOCALE: an English shell holds no Chinese on the server, and every part reads as if given "en".
+  const english = shell("en", parts());
+  assert.equal(english, shell("en", parts("en")));
+  assert.doesNotMatch(english, /\p{Script=Han}/u);
+  assert.match(english, /Showing <b>20<\/b> of <b>137<\/b>/);
+  assert.match(english, />Previous<\/a>/);
+  assert.match(english, /aria-label="Breadcrumb"/);
+  assert.match(english, />Navigation item unavailable in this route</);
+  assert.match(english, /aria-label="Switch to dark mode"/);
+  // Every built-in locale, and region and script tags, which name their language (TCRN-DS-KB-050).
+  for (const locale of tcrnSupportedLocales) assert.equal(shell(locale, parts()), shell(locale, parts(locale)), locale);
+  for (const [tag, locale] of [["en-US", "en"], ["en-GB", "en"], ["ja-JP", "ja"], ["ko-KR", "ko"], ["fr-FR", "fr"], ["zh-Hans", "zh-CN"]] as const) {
+    assert.equal(shell(tag, parts()), shell(tag, parts(locale)), tag);
+  }
+  // The product's own controls in the cluster and the banner sit inside the shell too.
+  const japanese = shell("ja", <p>Content</p>, {
+    headerActions: <ShellThemeToggle currentTheme="light" />,
+    topBanner: <Pagination label="Banner pages" shown={1} total={2} nextHref="?page=2" />
+  });
+  assert.match(japanese, /aria-label="ダークモードに切り替え"/);
+  assert.match(japanese, />次へ<\/a>/);
+
+  // An explicit locale keeps its own language inside the shell, exactly as outside one.
+  for (const locale of ["fr", "zh-CN", "ja-JP"]) {
+    const own = <Pagination label="Pages" shown={20} total={137} nextHref="?page=2" locale={locale} />;
+    assert.ok(shell("en", own).includes(renderToStaticMarkup(own)), locale);
+  }
+  const ownBreadcrumb = <Breadcrumb locale="ko" items={[{ id: "root", label: "TCRN" }]} />;
+  assert.ok(shell("en", ownBreadcrumb).includes(renderToStaticMarkup(ownBreadcrumb)));
+
+  // Shells nest, and the nearest one's language wins.
+  const pages = (label: string, locale?: string) => <Pagination label={label} shown={20} total={137} nextHref="?page=2" locale={locale} />;
+  const nested = shell("en", (
+    <>
+      {pages("Outer pages")}
+      <ProductShell productName="TCRN TMS" moduleName="Inner" brandProductId="tms" currentRouteLabel="Customers" pageHeader={{ title: "Inner" }}
+        currentLocale="fr" locales={[{ locale: "fr", nativeName: "Français" }]} navGroups={groups} menuShortcut={false}
+        contentRole="region" contentId="inner-content" landmarkLabel="Inner">
+        {pages("Inner pages")}
+      </ProductShell>
+    </>
+  ));
+  assert.ok(nested.includes(renderToStaticMarkup(pages("Outer pages", "en"))));
+  assert.ok(nested.includes(renderToStaticMarkup(pages("Inner pages", "fr"))));
+
+  // With product copy, the language is the definition's `lang`: a product id says nothing about it.
+  const productLocale = { locale: "tenant_fr", lang: "fr", copy: productShellCopyFor("fr") };
+  const product = shell("tenant_fr", pages("Product pages"), { localeDefinition: productLocale, locales: [{ locale: "tenant_fr", lang: "fr", nativeName: "Français" }] });
+  assert.ok(product.includes(renderToStaticMarkup(pages("Product pages", "fr"))));
+  assert.match(product, /lang="fr"/);
+
+  // Outside a shell nothing changes: the server has no document, so the parts speak the zh-CN fallback.
+  assert.equal(renderToStaticMarkup(parts()), renderToStaticMarkup(parts("zh-CN")));
+
+  // The other families with built-in strings read the shell's language the same way.
+  const others = (locale?: string) => (
+    <>
+      <ClipboardCopyButton text="PRJ-2026-0412" ariaLabel="Copy project code" locale={locale} />
+      <StatusBadge state={{ state: "unknown" }} locale={locale} />
+      <EnvironmentBanner label="Staging" locale={locale} />
+      <StagePipeline stages={[{ id: "draft", label: "Draft", state: { state: "review_required" }, owner: "Hoshino", references: ["PRJ-1"] }]} locale={locale} />
+      <TableToolbar label="Customers" controlsId="customers" searchLabel="Find customers" filterOptions={[{ id: "active", label: "Active" }]} locale={locale} />
+      <PageHeader title="Notes" breadcrumbs={[{ id: "customers", label: "Customers", href: "/customers" }, { id: "notes", label: "Notes" }]} locale={locale} />
+      <ViewTabs tabs={[{ id: "all", label: "All", current: true }]} locale={locale} />
+    </>
+  );
+  assert.doesNotMatch(shell("en", others()), /\p{Script=Han}/u);
+  for (const locale of tcrnSupportedLocales) assert.equal(shell(locale, others()), shell(locale, others(locale)), `others ${locale}`);
+  for (const [tag, locale] of [["en-US", "en"], ["ja-JP", "ja"]] as const) assert.equal(shell(tag, others()), shell(tag, others(locale)), `others ${tag}`);
+  assert.equal(renderToStaticMarkup(others()), renderToStaticMarkup(others("zh-CN")));
+  // StatusSummaryPanel has no locale prop: the name that replaces an empty label follows the shell too.
+  const summary = <StatusSummaryPanel state={{ ...presentCopyState({ state: "unknown" }, "en"), label: "" }} />;
+  assert.match(shell("en", summary), /<h3[^>]*>Unknown<\/h3>/);
+  assert.doesNotMatch(shell("en", summary), /\p{Script=Han}/u);
+  assert.match(renderToStaticMarkup(summary), /<h3[^>]*>未知<\/h3>/);
 });
 
 /**
@@ -1683,7 +1811,7 @@ test("STORY-140 STORY-147 STORY-143 landmarkLabel names every landmark of a shel
     "navigation Pinned items",
     "dialog Navigation",
     "navigation Current location",
-    "region Product shell workspace",
+    "main Product shell workspace",
     "navigation Breadcrumbs"
   ]);
   assert.deepEqual(names(render(states.menu, {}, "sheet")), [
@@ -1691,14 +1819,14 @@ test("STORY-140 STORY-147 STORY-143 landmarkLabel names every landmark of a shel
     "navigation Pinned items",
     "dialog Navigation",
     "region All",
-    "region Product shell workspace",
+    "main Product shell workspace",
     "navigation Breadcrumbs"
   ]);
   assert.deepEqual(names(render(states.drop, {})), [
     "banner Talent shell controls",
     "navigation Pinned items",
     "dialog Contracts",
-    "region Product shell workspace",
+    "main Product shell workspace",
     "navigation Breadcrumbs"
   ]);
   assert.deepEqual(names(render(states.account, {})), [
@@ -1706,41 +1834,206 @@ test("STORY-140 STORY-147 STORY-143 landmarkLabel names every landmark of a shel
     "navigation Pinned items",
     "dialog Account",
     "navigation Switch product",
-    "region Product shell workspace",
+    "main Product shell workspace",
     "navigation Breadcrumbs"
   ]);
   // With it every name is "{landmarkLabel} · {name}", composed through the shell copy's landmarkOf.
   const copy = tcrnShellCopyFor("en");
   assert.deepEqual(
     names(render(states.menu, { landmarkLabel: "Docs" })),
-    ["banner Talent shell controls", "navigation Pinned items", "dialog Navigation", "navigation Current location", "region Product shell workspace", "navigation Breadcrumbs"].map((entry) => {
+    ["banner Talent shell controls", "navigation Pinned items", "dialog Navigation", "navigation Current location", "main Product shell workspace", "navigation Breadcrumbs"].map((entry) => {
       const [role, ...name] = entry.split(" ");
       return `${role} ${copy.landmarkOf("Docs", name.join(" "))}`;
     })
   );
-  // Two shells on one page that differ in nothing but landmarkLabel: every landmark has a name and
-  // no two names are the same, in each state and in the Sheet.
+  // Two shells on one page that differ in nothing but landmarkLabel (and the second one's content
+  // role, since a page has one main): every landmark has a name and no two names are the same, in
+  // each state and in the Sheet.
   for (const [label, state] of Object.entries(states)) {
     for (const presentation of ["panel", "sheet"] as const) {
       const both = namedLandmarks(
         renderToStaticMarkup(
           <shellMenuPresentationContext.Provider value={presentation}>
             {shell({ ...state, landmarkLabel: "Docs" })}
-            {shell({ ...state, landmarkLabel: "Example" })}
+            {shell({ ...state, landmarkLabel: "Example", contentRole: "region" })}
           </shellMenuPresentationContext.Provider>
         )
       );
       const named = both.map((entry) => entry.name);
       assert.ok(named.every((name) => name !== null && name.trim() !== ""), `${label} ${presentation}: every landmark is named`);
       assert.equal(new Set(named).size, named.length, `${label} ${presentation}: ${named.join(" | ")}`);
+      assert.equal(both.filter((entry) => entry.role === "main").length, 1, `${label} ${presentation}: one main on the page`);
     }
   }
   // In another language the composition is that language's; a given contentLabel stays as given.
   const zh = tcrnShellCopyFor("zh-CN");
   const zhNames = namedLandmarks(render(states.menu, { landmarkLabel: "文档", currentLocale: "zh-CN" })).map((entry) => entry.name);
   assert.ok(zhNames.includes(zh.landmarkOf("文档", zh.navigation)) && zhNames.includes(zh.landmarkOf("文档", zh.currentPosition)), zhNames.join(" | "));
-  assert.ok(namedLandmarks(render(states.menu, { landmarkLabel: "Docs", contentLabel: "Roster page" })).some((entry) => entry.role === "region" && entry.name === "Roster page"));
+  assert.ok(namedLandmarks(render(states.menu, { landmarkLabel: "Docs", contentLabel: "Roster page" })).some((entry) => entry.role === "main" && entry.name === "Roster page"));
+  assert.ok(namedLandmarks(render(states.menu, { landmarkLabel: "Docs", contentLabel: "Roster page", contentRole: "region" })).some((entry) => entry.role === "region" && entry.name === "Roster page"));
   assert.doesNotMatch(render(states.drop, { landmarkLabel: "Docs" }), /landmarklabel/i, "the prop reaches no element as an attribute");
+});
+
+test("STORY-194 the shell's content is the page's one main landmark by default and the skip link lands on it; contentRole=\"region\" is the explicit way to keep a region (TCRN-DS-STORY-194)", () => {
+  const shell = (extra: Partial<ProductShellProps> = {}) => (
+    <ProductShell
+      productName="TCRN TMS"
+      moduleName="Talent"
+      brandProductId="tms"
+      currentRouteLabel="Roster"
+      pageHeader={{ title: "Roster" }}
+      navGroups={shellNavGroups}
+      locales={shellLocales}
+      currentLocale="en"
+      pinnedIds={["roster", "contracts"]}
+      account={{ name: "Lin Xiao" }}
+      {...extra}
+    >
+      <div>content</div>
+    </ProductShell>
+  );
+  const inspect = <Result,>(html: string, read: (document: Document) => Result): Result => {
+    const dom = new JSDOM(html);
+    try {
+      return read(dom.window.document);
+    } finally {
+      dom.window.close();
+    }
+  };
+  const mainsOf = (document: Document) => [...document.querySelectorAll("main, [role='main']")];
+
+  // The page as the shard writes it: a ProductShell with no content role set.
+  const html = renderToStaticMarkup(shell());
+  inspect(html, (document) => {
+    const mains = mainsOf(document);
+    assert.equal(mains.length, 1, "one main landmark");
+    const main = mains[0]!;
+    assert.equal(main.localName, "main");
+    assert.equal(main.hasAttribute("role"), false, "the element is the landmark, no role repeats it");
+    assert.equal(main.id, "product-shell-content");
+    assert.equal(main.getAttribute("data-product-shell-region"), "content");
+    assert.equal(main.getAttribute("aria-label"), "Product shell workspace");
+    assert.equal(main.getAttribute("tabindex"), "0", "the scrolling content still takes keyboard focus");
+    assert.ok(main.firstElementChild?.matches("header.tcrn-page-header"), "the page header is its first row");
+    assert.equal(document.querySelectorAll("section[data-product-shell-region='content']").length, 0, "no region section stands in for it");
+    // Top level: no ancestor of the main is a landmark (axe landmark-main-is-top-level).
+    for (let ancestor = main.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      assert.ok(!ancestor.hasAttribute("role") && !["header", "nav", "aside", "section", "form", "footer", "main"].includes(ancestor.localName), `${ancestor.localName} is no landmark`);
+    }
+    // The skip link is the first link of the page and its target is the main.
+    const skip = document.querySelector("a");
+    assert.ok(skip?.classList.contains("tcrn-skip-link"), "the skip link comes first");
+    assert.equal(skip?.getAttribute("href"), "#product-shell-content");
+    assert.equal(document.getElementById("product-shell-content"), main, "the skip link's target is the main");
+  });
+  // The page header inside the main is no banner: the band's header is the page's only one.
+  assert.deepEqual(
+    namedLandmarks(html).map((entry) => `${entry.role} ${entry.name}`),
+    ["banner Talent shell controls", "navigation Pinned items", "main Product shell workspace", "navigation Breadcrumbs"]
+  );
+  assert.equal(renderToStaticMarkup(shell({ contentRole: "main" })), html, "main is the default, not another markup");
+
+  // A page that already has its own main says so: the content is a named region, not a second main.
+  const region = renderToStaticMarkup(shell({ contentRole: "region" }));
+  inspect(region, (document) => {
+    assert.equal(mainsOf(document).length, 0);
+    const section = document.querySelector("section[data-product-shell-region='content']");
+    assert.equal(section?.id, "product-shell-content");
+    assert.equal(section?.getAttribute("aria-label"), "Product shell workspace", "named, so it is a region landmark");
+    assert.equal(section?.getAttribute("tabindex"), "0");
+    assert.equal(document.querySelector("a.tcrn-skip-link")?.getAttribute("href"), "#product-shell-content");
+    assert.equal(document.getElementById("product-shell-content"), section, "the skip link still lands on the content");
+  });
+  assert.ok(namedLandmarks(region).some((entry) => entry.role === "region" && entry.name === "Product shell workspace"));
+  assert.ok(!namedLandmarks(region).some((entry) => entry.role === "main"));
+  inspect(renderToStaticMarkup(<main id="page-main">{shell({ contentRole: "region" })}</main>), (document) => {
+    assert.deepEqual(mainsOf(document).map((main) => main.id), ["page-main"], "the page's own main stays the only one");
+  });
+
+  // The page's own id, name and skip link label go with the main.
+  inspect(renderToStaticMarkup(shell({ contentId: "orders-content", contentLabel: "Orders", skipLinkLabel: "Skip to orders" })), (document) => {
+    const main = mainsOf(document)[0];
+    assert.equal(mainsOf(document).length, 1);
+    assert.equal(main?.id, "orders-content");
+    assert.equal(main?.getAttribute("aria-label"), "Orders");
+    const skip = document.querySelector("a.tcrn-skip-link");
+    assert.equal(skip?.getAttribute("href"), "#orders-content");
+    assert.equal(skip?.textContent, "Skip to orders");
+  });
+
+  // Two shells on a page: the first is the main, the second a region; each skip link lands on its own
+  // content and no id repeats.
+  inspect(
+    renderToStaticMarkup(
+      <>
+        {shell({ landmarkLabel: "Primary", contentId: "primary-content" })}
+        {shell({ landmarkLabel: "Example", contentId: "example-content", contentRole: "region" })}
+      </>
+    ),
+    (document) => {
+      assert.deepEqual(mainsOf(document).map((main) => main.id), ["primary-content"]);
+      assert.deepEqual([...document.querySelectorAll("a.tcrn-skip-link")].map((link) => link.getAttribute("href")), ["#primary-content", "#example-content"]);
+      assert.equal(document.getElementById("example-content")?.localName, "section");
+      const ids = [...document.querySelectorAll("[id]")].map((element) => element.id);
+      assert.equal(new Set(ids).size, ids.length, "no id repeats");
+    }
+  );
+
+  // One main whatever is open, in the Sheet too, and in every built-in language.
+  for (const presentation of ["panel", "sheet"] as const) {
+    for (const state of [{ menuOpen: true }, { openPinId: "contracts" }, { accountMenuOpen: true }] as const) {
+      const open = renderToStaticMarkup(<shellMenuPresentationContext.Provider value={presentation}>{shell(state)}</shellMenuPresentationContext.Provider>);
+      assert.equal(inspect(open, (document) => mainsOf(document).length), 1, `${presentation} ${JSON.stringify(state)}`);
+    }
+  }
+  for (const locale of ["zh-CN", "en", "ja", "ko", "fr"]) {
+    inspect(renderToStaticMarkup(shell({ currentLocale: locale })), (document) => {
+      const mains = mainsOf(document);
+      assert.equal(mains.length, 1, locale);
+      assert.equal(document.querySelector("a.tcrn-skip-link")?.getAttribute("href"), "#product-shell-content", locale);
+      assert.equal(document.getElementById("product-shell-content"), mains[0], `${locale}: the skip link lands on the main`);
+    });
+  }
+});
+
+/**
+ * The skip link lands on the page's main content (TCRN-DS-STORY-194), so its built-in text says it goes
+ * there, in every built-in language, instead of naming the shell (TCRN-DS-STORY-193).
+ */
+test("STORY-193 the skip link's built-in text says it goes to the main content it lands on, in every built-in language (TCRN-DS-STORY-193)", () => {
+  const expected: Record<string, string> = {
+    "zh-CN": "跳到主要内容",
+    en: "Skip to main content",
+    ja: "本文へスキップ",
+    ko: "본문으로 이동",
+    fr: "Aller au contenu principal"
+  };
+  assert.deepEqual(Object.keys(expected).sort(), [...tcrnSupportedLocales].sort());
+  for (const locale of tcrnSupportedLocales) {
+    assert.equal(productShellCopyFor(locale).chrome.skipToContent, expected[locale], locale);
+    const dom = new JSDOM(renderToStaticMarkup(
+      <ProductShell
+        productName="TCRN TMS"
+        moduleName="Talent"
+        brandProductId="tms"
+        currentRouteLabel="Customers"
+        pageHeader={{ title: "Customers" }}
+        currentLocale={locale}
+        locales={[{ locale, nativeName: locale }]}
+        navGroups={[{ id: "talent", label: "Talent", items: [{ id: "customers", label: "Customers", href: "/customers", selected: true }] }]}
+        menuShortcut={false}
+      >
+        <p>Content</p>
+      </ProductShell>
+    ));
+    try {
+      const skip = dom.window.document.querySelector("a.tcrn-skip-link");
+      assert.equal(skip?.textContent, expected[locale], locale);
+      assert.equal(dom.window.document.querySelector(skip?.getAttribute("href") ?? "")?.localName, "main", `${locale}: it lands on the main`);
+    } finally {
+      dom.window.close();
+    }
+  }
 });
 
 test("STORY-138 STORY-140 menuShortcut is ProductShell's switch for the full menu's ⌘K: on by default, it reaches no element as an attribute, and the markup is the same either way (TCRN-DS-SUB-185)", () => {

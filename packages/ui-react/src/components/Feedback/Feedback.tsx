@@ -8,7 +8,7 @@ import {
   type CopyStatePresentation,
   type TcrnLocale
 } from "@tcrn/ui-copy-state";
-import { cx } from "../../utils.js";
+import { cx, useInheritedLocale } from "../../utils.js";
 import { Heading, Text } from "../Typography/index.js";
 import { DisclosurePanel, Surface } from "../Layout/index.js";
 
@@ -76,7 +76,7 @@ export interface StatusBadgeProps extends Omit<BadgeProps, "tone"> {
 }
 
 export function StatusBadge({ state, locale, children: _children, ...props }: StatusBadgeProps) {
-  const presentation = presentCopyState(state, locale);
+  const presentation = presentCopyState(state, useInheritedLocale(locale));
   return (
     <Badge
       {...props}
@@ -220,7 +220,7 @@ export function OperationFeedback({
   };
   const stateClaim = typeof state === "string" ? state : state?.phase;
   const stateMatchesPhase = state === undefined || (isOperationFeedbackPhase(stateClaim) && stateClaim === phase);
-  const phasePresentation = presentOperationFeedbackPhase(phase, locale);
+  const phasePresentation = presentOperationFeedbackPhase(phase, useInheritedLocale(locale));
   const displayState = stateMatchesPhase ? phasePresentation.statusState : { state: "unknown" as const };
   const identityRows = [
     { id: "operation", label: identityLabels.operation, value: identity.operation },
@@ -295,7 +295,7 @@ export interface StateViewProps {
 }
 
 export function StateView({ state, title, action, locale }: StateViewProps) {
-  const presentation = presentCopyState(state, locale);
+  const presentation = presentCopyState(state, useInheritedLocale(locale));
   const heading = sanitizeCopyStateLabel(title, presentation.label);
   return (
     <section className={cx("tcrn-state-view", `tcrn-state-view--${presentation.tone}`)} data-state={presentation.state}>
@@ -408,7 +408,7 @@ export interface EnvironmentBannerProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function EnvironmentBanner({ label, state = { state: "local_only" }, locale, tone, className, ...props }: EnvironmentBannerProps) {
-  const presentation = presentCopyState(state, locale);
+  const presentation = presentCopyState(state, useInheritedLocale(locale));
   const resolvedTone = tone ?? presentation.tone;
   return (
     <div
@@ -425,7 +425,9 @@ export function EnvironmentBanner({ label, state = { state: "local_only" }, loca
 }
 
 export function StatusSummaryPanel({ state }: { state: CopyStatePresentation }) {
-  const safeLabel = sanitizeCopyStateLabel(state.label, presentCopyState({ state: state.state }).label);
+  // No locale prop: the name that replaces an empty or unsafe label speaks the shell's language,
+  // like the badge below (TCRN-DS-STORY-193).
+  const safeLabel = sanitizeCopyStateLabel(state.label, presentCopyState({ state: state.state }, useInheritedLocale(undefined)).label);
   return (
     <Surface className="tcrn-status-summary-panel" data-state={state.state}>
       <Heading level={3}>{safeLabel}</Heading>
