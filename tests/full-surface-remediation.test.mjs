@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { ROOT } from "../scripts/lib/approved-site-source.mjs";
 import { createHash } from "node:crypto";
 import { reconcileOutput,listFiles } from "../scripts/lib/generated-output.mjs";
-import { CURRENT_STORY_SOURCE_FILES,checkStorySourceMembers } from "../scripts/lib/published-standard-proof.mjs";
+import { CURRENT_CSF_FILES,CURRENT_STORY_SOURCE_FILES,checkCsfMembers,checkStorySourceMembers } from "../scripts/lib/published-standard-proof.mjs";
 test("V7 precise reconciliation retires incremental stale output and preserves evidence outside the output",t=>{
  const base=path.resolve(process.env.TCRN_TEST_SCRATCH??path.join(ROOT,'.codex-scratch','published-output-fixtures'));
  fs.mkdirSync(base,{recursive:true});const fixture=fs.mkdtempSync(path.join(base,'output-')),trash=path.join(base,'trash');
@@ -38,6 +38,17 @@ test("V7 precise reconciliation retires incremental stale output and preserves e
 test("V3 unused or unlinked story source cannot survive behind the correct navigation registry",()=>{
  assert.deepEqual(checkStorySourceMembers(CURRENT_STORY_SOURCE_FILES),[]);
  for(const file of ['hidden.tsx','internal-dev/unused.ts','contract-stories/unlinked-old-api.tsx'])assert.ok(checkStorySourceMembers([...CURRENT_STORY_SOURCE_FILES,file]).some(x=>x.includes(file)));
+});
+test("an adopted member's state-story module joins the story source and CSF closures only through its family registration",()=>{
+ // adoptedStateStories() gives one such member for each adopted member whose family data file lists states.
+ const badge={name:'Badge',group:'Feedback',file:'components/Badge.stories.tsx',stories:['components-badge--default']};
+ for(const [check,files] of [[checkStorySourceMembers,CURRENT_STORY_SOURCE_FILES],[checkCsfMembers,CURRENT_CSF_FILES]]){
+  assert.deepEqual(check(files),[]);
+  assert.deepEqual(check([...files,badge.file],[badge]),[]);
+  assert.deepEqual(check([...files,badge.file]),['Stale or unpublished output file: components/Badge.stories.tsx']);
+  assert.deepEqual(check(files,[badge]),['Missing current output file: components/Badge.stories.tsx']);
+  assert.deepEqual(check([...files,badge.file,'components/Ghost.stories.tsx'],[badge]),['Stale or unpublished output file: components/Ghost.stories.tsx']);
+ }
 });
 
 test("automatic build ownership reaches workspace children and rejects invalid caller input", t => {

@@ -279,12 +279,47 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.2.0/tokens/shell.json",
   "ai/index.json"
 ]);
-export function checkStorySourceMembers(actual){return validateOutputMembers(actual,CURRENT_STORY_SOURCE_FILES);}
+// Adopted members register their state stories with `states` in their family data file
+// (apps/storybook/src/families). The build publishes those states as the `stories` of the
+// member's AI shard, so the closures read them there instead of from lists in this file:
+// such a member adds its CSF module components/<Name>.stories.tsx, titled
+// Components/<family group>/<Name>, and the Manager serves exactly the listed stories.
+export function adoptedStateStories(root = ROOT, output = path.join(root, "apps/storybook/storybook-static")) {
+  const label = `Adopted state stories (${path.basename(output)})`;
+  const indexPath = path.join(output, "ai/index.json");
+  if (!fs.existsSync(indexPath)) return { issues: [`${label}: AI index missing`], members: [] };
+  const issues = [], members = [];
+  for (const rule of JSON.parse(fs.readFileSync(indexPath, "utf8")).rules ?? []) {
+    if (rule.kind !== "adopted-component") continue;
+    const file = path.join(output, rule.path);
+    const bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
+    if (!bytes || sha256(bytes) !== rule.sha256) { issues.push(`${label}: ${rule.id} shard is missing or differs from the index`); continue; }
+    const { name, stories = [], familySource } = JSON.parse(bytes).content ?? {};
+    if (!stories.length) continue;
+    const own = [], key = String(name).toLowerCase();
+    if (rule.id !== `component/${name}` || Object.keys(APPROVED_API_BOARDS).some(formal => formal.toLowerCase() === key)) own.push(`${rule.id} is not an adopted member`);
+    const familyFile = familySource?.path ? path.join(root, familySource.path) : null;
+    const family = familyFile && fs.existsSync(familyFile) ? fs.readFileSync(familyFile) : null;
+    const groups = family ? [...family.toString("utf8").matchAll(/^  group: "([^"\n]+)",$/gm)].map(match => match[1]) : [];
+    if (!family || sha256(family) !== familySource.sha256) own.push(`${name} family data file ${familySource?.path} differs from the build`);
+    else if (groups.length !== 1) own.push(`${name} family data file ${familySource.path} has no single group`);
+    const ids = stories.map(story => story?.id), prefix = `components-${key}--`;
+    for (const id of ids) if (typeof id !== "string" || !id.startsWith(prefix) || id === prefix) own.push(`${name} lists story ${id}, which is not its own`);
+    if (own.length) issues.push(...own.map(issue => `${label}: ${issue}`));
+    else members.push({ name, group: groups[0], file: `components/${name}.stories.tsx`, stories: ids });
+  }
+  const ids = members.flatMap(member => member.stories);
+  if (new Set(ids).size !== ids.length) issues.push(`${label}: a story id is listed twice`);
+  return { issues, members };
+}
+export function checkStorySourceMembers(actual,adopted=[]){return validateOutputMembers(actual,[...CURRENT_STORY_SOURCE_FILES,...adopted.map(member=>member.file)]);}
+export function checkCsfMembers(actual,adopted=[]){return validateOutputMembers(actual,[...CURRENT_CSF_FILES,...adopted.map(member=>member.file)]);}
 export function retiredLockupLabelIssues(text,label="source"){
  return ["productSuffix","productShellCaption"].filter(key=>new RegExp(`\\b${key}\\b`).test(text)).map(key=>`${label}: retired unregistered lockup label ${key}`);
 }
 export function checkSourceClosure(root=ROOT){
-  const issues=checkStorySourceMembers(listFiles(path.join(root,"apps/storybook/src")));
+  const adopted=adoptedStateStories(root);
+  const issues=[...adopted.issues,...checkStorySourceMembers(listFiles(path.join(root,"apps/storybook/src")),adopted.members)];
   for(const rel of ["docs/design/gplus-2026-10","docs/design/visual-standard","docs/contract/clauses.md","docs/contract/families.json","docs/contract/exemptions.json","docs/contract/roles.json","scripts/lib/story-budget.mjs","scripts/lib/visual-signature.mjs","apps/storybook/assets/tcrn-brand-mark.svg","apps/storybook/src/internal-dev","apps/storybook/src/contract-stories/groups","apps/storybook/src/contract-stories/content","apps/storybook/src/contract-stories/visual-instances","apps/storybook/src/contract-stories/gplus/samples"]){if(fs.existsSync(path.join(root,rel)))issues.push(`Retired executable source remains: ${rel}`);}
   const formal=readApprovedSource(root);const expectedSnapshot=[...formal.manifest.files.map(f=>f.path),...formal.manifest.fontFiles.map(f=>f.sourcePath),"source-manifest.json","provenance.json","package-bindings.json","retired-content.json"].sort();
   issues.push(...validateOutputMembers(listFiles(formal.base),expectedSnapshot).map(i=>`Formal input snapshot: ${i}`));
@@ -294,7 +329,7 @@ export function checkSourceClosure(root=ROOT){
   const managerEntries = ["../src/standards.stories.tsx", "../src/support.stories.tsx", "../src/seasonal-halloween.stories.tsx", "../src/voxward-batch3.stories.tsx", "../src/components/*.stories.tsx"];
   if (JSON.stringify(declaredStories) !== JSON.stringify(managerEntries) || /tcrn-brand-mark|staticDirs[^\n]*assets\//.test(main)) issues.push("Manager CSF/asset closure is not the explicit approved entrypoint");
   const csf = listFiles(path.join(root, "apps/storybook/src")).filter(file => file.endsWith(".stories.tsx"));
-  issues.push(...validateOutputMembers(csf, CURRENT_CSF_FILES).map(issue => `CSF source closure: ${issue}`));
+  issues.push(...checkCsfMembers(csf, adopted.members).map(issue => `CSF source closure: ${issue}`));
   for(const rel of ["scripts/contract-generate.mjs","apps/storybook/src/build.tsx","apps/storybook/src/build/write-static.tsx","apps/storybook/.storybook/main.ts","apps/storybook/.storybook/preview.ts"]){const text=read(root,rel);if(/gplus-2026-10|visual-standard\/boards|tcrn-brand-mark\.svg|tcrnRetiredComponentCss/.test(text))issues.push(`Retired input reaches current build: ${rel}`);}
   const defaultSheet=read(root,"packages/ui-react/src/styles/index.ts");if(/base\.css|retiredNavigation|RetiredComponent|typography\.css/.test(defaultSheet))issues.push("Current stylesheet assembles unapproved legacy modules");
   const nav=read(root,"packages/ui-react/src/components/Navigation/Navigation.tsx");if(/src\s*=\s*"tcrn-brand|aos:\s*\{|<TcrnBrandMark\s+src=|suffix\?:\s*string/.test(nav))issues.push("Unregistered brand fallback or free-suffix API returned");
@@ -778,19 +813,22 @@ export const MANAGER_STORY_IDS = Object.freeze([
   "published-standards--tokens",
   "published-standards--typography"
 ]);
-export function managerIndexIssues(index) {
+// adopted: the registered state stories of adopted members (adoptedStateStories().members).
+export function managerIndexIssues(index, adopted = []) {
   const entries = Object.entries(index.entries ?? {});
-  const issues = validateOutputMembers(entries.map(([id]) => id), MANAGER_STORY_IDS).map(issue => `Manager stories: ${issue}`);
+  const adoptedStories = new Map(adopted.flatMap(member => member.stories.map(id => [id, member])));
+  const issues = validateOutputMembers(entries.map(([id]) => id), [...MANAGER_STORY_IDS, ...adoptedStories.keys()]).map(issue => `Manager stories: ${issue}`);
   for (const [id, story] of entries) {
     if (story.id !== id || story.type !== "story") issues.push(`Invalid Manager story ${id}`);
     const family = Object.keys(APPROVED_API_BOARDS).find(name => id.startsWith(`components-${name.toLowerCase()}--`));
+    const member = adoptedStories.get(id);
     const support = id === "adopted-support-customer-list-boundary--overview";
     const seasonalHalloween = id.startsWith("adopted-support-seasonal-halloween-theme--");
     const voxwardBatch3 = id.startsWith("adopted-support-batch-3-components-and-voxward-shell--");
-    const expectedPath = family ? `./src/components/${family}.stories.tsx` : support ? "./src/support.stories.tsx" : seasonalHalloween ? "./src/seasonal-halloween.stories.tsx" : voxwardBatch3 ? "./src/voxward-batch3.stories.tsx" : "./src/standards.stories.tsx";
+    const expectedPath = family ? `./src/components/${family}.stories.tsx` : member ? `./src/${member.file}` : support ? "./src/support.stories.tsx" : seasonalHalloween ? "./src/seasonal-halloween.stories.tsx" : voxwardBatch3 ? "./src/voxward-batch3.stories.tsx" : "./src/standards.stories.tsx";
     const board = APPROVED_API_BOARDS[family];
     const group = board === "05-actions" ? "Actions" : board === "06-inputs" ? "Inputs and selection" : board?.startsWith("07") ? "Application shell" : "Foundations";
-    const expectedTitle = family ? `Components/${group}/${family}` : support ? "Adopted support/Customer list boundary" : seasonalHalloween ? "Adopted support/Seasonal Halloween theme" : voxwardBatch3 ? "Adopted support/Batch 3 components and VoxWard shell" : "Published standards";
+    const expectedTitle = family ? `Components/${group}/${family}` : member ? `Components/${member.group}/${member.name}` : support ? "Adopted support/Customer list boundary" : seasonalHalloween ? "Adopted support/Seasonal Halloween theme" : voxwardBatch3 ? "Adopted support/Batch 3 components and VoxWard shell" : "Published standards";
     if (story.title !== expectedTitle || story.importPath !== expectedPath) issues.push(`Unapproved manager CSF module ${id}`);
   }
   return issues;
@@ -822,7 +860,7 @@ export function checkAIOutput(root, output) {
 export function checkManagerOutput(root=ROOT){
  const output=path.join(root,'apps/storybook/storybook-preview-static'),indexPath=path.join(output,'index.json');
  if(!fs.existsSync(indexPath)||!fs.existsSync(path.join(output,'iframe.html'))||!fs.existsSync(path.join(output,'index.html')))return {issues:['Actual manager output is missing; its declared pnpm build prerequisite and manager build have not produced this entry'],entry:'manager',files:0};
- const actual=listFiles(output),index=JSON.parse(fs.readFileSync(indexPath,'utf8')),issues=managerIndexIssues(index),source=readApprovedSource(root);
+ const actual=listFiles(output),index=JSON.parse(fs.readFileSync(indexPath,'utf8')),adopted=adoptedStateStories(root,output),issues=[...adopted.issues,...managerIndexIssues(index,adopted.members)],source=readApprovedSource(root);
  for(const rel of actual){
   const bytes=fs.readFileSync(path.join(output,rel));
   if(sha256(bytes)===OLD_MOTHER_SHA256)issues.push(`Manager rejected mother bytes: ${rel}`);
