@@ -192,6 +192,56 @@ test("Select and DatePicker errors keep their field copy and accessible associat
   }
 });
 
+test("the root page opens the home page of the browser language, and Simplified Chinese otherwise", async () => {
+  const { rootLocaleRedirect } = await import("./build/write-static.js");
+  const { resolveBrowserTcrnLocale } = await import("@tcrn/ui-copy-state");
+  const vm = await import("node:vm");
+  const browsers = [["zh-CN"], ["en-US"], ["ja-JP"], ["ko-KR"], ["fr-FR"], ["de-DE"], ["de-DE", "fr-CA"], ["zh-TW"], ["zh-Hant-HK", "en"], ["EN_gb"], ["*", "ko"], ["pt-BR", "es-ES"], ["", "ja"], []];
+  for (const languages of browsers) for (const language of [languages[0] ?? "", "fr-FR"]) {
+    const opened: string[] = [];
+    vm.runInNewContext(rootLocaleRedirect, { navigator: { languages, language }, location: { search: "?q=1", hash: "#standards", replace: (url: string) => opened.push(url) } });
+    // A browser reads navigator.language when navigator.languages is empty.
+    const locale = resolveBrowserTcrnLocale(languages.length ? languages : [language], { supportedLocales });
+    assert.deepEqual(opened, locale === "zh-CN" ? [] : [`/${locale}/index.html?q=1#standards`], JSON.stringify({ languages, language }));
+  }
+});
+
+test("the contract details are written in the page language and translate the current zh-CN text", async () => {
+  const { apiReaderDetails } = await import("./approved-api.js");
+  const { createHash } = await import("node:crypto");
+  // SHA-256 (first 16 hex digits) of the zh-CN details that each component's translations translate. When the zh-CN
+  // text changes, change the en, ja, ko and fr texts to match, then the digest here.
+  const translated: Record<string, string> = {
+    Heading: "21bb883b53b49c6d", Text: "60c0441ee076bd1b", Highlight: "d2b10f10d61e8590", Icon: "d71bcc4b16e73f4a",
+    ProductLogo: "3d0af665bd315ea0", ProductLockup: "f9e5a6655ecd156f", Button: "6b34d3036ee6fc14", IconButton: "a95916e3f9c51b90",
+    LinkButton: "9795980a5de23086", ClipboardCopyButton: "c7479e2ecd869265", ButtonGroup: "8459a104ca4307b9", Input: "a9070db336c69cac",
+    Textarea: "a9070db336c69cac", SearchInput: "2fb1c1671a765d1c", SuggestInput: "0ad21ad844271cbe", Select: "1a0718958d9ae9c2",
+    MultiSelect: "e81f8e46a5effe50", NumberInput: "6cf9e116a5041889", DatePicker: "4a259a575cba8fd9", Checkbox: "9887c30c02b80c52",
+    RadioGroup: "c9f0226e5ea2199d", Switch: "dd24ab51f1214ad5", ProductShell: "2927c110832132f4", ShellBrandButton: "f1c315393df163cd",
+    ShellMenu: "9d7aa9c666cea05d", ShellPins: "064e54038f747281", ShellDropdown: "c3721c74b01cec3c", ShellIntro: "25b6de116a370a0b",
+  };
+  const tokens = (text: string) => new Set(text.match(/[A-Za-z0-9]+(?:[._#-][A-Za-z0-9]+)*/g));
+  const hanCount = (text: string) => (text.match(/\p{Script=Han}/gu) ?? []).length;
+  for (const api of approvedApi) {
+    const source = apiReaderDetails(api.name, api.formal);
+    assert.equal(createHash("sha256").update(source).digest("hex").slice(0, 16), translated[api.name], `${api.name}: the zh-CN details changed`);
+    for (const locale of supportedLocales.filter(locale => locale !== "zh-CN")) {
+      const text = apiReaderDetails(api.name, api.formal, locale);
+      // Identifiers and values carry the conditions: every one of the zh-CN text stays in the translation.
+      const kept = tokens(text);
+      assert.deepEqual([...tokens(source)].filter(token => !kept.has(token)), [], `${api.name}/${locale} keeps the identifiers and values`);
+      assert.equal(text.split("\n").length, source.split("\n").length, `${api.name}/${locale} keeps the lines`);
+      // Japanese is written with Han characters too; no Chinese wording of the source stays in it.
+      if (locale === "ja") for (const piece of source.split(/[\s，。；：、（）「」]+/u)) assert.ok(hanCount(piece) < 4 || !text.includes(piece), `${api.name}/ja: ${piece}`);
+      else assert.equal(hanCount(text), 0, `${api.name}/${locale} has no Han characters`);
+    }
+  }
+  for (const locale of supportedLocales) {
+    const html = renderToStaticMarkup(createElement(App, { page: "api", locale }));
+    assert.deepEqual([...html.matchAll(/<p lang="([^"]+)" data-api-formal="">/g)].map(match => match[1]), approvedApi.map(() => locale));
+  }
+});
+
 
 test("static portal pages expose a named persistent Storybook route in every language", () => {
   for (const locale of supportedLocales) {

@@ -19,7 +19,7 @@ type ExtraPageMeta = { readonly title: string; readonly summary: string };
 
 export const portalCopy = {
   "zh-CN": {
-    storybookNavigation: "组件开发与测试", home: "首页", overview: "概览", chapters: "章节", skip: "跳到正文",
+    storybookNavigation: "组件开发与测试", home: "首页", overview: "概览", chapters: "章节", skip: "跳到主要内容",
     title: ['从设计基础', '到产品界面'],
     lead: '查阅 TCRN 的色彩、排版、品牌与组件用法，以及产品工作台的布局和交互规范。',
     browse: '浏览设计规范',
@@ -87,7 +87,7 @@ export const portalCopy = {
     } satisfies Record<ExtraDocsPageId, ExtraPageMeta>,
   },
   "en": {
-    storybookNavigation: "Component development and testing", home: "Home", overview: "Overview", chapters: "Chapters", skip: "Skip to content",
+    storybookNavigation: "Component development and testing", home: "Home", overview: "Overview", chapters: "Chapters", skip: "Skip to main content",
     title: ['Design standards', 'for TCRN products'],
     lead: 'Explore the foundations, brand marks, interactive components, and workspace patterns used across TCRN products.',
     browse: 'Browse the standards',
@@ -155,7 +155,7 @@ export const portalCopy = {
     } satisfies Record<ExtraDocsPageId, ExtraPageMeta>,
   },
   "ja": {
-    storybookNavigation: "コンポーネントの開発とテスト", home: "ホーム", overview: "概要", chapters: "章", skip: "本文へ移動",
+    storybookNavigation: "コンポーネントの開発とテスト", home: "ホーム", overview: "概要", chapters: "章", skip: "本文へスキップ",
     title: ['デザインの基礎から', 'プロダクトの画面へ'],
     lead: 'TCRN の配色、タイポグラフィ、ブランド、コンポーネント、作業画面の仕様を確認できます。',
     browse: 'デザイン仕様を見る',
@@ -291,7 +291,7 @@ export const portalCopy = {
     } satisfies Record<ExtraDocsPageId, ExtraPageMeta>,
   },
   "fr": {
-    storybookNavigation: "Développement et test des composants", home: "Accueil", overview: "Aperçu", chapters: "Chapitres", skip: "Aller au contenu",
+    storybookNavigation: "Développement et test des composants", home: "Accueil", overview: "Aperçu", chapters: "Chapitres", skip: "Aller au contenu principal",
     title: ['Des fondations', 'aux interfaces produit'],
     lead: 'Retrouvez les couleurs, la typographie, les marques, les composants et les modèles de navigation des produits TCRN.',
     browse: 'Consulter les normes',
