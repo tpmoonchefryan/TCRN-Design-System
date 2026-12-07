@@ -23,8 +23,9 @@ for (let parent = path.dirname(destination); ; parent = path.dirname(parent)) {
 }
 fs.mkdirSync(destination, { recursive: true });
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
-// The files a GitHub Release attaches, as pack:release-candidate writes them: four archives,
-// SHA256SUMS and release-manifest.json. Consumers install them as docs/releases/install.md says.
+// The files a GitHub Release attaches, as pack:release-candidate writes them: the four package
+// archives, the rules pack, SHA256SUMS and release-manifest.json. Consumers install them as
+// docs/releases/install.md says.
 const releaseRoot = path.resolve(value("--release"));
 const release = JSON.parse(fs.readFileSync(path.join(releaseRoot, "release-manifest.json"), "utf8"));
 const sums = new Map(fs.readFileSync(path.join(releaseRoot, "SHA256SUMS"), "utf8").trim().split("\n").map(line => {

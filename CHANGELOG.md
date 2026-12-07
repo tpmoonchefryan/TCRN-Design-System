@@ -57,8 +57,17 @@ Status: published as tag `v4.2.0` and GitHub Release `v4.2.0` on 2026-12-05
 (commit `614f201e36d739b377928407b1da178dc37d079d`) across `@tcrn/ui-tokens`,
 `@tcrn/ui-copy-state`, `@tcrn/ui-react` and the companion
 `@tcrn/ds-consumer-tools`. The Owner authorized the release by instruction
-(`minutes:610b5adf4a59437e4c2f5e1e#D3`); no separate Owner visual acceptance is
-recorded for the new 4.2.0 specimens. See `docs/releases/4.2.0/README.md`.
+(`minutes:610b5adf4a59437e4c2f5e1e#D3`). Owner visual acceptance is recorded for
+the `platform` mother mark, `--tcrn-brand-suffix-platform`, `BrandIcon`,
+`PublicSiteHeader`, `PublicSiteFooter`, `EditorialArticle`, `EditorialNote`,
+`ShellThemeMenu`, the portaled `Dialog` backdrop and the VoxWard tagline update
+on 2026-11-26 (`minutes:c6e279c5aa8a46cc4b277c59#D1`), and for the local preview
+of the Collectibles & Tactile Foil extension and the approved frontend
+components on the `collectibles` page on 2026-12-04
+(`minutes:1b194f1da8067db9a42b878a#D1`). That record names the page, not
+individual components; no Owner visual record names `Toast`, `Progress`,
+`FilterBar`, `FilterChip`, `Pagination` or `BottomTabBar`. See
+`docs/releases/4.2.0/README.md`.
 
 - `@tcrn/ui-react`: add `ShellThemeMenu` dropdown selector for shell themes
   (exported from `@tcrn/ui-react` and `@tcrn/ui-react/approved`), add

@@ -32,7 +32,7 @@ jobs:
         env:
           TCRN_BUILD_TRASH: .codex-scratch/trash-release-candidate
         run: pnpm public-docs:vercel-build
-      - name: Prepare four archives and checksums without publishing
+      - name: Prepare the four package archives, the rules pack and checksums without publishing
         run: pnpm pack:release-candidate --destination "$RUNNER_TEMP/release-candidate"
       - uses: actions/upload-artifact@v4
         with:

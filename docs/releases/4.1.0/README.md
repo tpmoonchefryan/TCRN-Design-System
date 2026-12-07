@@ -24,7 +24,15 @@ boards:
 Prior Owner visual decisions (`minutes:b34cc50d61d03ab4bb4e2b40#D1` at
 `ca0c8c199cb394377f1b6328244d0c8d7efe8d8e` and `minutes:024a8b72088fac0970916091#D1`
 at `69e37265d0f5bfa766cb6f97f85aa3d289fb9abc`) remain scoped to their recorded
-commits and do not cover the new `4.1.0` visual specimens.
+commits and do not cover the new `4.1.0` visual specimens. Those passed Owner visual
+review on 2026-11-24 (`minutes:4f696ae027c1424439cb7403#D1`): the Batch 3 seasonal
+theme and semantic surface tokens, the VoxWard mark and the five product brand pages
+in three themes, the extended `ProductShell`'s right-side back-office pinned items
+and `topBanner`, the Feedback, DataDisplay, Layout and Overlay families, and the
+improved portal and Storybook navigation with the top margin fix for embedded
+shells. The same decision confirmed commit `ca4e98d8eea401e9175913ab10d2444567ec3cff`
+(`main`) and authorized pushing the remote branch, the `v4.1.0` tag and GitHub Release
+`v4.1.0`.
 
 ## Build, verify, and pack
 

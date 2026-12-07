@@ -41,8 +41,18 @@ commit `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`, published under
 
 Prior Owner visual decisions (`minutes:b34cc50d61d03ab4bb4e2b40#D1` at
 `ca0c8c199cb394377f1b6328244d0c8d7efe8d8e` and `minutes:024a8b72088fac0970916091#D1`
-at `69e37265d0f5bfa766cbf97f85aa3d289fb9abc`) remain scoped to their recorded
-commits and do not cover the new `4.2.0` visual specimens.
+at `69e37265d0f5bfa766cb6f97f85aa3d289fb9abc`) remain scoped to their recorded
+commits and do not cover the new `4.2.0` visual specimens. For those, Owner visual
+acceptance is recorded for the `platform` mother mark, `--tcrn-brand-suffix-platform`,
+`BrandIcon`, `PublicSiteHeader`, `PublicSiteFooter`, `EditorialArticle`,
+`EditorialNote`, `ShellThemeMenu`, the portaled `Dialog` backdrop and the VoxWard
+tagline update on 2026-11-26 (`minutes:c6e279c5aa8a46cc4b277c59#D1`), and for the
+local preview of the Collectibles & Tactile Foil extension and the approved frontend
+components on the `collectibles` page on 2026-12-04
+(`minutes:1b194f1da8067db9a42b878a#D1`). That record names the page, not individual
+components; no Owner visual record names `Toast`, `Progress`, `FilterBar`,
+`FilterChip`, `Pagination` or `BottomTabBar`. The release was authorized by Owner
+instruction (`minutes:610b5adf4a59437e4c2f5e1e#D3`).
 
 ## Build, verify, and pack
 

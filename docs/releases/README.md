@@ -18,6 +18,29 @@ Records start with [4.2.0](4.2.0/release-facts.json). The `v4.0.0` and `v4.1.0`
 GitHub Releases predate them; their attached `SHA256SUMS` and `release-manifest.json`
 remain their record. Releases up to `v4.2.0` attach no rules pack.
 
+`v4.0.0` stays without a record. The recorder writes one only when the tag points to
+the commit that the Release's `release-manifest.json` names, and for `v4.0.0` it does
+not. The manifest names `a9a8afaed8ad0ad5eccea5eb36ccf58943ab9267`, the commit that
+the tag pointed to when the Release was published
+(`minutes:3c10c8604668daaa4234ec8c#D1`); the history was rewritten afterwards, and the
+tag now points to `f2fe3113ee94be4aec848e141209599ce8e22609`, which has the same tree
+(`5c1ab9c66143091cb03b32cbf0fb39e6f5bee542`). The recorder also compares every asset
+with the retained `pack:release-candidate` directory, and the 4.0.0 directory was not
+retained. A record written around these checks would state what the recorder could
+not verify, so the `v4.0.0` Release, its `SHA256SUMS` and its `release-manifest.json`
+remain the record: check a 4.0.0 archive against that `SHA256SUMS`. The files of tag
+`v4.0.0` and of its Release keep the status wording they were made with, such as
+`publication: "unpublished"` without a `recordScope` in the manifest and a copied
+review status that calls the design system unpublished; the tag and the Release
+establish that 4.0.0 is published.
+
+Two commits that older release notes and Owner decisions name also come from before a
+rewrite of the history, and the current history does not have them:
+`69e37265d0f5bfa766cb6f97f85aa3d289fb9abc` (`minutes:024a8b72088fac0970916091#D1`)
+and `ca0c8c199cb394377f1b6328244d0c8d7efe8d8e` (`minutes:b34cc50d61d03ab4bb4e2b40#D1`).
+The commits with their trees are `218c9e1c7c808ddb72162559da2304b7a67ff071` and
+`00653c84d3702a8c9d21591905a3202fae94f64b` respectively.
+
 ## Attach the packed files
 
 `pack:release-candidate --destination <new-directory>` writes the four package
