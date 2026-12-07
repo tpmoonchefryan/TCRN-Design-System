@@ -119,11 +119,11 @@ export const publicSiteCollectibles = {
         behavior: [
           "Renders as <article>, not <main>; the host page still owns the single main landmark.",
           "The back link and related links render only when given; related links add a divider and external ones get rel=\"noopener noreferrer\".",
-          "The title, headings and long tokens wrap and break rather than overflow the paper column.",
+          "The title and h2 headings break long words (overflow-wrap: anywhere); paragraphs, lists, h3 and code do not, so a long unbroken token there, such as a URL, can overflow the sheet.",
           "Back and related-link transitions are removed under prefers-reduced-motion.",
         ],
       },
-      layout: { sizing: "fill", constraint: "A reading column capped near 808px and centered on the page; it fills smaller parents and owns no page chrome. Headings and body wrap and never set a wider track.", implementation: "public-site.css.ts" },
+      layout: { sizing: "fill", constraint: "A reading column capped near 808px and centered on the page; it fills smaller parents and owns no page chrome. Its width does not grow with its content.", implementation: "public-site.css.ts" },
       usage: {
         imports: ["EditorialNote"],
         element: '<EditorialArticle\n        title="Privacy Policy & Hosted Service Data Handling"\n        meta="Effective 2026-11-25 · TCRN Platform"\n        lead="How official hosted services verify account ownership and keep third-party data minimal."\n      >\n        <section>\n          <h2>1. Scope of Hosted Services</h2>\n          <p>This policy applies only to official hosted deployments.</p>\n          <EditorialNote><strong>Zero built-in telemetry:</strong> open-source local tools make no outbound calls.</EditorialNote>\n        </section>\n      </EditorialArticle>',
@@ -160,7 +160,7 @@ export const publicSiteCollectibles = {
         avoid: ["Status or outcome messages: use InlineAlert or the feedback family.", "Long blocks of body copy: keep it to a caveat."],
         behavior: [
           "Renders as <aside> with a left rule; tone=\"accent\" (default) uses the accent color, tone=\"neutral\" a hairline.",
-          "It carries no ARIA role; give the surrounding section a heading or label for context.",
+          "It sets no role of its own: as an <aside> directly in the page body or main it is a complementary landmark, and inside an article or section it is not a landmark unless it has an accessible name.",
         ],
       },
       layout: { sizing: "fill", constraint: "Fills its parent column; the left rule and inset are fixed and the text wraps. It takes no outer margin, so the parent spaces it.", implementation: "public-site.css.ts" },
@@ -224,8 +224,8 @@ export const publicSiteCollectibles = {
         behavior: [
           "A dark archival surface: its subtree is pinned to the dark theme (data-tcrn-theme=\"dark\") regardless of the page theme.",
           "The imperative handle (ref) plays cut-in ceremonies, particle bursts and tear-slash effects; the canvas loop stops at zero frames per second when idle, so there is no idle repaint.",
-          "reducedMotion, or the OS prefers-reduced-motion setting, removes the cut-in, burst, shake and sweep effects and shortens durations.",
-          "presentation=\"fullscreen\" fixes the stage over the viewport; the canvas and cut-in layers are aria-hidden.",
+          "With reducedMotion, or the OS prefers-reduced-motion setting, the handle's particle, spark, tear-slash, burst and cut-in calls do nothing (playCutIn returns 140 ms), so there is no shake either. The reducedMotion prop also caps every animation and transition inside the stage at 140 ms and hides the reveal sweep; the OS setting alone shortens only the card flips.",
+          "presentation=\"fullscreen\" fixes the stage over the viewport without a dialog role, focus handling or Esc key; the canvas and cut-in layers are aria-hidden.",
         ],
       },
       layout: { sizing: "fill", constraint: "Inline, it fills its container with a tall dark viewport; presentation=\"fullscreen\" pins it to the viewport edges. Page content, not the stage, owns surrounding width.", implementation: "collectibles.css.ts" },
@@ -269,12 +269,16 @@ export const publicSiteCollectibles = {
         element: '<RarityBadge rarity="ssr" />',
       },
       states: ["default", "tiers", "solid"],
-      render: ({ state }) =>
-        state === "tiers"
-          ? <>{RARITIES.map(rarity => <RarityBadge key={rarity} rarity={rarity} />)}</>
-          : state === "solid"
-            ? <>{RARITIES.map(rarity => <RarityBadge key={rarity} rarity={rarity} variant="solid" />)}</>
-            : <RarityBadge rarity="sr" />,
+      // A row keeps each badge at its content width inside the portal's grid cell.
+      render: ({ state }) => (
+        <div className="tcrn-doc-row">
+          {state === "tiers"
+            ? RARITIES.map(rarity => <RarityBadge key={rarity} rarity={rarity} />)
+            : state === "solid"
+              ? RARITIES.map(rarity => <RarityBadge key={rarity} rarity={rarity} variant="solid" />)
+              : <RarityBadge rarity="sr" />}
+        </div>
+      ),
     },
     TactileCard: {
       summary: {
@@ -290,9 +294,9 @@ export const publicSiteCollectibles = {
         use: ["A single card reveal or a gallery of specimens.", "The top card of a CardDeckStack."],
         avoid: ["General content cards: use Card.", "Arbitrary aspect ratios; the card is locked to 1:2."],
         behavior: [
-          "Pointer tilt and specular sheen follow the cursor (interactiveTilt, on by default), and a shared gyroController can drive device-orientation tilt; both settle to rest with no idle repaint.",
+          "Pointer tilt and specular sheen follow the cursor (interactiveTilt, on by default), and a shared gyroController can drive device-orientation tilt; both settle to rest with no idle repaint. The controller ignores device orientation while the OS asks for reduced motion; pointer tilt does not change.",
           "flippable makes the card a role=\"button\" in the tab order with aria-pressed, and Enter or Space flips it; without it the card is non-interactive.",
-          "reducedMotion, or the OS setting, drops the UR dramatic spin and shortens the flip and sweep durations; the flip still happens.",
+          "The reducedMotion prop replaces the UR spin (urSpin) with a plain flip; the OS reduced-motion setting shortens the flip to 140–200 ms but keeps the UR spin. Neither stops pointer tilt or the showSweep sheen, which is hidden only inside a CollectibleStage given reducedMotion.",
           "Omitted edition, serial, snapshot, quote, stats, tags and moreLabel fall back to built-in demo values; pass empty strings or empty arrays to blank them.",
         ],
       },
@@ -323,8 +327,8 @@ export const publicSiteCollectibles = {
         avoid: ["A generic container or button.", "Showing the cards inside; the pack is only the sealed state."],
         behavior: [
           "Without tierPillLabel the pack name defaults to a Chinese tier name (for example 稀有包) that does not follow the shell or document language, so pass tierPillLabel when the surrounding language is not Chinese; the minimal example passes it.",
-          "At size=\"md\" it is tearable: a horizontal drag past the threshold, or Enter/Space on the tear strip, ruptures the pack; the sm and fluid gallery sizes are not tearable.",
-          "Pointer tilt and a shared gyroController drive tilt and sheen; reducedMotion, or the OS setting, collapses the multi-step tear into a quick rupture.",
+          "tearable defaults to true at size=\"md\" and false at sm and fluid. Dragging the tear strip to the right by at least tearThreshold (0.62 by default) of 185 px and releasing ruptures the pack, a shorter drag snaps back, and Enter or Space on the strip tears it automatically.",
+          "Pointer tilt and a shared gyroController drive tilt and sheen. With reducedMotion, or the OS setting, the automatic tear skips its twelve-step shake and ruptures at once; a drag still follows the pointer.",
           "The pack body and tear-strip layers are given distinct SVG ids so the two never collide.",
         ],
       },
@@ -359,9 +363,9 @@ export const publicSiteCollectibles = {
         use: ["A ten-pull reveal inside a CollectibleStage.", "Any ordered run of TactileCards the user steps through."],
         avoid: ["A static gallery that needs no reveal: lay out TactileCards directly.", "A single card: use TactileCard."],
         behavior: [
-          "Click or Space/Enter flips the top card and then advances; ArrowRight/ArrowUp fling to the next, ArrowLeft steps back, and a drag swipes the top card.",
+          "Click or Space/Enter flips the top card and then advances; ArrowRight/ArrowUp fling to the next, ArrowLeft steps back, and a drag swipes the top card. The keys are read on window while the deck is mounted (keyboardEnabled, on by default), except in text fields, selects, editable content and dialogs or with Ctrl, Alt or Meta held; Space and Enter are left to a focused button.",
           "A Skip control jumps to the summary grid; onBeforeFlip may return a delay in milliseconds to time a stage cut-in.",
-          "reducedMotion, or the OS setting, shortens the swipe and flip animations.",
+          "The reducedMotion prop shows the next card 140 ms after a swipe instead of 310 ms and gives the cards reducedMotion (no UR spin); the OS setting shortens only the card flips. The swipe-away transition keeps its length.",
           "It renders nothing when items is empty, and activeIndex is clamped into range.",
         ],
       },
