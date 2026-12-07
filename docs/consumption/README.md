@@ -73,6 +73,10 @@ user/tenant/product readbacks and a surfaced failure. The pure validator checks
 supplied observations. It does not authenticate them, test JWT protection or
 establish that a remote service actually ran. Those facts require the product's
 real API/database tests. Anonymous localStorage cannot supply this report.
+A prototype or static site without an account backend follows "Without an account
+backend" in `pattern/shell-preferences` instead: it declares
+`"shellPreferences": "browser-only"`, needs no adapter evidence and must not claim
+account synchronization.
 
 The scanner covers selected source roots and explicit imports, JSX and literal
 style values. Indirect/dynamic wiring, semantic accessibility, contrast, clipping,
