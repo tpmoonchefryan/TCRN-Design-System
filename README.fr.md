@@ -26,8 +26,8 @@ The static docs and manager consume the same eight-board registry. The docs prod
 
 Repository code: Apache-2.0, see [LICENSE](LICENSE). Font software retains SIL OFL 1.1 and its copyright notices. Product marks are TCRN assets; source lineage is recorded independently from code licensing.
 
-Packaged 4.2.0 tools, independent installation, and upgrade/rollback:
-[release guide](docs/releases/4.2.0/README.md). The installed tool entry
+Packaged 4.3.0 tools, independent installation, and upgrade/rollback:
+[release guide](docs/releases/4.3.0/README.md). The installed tool entry
 in that guide supersedes the source-only checker invocation for the packaged
 archives. Version 4.2.0 is published as
 [GitHub Release `v4.2.0`](https://github.com/tpmoonchefryan/TCRN-Design-System/releases/tag/v4.2.0)

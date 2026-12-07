@@ -1,4 +1,4 @@
-# Batch 3 Components, VoxWard Mark, and Extended Shell Pattern (`4.2.0`)
+# Batch 3 Components, VoxWard Mark, and Extended Shell Pattern (`4.3.0`)
 
 Status: published. The families, semantic surface tokens, VoxWard mark and shell extensions of `4.1.0` passed Owner visual review on 2026-11-24 (`minutes:4f696ae027c1424439cb7403#D1`) and shipped in `v4.1.0`. In `4.2.0`, the TCRN Platform mark, `BrandIcon`, the public site and editorial components and `ShellThemeMenu` passed Owner visual review on 2026-11-26 (`minutes:c6e279c5aa8a46cc4b277c59#D1`), and so did the local preview of the collectibles extension and the approved frontend components on the `collectibles` page on 2026-12-04 (`minutes:1b194f1da8067db9a42b878a#D1`). That record names the page, not individual components; no Owner visual record names `Toast`, `Progress`, `FilterBar`, `FilterChip`, `Pagination` or `BottomTabBar`. `v4.2.0` shipped on Owner instruction (`minutes:610b5adf4a59437e4c2f5e1e#D3`).
 

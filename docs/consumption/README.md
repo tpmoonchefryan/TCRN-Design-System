@@ -1,14 +1,14 @@
 # Consume the matching design-system release
 
-This source is version 4.2.0. The 4.2.0 package archives are published as GitHub
-Release `v4.2.0`, and the 4.2.0 documentation and AI index are served at
-`https://design.tcrn-platform.com` (`ai/4.2.0/index.json`). The pinned visual Site
-is v2. The package, documentation and AI index have separate publication facts: a
-Release's `SHA256SUMS` and `release-manifest.json` identify the published archives,
-while the `publication` fields in a build's own index and manifests describe that
-build when it was made, not a later release state. Point a production consumer only
-at a published release's archives and its matching `ai/` index, never at a locally
-built candidate or an unreleased commit.
+This source is version 4.3.0. A version is published when its GitHub Release exists
+(`v4.3.0` for this source); `https://design.tcrn-platform.com` serves the
+documentation and AI index of the build deployed there, and its `/llms.txt` gives the
+release facts of the published versions. The pinned visual Site is v2. The package,
+documentation and AI index have separate publication facts: a Release's `SHA256SUMS`
+and `release-manifest.json` identify the published archives, while a build's own
+index and manifests state only that build (`buildStatus`), not a later release state.
+Point a production consumer only at a published release's archives and its matching
+`ai/` index, never at a locally built candidate or an unreleased commit.
 Owner adopted the visual amendments and customer-list/product-locale support under
 `minutes:6f3e0a9a1e07e3980867d82e#D1-D2`. The revised author source is published as
 Site v2 under `minutes:024a8b72088fac0970916091#D2` and read back under
@@ -19,7 +19,7 @@ proof reports no failures (the seven failures belonged to the earlier v1 pin).
 
 Start with the producer artifact's `llms.txt` and `ai/index.json`. An offline copy
 must retain the `ai/` directory structure. The versioned alias is
-`ai/4.2.0/index.json`. Pin the index's entire `identity` object in the consumer
+`ai/4.3.0/index.json`. Pin the index's entire `identity` object in the consumer
 project's `.tcrn-ds.json`; it contains all three exact package versions, the pinned
 standard identity and the generator's source digest. Changes invalidate the lock.
 Use a trusted release artifact; a hash alone authenticates no publisher.
@@ -64,7 +64,7 @@ A nonzero exit means failure; unreadable/malformed rules never become empty succ
 Pin package versions exactly; run the consumer's TypeScript and browser checks too.
 The matching `@tcrn/ds-consumer-tools` archive supplies the normal installed
 `tcrn-ds-check` bin and its exact TypeScript dependency. See the matching
-[release guide](../releases/4.2.0/README.md) for verified archive installation.
+[release guide](../releases/4.3.0/README.md) for verified archive installation.
 
 For shell consumption, retain the raw HTTP test commands and results producing
 `tcrn.shell-preference-evidence.v1`: authenticated synthetic scope, initial ordered pins, successful

@@ -4,7 +4,439 @@ The `Status:` lines in the 4.1.0 and older entries record the state when those
 entries were written; the git tags and GitHub Releases state what has been
 published.
 
-## Unreleased
+## 4.3.0
+
+### Release status and behavior changes (TCRN-DS-INIT-018)
+
+Status: written for the `4.3.0` minor version of `@tcrn/ui-tokens`,
+`@tcrn/ui-copy-state`, `@tcrn/ui-react` and the companion `@tcrn/ds-consumer-tools`
+before its release. The tag `v4.3.0` and GitHub Release `v4.3.0` establish
+publication; once the release is recorded, `docs/releases/4.3.0/release-facts.json`,
+`/llms.txt` and the Getting started pages give its tag, commit and archive SHA-256.
+No component is added to or promoted into `@tcrn/ui-react/approved`. The new Getting
+started page, the home page button that opens it and its menu entry were submitted
+for the Owner's visual review (`minutes:3aa65ca4717cc6697443f612#D5`); this entry
+does not record the outcome. See `docs/releases/4.3.0/README.md`.
+
+Behavior changes:
+
+- `ProductShell` renders its content as the page's `main` landmark: `contentRole`
+  defaults to `"main"` (it was `"region"`, a named `section`). A page that already
+  has its own `main`, and the second shell on a page, pass `contentRole="region"`; a
+  page built from `ProductShell` adds no `main` of its own. With
+  `contentRole="region"` the skip link lands on that shell's content, so give it a
+  `skipLinkLabel` that says so.
+- A component with built-in strings inside a `ProductShell`, without a `locale` of
+  its own, uses the shell's language on the server and in the browser; it used to
+  fall back to `zh-CN` on the server and follow the document in the browser.
+- The skip link's built-in text says that it goes to the main content ("Skip to main
+  content" and its translations; it was "Skip to shell content").
+- The AI index, `/ai-consumption-contract.json`, `/design-authority.json` and
+  `/distribution-manifest.json` carry `buildStatus` instead of `publication`, and
+  `/design-authority.json` no longer carries `engineDesignAuthorityBinding`,
+  `sourcePublication` or `candidatePublication`. Release facts are in `/llms.txt`
+  and the Getting started pages.
+- `tcrn-ds-check` accepts release archives installed as `file:` dependencies when
+  `.tcrn-ds.json` names the release's `release-manifest.json`; exact version
+  declarations are checked as before.
+- The required reading in the AI index is shorter: `global` no longer requires a
+  `standard/*` shard, and the font, icon and brand assets no longer require their
+  boards.
+
+### ProductShell content is the page's main landmark by default (TCRN-DS-STORY-194)
+
+- `@tcrn/ui-react`: `ProductShellProps.contentRole` now defaults to `"main"`. The
+  content of a page built from `ProductShell` is the page's one `main` landmark and
+  the skip link lands on it; before, it was a named `section` (a region), so the page
+  had no `main`. Behavior change: a shell shown inside a page that already has its own
+  `main`, or a second shell on the same page, passes `contentRole="region"` to keep
+  the named section, and a page built from `ProductShell` adds no `main` of its own.
+  The Storybook portal's embedded shell specimens pass it.
+- The `component/ProductShell` example leaves `contentRole` unset, so a page written
+  from it has its `main`, and says to pass `contentRole="region"` inside a page that
+  has its own; the portal's live shell examples pass it.
+
+### A ProductShell's language reaches the components inside it, and its skip link names the main content (TCRN-DS-STORY-193)
+
+Behavior change for components inside a `ProductShell` and for the shell's skip link.
+
+- A component with built-in strings placed in a `ProductShell` without a `locale` of
+  its own now says them in the shell's language (the language of
+  `localeDefinition.lang`, or else of `currentLocale`) on the server and in the
+  browser. An English shell therefore no longer renders them in the `zh-CN` fallback
+  on the server and then in English in the browser, which React reported as a
+  hydration mismatch. This covers the navigation components (Pagination,
+  Breadcrumb, SegmentedNav, ModuleTabs, SectionTabs, NavItem, NavGroup,
+  ProductShellSearch, ShellThemeToggle, ShellThemeMenu, ProductLockup),
+  ClipboardCopyButton, the status and feedback components (StatusBadge, StateView,
+  EnvironmentBanner, OperationFeedback and StatusSummaryPanel's fallback name), the
+  DataDisplay and DomainDisplay patterns, ShellIntro and the shell parts that read
+  the shell copy. A component given a `locale` keeps it, the nearest shell wins when
+  shells nest, and outside a shell nothing changes.
+- In the browser these components inside a shell follow the shell, not the
+  document's `lang` or `data-current-locale`: a `zh-CN` page holding an English shell
+  now shows them in English.
+- The skip link's built-in text says that it goes to the main content, where it has
+  landed since the shell's content became the page's `main` landmark
+  (TCRN-DS-STORY-194): "Skip to main content", "跳到主要内容", "本文へスキップ",
+  "본문으로 이동", "Aller au contenu principal" (it was "Skip to shell content" and its
+  translations). A shell with `contentRole="region"` lands on its own content; give
+  it a `skipLinkLabel` that says so.
+
+### Static stylesheet export for `@tcrn/ui-react` (TCRN-DS-STORY-175)
+
+- `@tcrn/ui-react`: add `@tcrn/ui-react/styles.css`, a static CSS file whose bytes
+  equal `tcrnComponentCss`, so a consumer can link or import the component
+  stylesheet instead of inlining the ~207 KB string into every page.
+  `dist/styles.css` is written by the package build
+  (`packages/ui-react/scripts/write-stylesheet.mjs`) and listed in the package
+  `exports`; `tcrnComponentCss` stays exported from `@tcrn/ui-react` and
+  `@tcrn/ui-react/approved`. `exports:check` and `pack:smoke` compare the file with
+  the string byte for byte.
+
+### tcrn-ds-check accepts release archives installed with npm or pnpm (TCRN-DS-STORY-174)
+
+- `@tcrn/ds-consumer-tools`: a library declared as a `file:` archive passes when
+  `.tcrn-ds.json` names the release's `release-manifest.json` as `releaseManifest`
+  (relative to the project root). The checker then requires that the manifest's
+  `identity` equals the pinned AI identity, that the archive's SHA-256 is the
+  manifest's entry for that package and version, and that the installed package has
+  that version and the archive's bytes. New findings: `RELEASE_MANIFEST_REQUIRED`,
+  `RELEASE_MANIFEST_IDENTITY_MISMATCH`, `RELEASE_MANIFEST_PACKAGE_MISSING`,
+  `PACKAGE_ARCHIVE_UNREADABLE`, `PACKAGE_ARCHIVE_DIGEST_MISMATCH` and
+  `INSTALLED_PACKAGE_ARCHIVE_MISMATCH`. Exact version declarations are checked as
+  before, and a `file:` link to a directory still gives `PACKAGE_VERSION_MISMATCH`.
+  The 4.2.0 checker accepts only exact declarations.
+- `docs/releases/install.md` (new): download a Release and verify it, keep its AI
+  rules, install with npm or with pnpm and two overrides, declare `releaseManifest`,
+  run the check, read the findings, and upgrade. The 4.0.0 and 4.2.0 notes point to
+  it, and `docs/releases/4.0.0/public-distribution.md` has the reader compare the
+  deployed `identity` with the release, not the deployed commit (TCRN-DS-EPIC-056).
+- `pack:install-proof` takes the directory that `pack:release-candidate` writes
+  (`--release`), keeps the `file:` declarations, adds a pnpm 11.3.0 consumer,
+  reinstalls each lock offline, rejects a re-compressed archive and a changed
+  installed file, and loads the component styles through
+  `@tcrn/ui-react/styles.css`.
+
+### A complete ProductShell example page and a checked path for shells without an account backend (TCRN-DS-STORY-183)
+
+Consumer check and AI rule content; no package export, component behavior, token or
+style change.
+
+- The `component/ProductShell` shard's usage example is a complete page that
+  type-checks and renders as written: placeholder product data, the five built-in
+  languages and `useProductShellController()` without the account adapter (it was
+  `<ProductShell {...props} />`). The other shell components keep their typed-props
+  examples.
+- `.tcrn-ds.json` may declare `"shellPreferences": "browser-only"` for a prototype
+  or static site without an account backend. The checker then asks for no account
+  adapter or adapter evidence and accepts the anonymous `productId` pin key; it still
+  requires the rendered shell with pin callbacks. It rejects `onPinsChange` or a
+  literal `requestPreferences.pins` beside the declaration
+  (`SHELL_ACCOUNT_SYNC_WITHOUT_EVIDENCE`), `adapterEvidence` beside it
+  (`SHELL_PREFERENCES_CONFLICT`) and any other value (`SHELL_PREFERENCES_INVALID`);
+  hand-written `localStorage` for shell state is rejected as before. Without the
+  declaration nothing changes.
+- `pattern/shell-preferences` documents this path ("Without an account backend"),
+  including the locale a server-rendered or prerendered page passes and that browser
+  storage is not account synchronization, and `docs/consumption/README.md` points a
+  shell without an account backend to it (TCRN-DS-EPIC-058).
+
+### One rule data file per component family, and shorter required reading (TCRN-DS-STORY-176)
+
+AI rule content and Storybook source; no package export, behavior, token or style
+change.
+
+- The required edges of the AI index: `global` no longer requires
+  `standard/01-tokens` (it is optional); `assets/fonts`, `assets/icons` and
+  `assets/brand` no longer require their boards (optional); and
+  `pattern/batch3-components-and-shell` requires only `tokens/core`, with the shell,
+  brand and icon material optional. `assets/fonts` points to the font manifest
+  (`@tcrn/ui-tokens/fonts/manifest.json`, with its SHA-256 and file count) instead of
+  listing the digest of every font file. The global required closure is `global`,
+  `tokens/core`, `pattern/component-layout` and `assets/fonts`, and `Badge` or
+  `Divider` adds only `pattern/batch3-components-and-shell` and its own shard.
+- Every component shard carries `family`, `familySource` (path and SHA-256 of its
+  family data file) and `template` (`fields`, `missing`). The component rules come
+  from one data file per family in `apps/storybook/src/families/`, and
+  `pattern/batch3-components-and-shell` is organized by family.
+
+### Consumption rules match the published components (TCRN-DS-STORY-177)
+
+Rules and documentation only: no package export, behavior, token or style change.
+
+- `global`: `Tabs` leaves the recommended navigation list until its promotion passes
+  Owner visual review. The rule now names the approved exports that have no shard
+  (`PageHeader`, `ProductShellSearch`, `ShellBrandLockup`, `ShellLocaleMenu`,
+  `ShellThemeMenu`, `ShellThemeToggle`, `SkipLink`, `TcrnBrandMark` and `Tabs`) and
+  how to reach them, gives published replacements for the components the pinned
+  boards name but the package does not approve (`Field`, `NavItem`, `SettingChoice`,
+  `Stepper`, `TocRail`), and no longer calls the packages unpublished candidates.
+- Formal component shards: `normativeText` is the reader text that the portal shows,
+  with `source` still pointing at the exact pinned line. The Button, ButtonGroup,
+  Input, Textarea, Select, NumberInput and ProductShell texts no longer point to
+  `NavItem`, `Tabs`, `Field`, `SettingChoice`, `Stepper` or `TocRail`, and the
+  NumberInput summary drops its `Stepper` sentence.
+- Data lists: `pattern/customer-list-boundary` and
+  `pattern/batch3-components-and-shell` both render a data list with `TableShell` and
+  keep `RecordTable` for governance records (the customer pattern called
+  `TableShell` no approved substitute and asked for a native table).
+- `pattern/component-layout`: the component styles load once per document, from
+  `@tcrn/ui-react/styles.css` where the build processes CSS imports, or from the
+  `tcrnComponentCss` string otherwise.
+- `pattern/product-locales`: components with built-in strings inside a
+  `ProductShell` follow its language unless given a `locale`.
+- The status lines of the batch3, seasonal Halloween, product-locale, customer-list
+  and shell-preference patterns record the `v4.1.0` and `v4.2.0` releases and the
+  Owner visual reviews instead of "local candidate, awaiting publication".
+
+### Usage documentation and state stories for the adopted feedback components (TCRN-DS-STORY-178)
+
+Documentation, AI rule content and Storybook stories; no package export, component
+behavior, token or style change.
+
+- The `component/*` shards and the portal contract pages of `Badge`, `StatusBadge`,
+  `StatusDot`, `InlineAlert`, `EnvironmentBanner`, `StateSurface`, `EmptyState`,
+  `ErrorState` and `Toast` now carry a reader summary in the five documentation
+  languages, the purpose, when to use and not use the component, behavior that the
+  types do not show, the layout responsibility, a complete usage module that
+  type-checks as written, and their state stories (their `template.missing` was all
+  five fields).
+- Storybook adds `Components/Feedback/<Name>` with 21 state stories for these nine
+  components.
+- `StatusBadge` and `@tcrn/ui-copy-state` are documented as governance-readiness
+  only: the ten accepted `state` values with their tones, the `unknown` fallback for
+  any other value (another letter case included), the caller-label rules, and
+  `Badge` or `StatusDot` for business states (`packages/ui-copy-state/README.md`,
+  "Governance readiness states only"). `packages/ui-react/README.md` gains
+  "Governance readiness components", which says the same of `StatusBadge` and of
+  `RecordTable`, with `TableShell` for other data lists, and points to that section
+  (TCRN-DS-EPIC-058).
+
+### Data display components documented like the formal ones (TCRN-DS-STORY-179)
+
+Documentation and Storybook only: no package export, behavior, token or style change.
+
+- The twelve adopted data display components (`Card`, `Avatar`, `StatCard`,
+  `Progress`, `FilterBar`, `FilterChip`, `TableShell`, `RecordTable`,
+  `TableToolbar`, `KeyValueList`, `StagePipeline`, `RawPayloadBox`) now carry, in
+  their AI shards and on the portal contract page in all five languages, a summary,
+  their purpose, when to use and avoid them, a complete minimal example, their layout
+  responsibility and their state examples; the shards' `template.missing` is empty.
+- The behavior types cannot show is written out, for example: `RecordTable` and
+  `StagePipeline` accept only the ten governance readiness states and render any
+  other state as the fail-closed Unknown badge; their state badges fall back to
+  `zh-CN` without `locale`; `TableToolbar` filters, toggles and counts nothing until
+  the host wires its `data-table-toolbar-*` attributes and shows both collapse
+  labels; `TableShell`'s default labels are English and its rows do not stack on
+  narrow screens; `FilterChip` and `FilterBar` keep no state; an `Avatar` image that
+  fails to load does not fall back to initials.
+- `RecordTable` is marked as being only for records with a governance readiness state
+  and an owner, with `TableShell` for other data lists.
+- Storybook: 33 state stories under `Components/Data display/`, one CSF file per
+  component, registered through the family data file.
+
+### Adopted layout and navigation components documented (TCRN-DS-STORY-180)
+
+Documentation and Storybook only: no package export, behavior, token or style change.
+
+- The eight adopted layout and navigation components (`Surface`, `Divider`,
+  `SettingsLayout`, `SplitView`, `CollapsibleRegion`, `SegmentedNav`, `Pagination`,
+  `BottomTabBar`) now have the formal template in their AI shards and on the portal
+  contract page: a five-language summary, purpose, when to use and when not to, the
+  behavior the types do not show, layout responsibility, a complete minimal example
+  that type-checks under `strict` with `skipLibCheck: false`, and state stories under
+  `Components/Layout and navigation/` in Storybook (18 stories).
+- `Pagination` states when it renders nothing: when `shown` is at least `total`, or
+  when either count is missing. It pages by cursor only, with no page numbers or page
+  sizes.
+- `SegmentedNav` is described as switching between peer views of a page: navigation
+  with `aria-current`, not a value control and not the ARIA tab pattern.
+- Other documented behavior includes `SettingsLayout` and `SplitView` stacking at
+  their own 720px width, `SplitView` rendering at zero width in a shrink-to-fit
+  parent, `CollapsibleRegion` staying mounted and inert while collapsed and rendering
+  no toggle, `BottomTabBar` rendering every item as a button when given `onSelect`,
+  and the zh-CN fallback of built-in strings in a server render without `locale`.
+
+### The adopted overlay components have usage documentation and state stories (TCRN-DS-STORY-181)
+
+Documentation, AI rule content and Storybook stories; no package export, component
+behavior, token or style change.
+
+- The shards of `Menu`, `Popover`, `Tooltip`, `Dialog`, `ConfirmActionDialog` and
+  `InlineConfirmBar` carry a summary in the five documentation languages, their
+  purpose, when to use and when not to, the behavior their types do not show, their
+  layout responsibility, a complete usage example and their state stories
+  (`template.missing` is empty). The behavior covers who holds the open state, where
+  focus goes when they open and close, what Escape, a press outside and a press on
+  the backdrop do, Tab containment, the portal into `document.body` and its z-index,
+  and the defaults `open = true` of `ConfirmActionDialog` and `InlineConfirmBar`.
+- The component contract page (`/<locale>/api.html`) has a section for each of the
+  six, with the usage example, the interactive state examples and the guidance.
+  `Menu` and `Popover` without `triggerRef` and `InlineConfirmBar` render in place, so
+  their open states are shown open; `Tooltip`, `Dialog` and `ConfirmActionDialog`
+  always portal into `document.body`, so their examples open from their trigger.
+- Storybook lists 22 state stories under `Components/Overlays/`
+  (`components-<name>--<state>`); a story whose example starts closed opens it when it
+  loads.
+- The shards write down two current limits instead of changing the components: a
+  `Menu` or `Popover` anchored with `triggerRef` leaves focus where it was when it
+  opens (`initialFocusRef` included), and a `Menu`, `Popover` or `Tooltip` opened
+  inside a `Dialog` is painted below it.
+
+### Documented the public site and collectibles adopted family (TCRN-DS-STORY-182)
+
+Documentation and state stories only: no package export, component behavior, token or
+style change.
+
+- The ten adopted members of the `public-site-collectibles` family —
+  `PublicSiteHeader`, `PublicSiteFooter`, `EditorialArticle`, `EditorialNote`,
+  `BrandIcon`, `CollectibleStage`, `RarityBadge`, `TactileCard`, `FoilPack`,
+  `CardDeckStack` — now carry the formal template in their family data file: a
+  five-locale summary, a prop list, guidance (purpose, when to use and not use, and
+  behavior the types do not show), a layout responsibility, a type-checked minimal
+  example, and state stories. Their AI shards, portal contract pages and Storybook
+  stories fill in accordingly; `PublicSiteHeader` still also requires `assets/brand`.
+- Behavior written down includes: `CollectibleStage` pins its subtree to the dark
+  theme, stops its canvas loop when no particle is left, and in fullscreen covers the
+  viewport without a dialog role, focus handling or Escape; with its `reducedMotion`
+  prop or the OS setting its particle, spark, tear-slash, burst and cut-in effects
+  do nothing. The `reducedMotion` props and the OS setting differ in what else they
+  change (the UR spin, the flip and swipe timing, the reveal sweep), and each member
+  states which. `TactileCard`, `FoilPack` and `CardDeckStack` take Enter and Space
+  (the deck also the arrow keys, read on `window`) besides pointer, drag or gyroscope
+  input; `BrandIcon` is decorative unless named; `EditorialArticle` is an `article`,
+  not the page `main`, and breaks long words only in its title and h2 headings;
+  `EditorialNote` is an `aside` with no role of its own. Without `tierPillLabel`,
+  the pack name of a foil `FoilPack` defaults to a Chinese tier name that does not
+  follow the shell or document language, so the example passes `tierPillLabel`.
+- On the portal contract page `RarityBadge`'s states keep their content width.
+- Each member adds `apps/storybook/src/components/<Name>.stories.tsx`; the
+  state-story registration comes from the family data file through the build
+  (TCRN-DS-EPIC-058), so no proof-script list changed.
+
+### Adopted examples keep their own width on the portal (TCRN-DS-EPIC-058)
+
+Documentation site only: no package export, behavior, token or style change.
+
+- On the component contracts page each state cell of an adopted component carries
+  the component's `layout.sizing` as `data-example-sizing`, and the examples of
+  content- and fixed-sized components keep their own width; fill examples still
+  stretch to the cell. Before, the `Menu` list and the `Popover` panel, and the rows
+  around other content- and fixed-sized examples, stretched to the cell.
+
+### Build files state their build; release records give the release facts (TCRN-DS-STORY-167)
+
+- The AI index (`/ai/index.json`, `/ai/<version>/index.json`),
+  `/ai-consumption-contract.json`, `/design-authority.json` and
+  `/distribution-manifest.json` no longer carry `publication: "local-candidate-only"`,
+  and `/design-authority.json` no longer carries `engineDesignAuthorityBinding`,
+  `sourcePublication` or `candidatePublication`. Each carries `buildStatus` instead:
+  `scope: "build-time"`, its `meaning`, and `releaseFacts`, the public entries that
+  give the published tag, Release and archive SHA-256 (`/llms.txt` and the five
+  Getting started pages). `schemaVersion` is unchanged.
+- The Owner review status that the builds copy into `/ai-consumption-contract.json`
+  and `/design-authority.json` no longer says that the design system is unpublished:
+  `proposalState` is `owner-adopted; author source v2 published`,
+  `publicationRequest` is `author-source-published` and `adoptedSupport.state` is
+  `owner-adopted`.
+- `release-manifest.json` gains `recordScope`: its `publication`, `plannedTag`,
+  `plannedUrl` and `plannedUrlsReachability` are packing-time values that a Release
+  attaches unchanged. The packed `@tcrn/ds-consumer-tools` README and
+  `source-manifest.json` no longer call the archive a local unpublished candidate.
+- `scripts/release-facts.mjs` writes `docs/releases/<version>/release-facts.json`
+  once, after it has checked the Release readback, the downloaded assets, the
+  retained packed files and the tag; `v4.2.0` is recorded. `/llms.txt` gives the
+  release facts from these records and says whether the build that serves it is a
+  published release with the released rules. `docs/releases/README.md` (new) says
+  what each file states and how to record a release and refresh the public entry.
+
+### A Getting started page, and an llms.txt for the people and agents who use the design system (TCRN-DS-STORY-169)
+
+Documentation site and public entry only: no package export, behavior, token or style
+change.
+
+- The portal has a Getting started page in all five languages
+  (`/<locale>/getting-started.html`), reached from the home page and the menu: what
+  the packages are, the release facts read from the release records, how to download
+  and verify a GitHub Release, keep its AI rules, install with npm or pnpm, run a
+  minimal React example that loads `@tcrn/ui-react/styles.css`, and check the project
+  with `tcrn-ds-check`. It links `/llms.txt` and `/ai/index.json`, and states that
+  these steps need the checker of a release after 4.2.0.
+- `/llms.txt` is rewritten for users: what the design system is, release facts,
+  packages, install, where to read the rules, the minimal example and the check, with
+  the same commands as the page and `docs/releases/install.md`. The decision records
+  and source commits it used to carry are in the new `/provenance.txt`.
+
+### Each Release carries its AI rules (TCRN-DS-STORY-171)
+
+- `pack:release-candidate` also writes `tcrn-ds-ai-rules-<version>.tgz`: the
+  `ai/<version>/` files of the documentation build it packs from, each under its own
+  path with the same bytes. `SHA256SUMS` lists it with the four package archives, so
+  the GitHub Release attaches seven files, the release record lists the rules pack,
+  and `/llms.txt` and the Getting started pages show its SHA-256. Releases up to
+  `v4.2.0` attach no rules pack.
+- The Getting started page (five languages), `/llms.txt` and
+  `docs/releases/install.md` download the rules pack with the other release files,
+  verify it with `SHA256SUMS` and unpack it with
+  `tar -xzf "$vendor/tcrn-ds-ai-rules-$version.tgz" -C "$vendor"`, instead of
+  fetching each rule from the site. They state that the site serves only the rules of
+  its current release, so a project pinned to a version keeps this copy in its vendor
+  directory, and that rerunning the download and unpack steps for that version gets
+  the same files back from its GitHub Release.
+- `docs/releases/README.md` lists the rules pack among the packed files and states
+  that a Release attaches the seven files `pack:release-candidate` writes, unchanged.
+
+### The portal opens in the reader's language, and its contract pages are translated (TCRN-DS-STORY-170)
+
+Documentation site only: no package export, behavior, token or style change.
+
+- The portal root (`/`) follows the published language rule: it opens the home page
+  of the browser's language (`/en/`, `/ja/`, `/ko/`, `/fr/`; `en-US` and other region
+  tags select their language), and stays on the Simplified Chinese home page for
+  `zh-*` and for languages the portal does not have, such as `de-DE`. It used to show
+  the English home page for every browser language. Without JavaScript the root shows
+  the Simplified Chinese home page.
+- The "Requirements, use and behavior" details of the 28 formal components are written
+  in English, Japanese, Korean and French on those language versions of the component
+  contracts page, and of the board stories in Storybook. They were the Chinese source
+  text in every language (3,341 Han characters on the English, French and Korean
+  contracts page). The AI shards are not translated: their `normativeText` is the
+  Simplified Chinese reader text (TCRN-DS-STORY-177).
+- The portal's skip link reads "Skip to main content", "跳到主要内容", "本文へスキップ",
+  "본문으로 이동" and "Aller au contenu principal", the words of the DS default.
+
+### The checker's tests, the ui-react DOM tests and the release-record tests run in verify (TCRN-DS-STORY-173, TCRN-DS-STORY-167)
+
+- `verify:packages`, and with it the `verify` workflow, now runs the consumer
+  contract checker's own tests (`pnpm test:consumer-contract`), the release-record
+  tests (`pnpm test:release-facts`) and the `@tcrn/ui-react` DOM tests. The ui-react
+  `test` script runs `test:dom` after `test:ssr` against the built `dist`; the root
+  `test:dom` still builds first.
+- The checker test now expects the 45 adopted-component shards that `4.2.0`
+  publishes instead of the 29 from `4.1.0`.
+
+### Release notes and records corrected (TCRN-DS-INIT-018)
+
+Documentation only: no package export, behavior, token or style change.
+
+- This file and `docs/releases/4.2.0/README.md`: the 4.2.0 notes name the Owner visual
+  records of the 4.2.0 specimens (the status line said none was recorded), and
+  `pattern/batch3-components-and-shell` no longer says that the Collectibles
+  extension has no Owner visual record.
+- `docs/releases/4.2.0/README.md` gives the full commit
+  `69e37265d0f5bfa766cb6f97f85aa3d289fb9abc` of an earlier Owner decision (one digit
+  was missing).
+- `docs/releases/README.md` states why `v4.0.0` has no release record, and that
+  `69e37265` and `ca0c8c19`, which older notes and Owner decisions cite, predate a
+  rewrite of the history; `218c9e1c` and `00653c84` have their trees.
+- `docs/releases/4.1.0/README.md` records the Owner visual review of the 4.1.0
+  specimens (`minutes:4f696ae027c1424439cb7403#D1`); it said only that earlier
+  reviews did not cover them.
+- `apps/storybook/README.md` lists the Getting started page among the portal pages.
+- `.github/workflows/release-candidate.yml` and
+  `scripts/independent-install-proof.mjs` name the rules pack among the files that
+  `pack:release-candidate` writes (they said four archives).
 
 ### Documentation matches the 4.2.0 facts (TCRN-DS-STORY-168)
 

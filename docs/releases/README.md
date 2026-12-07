@@ -57,7 +57,7 @@ is complete. Keep the directory that `pack:release-candidate` wrote for this ver
 Read the Release back and download every asset into a new directory:
 
 ```sh
-version=4.2.0
+version=4.3.0
 repo=tpmoonchefryan/TCRN-Design-System
 readback=<new-absolute-directory>
 mkdir -p "$readback/assets"
