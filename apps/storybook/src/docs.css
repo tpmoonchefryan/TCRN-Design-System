@@ -1211,6 +1211,10 @@ html[data-tcrn-theme="dark"] .docs-shell:not([data-tcrn-theme]) .docs-preference
 .component-comparisons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--tcrn-space-4); align-items: start; }
 .component-comparisons--shell { grid-template-columns: minmax(0, 1fr); }
 .component-comparison { display: grid; gap: var(--tcrn-space-3); min-inline-size: 0; padding: var(--tcrn-space-3); border: 1px solid var(--tcrn-color-line); border-radius: var(--tcrn-radius-control); }
+/* Adopted state cells carry their member's layout.sizing. Content and fixed examples keep their own
+   width at the start of the cell; fill examples stretch to the cell (the grid default); mixed members
+   size themselves, so their presets keep their width and a fluid size fills. */
+.component-comparison:is([data-example-sizing="content"], [data-example-sizing="fixed"]) > :not(.tcrn-heading) { justify-self: start; }
 
 .component-choice-label { display: inline-flex; align-items: center; gap: var(--tcrn-space-2); max-inline-size: 100%; }
 .component-choice-label > .tcrn-checkbox { flex: none; }

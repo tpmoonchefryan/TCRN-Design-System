@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
@@ -236,4 +237,32 @@ test("split per-product brand pages and Batch 3 / seasonal portal pages render c
       assert.doesNotMatch(html, /tcrn-brand-mark\.svg|Style Guide|source\.html/);
     }
   }
+});
+
+test("adopted state cells carry their member's layout sizing, and only content and fixed examples are held at their own width", async () => {
+  const { componentFamilies } = await import("./families/index.js");
+  const expected: Record<string, string> = {};
+  for (const family of componentFamilies) for (const [name, member] of Object.entries(family.adopted ?? {})) {
+    if (!member.render || !member.states?.length) continue;
+    assert.ok(member.layout, `${name} declares its layout`);
+    for (const state of member.states) expected[`${name}/${state}`] = member.layout.sizing;
+  }
+  assert.deepEqual([...new Set(Object.values(expected))].sort(), ["content", "fill", "fixed", "mixed"]);
+  for (const locale of supportedLocales) {
+    const html = renderToStaticMarkup(createElement(App, { page: "api", locale }));
+    const cells: Record<string, string> = {};
+    for (const [, name, state, sizing] of html.matchAll(/<section class="component-comparison" data-component-example="([^"]+)" data-example-state="([^"]+)"(?: data-example-sizing="([^"]+)")?>/g)) {
+      if (`${name}/${state}` in expected) cells[`${name}/${state}`] = sizing ?? "(none)";
+    }
+    assert.deepEqual(cells, expected, `${locale} adopted cells`);
+  }
+  // The portal rule that holds examples at their own width names content and fixed, never fill or mixed.
+  const css = readFileSync(new URL("../src/docs.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/([^{}]*data-example-sizing[^{}]*)\{([^}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
+  assert.equal(rules.length, 1, "one docs.css rule reads data-example-sizing");
+  const [rule] = rules;
+  assert.deepEqual([...rule.selector.matchAll(/data-example-sizing="([^"]+)"/g)].map(match => match[1]).sort(), ["content", "fixed"]);
+  assert.match(rule.selector, /^\.component-comparison\b.*> :not\(\.tcrn-heading\)$/);
+  assert.match(rule.body, /justify-self:\s*start/);
+  assert.doesNotMatch(rule.body, /(?:inline-size|width)\s*:/);
 });

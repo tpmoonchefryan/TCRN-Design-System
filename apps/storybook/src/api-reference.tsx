@@ -36,7 +36,7 @@ function AdoptedApi({ family, name, member, locale }: {
       {render && states && <details data-shared-component-example="">
         <summary>{copy.examples}</summary>
         <div className="component-comparisons" lang={locale}>
-          {states.map(state => <section className="component-comparison" key={state} data-component-example={name} data-example-state={state}>
+          {states.map(state => <section className="component-comparison" key={state} data-component-example={name} data-example-state={state} data-example-sizing={layout?.sizing}>
             <Heading level={3} visualLevel={4}>{state}</Heading>
             {render({ state, locale })}
           </section>)}
