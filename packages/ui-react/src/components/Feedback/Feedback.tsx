@@ -1,4 +1,4 @@
-import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useState, type HTMLAttributes, type ReactNode } from "react";
 import { Icon } from "../Icon/index.js";
 import {
   presentCopyState,
@@ -367,36 +367,73 @@ export function Toast({ tone = "neutral", dismissLabel, onDismiss, className, ch
   );
 }
 
+/** The Avatar size a circular skeleton stands in for: 28, 32 or 40 px, as Avatar sm, md and lg. */
+export type SkeletonSize = "sm" | "md" | "lg";
+
 export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
+  /** "rectangular" (default) fills its parent, "text" is one body line, "circular" stands in for an Avatar. */
   variant?: "text" | "rectangular" | "circular";
   lines?: number;
+  /** Circular only: the Avatar size it stands in for (default md). */
+  size?: SkeletonSize;
+  /** What is loading, announced once and politely after mount. Give one label per loading region. */
+  label?: string;
 }
 
-export function Skeleton({ variant = "rectangular", lines = 1, className, ...props }: SkeletonProps) {
+// Written into the status this long after it mounts: a status region that arrives with its
+// text is not announced by every screen reader, so the region is in the page first.
+const skeletonLabelDelayMs = 100;
+
+function SkeletonStatus({ label }: { label: string }) {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setText(label), skeletonLabelDelayMs);
+    return () => clearTimeout(timer);
+  }, [label]);
+  return <span className="tcrn-sr-only" role="status" aria-live="polite" data-skeleton-status="">{text}</span>;
+}
+
+/**
+ * Holds the place of content whose shape is known while its data is on the way, so the
+ * page does not move when the content replaces it (TCRN-DS-STORY-196). The shapes are
+ * hidden from assistive technology and never focusable; `label` adds the one polite
+ * "loading" announcement of a region. The loading region itself carries aria-busy, set by
+ * the product, and the skeleton leaves with its content's arrival. The only motion is a
+ * slow opacity breath (no travelling highlight), and none under reduced motion.
+ */
+export function Skeleton({ variant = "rectangular", lines = 1, size = "md", label, className, ...props }: SkeletonProps) {
   const lineCount = Math.max(1, Math.floor(lines));
+  const shape = cx("tcrn-skeleton", `tcrn-skeleton--${variant}`, variant === "circular" && `tcrn-skeleton--${size}`);
+  const status = label?.trim() ? <SkeletonStatus label={label} /> : null;
   if (lineCount === 1) {
     return (
-      <div
-        {...props}
-        aria-hidden="true"
-        className={cx("tcrn-skeleton", `tcrn-skeleton--${variant}`, className)}
-        data-skeleton-variant={variant}
-      />
+      <>
+        <div
+          {...props}
+          aria-hidden="true"
+          className={cx(shape, className)}
+          data-skeleton-variant={variant}
+        />
+        {status}
+      </>
     );
   }
 
   return (
-    <div
-      {...props}
-      aria-hidden="true"
-      className={cx("tcrn-skeleton-group", className)}
-      data-skeleton-lines={lineCount}
-      data-skeleton-variant={variant}
-    >
-      {Array.from({ length: lineCount }, (_, index) => (
-        <span key={index} className={cx("tcrn-skeleton", `tcrn-skeleton--${variant}`)} />
-      ))}
-    </div>
+    <>
+      <div
+        {...props}
+        aria-hidden="true"
+        className={cx("tcrn-skeleton-group", className)}
+        data-skeleton-lines={lineCount}
+        data-skeleton-variant={variant}
+      >
+        {Array.from({ length: lineCount }, (_, index) => (
+          <span key={index} className={shape} />
+        ))}
+      </div>
+      {status}
+    </>
   );
 }
 

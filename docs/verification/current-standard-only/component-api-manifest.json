@@ -2521,7 +2521,7 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 486
+        "line": 523
       },
       "propsType": "EmptyStateProps",
       "typeDefinitions": [
@@ -2534,19 +2534,19 @@
         {
           "name": "StateSurfaceTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 449,
+          "line": 486,
           "declaration": "type StateSurfaceTone = Tone;"
         },
         {
           "name": "StateSurfaceProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 451,
+          "line": 488,
           "declaration": "export interface StateSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  icon?: ReactNode;\n  action?: ReactNode;\n  tone?: StateSurfaceTone;\n  headingLevel?: 2 | 3 | 4;\n}"
         },
         {
           "name": "EmptyStateProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 482,
+          "line": 519,
           "declaration": "export type EmptyStateProps = Omit<StateSurfaceProps, \"tone\"> & {\n  tone?: Tone;\n};"
         }
       ]
@@ -2596,7 +2596,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 410
+        "line": 447
       },
       "propsType": "EnvironmentBannerProps",
       "typeDefinitions": [
@@ -2609,7 +2609,7 @@
         {
           "name": "EnvironmentBannerProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 403,
+          "line": 440,
           "declaration": "export interface EnvironmentBannerProps extends HTMLAttributes<HTMLDivElement> {\n  label: string;\n  state?: CopyStateInput;\n  locale?: TcrnLocale | string;\n  tone?: Tone;\n}"
         }
       ]
@@ -2688,7 +2688,7 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 494
+        "line": 531
       },
       "propsType": "ErrorStateProps",
       "typeDefinitions": [
@@ -2701,19 +2701,19 @@
         {
           "name": "StateSurfaceTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 449,
+          "line": 486,
           "declaration": "type StateSurfaceTone = Tone;"
         },
         {
           "name": "StateSurfaceProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 451,
+          "line": 488,
           "declaration": "export interface StateSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  icon?: ReactNode;\n  action?: ReactNode;\n  tone?: StateSurfaceTone;\n  headingLevel?: 2 | 3 | 4;\n}"
         },
         {
           "name": "ErrorStateProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 490,
+          "line": 527,
           "declaration": "export type ErrorStateProps = Omit<StateSurfaceProps, \"tone\"> & {\n  tone?: Tone;\n};"
         }
       ]
@@ -6882,7 +6882,7 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 440
+        "line": 477
       },
       "propsType": "{ title: string; children: ReactNode }",
       "typeDefinitions": []
@@ -9495,10 +9495,26 @@
       "kind": "function",
       "props": [
         {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "lines",
           "type": "number",
           "required": false,
           "default": "1"
+        },
+        {
+          "name": "size",
+          "type": "SkeletonSize",
+          "required": false,
+          "default": "\"md\"",
+          "enumValues": [
+            "sm",
+            "md",
+            "lg"
+          ]
         },
         {
           "name": "variant",
@@ -9513,6 +9529,11 @@
         }
       ],
       "variants": {
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
         "variant": [
           "text",
           "rectangular",
@@ -9522,15 +9543,21 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 375
+        "line": 404
       },
       "propsType": "SkeletonProps",
       "typeDefinitions": [
         {
+          "name": "SkeletonSize",
+          "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+          "line": 371,
+          "declaration": "export type SkeletonSize = \"sm\" | \"md\" | \"lg\";"
+        },
+        {
           "name": "SkeletonProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 370,
-          "declaration": "export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {\n  variant?: \"text\" | \"rectangular\" | \"circular\";\n  lines?: number;\n}"
+          "line": 373,
+          "declaration": "export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {\n  /** \"rectangular\" (default) fills its parent, \"text\" is one body line, \"circular\" stands in for an Avatar. */\n  variant?: \"text\" | \"rectangular\" | \"circular\";\n  lines?: number;\n  /** Circular only: the Avatar size it stands in for (default md). */\n  size?: SkeletonSize;\n  /** What is loading, announced once and politely after mount. Give one label per loading region. */\n  label?: string;\n}"
         }
       ]
     },
@@ -9911,7 +9938,7 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 460
+        "line": 497
       },
       "propsType": "StateSurfaceProps",
       "typeDefinitions": [
@@ -9924,13 +9951,13 @@
         {
           "name": "StateSurfaceTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 449,
+          "line": 486,
           "declaration": "type StateSurfaceTone = Tone;"
         },
         {
           "name": "StateSurfaceProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 451,
+          "line": 488,
           "declaration": "export interface StateSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  icon?: ReactNode;\n  action?: ReactNode;\n  tone?: StateSurfaceTone;\n  headingLevel?: 2 | 3 | 4;\n}"
         }
       ]
@@ -10092,7 +10119,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 427
+        "line": 464
       },
       "propsType": "{ state: CopyStatePresentation }",
       "typeDefinitions": []

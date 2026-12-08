@@ -1,5 +1,5 @@
 // Feedback segments of tcrnComponentCss: Badge, StatusBadge, StatusDot, InlineAlert,
-// EnvironmentBanner, StateSurface, EmptyState, and ErrorState.
+// EnvironmentBanner, StateSurface, EmptyState, ErrorState, Skeleton, and Toast.
 // Never use backticks inside the CSS template literal.
 
 export const feedbackCss = `
@@ -212,6 +212,105 @@ export const feedbackCss = `
   flex-wrap: wrap;
   gap: var(--tcrn-space-2);
   margin-top: var(--tcrn-space-1);
+}
+
+/* Skeleton (TCRN-DS-STORY-196). Every shape fills its parent's inline size and, in a row,
+   shrinks beside fixed neighbours such as an avatar circle. The fill is line-2: wash and
+   line all but vanish on the panel at the low point of the breath, line-2 stays visible in
+   both themes. */
+.tcrn-skeleton {
+  box-sizing: border-box;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  background-color: var(--tcrn-color-line-2);
+  animation: tcrn-skeleton-pulse var(--tcrn-motion-loading-loop) infinite alternate;
+}
+
+/* The default shape fills its parent's block size when the parent gives one; with no
+   parent height it is one control high. */
+.tcrn-skeleton--rectangular {
+  block-size: 100%;
+  min-block-size: var(--tcrn-control-height-md);
+  border-radius: var(--tcrn-radius-control);
+}
+
+/* One text line takes one body line (13/20): a space-3 bar with space-1 above and below. */
+.tcrn-skeleton--text {
+  block-size: var(--tcrn-space-3);
+  margin-block: var(--tcrn-space-1);
+  border-radius: var(--tcrn-radius-check);
+}
+
+/* An Avatar stand-in, as wide and high as Avatar sm, md and lg. */
+.tcrn-skeleton--circular {
+  flex: 0 0 auto;
+  inline-size: var(--tcrn-control-height-md);
+  block-size: var(--tcrn-control-height-md);
+  border-radius: var(--tcrn-radius-pill);
+}
+
+.tcrn-skeleton--circular.tcrn-skeleton--sm {
+  inline-size: var(--tcrn-control-height-sm);
+  block-size: var(--tcrn-control-height-sm);
+}
+
+.tcrn-skeleton--circular.tcrn-skeleton--md {
+  inline-size: var(--tcrn-control-height-md);
+  block-size: var(--tcrn-control-height-md);
+}
+
+.tcrn-skeleton--circular.tcrn-skeleton--lg {
+  inline-size: var(--tcrn-control-height-lg);
+  block-size: var(--tcrn-control-height-lg);
+}
+
+.tcrn-skeleton-group {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* A paragraph ends short. */
+.tcrn-skeleton-group[data-skeleton-variant="text"] > .tcrn-skeleton:last-child:not(:first-child) {
+  inline-size: 60%;
+}
+
+/* Several rectangles stand for a column of controls: one control high, a space-2 apart. */
+.tcrn-skeleton-group[data-skeleton-variant="rectangular"] {
+  gap: var(--tcrn-space-2);
+}
+
+.tcrn-skeleton-group[data-skeleton-variant="rectangular"] > .tcrn-skeleton {
+  block-size: var(--tcrn-control-height-md);
+}
+
+/* Opacity only: nothing travels or moves. One way per loading loop (900ms linear),
+   alternating, so a whole breath takes twice the loop. */
+@keyframes tcrn-skeleton-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tcrn-skeleton {
+    animation: none;
+  }
+}
+
+/* Forced colours drop background colours; the shapes keep a system grey so the layout
+   stays visible. */
+@media (forced-colors: active) {
+  .tcrn-skeleton {
+    forced-color-adjust: none;
+    background-color: GrayText;
+  }
 }
 
 .tcrn-toast {

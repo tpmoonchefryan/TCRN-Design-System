@@ -47,6 +47,7 @@ export {
   EmptyState,
   ErrorState,
   StateSurface,
+  Skeleton,
   Toast
 } from "./components/Feedback/index.js";
 export type {
@@ -59,6 +60,8 @@ export type {
   StateSurfaceProps,
   EmptyStateProps,
   ErrorStateProps,
+  SkeletonProps,
+  SkeletonSize,
   ToastTone,
   ToastProps
 } from "./components/Feedback/index.js";

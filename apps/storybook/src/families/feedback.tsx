@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
-  Badge, Button, EmptyState, EnvironmentBanner, ErrorState, Icon, InlineAlert,
-  StateSurface, StatusBadge, StatusDot, Text, Toast,
+  Avatar, Badge, Button, EmptyState, EnvironmentBanner, ErrorState, Icon, InlineAlert, KeyValueList,
+  Skeleton, StateSurface, StatusBadge, StatusDot, TableShell, Text, Toast,
 } from "@tcrn/ui-react/approved";
 import type { DocsLocale } from "../approved-source.js";
 import type { ComponentFamily } from "./types.js";
@@ -35,6 +35,12 @@ const en = {
   toastNeutral: "Draft updated.", toastPositive: "Contract saved.",
   toastWarning: "Saved offline. It syncs when you reconnect.", toastDanger: "The contract could not be saved.",
   dismiss: "Dismiss", showAgain: "Show the message again",
+  loadingSummary: "Loading the contract summary…", loadingCustomers: "Loading customers…",
+  renewalText: "The agency renews its contract every March. Invoices go out on the first working day of the month, and reminders follow fourteen days after the due date.",
+  customers: "Customers", customer: "Customer", contact: "Contact", contractStatus: "Contract", updated: "Updated",
+  customerDetails: "Customer details", phone: "Phone", email: "Email", address: "Address",
+  skeletonFill: "Parent height 120px", skeletonColumn: "lines={3}",
+  person: "Lin Wei", loadAgain: "Load again", srHears: "Screen readers hear:",
 };
 const copy: Readonly<Record<DocsLocale, typeof en>> = {
   "zh-CN": {
@@ -58,6 +64,12 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     toastNeutral: "草稿已更新。", toastPositive: "合同已保存。",
     toastWarning: "已离线保存，重新连接后会同步。", toastDanger: "合同未能保存。",
     dismiss: "关闭", showAgain: "再次显示消息",
+    loadingSummary: "正在加载合同摘要…", loadingCustomers: "正在加载客户列表…",
+    renewalText: "经纪公司每年三月续签合同。发票在每月第一个工作日发出，逾期十四天后发送提醒。",
+    customers: "客户", customer: "客户名称", contact: "联系人", contractStatus: "合同状态", updated: "最近更新",
+    customerDetails: "客户详情", phone: "联系电话", email: "邮箱", address: "地址",
+    skeletonFill: "父容器高 120px", skeletonColumn: "lines={3}",
+    person: "林薇", loadAgain: "重新加载", srHears: "读屏听到：",
   },
   en,
   ja: {
@@ -81,6 +93,12 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     toastNeutral: "下書きを更新しました。", toastPositive: "契約を保存しました。",
     toastWarning: "オフラインで保存しました。再接続すると同期されます。", toastDanger: "契約を保存できませんでした。",
     dismiss: "閉じる", showAgain: "メッセージを再表示",
+    loadingSummary: "契約の概要を読み込んでいます…", loadingCustomers: "顧客一覧を読み込んでいます…",
+    renewalText: "事務所は毎年3月に契約を更新します。請求書は毎月最初の営業日に送られ、期日から14日後に督促が届きます。",
+    customers: "顧客", customer: "顧客名", contact: "担当者", contractStatus: "契約状況", updated: "最終更新",
+    customerDetails: "顧客の詳細", phone: "電話番号", email: "メール", address: "住所",
+    skeletonFill: "親の高さ 120px", skeletonColumn: "lines={3}",
+    person: "林 薇", loadAgain: "再読み込み", srHears: "スクリーンリーダーの読み上げ：",
   },
   ko: {
     held: "보류", draft: "초안", paid: "결제 완료", overdue: "연체", pinned: "고정됨",
@@ -103,6 +121,12 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     toastNeutral: "초안을 업데이트했습니다.", toastPositive: "계약을 저장했습니다.",
     toastWarning: "오프라인으로 저장했습니다. 다시 연결하면 동기화됩니다.", toastDanger: "계약을 저장하지 못했습니다.",
     dismiss: "닫기", showAgain: "메시지 다시 표시",
+    loadingSummary: "계약 요약을 불러오는 중…", loadingCustomers: "고객 목록을 불러오는 중…",
+    renewalText: "소속사는 매년 3월에 계약을 갱신합니다. 청구서는 매월 첫 영업일에 발송되며, 기한 14일 뒤에 알림이 갑니다.",
+    customers: "고객", customer: "고객명", contact: "담당자", contractStatus: "계약 상태", updated: "최근 업데이트",
+    customerDetails: "고객 상세", phone: "전화번호", email: "이메일", address: "주소",
+    skeletonFill: "부모 높이 120px", skeletonColumn: "lines={3}",
+    person: "린 웨이", loadAgain: "다시 불러오기", srHears: "화면 낭독기가 읽는 내용:",
   },
   fr: {
     held: "En attente", draft: "Brouillon", paid: "Payé", overdue: "En retard", pinned: "Épinglé",
@@ -125,8 +149,28 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     toastNeutral: "Brouillon mis à jour.", toastPositive: "Contrat enregistré.",
     toastWarning: "Enregistré hors ligne. La synchronisation reprendra à la reconnexion.", toastDanger: "Le contrat n’a pas pu être enregistré.",
     dismiss: "Fermer", showAgain: "Afficher à nouveau le message",
+    loadingSummary: "Chargement du résumé du contrat…", loadingCustomers: "Chargement des clients…",
+    renewalText: "L’agence renouvelle son contrat chaque année en mars. Les factures partent le premier jour ouvré du mois, et les relances suivent quatorze jours après l’échéance.",
+    customers: "Clients", customer: "Client", contact: "Contact", contractStatus: "Contrat", updated: "Mise à jour",
+    customerDetails: "Fiche client", phone: "Téléphone", email: "E-mail", address: "Adresse",
+    skeletonFill: "Hauteur du parent 120px", skeletonColumn: "lines={3}",
+    person: "Lin Wei", loadAgain: "Recharger", srHears: "Les lecteurs d’écran entendent :",
   },
 };
+
+// The loading region carries aria-busy; the action that mounts the skeleton anew stays outside it.
+// Each new mount writes the label into its status again, so it is announced again.
+function SkeletonLoadingRegion({ locale }: { locale: DocsLocale }) {
+  const c = copy[locale];
+  const [run, setRun] = useState(0);
+  return <div className="tcrn-doc-section">
+    <section aria-busy="true" aria-label={c.customers}>
+      <Skeleton key={run} variant="text" lines={3} label={c.loadingCustomers} />
+    </section>
+    <Text size="meta">{c.srHears} {c.loadingCustomers}</Text>
+    <div className="tcrn-doc-row"><Button size="sm" onClick={() => setRun(value => value + 1)}>{c.loadAgain}</Button></div>
+  </div>;
+}
 
 // The dismiss control only calls onDismiss; the product removes the toast, as here.
 function DismissibleToast({ locale }: { locale: DocsLocale }) {
@@ -480,6 +524,85 @@ export const feedback = {
           <Text size="meta">{c.reference}</Text>
         </ErrorState>;
         return <ErrorState title={c.errorTitle} description={c.errorText} action={<Button size="sm">{c.retry}</Button>} />;
+      },
+    },
+    Skeleton: {
+      summary: {
+        "zh-CN": "内容形状已知、数据仍在加载时占住位置的形状，内容到达替换它时页面不跳动。text 是一行正文，rectangular 填满父级，circular 代替头像。形状对读屏隐藏；给了 label 时礼貌播报一次加载提示。",
+        en: "Shapes that hold the place of content whose shape is known while its data loads, so the page does not move when the content arrives. text is one body line, rectangular fills its parent, circular stands in for an Avatar. The shapes are hidden from screen readers; label announces the loading once, politely.",
+        ja: "形の分かっている内容のデータを読み込む間、その場所を確保する図形です。内容が届いて置き換わってもページは動きません。text は本文1行、rectangular は親いっぱい、circular は Avatar の代わりです。図形はスクリーンリーダーから隠され、label を付けると読み込み中であることを一度だけ控えめに読み上げます。",
+        ko: "모양을 알고 있는 내용의 데이터를 불러오는 동안 자리를 지키는 도형입니다. 내용이 도착해 바뀌어도 페이지가 움직이지 않습니다. text는 본문 한 줄, rectangular는 부모를 채우고, circular는 Avatar를 대신합니다. 도형은 화면 낭독기에서 숨겨지며, label을 주면 불러오는 중임을 한 번 정중하게 알립니다.",
+        fr: "Formes qui réservent la place d’un contenu dont la forme est connue pendant le chargement de ses données, pour que la page ne bouge pas à son arrivée. text est une ligne de texte, rectangular occupe le parent, circular remplace un Avatar. Les formes sont masquées aux lecteurs d’écran ; label annonce le chargement une fois, poliment.",
+      },
+      props: ["variant rectangular|text|circular (default rectangular)", "lines (default 1)", "size sm|md|lg (circular only, default md)", "label"],
+      guidance: {
+        purpose: "Hold the place of content whose shape is known while its data loads, so nothing on the page moves when the content arrives.",
+        use: [
+          "The first load of a list, table, card or detail panel: show what is already known (column headers, field names, titles) and put a skeleton where each value will go.",
+          "A drawer or panel that opens before its content has loaded.",
+          "One label per loading region, such as \"Loading customers…\", with aria-busy=\"true\" on the region while it loads.",
+        ],
+        avoid: [
+          "An operation of unknown length, such as a save or an upload: use Progress, or the loading state of the Button that started it.",
+          "A load that usually finishes at once: wait about 300 ms before showing a skeleton, so it does not flash.",
+          "No results: use EmptyState. A failed load: use ErrorState or InlineAlert.",
+          "Refreshing content that is already shown: keep the old content and set aria-busy on its region.",
+        ],
+        behavior: [
+          "Every shape is aria-hidden and never focusable, so screen readers do not read empty shapes.",
+          "label renders a visually hidden role=\"status\" after the shapes and writes the text into it about 100 ms after mount, so screen readers announce it once and politely. Without label nothing is announced. Removing the skeleton announces nothing: when the result needs saying, the page announces it, for example \"20 customers loaded\".",
+          "aria-busy belongs to the product: set it on the loading region and clear it when the content replaces the skeleton.",
+          "The only motion is opacity, from 1 to 0.5 and back, each way one motion.loading.loop (900 ms); nothing travels across the shapes. Under prefers-reduced-motion the shapes stay at full opacity, and in forced colors they are painted GrayText.",
+          "lines above 1 renders a group: text lines are one 20px body line each and the last one ends at 60% width; rectangles are one control high (32px) and 8px apart.",
+          "size applies to circular only: sm, md and lg are 28, 32 and 40px squares, as Avatar.",
+        ],
+      },
+      layout: { sizing: "mixed", constraint: "rectangular and text fill the parent's width; rectangular also fills a parent that gives it a height and is one control high (32px) otherwise. circular is a fixed Avatar-sized circle that does not shrink in a row, while text bars beside it do.", implementation: "feedback.css.ts" },
+      usage: {
+        typeImports: ['import type { ReactNode } from "react";'],
+        parameters: "{ loading, children }: { loading: boolean; children: ReactNode }",
+        element: '<section aria-busy={loading} aria-label="Customers">{loading ? <Skeleton variant="text" lines={3} label="Loading customers…" /> : children}</section>',
+      },
+      states: ["default", "text", "rectangular", "circular", "composed", "loading-region"],
+      render: ({ state, locale }) => {
+        const c = copy[locale];
+        if (state === "text") return <div className="tcrn-doc-section">
+          <Skeleton variant="text" />
+          <Skeleton variant="text" lines={3} />
+          <Skeleton variant="text" lines={5} />
+          <Text>{c.renewalText}</Text>
+        </div>;
+        if (state === "rectangular") return <div className="tcrn-doc-section">
+          <Skeleton />
+          <Text size="meta">{c.skeletonFill}</Text>
+          <div style={{ blockSize: "120px" }}><Skeleton /></div>
+          <Text size="meta">{c.skeletonColumn}</Text>
+          <Skeleton lines={3} />
+        </div>;
+        // Each circle beside the Avatar it stands in for; in a row the text bars shrink and the circle does not.
+        if (state === "circular") return <div className="tcrn-doc-section">
+          {(["sm", "md", "lg"] as const).map(size => <div className="tcrn-doc-row" key={size}>
+            <Skeleton variant="circular" size={size} />
+            <Avatar name={c.person} size={size} />
+            <code className="tcrn-doc-code">{`size="${size}"`}</code>
+          </div>)}
+          <div className="tcrn-doc-row" style={{ flexWrap: "nowrap" }}>
+            <Skeleton variant="circular" />
+            <Skeleton variant="text" lines={2} />
+          </div>
+        </div>;
+        // What is known shows at once: the table's column headers and the detail's field names.
+        if (state === "composed") return <div className="tcrn-doc-section">
+          <TableShell label={c.customers}
+            columns={[{ key: "customer", label: c.customer }, { key: "contact", label: c.contact }, { key: "status", label: c.contractStatus }, { key: "updated", label: c.updated }]}
+            rows={Array.from({ length: 4 }, (_, index) => ({
+              id: `loading-${index}`, customer: <Skeleton variant="text" />, contact: <Skeleton variant="text" />,
+              status: <Skeleton variant="text" />, updated: <Skeleton variant="text" />,
+            }))} />
+          <KeyValueList items={[c.phone, c.email, c.address].map((label, index) => ({ key: `field-${index}`, label, value: <Skeleton variant="text" /> }))} />
+        </div>;
+        if (state === "loading-region") return <SkeletonLoadingRegion locale={locale} />;
+        return <Skeleton />;
       },
     },
     Toast: {

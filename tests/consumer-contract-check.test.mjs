@@ -582,7 +582,8 @@ test("generated field usage and checker requirements share the actual AI closure
 
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
-  assert.equal(adoptedRules.length, 45);
+  // 45 through 4.3.0's first candidate; Skeleton (TCRN-DS-STORY-196) adds one.
+  assert.equal(adoptedRules.length, 46);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (
@@ -607,6 +608,34 @@ export function ModerationPanel() {
   const missingTaskRule = input.run();
   assert.equal(missingTaskRule.ok, false);
   assert.ok(missingTaskRule.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:InlineConfirmBar")));
+});
+
+// TCRN-DS-STORY-196: Skeleton has its own shard, so the normal checker accepts it from the approved entry
+// when the task selects its rule, and rejects it from the engineering root or without its rule.
+test("Skeleton passes from @tcrn/ui-react/approved with its rule selected and fails from the root entry or unselected", t => {
+  const source = `import { Skeleton } from "@tcrn/ui-react/approved";
+export function CustomersLoading({ loading }: { loading: boolean }) {
+  return <section aria-busy={loading} aria-label="Customers">{loading ? <Skeleton variant="text" lines={3} label="Loading customers…" /> : null}</section>;
+}`;
+  const input = fixture(t, source, ["Skeleton"]);
+  const result = input.run();
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.deepEqual(result.usedComponents, ["Skeleton"]);
+  assert.ok(result.requiredRules.includes("component/Skeleton"));
+  assert.ok(result.requiredRules.includes("pattern/batch3-components-and-shell"));
+  const shard = loadRuleClosure(indexPath, input.declaration).rules.get("component/Skeleton");
+  assert.equal(shard.kind, "adopted-component");
+  assert.deepEqual(shard.content.template.missing, []);
+  assert.deepEqual(shard.content.stories.map(story => story.id),
+    ["default", "text", "rectangular", "circular", "composed", "loading-region"].map(state => `components-skeleton--${state}`));
+  assert.deepEqual(shard.content.types.props.map(prop => prop.name).filter(name => ["label", "lines", "size", "variant"].includes(name)).sort(), ["label", "lines", "size", "variant"]);
+
+  const engineering = fixture(t, source.replace("@tcrn/ui-react/approved", "@tcrn/ui-react"), ["Skeleton"]);
+  assert.match(engineering.run().findings.join("\n"), /UNPUBLISHED_COMPONENT_FAMILY:Skeleton/);
+  const unselected = fixture(t, source, ["Badge"]);
+  const missing = unselected.run();
+  assert.equal(missing.ok, false);
+  assert.ok(missing.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:Skeleton")), JSON.stringify(missing.findings));
 });
 
 test("required closures stay slim: global reads no board or font file list, and Badge or Divider read no shell, brand or icon board", t => {

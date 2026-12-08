@@ -158,6 +158,44 @@ test("skeleton remains decorative and supports bounded variants", () => {
   assert.equal((lines.match(/class="tcrn-skeleton tcrn-skeleton--rectangular"/g) ?? []).length, 3);
 });
 
+// TCRN-DS-STORY-196: the label is one polite status beside the hidden shapes. The server writes it
+// empty, so the text arrives after mount and is announced; without a label there is no status at all.
+test("STORY-196 skeleton label renders one empty polite status after the hidden shapes", () => {
+  const labelled = renderToStaticMarkup(<Skeleton variant="text" lines={3} label="Loading customers…" />);
+  assert.match(labelled, /^<div aria-hidden="true" class="tcrn-skeleton-group"[^>]*>(?:<span class="tcrn-skeleton tcrn-skeleton--text"><\/span>){3}<\/div><span class="tcrn-sr-only" role="status" aria-live="polite" data-skeleton-status=""><\/span>$/);
+  assert.doesNotMatch(labelled, /Loading customers/, "the server writes the status empty");
+  const single = renderToStaticMarkup(<Skeleton label="Loading the summary…" />);
+  assert.equal((single.match(/role="status"/g) ?? []).length, 1);
+  for (const quiet of [<Skeleton key="none" />, <Skeleton key="blank" label="  " />]) {
+    assert.doesNotMatch(renderToStaticMarkup(quiet), /role="status"|tcrn-sr-only/);
+  }
+});
+
+test("STORY-196 a circular skeleton takes the Avatar sizes, and only circular takes a size", () => {
+  assert.match(renderToStaticMarkup(<Skeleton variant="circular" />), /class="tcrn-skeleton tcrn-skeleton--circular tcrn-skeleton--md"/);
+  for (const size of ["sm", "md", "lg"] as const) {
+    assert.match(renderToStaticMarkup(<Skeleton variant="circular" size={size} />), new RegExp(`class="tcrn-skeleton tcrn-skeleton--circular tcrn-skeleton--${size}"`));
+  }
+  assert.match(renderToStaticMarkup(<Skeleton variant="text" size="lg" />), /class="tcrn-skeleton tcrn-skeleton--text"/);
+  assert.match(renderToStaticMarkup(<Skeleton size="sm" />), /class="tcrn-skeleton tcrn-skeleton--rectangular"/);
+});
+
+test("STORY-196 skeleton styles breathe in opacity only and stand still under reduced motion", () => {
+  const block = (selector: string) => {
+    const start = feedbackCss.indexOf(`${selector} {`);
+    assert.ok(start >= 0, `${selector} rule`);
+    return feedbackCss.slice(start, feedbackCss.indexOf("}", start));
+  };
+  assert.match(block(".tcrn-skeleton"), /background-color: var\(--tcrn-color-line-2\)/);
+  assert.match(block(".tcrn-skeleton"), /animation: tcrn-skeleton-pulse var\(--tcrn-motion-loading-loop\) infinite alternate/);
+  assert.match(block(".tcrn-skeleton--rectangular"), /block-size: 100%;\n  min-block-size: var\(--tcrn-control-height-md\);\n  border-radius: var\(--tcrn-radius-control\)/);
+  const keyframes = feedbackCss.slice(feedbackCss.indexOf("@keyframes tcrn-skeleton-pulse"), feedbackCss.indexOf("@media (prefers-reduced-motion: reduce) {\n  .tcrn-skeleton"));
+  assert.deepEqual([...keyframes.matchAll(/^\s+([a-z-]+):/gm)].map((match) => match[1]), ["opacity", "opacity"], "the pulse changes opacity and nothing else");
+  assert.match(feedbackCss, /@media \(prefers-reduced-motion: reduce\) \{\n  \.tcrn-skeleton \{\n    animation: none;/);
+  assert.match(feedbackCss, /@media \(forced-colors: active\) \{\n  \.tcrn-skeleton \{\n    forced-color-adjust: none;\n    background-color: GrayText;/);
+  assert.match(block(".tcrn-skeleton--text"), /block-size: var\(--tcrn-space-3\);\n  margin-block: var\(--tcrn-space-1\);\n  border-radius: var\(--tcrn-radius-check\)/);
+});
+
 test("state surface primitives stay presentation-only", () => {
   const surface = renderToStaticMarkup(
     <StateSurface title="No evidence yet" description="Connect a proof route before claiming readiness." tone="warning" />
