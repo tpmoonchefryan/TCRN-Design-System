@@ -3,9 +3,9 @@
   "route": "route_tcrn_design_system_component_api_machine_manifest",
   "generatedFrom": "packages/ui-react/src/index.tsx",
   "typescriptVersion": "5.8.3",
-  "componentCount": 147,
+  "componentCount": 148,
   "coverage": {
-    "registryComponentCount": 147,
+    "registryComponentCount": 148,
     "publicComponentNames": [
       "ActionDrawer",
       "ActivityFeed",
@@ -73,6 +73,7 @@
       "NavGroup",
       "NavItem",
       "NumberInput",
+      "NumberedPagination",
       "OperationFeedback",
       "PageHeader",
       "PageHierarchy",
@@ -222,6 +223,7 @@
       "NavGroup",
       "NavItem",
       "NumberInput",
+      "NumberedPagination",
       "OperationFeedback",
       "PageHeader",
       "PageHierarchy",
@@ -5044,6 +5046,73 @@
           "path": "packages/ui-react/src/components/Form/Form.tsx",
           "line": 83,
           "declaration": "export interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  disabledReason?: string;\n}"
+        }
+      ]
+    },
+    "NumberedPagination": {
+      "name": "NumberedPagination",
+      "kind": "function",
+      "props": [
+        {
+          "name": "getPageHref",
+          "type": "(page: number, pageSize: number) => string",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "locale",
+          "type": "TcrnLocale | string",
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "type": "(next: { page: number; pageSize: number }) => void",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "pageSizeOptions",
+          "type": "readonly number[]",
+          "required": false
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "variants": {},
+      "slots": [],
+      "source": {
+        "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
+        "line": 3347
+      },
+      "propsType": "NumberedPaginationProps",
+      "typeDefinitions": [
+        {
+          "name": "NumberedPaginationProps",
+          "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
+          "line": 3328,
+          "declaration": "export interface NumberedPaginationProps {\n  /** Names the navigation landmark, for example \"Invoice pages\". */\n  label: string;\n  /** The current page, from 1. */\n  page: number;\n  /** The number of records in the whole list. With 0 nothing is rendered. */\n  total: number;\n  pageSize: number;\n  /** The page sizes to offer. Without it there is no page-size choice. */\n  pageSizeOptions?: readonly number[];\n  /** Gives the next page and page size. A new page size always comes with page 1. */\n  onChange: (next: { page: number; pageSize: number }) => void;\n  /** Renders the page numbers, previous and next as links to these addresses instead of buttons. */\n  getPageHref?: (page: number, pageSize: number) => string;\n  /** The next page is loading: previous, next and the numbers wait; the page-size choice stays. */\n  loading?: boolean;\n  locale?: TcrnLocale | string;\n}"
         }
       ]
     },

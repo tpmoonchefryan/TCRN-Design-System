@@ -155,6 +155,7 @@ export {
   Tabs,
   SegmentedNav,
   Pagination,
+  NumberedPagination,
   parseAcceptLanguageHeader,
   resolveBrowserTcrnLocale,
   readPreferenceCookieValues,
@@ -190,7 +191,8 @@ export type {
   TabsVariant,
   SelectableNavProps,
   NavItem,
-  PaginationProps
+  PaginationProps,
+  NumberedPaginationProps
 } from "./components/Navigation/Navigation.js";
 export { ShellBrandButton } from "./components/Navigation/ShellBrandButton.js";
 export type { ShellBrandButtonProps, ShellBrandButtonVersion } from "./components/Navigation/ShellBrandButton.js";

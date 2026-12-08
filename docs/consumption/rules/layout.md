@@ -121,11 +121,13 @@ datasets onto a single vertical page.
   not embed full sibling pages inline beneath it.
 - **Paginate long collections**: Tables, card grids, rosters, and feeds whose item
   count can grow beyond one compact screen must be paginated with an explicit
-  bounded page size, visible page status (`Page X / Y` or `shown / total`),
-  previous/next controls composed from DS `Button` / `Select` per
-  `pattern/customer-list-boundary`, and automatic reset to page 1 when filters or
-  search queries change. `Pagination` is a link cursor with `shown/total`; it
-  supplies neither page sizes nor that reset.
+  bounded page size and a visible page status. With a known total use
+  `NumberedPagination`: its count (`21–40 of 137`), page numbers, previous/next and
+  page-size choice, where a new page size returns to page 1, as
+  `pattern/customer-list-boundary` uses it. A cursor-paged list uses `Pagination`
+  (`shown / total` with previous and next links). Compose DS `Button` / `Select`
+  only where neither fits. Reset to page 1 in the same state or URL update when
+  filters or search queries change; neither component knows them.
 - **Balanced sibling containers**: Side-by-side cards or paired `Surface` panels
   in the same desktop grid row must align heights cleanly (`align-items: stretch`
   with matching surface chrome and flex distribution) rather than pairing a tall

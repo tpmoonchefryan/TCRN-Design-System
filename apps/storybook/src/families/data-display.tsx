@@ -790,7 +790,7 @@ export const dataDisplay = {
           "Data that readers sort by a column, or read and compare cell by cell with the arrow keys: use DataGrid.",
           "Governance records with a readiness state and an owner: RecordTable renders their id, state badge and owner.",
           "The properties of one record: use KeyValueList.",
-          "Paging or resizing columns: TableShell has none. Page the rows yourself and build the page controls from Button and Select.",
+          "Paging or resizing columns: TableShell has none. Page the rows yourself and put NumberedPagination below the table, or Pagination for a cursor-paged list.",
         ],
         behavior: [
           "It is an ARIA table built from div elements (table, row, columnheader and cell roles), not a native table element. The shell is focusable (tabIndex 0) so keyboard users can scroll it.",

@@ -870,4 +870,124 @@ export const dataDisplayCss = `
 .tcrn-pagination__next:hover {
   background-color: var(--tcrn-color-hover);
 }
+
+/* NumberedPagination: the count and the page-size choice at the start, previous, the page numbers
+   and next at the end, from the Button, LinkButton and Select of the package. It measures its own
+   width: at 720px or less it stacks in two rows and previous and next keep only their arrows. */
+.tcrn-numbered-pagination {
+  container: tcrn-numbered-pagination / inline-size;
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--tcrn-type-family-ui);
+  font-size: var(--tcrn-type-size-meta);
+  line-height: var(--tcrn-type-line-ui);
+  color: var(--tcrn-color-ink-2);
+}
+
+.tcrn-numbered-pagination__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tcrn-space-2) var(--tcrn-space-4);
+  min-inline-size: 0;
+}
+
+.tcrn-numbered-pagination__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tcrn-space-2) var(--tcrn-space-3);
+  min-inline-size: 0;
+}
+
+/* The count keeps the ink-2 of the cursor Pagination's range, with tabular figures. */
+.tcrn-numbered-pagination__range {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tcrn-numbered-pagination__range b {
+  font-weight: var(--tcrn-type-weight-strong);
+}
+
+.tcrn-numbered-pagination__size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tcrn-space-1h);
+  white-space: nowrap;
+}
+
+.tcrn-numbered-pagination__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--tcrn-space-2);
+  min-inline-size: 0;
+}
+
+.tcrn-numbered-pagination__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--tcrn-space-0h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tcrn-numbered-pagination__pages > li {
+  display: flex;
+}
+
+/* A page number is a quiet small button at least as wide as it is tall. */
+.tcrn-numbered-pagination__page {
+  min-inline-size: var(--tcrn-control-height-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The current page switches to the button's own selected pair (wash, ink, 600), the answer the
+   button gives to aria-pressed; only the pair variables change. Focus keeps its ring. */
+.tcrn-numbered-pagination__page[aria-current="page"] {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-s);
+  --tcrn-pair-ink: var(--tcrn-pair-ink-s);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-s);
+  --tcrn-pair-weight: 600;
+}
+
+.tcrn-numbered-pagination__page[aria-current="page"]:where(:focus-visible, [data-tcrn-preview-state="focus"]) {
+  --tcrn-pair-edge: var(--tcrn-pair-edge-f);
+}
+
+.tcrn-numbered-pagination__gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--tcrn-space-4);
+  color: var(--tcrn-color-ink-3);
+}
+
+@container tcrn-numbered-pagination (max-width: 720px) {
+  .tcrn-numbered-pagination__bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tcrn-numbered-pagination__controls {
+    justify-content: space-between;
+  }
+
+  .tcrn-numbered-pagination__step {
+    inline-size: var(--tcrn-control-height-sm);
+    padding: 0;
+  }
+
+  /* The words stay the button's accessible name. */
+  .tcrn-numbered-pagination__step .tcrn-button__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 `;

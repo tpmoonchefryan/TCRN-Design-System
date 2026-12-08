@@ -198,8 +198,10 @@ test("required closure has no cycles, every formal component has source types an
   assert.equal(complete.adoptedSupport.builtInLocales, 5);
   const customer = loadRuleClosure(indexPath, { schemaVersion: "tcrn.consumer-contract.v1", identity: index.identity, components: ["Heading"], patterns: ["customer-list-boundary"] });
   assert.ok(customer.rules.has("pattern/product-locales"));
-  // The ledger's table is a TableShell, so the pattern's closure carries that component's rule (TCRN-DS-STORY-189).
+  // The ledger's table is a TableShell and its paging a NumberedPagination, so the pattern's closure carries
+  // those components' rules (TCRN-DS-STORY-189, TCRN-DS-STORY-190).
   assert.ok(customer.rules.has("component/TableShell"));
+  assert.ok(customer.rules.has("component/NumberedPagination"));
   assert.ok(customer.rules.has("pattern/batch3-components-and-shell"));
   assert.ok(customer.rules.has("global"));
   assert.ok(customer.rules.has("pattern/component-layout"));
@@ -585,8 +587,9 @@ test("generated field usage and checker requirements share the actual AI closure
 
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
-  // 45 through 4.2.0 and the 4.3.0 documentation stories, then DataGrid (TCRN-DS-STORY-189).
-  assert.equal(adoptedRules.length, 46);
+  // 45 through 4.2.0 and the 4.3.0 documentation stories, then DataGrid (TCRN-DS-STORY-189) and
+  // NumberedPagination (TCRN-DS-STORY-190).
+  assert.equal(adoptedRules.length, 47);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (
@@ -645,6 +648,41 @@ export function Settlements() {
   input.declaration.components = ["Button"];
   input.write();
   assert.deepEqual(report(source), ["TASK_RULE_NOT_SELECTED:DataGrid"]);
+});
+
+// TCRN-DS-STORY-190: NumberedPagination is an adopted layout and navigation member with its own shard, accepted
+// from @tcrn/ui-react/approved in a task that declares it and rejected from the package root or undeclared.
+test("NumberedPagination resolves from @tcrn/ui-react/approved with its shard, and the checker rejects it from the package root or undeclared", t => {
+  const pages = from => `import { useState } from "react";
+import { NumberedPagination } from "${from}";
+export function InvoicePages() {
+  const [paging, setPaging] = useState({ page: 1, pageSize: 20 });
+  return <NumberedPagination label="Invoice pages" locale="en" page={paging.page} pageSize={paging.pageSize} pageSizeOptions={[10, 20, 50]} total={137} onChange={setPaging} />;
+}`;
+  const input = fixture(t, pages("@tcrn/ui-react/approved"), ["NumberedPagination"]);
+  const result = input.run();
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.deepEqual(result.usedComponents, ["NumberedPagination"]);
+  for (const id of ["global", "component/NumberedPagination", "pattern/batch3-components-and-shell"]) assert.ok(result.requiredRules.includes(id), id);
+  const rule = index.rules.find(entry => entry.id === "component/NumberedPagination");
+  assert.equal(rule.kind, "adopted-component");
+  const { content } = JSON.parse(fs.readFileSync(path.join(producer, rule.path), "utf8"));
+  assert.equal(content.family, "layout-navigation");
+  assert.deepEqual(content.template.missing, []);
+  assert.deepEqual(content.stories.map(story => story.id), ["default", "first-and-last", "single-page", "many-pages", "page-size", "filter-reset", "loading", "links", "narrow"]
+    .map(state => `components-numberedpagination--${state}`));
+  // The cursor Pagination's shard now sends numbered paging here instead of to Button and Select.
+  const cursor = JSON.parse(fs.readFileSync(path.join(producer, index.rules.find(entry => entry.id === "component/Pagination").path), "utf8")).content;
+  assert.ok(cursor.guidance.avoid.some(line => line.endsWith("use NumberedPagination.")));
+  assert.ok(!cursor.guidance.avoid.some(line => /compose Button and Select/.test(line)));
+  const report = file => input.run().findings.map(finding => finding.replace(`${file}: `, ""));
+  const source = path.join(input.directory, "src/customer.tsx");
+  fs.writeFileSync(source, pages("@tcrn/ui-react"));
+  assert.deepEqual(report(source), ["UNPUBLISHED_COMPONENT_FAMILY:NumberedPagination"]);
+  fs.writeFileSync(source, pages("@tcrn/ui-react/approved"));
+  input.declaration.components = ["Button"];
+  input.write();
+  assert.deepEqual(report(source), ["TASK_RULE_NOT_SELECTED:NumberedPagination"]);
 });
 
 test("required closures stay slim: global reads no board or font file list, and Badge or Divider read no shell, brand or icon board", t => {

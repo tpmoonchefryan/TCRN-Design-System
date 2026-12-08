@@ -224,6 +224,7 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.3.0/component/Menu.json",
   "ai/4.3.0/component/MultiSelect.json",
   "ai/4.3.0/component/NumberInput.json",
+  "ai/4.3.0/component/NumberedPagination.json",
   "ai/4.3.0/component/Pagination.json",
   "ai/4.3.0/component/Popover.json",
   "ai/4.3.0/component/ProductLockup.json",
