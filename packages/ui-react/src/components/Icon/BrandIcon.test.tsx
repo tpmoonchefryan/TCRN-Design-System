@@ -4,8 +4,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BrandIcon, tcrnBrandIconNames, tcrnBrandIcons } from "./BrandIcon.js";
 import { tcrnIconNames } from "./Icon.js";
 
-test("BrandIcon stays separate from the closed 38-icon UI stroke roster and renders filled github mark", () => {
-  assert.equal(tcrnIconNames.length, 38);
+test("BrandIcon stays separate from the closed UI stroke roster and renders filled github mark", () => {
+  // The 38 published names and the 13 adopted ones (TCRN-DS-STORY-188).
+  assert.equal(tcrnIconNames.length, 51);
   assert.equal((tcrnIconNames as readonly string[]).includes("github"), false);
   assert.deepEqual([...tcrnBrandIconNames], ["github"]);
   assert.equal(tcrnBrandIcons.github.viewBox, "0 0 16 16");

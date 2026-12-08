@@ -80,6 +80,13 @@ export function lockupRoleIssues(readings,expected){
 // reader locale. It must also hold when the manager's document-root language is different.
 export const SHELL_BRAND_NAMES=Object.freeze({'zh-CN':['展开导航','收起导航'],en:['Open navigation','Close navigation'],ja:['ナビゲーションを開く','ナビゲーションを閉じる'],ko:['내비게이션 열기','내비게이션 닫기'],fr:['Ouvrir la navigation','Fermer la navigation']});
 export function shellBrandNameIssues(readings,locale){return readings.filter(r=>r.label!==`${SHELL_BRAND_NAMES[locale]?.[r.expanded?1:0]} · ${r.product}`).map(r=>`ShellBrandButton locale ${locale}/${r.version}/${r.expanded}: ${r.label}`);}
+// The adopted icon names, read from the built package's own source module rather than from the portal page under test.
+export async function adoptedIconNames(){
+ const {ROOT}=await import("./approved-site-source.mjs");
+ const {pathToFileURL}=await import("node:url");
+ const module=await import(pathToFileURL(`${ROOT}/packages/ui-react/dist/components/Icon/adopted-icon-paths.js`).href);
+ return [...module.tcrnAdoptedIconPathNames];
+}
 async function readNativeDateIndicator(page){
  const session=await page.context().newCDPSession(page);
  try{
@@ -196,9 +203,10 @@ export async function readApiFacts(page,{source=readApprovedSource(),locale='en'
   facts.DatePicker.calendarIndicator=facts.DatePicker.calendarIcon&&facts.DatePicker.nativeIndicator.opacity==='0';
  }
  if(facts.Icon){
-  const names=extractIcons(source).map(icon=>icon.name).sort();
+  // The pinned 03 roster and 07 pin, then the package's adopted icons (TCRN-DS-STORY-188), in light, dark and the seasonal theme.
+  const names=[...extractIcons(source).map(icon=>icon.name),...await adoptedIconNames()].sort();
   const {roster}=facts.Icon;
-  facts.Icon.rosterGeometry&&=roster.length===2&&['light','dark'].every(theme=>roster.some(pane=>
+  facts.Icon.rosterGeometry&&=roster.length===3&&['light','dark','halloween'].every(theme=>roster.some(pane=>
    pane.theme===theme&&JSON.stringify(pane.entries.map(entry=>entry.name).sort())===JSON.stringify(names)&&
    pane.entries.every(entry=>JSON.stringify([...entry.sizes].sort((a,b)=>a-b))==='[14,16,20]')));
  }

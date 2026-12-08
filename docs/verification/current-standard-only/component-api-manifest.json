@@ -3441,6 +3441,7 @@
           "type": "IconName",
           "required": true,
           "enumValues": [
+            "filter",
             "x",
             "alert-triangle",
             "arrow-left",
@@ -3478,7 +3479,19 @@
             "calendar",
             "more-horizontal",
             "chevron-up",
-            "pin"
+            "pin",
+            "pencil",
+            "refresh-cw",
+            "rotate-ccw",
+            "download",
+            "upload",
+            "eye",
+            "eye-off",
+            "play",
+            "pause",
+            "ban",
+            "clock",
+            "lock"
           ]
         },
         {
@@ -3495,6 +3508,7 @@
       ],
       "variants": {
         "name": [
+          "filter",
           "x",
           "alert-triangle",
           "arrow-left",
@@ -3532,16 +3546,34 @@
           "calendar",
           "more-horizontal",
           "chevron-up",
-          "pin"
+          "pin",
+          "pencil",
+          "refresh-cw",
+          "rotate-ccw",
+          "download",
+          "upload",
+          "eye",
+          "eye-off",
+          "play",
+          "pause",
+          "ban",
+          "clock",
+          "lock"
         ]
       },
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-        "line": 100
+        "line": 104
       },
       "propsType": "IconProps",
       "typeDefinitions": [
+        {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
         {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
@@ -3551,19 +3583,19 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "IconSize",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 21,
+          "line": 25,
           "declaration": "type IconSize = \"sm\" | \"md\" | \"lg\" | number;"
         },
         {
           "name": "IconProps",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 93,
+          "line": 97,
           "declaration": "export interface IconProps extends Omit<SVGProps<SVGSVGElement>, \"name\" | \"strokeWidth\"> {\n  name: IconName;\n  decorative?: boolean;\n  size?: IconSize;\n  title?: string;\n}"
         }
       ]
@@ -3593,6 +3625,7 @@
           "type": "IconName",
           "required": false,
           "enumValues": [
+            "filter",
             "x",
             "alert-triangle",
             "arrow-left",
@@ -3630,7 +3663,19 @@
             "calendar",
             "more-horizontal",
             "chevron-up",
-            "pin"
+            "pin",
+            "pencil",
+            "refresh-cw",
+            "rotate-ccw",
+            "download",
+            "upload",
+            "eye",
+            "eye-off",
+            "play",
+            "pause",
+            "ban",
+            "clock",
+            "lock"
           ]
         },
         {
@@ -3662,6 +3707,7 @@
       ],
       "variants": {
         "iconName": [
+          "filter",
           "x",
           "alert-triangle",
           "arrow-left",
@@ -3699,7 +3745,19 @@
           "calendar",
           "more-horizontal",
           "chevron-up",
-          "pin"
+          "pin",
+          "pencil",
+          "refresh-cw",
+          "rotate-ccw",
+          "download",
+          "upload",
+          "eye",
+          "eye-off",
+          "play",
+          "pause",
+          "ban",
+          "clock",
+          "lock"
         ],
         "size": [
           "sm",
@@ -3735,6 +3793,12 @@
           "declaration": "export interface IconButtonProps extends ButtonProps {\n  ariaLabel: string;\n  icon?: ReactNode;\n  iconName?: IconName;\n}"
         },
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -3743,8 +3807,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         }
       ]
     },
@@ -5019,6 +5083,12 @@
           "declaration": "export interface IconButtonProps extends ButtonProps {\n  ariaLabel: string;\n  icon?: ReactNode;\n  iconName?: IconName;\n}"
         },
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -5027,8 +5097,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "MobileNavToggleProps",
@@ -5268,6 +5338,7 @@
           "type": "IconName",
           "required": false,
           "enumValues": [
+            "filter",
             "x",
             "alert-triangle",
             "arrow-left",
@@ -5305,7 +5376,19 @@
             "calendar",
             "more-horizontal",
             "chevron-up",
-            "pin"
+            "pin",
+            "pencil",
+            "refresh-cw",
+            "rotate-ccw",
+            "download",
+            "upload",
+            "eye",
+            "eye-off",
+            "play",
+            "pause",
+            "ban",
+            "clock",
+            "lock"
           ]
         },
         {
@@ -5338,6 +5421,7 @@
       ],
       "variants": {
         "iconName": [
+          "filter",
           "x",
           "alert-triangle",
           "arrow-left",
@@ -5375,7 +5459,19 @@
           "calendar",
           "more-horizontal",
           "chevron-up",
-          "pin"
+          "pin",
+          "pencil",
+          "refresh-cw",
+          "rotate-ccw",
+          "download",
+          "upload",
+          "eye",
+          "eye-off",
+          "play",
+          "pause",
+          "ban",
+          "clock",
+          "lock"
         ]
       },
       "slots": [
@@ -5388,6 +5484,12 @@
       "propsType": "NavItemProps",
       "typeDefinitions": [
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -5396,8 +5498,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "NavItemProps",
@@ -6451,6 +6553,12 @@
           "declaration": "export interface PageHeaderProps {\n  title: string;\n  description?: ReactNode;\n  /**\n   * The trail down to this page, on one line above the title (07b board, section D row 面包屑).\n   * The last crumb without an href is the current page. Inside ProductShell an omitted trail is the\n   * current position in the shell's menu model.\n   */\n  breadcrumbs?: readonly PageHeaderBreadcrumb[];\n  meta?: ReactNode;\n  actions?: ActionDescriptor[] | ReactNode;\n  density?: Density;\n  /** Which language the trail's built-in name is said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n  /**\n   * The title's heading level: 2 when omitted; 1 for the page's own title, which ProductShell's\n   * paper gives it unless told otherwise. Both levels set the title in the level-2 type, so the\n   * level changes the outline and not the look (TCRN-DS-SUB-163).\n   */\n  headingLevel?: 1 | 2;\n  /**\n   * The name of the shell the header sits in, which tells its trail from another page header's on\n   * the same page: the trail is named \"{landmarkLabel} · {trail}\" in the reader's language\n   * (TCRN-DS-SUB-148). ProductShell passes its own `landmarkLabel`.\n   */\n  landmarkLabel?: string;\n}"
         },
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -6459,8 +6567,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "TcrnProductLogoId",
@@ -8916,6 +9024,12 @@
       "propsType": "ShellDropdownProps",
       "typeDefinitions": [
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -8924,8 +9038,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "ProductShellSearchResult",
@@ -9300,6 +9414,12 @@
       "propsType": "ShellMenuProps",
       "typeDefinitions": [
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -9308,8 +9428,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "TcrnProductLogoId",
@@ -9700,6 +9820,12 @@
           "declaration": "export interface IconButtonProps extends ButtonProps {\n  ariaLabel: string;\n  icon?: ReactNode;\n  iconName?: IconName;\n}"
         },
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -9708,8 +9834,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "SeasonalShellThemeMode",
@@ -9869,6 +9995,12 @@
           "declaration": "export interface IconButtonProps extends ButtonProps {\n  ariaLabel: string;\n  icon?: ReactNode;\n  iconName?: IconName;\n}"
         },
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -9877,8 +10009,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "SideNavCollapseButtonProps",

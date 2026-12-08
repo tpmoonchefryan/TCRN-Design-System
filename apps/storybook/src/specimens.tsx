@@ -13,8 +13,8 @@ export function Section({name, title = name, children}: {name: string; title?: s
 
 const themes = ["light", "dark"] as const;
 
-export function Themes({children, locale}: {children: (theme: "light" | "dark") => ReactNode; locale: DocsLocale}) {
-  return <div className="tcrn-doc-themes">{themes.map(theme => (
+export function Themes({children, locale, modes = themes}: {children: (theme: AnyThemeMode) => ReactNode; locale: DocsLocale; modes?: readonly AnyThemeMode[]}) {
+  return <div className="tcrn-doc-themes">{modes.map(theme => (
     <div key={theme} className="tcrn-doc-pane" data-tcrn-theme={theme} data-formal-theme={theme}>
       <Heading level={2} visualLevel={4}>{specimenCopy[locale].themes[theme]}</Heading>
       <div className="tcrn-doc-paper">{children(theme)}</div>
@@ -100,15 +100,19 @@ function Typography({locale,apiHref}:{locale:DocsLocale;apiHref:string}) {const 
   <Section name="Highlight"><Text data-highlight-empty=""><Highlight text="PRJ-2026-0412" query=""/></Text><Text data-highlight-reference="">{c.project} · PRJ-2026-0412</Text><Text data-highlight-specimen=""><Highlight text={`${c.project} · PRJ-2026-0412`} query="2026"/></Text><table className="tcrn-doc-table"><tbody><tr aria-selected="true"><td><Highlight text="PRJ-2026-0412" query="2026"/></td><td>{c.selected}</td></tr></tbody></table></Section>
   <div data-canvas-type={theme}><Text>{c.body}</Text><Text tone="strong" data-standard-conflict="K5">{c.strong}</Text><Text size="meta">{c.meta}</Text></div>
   </>}</Themes>;}
-// Editorial groups for finding names in 03. The 07 pin is presented separately.
+// Editorial groups for finding names in 03. The 07 pin is presented separately. Each group lists
+// the published names first, then the adopted ones of the same use.
 const iconGroups = [
   {id: "navigation", names: ["arrow-left", "arrow-right", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "home", "layers", "layout-grid", "menu", "panel-left-close", "panel-left-open"]},
-  {id: "find", names: ["book-open", "database", "external-link", "globe-2", "history", "package", "search"]},
-  {id: "actions", names: ["calendar", "copy", "minus", "more-horizontal", "plus", "trash", "users", "x"]},
+  {id: "find", names: ["book-open", "database", "external-link", "globe-2", "history", "package", "search", "filter", "eye", "eye-off"]},
+  {id: "actions", names: ["calendar", "copy", "minus", "more-horizontal", "plus", "trash", "users", "x", "pencil", "refresh-cw", "rotate-ccw", "download", "upload", "play", "pause", "ban", "clock"]},
   {id: "appearance", names: ["moon", "palette", "settings", "sun"]},
-  {id: "status", names: ["alert-triangle", "bell", "check", "info", "loader-circle", "shield-check"]},
+  {id: "status", names: ["alert-triangle", "bell", "check", "info", "loader-circle", "shield-check", "lock"]},
   {id: "shell", names: ["pin"]},
 ] as const satisfies readonly {id: keyof typeof specimenCopy.en.icons.groups; names: readonly IconName[]}[];
+
+// The icon page shows the roster in the seasonal theme too.
+const iconThemes: readonly AnyThemeMode[] = ["light", "dark", "halloween"];
 
 const iconSizes = [
   {size: "sm", glyph: 14, hit: 28},
@@ -124,7 +128,7 @@ function Icons({locale}: {locale: DocsLocale}) {
       <Heading level={2} visualLevel={3}>{labels.sizes}</Heading>
       <Text>{labels.geometry}</Text>
     </section>
-    <Themes locale={locale}>{() => <>
+    <Themes locale={locale} modes={iconThemes}>{() => <>
       <div className="tcrn-doc-grid tcrn-doc-icon-sizes">
         {iconSizes.map(({size, glyph, hit}) => <div className="tcrn-doc-prose" key={size} data-doc-icon-size={size}>
           <Row>

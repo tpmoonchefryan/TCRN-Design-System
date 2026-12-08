@@ -4706,7 +4706,7 @@ mark.tcrn-highlight__mark{background:var(--tcrn-color-acc-bg);color:inherit;font
 }
 
 
-/* BrandIcon: external filled brand marks separate from the 38-icon stroke roster */
+/* BrandIcon: external filled brand marks separate from the Icon stroke roster */
 .tcrn-brand-icon {
   display: inline-block;
   flex: none;

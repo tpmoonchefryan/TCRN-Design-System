@@ -91,7 +91,7 @@ test('adopted state stories are read from the built AI shards and their family d
  assert.deepEqual(adoptedStateStories(ROOT,path.join(output,'missing')),{issues:['Adopted state stories (missing): AI index missing'],members:[]});
 });
 
-import { formalLockupExpectations,lockupRoleIssues,shellBrandNameIssues,SHELL_BRAND_NAMES } from '../scripts/lib/published-api-browser.mjs';
+import { formalLockupExpectations,lockupRoleIssues,shellBrandNameIssues,SHELL_BRAND_NAMES,adoptedIconNames } from '../scripts/lib/published-api-browser.mjs';
 import { readApprovedSource,sourceElements,extractMatrixOccurrences,extractIcons,extractMarks } from '../scripts/lib/approved-site-source.mjs';
 import { exerciseDocsNavigation } from '../scripts/lib/published-docs-browser.mjs';
 import { managerStoryId,publishedBoardUrl,proofContexts,publishedTextRoleIssues,withPublishedBrowser,openPublishedBoard,publishedShortcutOccurrences,publishedShortcutLocator,collectPublishedShortcuts,configureProofPage,readFamilyCell,ownedVisibleListbox } from '../scripts/lib/published-browser-proof.mjs';
@@ -726,7 +726,8 @@ async function assertDocumentLayoutGuide(article) {
 }
 
 async function assertIconCatalog(article,source){
- const expected=extractIcons(source).map(icon=>icon.name).sort();
+ // The pinned roster and the package's adopted icons (TCRN-DS-STORY-188), each pane in its own theme.
+ const expected=[...extractIcons(source).map(icon=>icon.name),...await adoptedIconNames()].sort();
  const themes=await article.locator('[data-formal-theme]').evaluateAll(panes=>panes.map(pane=>({
   theme:pane.dataset.formalTheme,
   groups:[...pane.querySelectorAll('[data-doc-icon-group]')].map(group=>({
@@ -745,7 +746,7 @@ async function assertIconCatalog(article,source){
    hitHeight:item.querySelector('button').getBoundingClientRect().height,
   })),
  })));
- assert.deepEqual(themes.map(pane=>pane.theme),['light','dark']);
+ assert.deepEqual(themes.map(pane=>pane.theme),['light','dark','halloween']);
  for(const {groups,sizes} of themes){
   assert.deepEqual(groups.map(group=>group.id),['navigation','find','actions','appearance','status','shell'],'each use group occurs once');
   assert.ok(groups.every(group=>group.title&&group.icons.length)&&new Set(groups.map(group=>group.title)).size===6,'visible use group headings');

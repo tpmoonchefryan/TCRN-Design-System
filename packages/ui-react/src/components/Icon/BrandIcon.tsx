@@ -8,8 +8,8 @@ export interface TcrnBrandIconDefinition {
 }
 
 /**
- * External platform and ecosystem brand icons kept separate from the closed 38-icon
- * UI stroke roster (`Icon` / `icon-paths.generated.ts`). These glyphs are filled
+ * External platform and ecosystem brand icons kept separate from the closed UI stroke
+ * roster (`Icon`: `icon-paths.generated.ts` and `adopted-icon-paths.ts`). These glyphs are filled
  * monochrome marks drawn on their own viewBox and tinted via `currentColor`.
  */
 export const tcrnBrandIcons = Object.freeze({

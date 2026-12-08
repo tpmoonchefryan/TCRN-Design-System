@@ -17,7 +17,7 @@ Import all adopted components exclusively from `@tcrn/ui-react/approved`, and lo
 - **Layout and navigation** (`layout-navigation`): `Surface`, `Divider`, `SettingsLayout`, `SplitView`, `CollapsibleRegion`, `SegmentedNav`, `Pagination`, `BottomTabBar`.
 - **Overlays** (`overlays`): `Menu`, `Popover`, `Tooltip`, `Dialog` (supporting `surface="panel" | "stage"`, `size="sm" | "md" | "lg"`, `subtitle`, and `closeLabel`), `ConfirmActionDialog`, `InlineConfirmBar`.
 - **Public site and collectibles** (`public-site-collectibles`):
-  - Public site and editorial: `PublicSiteHeader`, `PublicSiteFooter`, `EditorialArticle`, `EditorialNote`, `BrandIcon` (`github`, separate from the closed 38-icon `Icon` stroke roster). `PublicSiteHeader` takes a registered `productId` and also requires `assets/brand`.
+  - Public site and editorial: `PublicSiteHeader`, `PublicSiteFooter`, `EditorialArticle`, `EditorialNote`, `BrandIcon` (`github`, separate from the closed `Icon` stroke roster). `PublicSiteHeader` takes a registered `productId` and also requires `assets/brand`.
   - Collectibles and tactile foil: `CollectibleStage`, `RarityBadge`, `TactileCard`, `FoilPack`, `CardDeckStack`, plus `TcrnGyroController` / `createTcrnGyroController` / `useTcrnGyro` (81 theme-independent dark reveal stage, 5-tier mineral rarity, metallic foil texture, zero-idle-repaint motion, gyroscope ceiling, and strict 1:2 card geometry tokens).
 
 ## Geometry and Styling Rules

@@ -2,7 +2,7 @@
 // Never use backticks inside the CSS template literal.
 
 export const publicSiteCss = `
-/* BrandIcon: external filled brand marks separate from the 38-icon stroke roster */
+/* BrandIcon: external filled brand marks separate from the Icon stroke roster */
 .tcrn-brand-icon {
   display: inline-block;
   flex: none;
