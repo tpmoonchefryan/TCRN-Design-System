@@ -185,13 +185,14 @@ export function ShellPins({
   const movable = onPinsReorder !== undefined;
 
   // A route or permission update can retire pins while a pointer is still held.
-  // Its release belongs to that old list and must not publish a stale order.
+  // Its release belongs to that old list and must not publish a stale order. A product that
+  // applies the order a release reported renders it here before that release's click arrives,
+  // so this leaves the click held back (TCRN-DS-STORY-200).
   useEffect(() => {
     detachRef.current?.();
     dragRef.current = null;
     setDraggingId(null);
     setDragOrder(null);
-    suppressClickRef.current = false;
   }, [itemsKey, movable]);
 
   // A moved item is rendered in its new place; focus stays on it.
@@ -263,7 +264,8 @@ export function ShellPins({
       setDragOrder(null);
       if (!drag.moved) return;
       if (pointer.type === "pointerup") {
-        // The click this release makes is the drag's end, not a press on the item.
+        // The click this release makes is the drag's end, not a press on the item. It comes in
+        // this task, after the new order may already be rendered; the timer lets go if it never comes.
         suppressClickRef.current = true;
         doc.defaultView?.setTimeout(() => {
           suppressClickRef.current = false;

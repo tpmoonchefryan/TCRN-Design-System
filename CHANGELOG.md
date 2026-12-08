@@ -43,6 +43,35 @@ Behavior changes:
   `standard/*` shard, and the font, icon and brand assets no longer require their
   boards.
 
+### Four fixes from the consumer trial of the 4.3.0 candidate (TCRN-DS-STORY-200)
+
+- `ShellPins`: the click that ends a pointer drag in the band follows no link and
+  opens no drop-down when the product applies the reported order before that click
+  arrives, as `useProductShellController` does. Before, a right-to-left drag ended by
+  following the dragged item's link. Focus stays on the moved item, a pin list that
+  changes during a drag still publishes no order, and Alt+← / Alt+→ are unchanged.
+- `Dialog`, `ConfirmActionDialog`, `Popover`, `Menu`, `Tooltip` and the layers of
+  `mountStaticOverlayBoundary`, `MultiSelect`'s listbox among them: a layer portaled
+  into `document.body` takes the DS root and theme of its place in the page when
+  `data-tcrn-root` and `data-tcrn-theme` sit on a wrapper element, as the usage
+  examples put them. It carries `data-tcrn-root` and the closest themed ancestor's
+  `data-tcrn-theme`, and follows a theme change there. A dark `Dialog` under such a
+  wrapper is drawn on the dark panel in the DS font; it was a white panel in the
+  browser's default serif. A theme written on a static layer itself stays its own.
+  With the root and theme on `html` or `body` a layer carries neither and is
+  unchanged, and server-rendered HTML is unchanged. An open `Dialog` leaves an empty
+  `template` element at its place.
+- `tcrn-ds-check` (`scripts/consumer-contract-check.mjs`): a required rule shard that
+  the index lists but the artifact lacks fails with
+  `AI_RULE_FILE_MISSING:<rule id>:<path from the index>`, as a missing index entry,
+  changed bytes and malformed JSON fail with their own codes. It used to stop with the
+  file system's `ENOENT`. The other failures keep their codes.
+- The navigation Sheet (`ShellMenu` presentation `"sheet"`, by default on a shell 390
+  px wide or narrower): each pin button takes presses one `space-2h` ring round its
+  24 px box, 44 across. Its press area was laid out against the fixed Sheet panel, so
+  the last pin covered the panel and a press on any row, the search field included,
+  reached that pin. The Sheet looks as before, and the full menu panel is unchanged.
+
 ### ProductShell content is the page's main landmark by default (TCRN-DS-STORY-194)
 
 - `@tcrn/ui-react`: `ProductShellProps.contentRole` now defaults to `"main"`. The

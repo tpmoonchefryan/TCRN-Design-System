@@ -1,6 +1,7 @@
 import type { CSSProperties, FocusEvent as ReactFocusEvent, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactElement, ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
-import { cloneElement, useCallback, useEffect, useId, useRef, useState } from "react";
+import { cloneElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { tcrnAllThemeModes } from "@tcrn/ui-tokens";
 import { Heading, Text } from "../Typography/index.js";
 import { Button } from "../Button/index.js";
 import { Icon } from "../Icon/index.js";
@@ -112,6 +113,69 @@ export function computeFloatingPosition(anchor: FloatingRect, layer: FloatingRec
   };
 }
 
+/*
+ * The DS root and theme of a layer portaled into document.body (TCRN-DS-STORY-200). The layer
+ * leaves its place in the page, so a data-tcrn-root and data-tcrn-theme set on a wrapper element
+ * there, as the usage examples and the seasonal pattern's scoped activation put them, no longer
+ * reach it. It takes them along: data-tcrn-root when the closest DS root of that place does not
+ * also hold the layer, and the data-tcrn-theme of the closest themed ancestor when that ancestor
+ * does not hold it either, the three themes MultiSelect's listbox follows. With both on html or
+ * body the layer inherits them and takes nothing, so its markup is as before.
+ */
+const overlayThemeSelector = tcrnAllThemeModes.map((mode) => `[data-tcrn-theme="${mode}"]`).join(", ");
+
+interface OverlayScope {
+  root: boolean;
+  theme: string | null;
+}
+
+const unscopedOverlay: OverlayScope = { root: false, theme: null };
+
+function overlayScopeOf(place: Element, layer: Node): OverlayScope {
+  const root = place.closest("[data-tcrn-root]");
+  const themed = place.closest(overlayThemeSelector);
+  return {
+    root: root !== null && !root.contains(layer),
+    theme: themed !== null && !themed.contains(layer) ? themed.getAttribute("data-tcrn-theme") : null
+  };
+}
+
+/** Reports the scope now and whenever `place` or an ancestor changes its root or theme; returns the stop. */
+function watchOverlayScope(place: Element, layer: Node, report: (scope: OverlayScope) => void): () => void {
+  const update = () => report(overlayScopeOf(place, layer));
+  update();
+  const Observer = place.ownerDocument.defaultView?.MutationObserver;
+  if (!Observer) return () => undefined;
+  const observer = new Observer(update);
+  for (let ancestor: Element | null = place; ancestor; ancestor = ancestor.parentElement) {
+    observer.observe(ancestor, { attributes: true, attributeFilter: ["data-tcrn-root", "data-tcrn-theme"] });
+  }
+  return () => observer.disconnect();
+}
+
+// Runs before the browser paints, so an opened layer shows its theme from its first frame; the
+// server runs no effects.
+const useBrowserLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/** The scope a layer portaled into `portalRoot` takes from the place of `placeRef`, while `active`. */
+function usePortalScope(placeRef: RefObject<Element | null> | undefined, portalRoot: HTMLElement | null, active: boolean): OverlayScope {
+  const [scope, setScope] = useState(unscopedOverlay);
+  useBrowserLayoutEffect(() => {
+    const place = placeRef?.current;
+    if (!active || !place || !portalRoot) {
+      setScope(unscopedOverlay);
+      return undefined;
+    }
+    return watchOverlayScope(place, portalRoot, (next) =>
+      setScope((current) => (current.root === next.root && current.theme === next.theme ? current : next)));
+  }, [active, placeRef, portalRoot]);
+  return scope;
+}
+
+function portalScopeAttributes(scope: OverlayScope) {
+  return { "data-tcrn-root": scope.root ? "" : undefined, "data-tcrn-theme": scope.theme ?? undefined };
+}
+
 export type StaticOverlayKind = "tooltip" | "popover" | "menu";
 
 export interface StaticOverlayBoundaryOptions {
@@ -148,6 +212,8 @@ export function mountStaticOverlayBoundary({ trigger, layer, kind, placement, ga
   const previousResolvedPlacement = layer.getAttribute("data-overlay-placement-resolved");
   const previousOpen = layer.getAttribute("data-overlay-open");
   const previousTooltipOpen = layer.getAttribute("data-tooltip-open");
+  const previousRoot = layer.getAttribute("data-tcrn-root");
+  const previousTheme = layer.getAttribute("data-tcrn-theme");
   const previousExpanded = trigger.getAttribute("aria-expanded");
   const initialOpen = layer.getAttribute("data-overlay-open") === "true"
     || (layer.getAttribute("data-overlay-open") === null && !layer.hidden);
@@ -267,6 +333,18 @@ export function mountStaticOverlayBoundary({ trigger, layer, kind, placement, ga
   layer.setAttribute("data-overlay-boundary", "document-body");
   layer.setAttribute("data-overlay-positioning", "static-fixed");
   layer.style.position = "fixed";
+  // In document.body the layer takes the DS root and theme of its trigger's place, as a portaled
+  // React layer does; a root or theme written on the layer itself stays its own.
+  const stopScope = watchOverlayScope(trigger, layer, (scope) => {
+    if (previousRoot === null) {
+      if (scope.root) layer.setAttribute("data-tcrn-root", "");
+      else layer.removeAttribute("data-tcrn-root");
+    }
+    if (previousTheme === null) {
+      if (scope.theme === null) layer.removeAttribute("data-tcrn-theme");
+      else layer.setAttribute("data-tcrn-theme", scope.theme);
+    }
+  });
   trigger.addEventListener("focusin", onFocusIn);
   trigger.addEventListener("focusout", onFocusOut);
   trigger.addEventListener("mouseenter", onMouseEnter);
@@ -297,6 +375,9 @@ export function mountStaticOverlayBoundary({ trigger, layer, kind, placement, ga
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("resize", reposition);
       window.removeEventListener("scroll", reposition, true);
+      stopScope();
+      if (previousRoot === null) layer.removeAttribute("data-tcrn-root");
+      if (previousTheme === null) layer.removeAttribute("data-tcrn-theme");
       if (originalParent) {
         if (originalNextSibling?.parentNode === originalParent) originalParent.insertBefore(layer, originalNextSibling);
         else originalParent.appendChild(layer);
@@ -382,6 +463,7 @@ export function Tooltip({ content, children, placement = "top", staticPreview = 
   const [revealed, setRevealed] = useState(false);
   const open = staticPreview || revealed;
   const floating = useFloatingLayer({ enabled: true, placement, triggerRef, layerRef: contentRef });
+  const scope = usePortalScope(triggerRef, floating.portalRoot, floating.shouldPortal && open);
   const childProps = childPropsOf(children);
   const trigger = {
     ...childProps,
@@ -425,6 +507,7 @@ export function Tooltip({ content, children, placement = "top", staticPreview = 
       data-tooltip-portal={floating.shouldPortal ? "true" : undefined}
       data-tooltip-open={open ? "true" : undefined}
       data-tooltip-placement={floating.position?.placement ?? placement}
+      {...portalScopeAttributes(scope)}
       style={contentStyle}
     >
       {requiredText(content, "Supplemental information unavailable")}
@@ -469,6 +552,7 @@ export function Popover({ title, open, children, className, placement = "bottom-
   const popoverRef = useRef<HTMLElement>(null);
   const wasOpenRef = useRef(false);
   const floating = useFloatingLayer({ enabled: open, placement, triggerRef, layerRef: popoverRef });
+  const scope = usePortalScope(triggerRef, floating.portalRoot, floating.shouldPortal);
   const supportsEscapeClose = Boolean(onOpenChange);
   const supportsFocusReturn = Boolean(triggerRef);
   const onOpenChangeRef = useRef(onOpenChange);
@@ -528,6 +612,7 @@ export function Popover({ title, open, children, className, placement = "bottom-
       data-overlay-boundary={floating.shouldPortal ? "document-body" : "inline-static"}
       data-overlay-positioning={floating.shouldPortal ? "portal-fixed" : "inline-static"}
       data-overlay-placement-resolved={floating.position?.placement ?? placement}
+      {...portalScopeAttributes(scope)}
       style={floating.shouldPortal ? {
         position: "fixed",
         left: `${floating.position?.left ?? 0}px`,
@@ -589,6 +674,11 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
+  // The dialog's place in the page while its backdrop is in document.body: the backdrop takes
+  // the DS root and theme from there.
+  const placeRef = useRef<HTMLTemplateElement>(null);
+  const portalRoot = open && typeof document !== "undefined" ? document.body : null;
+  const scope = usePortalScope(placeRef, portalRoot, portalRoot !== null);
   const wasOpenRef = useRef(false);
   const supportsEscapeClose = Boolean(onOpenChange);
   const supportsFocusReturn = Boolean(triggerRef);
@@ -705,20 +795,27 @@ export function Dialog({
     </section>
   );
 
+  // A template is allowed wherever the dialog may be rendered, takes no box and is not exposed.
   return typeof document !== "undefined"
-    ? createPortal(
-        <div
-          className={cx("tcrn-dialog-backdrop", surface === "stage" && "tcrn-dialog-backdrop--stage")}
-          data-dialog-backdrop=""
-          onClick={(event) => {
-            if (closeOnBackdropClick && onOpenChange && event.target === event.currentTarget) {
-              onOpenChange(false);
-            }
-          }}
-        >
-          {dialogContent}
-        </div>,
-        document.body
+    ? (
+        <>
+          <template ref={placeRef} data-dialog-place="" />
+          {createPortal(
+            <div
+              className={cx("tcrn-dialog-backdrop", surface === "stage" && "tcrn-dialog-backdrop--stage")}
+              data-dialog-backdrop=""
+              {...portalScopeAttributes(scope)}
+              onClick={(event) => {
+                if (closeOnBackdropClick && onOpenChange && event.target === event.currentTarget) {
+                  onOpenChange(false);
+                }
+              }}
+            >
+              {dialogContent}
+            </div>,
+            document.body
+          )}
+        </>
       )
     : dialogContent;
 }
@@ -762,6 +859,7 @@ export function Menu({ items, open, label, className, placement = "bottom-start"
   const onOpenChangeRef = useRef(onOpenChange);
   onOpenChangeRef.current = onOpenChange;
   const floating = useFloatingLayer({ enabled: open, placement, triggerRef, layerRef: listRef });
+  const scope = usePortalScope(triggerRef, floating.portalRoot, floating.shouldPortal);
   const supportsEscapeClose = Boolean(onOpenChange);
   const supportsFocusReturn = Boolean(triggerRef);
   const enabled = items.filter((item) => !item.disabled);
@@ -824,6 +922,7 @@ export function Menu({ items, open, label, className, placement = "bottom-start"
       data-overlay-boundary={floating.shouldPortal ? "document-body" : "inline-static"}
       data-overlay-positioning={floating.shouldPortal ? "portal-fixed" : "inline-static"}
       data-overlay-placement-resolved={floating.position?.placement ?? placement}
+      {...portalScopeAttributes(scope)}
       style={floating.shouldPortal ? {
         position: "fixed",
         left: `${floating.position?.left ?? 0}px`,

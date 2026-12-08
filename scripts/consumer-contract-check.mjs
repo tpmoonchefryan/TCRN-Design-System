@@ -16,11 +16,14 @@ const json = (file, label) => {
   catch (error) { throw new Error(`${label}: ${file}: ${error.message}`); }
 };
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-function within(root, relative) {
+// Given `absent`, a path with nothing at it fails with that named message, not the file system's ENOENT.
+function within(root, relative, absent) {
   if (typeof relative !== "string" || !relative || path.isAbsolute(relative)) throw new Error(`Expected relative path: ${relative}`);
   const absolute = path.resolve(root, relative);
   if (!absolute.startsWith(path.resolve(root) + path.sep)) throw new Error(`Path escapes its root: ${relative}`);
-  if (fs.lstatSync(absolute).isSymbolicLink()) throw new Error(`Symbolic input is not supported: ${relative}`);
+  const entry = fs.lstatSync(absolute, { throwIfNoEntry: absent === undefined });
+  if (!entry) throw new Error(absent);
+  if (entry.isSymbolicLink()) throw new Error(`Symbolic input is not supported: ${relative}`);
   const real = fs.realpathSync(absolute);
   if (!real.startsWith(fs.realpathSync(root) + path.sep)) throw new Error(`Real path escapes its root: ${relative}`);
   return absolute;
@@ -55,7 +58,7 @@ export function loadRuleClosure(indexPath, declaration) {
     if (loaded.has(id)) return;
     const entry = rules.get(id);
     if (!entry || !Array.isArray(entry.required) || !Array.isArray(entry.optional) || !/^[a-f0-9]{64}$/.test(entry.sha256)) throw new Error(`AI_REQUIRED_RULE_MISSING:${id}`);
-    const file = within(artifactRoot, entry.path);
+    const file = within(artifactRoot, entry.path, `AI_RULE_FILE_MISSING:${id}:${entry.path}`);
     const bytes = fs.readFileSync(file);
     if (hash(bytes) !== entry.sha256) throw new Error(`AI_RULE_DIGEST_MISMATCH:${id}`);
     const rule = json(file, "AI_RULE_UNREADABLE");

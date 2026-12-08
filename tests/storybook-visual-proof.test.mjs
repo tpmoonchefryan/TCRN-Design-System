@@ -1849,3 +1849,296 @@ test('original-size shell frames pan from real roster and open Sheet input', asy
   } finally { await context.close(); }
  }, {entry: entry === 'static' ? 'static' : 'manager'});
 });
+
+// TCRN-DS-STORY-200: three of the four DS defects the STORY-199 trial found (its report, section 3, V8-1,
+// V8-2 and V8-8), on the scenes of the trial's minimal page (evidence/story-199/verify/806). Like that
+// page, the fixture is built only from the packages' dist output; it is served to the browser through
+// request interception, so no server listens and no port is opened. TCRN_STORY200_EVIDENCE names a
+// directory for the readings and screenshots.
+import { chromium } from '@playwright/test';
+import { build as bundleStory200Fixture } from 'esbuild';
+
+const story200FixtureSource = `
+import { useRef } from "react";
+import { createRoot } from "react-dom/client";
+import { Button, ConfirmActionDialog, Dialog, Menu, MultiSelect, Popover, ProductShell, Text, Tooltip, productShellCopyFor, tcrnComponentCss, useProductShellController } from "./packages/ui-react/dist/approved.js";
+import { tcrnTokenCss } from "./packages/ui-tokens/dist/index.js";
+
+const { scene, root, theme, reorder } = window.__fixture;
+const obs = (window.__obs = { clicks: [], hashchanges: [], reorders: [] });
+const style = document.createElement("style");
+style.textContent = tcrnTokenCss + tcrnComponentCss;
+document.head.append(style);
+document.addEventListener("click", (event) => {
+  const pin = event.target.closest && event.target.closest("[data-pin]");
+  obs.clicks.push({ pin: pin ? pin.getAttribute("data-pin") : null, prevented: event.defaultPrevented });
+});
+window.addEventListener("hashchange", () => obs.hashchanges.push(location.hash));
+
+const localeDefinitions = [{ locale: "en", lang: "en", copy: productShellCopyFor("en") }];
+const locales = [{ locale: "en", lang: "en", nativeName: "English" }];
+const item = (id, label) => ({ id, label, href: "#" + id });
+const navGroups = [
+  { id: "alpha", label: "Alpha", items: [item("one", "One"), item("two", "Two"), item("three", "Three"), item("four", "Four")] },
+  { id: "beta", label: "Beta", items: [item("five", "Five"), item("six", "Six")] },
+  { id: "gamma", label: "Gamma", items: [item("seven", "Seven")] }
+];
+
+// As the trial's page: the DS root and theme on a wrapper, as the usage examples write them, or on body and html.
+function Scoped({ children }) {
+  if (root === "body") {
+    document.body.setAttribute("data-tcrn-root", "");
+    document.documentElement.setAttribute("data-tcrn-theme", theme);
+    return children;
+  }
+  return <div data-tcrn-root="" data-tcrn-theme={theme}>{children}</div>;
+}
+// Painted in place with the panel and ink tokens and the inherited font: what a layer should show.
+const Probe = () => <div data-probe="" style={{ background: "var(--tcrn-color-panel)", color: "var(--tcrn-color-ink)" }}>Probe</div>;
+
+function PinsScene() {
+  const controller = useProductShellController({ localeDefinitions, requestPreferences: { pins: ["one", "two", "three"] }, onPinsChange: (pins) => obs.reorders.push([...pins]) });
+  const control = controller.productShellControlProps;
+  return (
+    <div data-tcrn-root="" data-tcrn-theme="light">
+      <ProductShell productName="Probe" moduleName="Pins" brandProductId="tms" currentRouteLabel="One" navGroups={navGroups} locales={locales}
+        pageHeader={{ title: "Pins probe" }} account={{ name: "Probe User" }} {...control} onPinsReorder={reorder === "noop" ? () => undefined : control.onPinsReorder}>
+        <Text>Drag a pinned item.</Text>
+      </ProductShell>
+    </div>
+  );
+}
+
+function DialogsScene() {
+  const triggerRef = useRef(null);
+  return (
+    <Scoped>
+      <Probe />
+      <Button ref={triggerRef}>Delete project</Button>
+      <ConfirmActionDialog open title="Delete this project?" message="It is removed for everyone." confirmLabel="Delete" cancelLabel="Cancel" triggerRef={triggerRef} onOpenChange={() => undefined} />
+      <Dialog title="Broadcast policy" open onOpenChange={() => undefined}><div className="tcrn-dialog__body"><Text>Changes reach every stream at once.</Text></div></Dialog>
+    </Scoped>
+  );
+}
+
+function AnchoredScene() {
+  const popoverRef = useRef(null);
+  const menuRef = useRef(null);
+  return (
+    <Scoped>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 24, padding: 96 }}>
+        <Probe />
+        <Tooltip content="Workspace settings and members"><Button data-tooltip-trigger="">Settings</Button></Tooltip>
+        <Button ref={popoverRef}>Limits</Button>
+        <Popover title="Rate limit" open triggerRef={popoverRef} onOpenChange={() => undefined}><Text>Four messages every ten seconds.</Text></Popover>
+        <Button ref={menuRef}>Actions</Button>
+        <Menu label="Project actions" open triggerRef={menuRef} onOpenChange={() => undefined} items={[{ id: "rename", label: "Rename" }, { id: "delete", label: "Delete project", tone: "danger" }]} />
+        <MultiSelect presentation="dropdown" aria-label="Regions" name="regions" emptySelectionLabel="Any region" defaultValue={["eu"]} options={[{ value: "eu", label: "Europe" }, { value: "jp", label: "Japan" }]} />
+      </div>
+    </Scoped>
+  );
+}
+
+function SheetScene() {
+  const controller = useProductShellController({ localeDefinitions, requestPreferences: { pins: ["one", "two"] }, onPinsChange: () => undefined });
+  return (
+    <div data-tcrn-root="" data-tcrn-theme="light">
+      <ProductShell productName="Probe" moduleName="Sheet" brandProductId="tms" currentRouteLabel="One" navGroups={navGroups} locales={locales}
+        pageHeader={{ title: "Sheet probe" }} account={{ name: "Probe User" }} {...controller.productShellControlProps}>
+        <Text>Open the navigation below 1024 px.</Text>
+      </ProductShell>
+    </div>
+  );
+}
+
+const Scene = { pins: PinsScene, dialogs: DialogsScene, anchored: AnchoredScene, sheet: SheetScene }[scene];
+createRoot(document.getElementById("root")).render(<Scene />);
+`;
+
+let story200Script;
+const story200Evidence = process.env.TCRN_STORY200_EVIDENCE;
+async function story200Record(name, data) {
+  if (!story200Evidence) return;
+  fs.mkdirSync(story200Evidence, { recursive: true });
+  fs.writeFileSync(path.join(story200Evidence, `${name}.json`), `${JSON.stringify(data, null, 2)}\n`);
+}
+async function story200Shot(page, name) {
+  if (!story200Evidence) return;
+  // Settled frames (transitions run to their end), so screenshots of two builds compare pixel for pixel.
+  await page.screenshot({ path: path.join(story200Evidence, `${name}.png`), animations: 'disabled', caret: 'hide' });
+}
+async function story200Page(browser, fixture, viewport = { width: 1280, height: 800 }) {
+  story200Script ??= (await bundleStory200Fixture({
+    stdin: { contents: story200FixtureSource, resolveDir: ROOT, sourcefile: 'story-200-fixture.tsx', loader: 'tsx' },
+    bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', logLevel: 'silent',
+    define: { 'process.env.NODE_ENV': '"production"' },
+  })).outputFiles[0].text;
+  const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>STORY-200 fixture</title></head><body><div id="root"></div><script>window.__fixture=${JSON.stringify(fixture)};</script><script src="/fixture.js"></script></body></html>`;
+  await page.route('http://story-200.test/**', route => route.fulfill(new URL(route.request().url()).pathname === '/fixture.js'
+    ? { contentType: 'text/javascript; charset=utf-8', body: story200Script }
+    : { contentType: 'text/html; charset=utf-8', body: html }));
+  await page.goto('http://story-200.test/');
+  return page;
+}
+
+test('V8-1: the release that ends a pointer drag in the band follows no link and leaves focus on the moved item, both ways, whether or not the product applies the order (TCRN-DS-STORY-200)', async t => {
+  const browser = await chromium.launch();
+  const readings = [];
+  try {
+    for (const reorder of ['update', 'noop']) for (const direction of ['right-to-left', 'left-to-right']) {
+      const page = await story200Page(browser, { scene: 'pins', reorder });
+      try {
+        const order = () => page.locator('nav.tcrn-shell-pins [data-pin]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-pin')));
+        await page.locator('nav.tcrn-shell-pins').waitFor();
+        const before = await order();
+        // As the trial's probe (evidence/story-199/verify/805): sixteen steps onto the neighbour's near edge.
+        const [dragged, onto] = direction === 'right-to-left' ? ['two', 'one'] : ['one', 'two'];
+        const a = await page.locator(`nav.tcrn-shell-pins [data-pin="${dragged}"] .tcrn-shell-pins__item`).boundingBox();
+        const b = await page.locator(`nav.tcrn-shell-pins [data-pin="${onto}"] .tcrn-shell-pins__item`).boundingBox();
+        const sx = a.x + a.width / 2, sy = a.y + a.height / 2, tx = direction === 'right-to-left' ? b.x + 4 : b.x + b.width - 4;
+        await page.mouse.move(sx, sy);
+        await page.mouse.down();
+        for (let i = 1; i <= 16; i++) { await page.mouse.move(sx + ((tx - sx) * i) / 16, sy); await page.waitForTimeout(20); }
+        await page.mouse.up();
+        await page.waitForTimeout(500);
+        const obs = await page.evaluate(() => window.__obs);
+        const reading = {
+          reorder, direction, dragged, before, after: await order(), hash: await page.evaluate(() => location.hash),
+          clicks: obs.clicks, hashchanges: obs.hashchanges, reorders: obs.reorders,
+          focused: await page.evaluate(() => document.activeElement?.closest('[data-pin]')?.getAttribute('data-pin') ?? document.activeElement?.tagName ?? null),
+        };
+        readings.push(reading);
+        t.diagnostic(JSON.stringify(reading));
+      } finally { await page.context().close(); }
+    }
+  } finally { await browser.close(); }
+  await story200Record('v8-1-pins', readings);
+  for (const r of readings) {
+    const label = `${r.reorder} ${r.direction}`;
+    assert.deepEqual(r.after, r.reorder === 'update' ? ['two', 'one', 'three'] : ['one', 'two', 'three'], `${label}: order`);
+    assert.equal(r.hash, '', `${label}: the release's click followed the link`);
+    assert.deepEqual(r.hashchanges, [], `${label}: no navigation`);
+    assert.deepEqual(r.clicks.filter(click => !click.prevented), [], `${label}: no click reached the page unprevented`);
+    assert.equal(r.focused, r.dragged, `${label}: focus stays on the moved item`);
+  }
+});
+
+const story200PanelReading = () => {
+  const read = element => {
+    if (!element) return null;
+    const style = getComputedStyle(element);
+    // A dialog's portal is its backdrop; the anchored layers are portaled themselves.
+    const portal = element.closest('.tcrn-dialog-backdrop') ?? element;
+    return { background: style.backgroundColor, color: style.color, font: style.fontFamily, root: element.closest('[data-tcrn-root]')?.tagName ?? null, theme: element.closest('[data-tcrn-theme]')?.getAttribute('data-tcrn-theme') ?? null, portal: portal.parentElement?.tagName ?? null };
+  };
+  return {
+    probe: read(document.querySelector('[data-probe]')),
+    ConfirmActionDialog: read(document.querySelector('section.tcrn-confirm-dialog')),
+    Dialog: read(document.querySelector('section.tcrn-dialog:not(.tcrn-confirm-dialog)')),
+    Popover: read(document.querySelector('section.tcrn-popover')),
+    Menu: read(document.querySelector('.tcrn-menu[role="menu"]')),
+    Tooltip: read(document.querySelector('.tcrn-tooltip__content[data-tooltip-open="true"]')),
+    // The listbox paints the panel; its options inherit the font.
+    MultiSelect: (() => {
+      const list = document.querySelector('.tcrn-multi-select-dropdown__list[data-overlay-open="true"]');
+      const option = list?.querySelector('[role="option"]');
+      return list && option ? { ...read(list), font: getComputedStyle(option).fontFamily } : null;
+    })(),
+  };
+};
+
+test('V8-2: dialogs and anchored overlays portaled from a wrapper DS root in the dark theme paint the dark panel in the DS font, and with the root on body and html they are as before (TCRN-DS-STORY-200)', async t => {
+  const browser = await chromium.launch();
+  const readings = {};
+  try {
+    for (const root of ['wrapper', 'body']) {
+      const dialogs = await story200Page(browser, { scene: 'dialogs', root, theme: 'dark' });
+      try {
+        await dialogs.locator('section.tcrn-confirm-dialog').waitFor();
+        await dialogs.evaluate(() => document.fonts.ready);
+        readings[`dialogs-${root}`] = await dialogs.evaluate(story200PanelReading);
+        await story200Shot(dialogs, `v8-2-dialogs-${root}-dark`);
+      } finally { await dialogs.context().close(); }
+      const anchored = await story200Page(browser, { scene: 'anchored', root, theme: 'dark' });
+      try {
+        await anchored.locator('section.tcrn-popover').waitFor();
+        await anchored.locator('.tcrn-multi-select-dropdown__trigger').click();
+        await anchored.locator('.tcrn-multi-select-dropdown__list[data-overlay-open="true"]').waitFor();
+        await anchored.locator('[data-tooltip-trigger]').hover();
+        await anchored.locator('.tcrn-tooltip__content[data-tooltip-open="true"]').waitFor();
+        await anchored.evaluate(() => document.fonts.ready);
+        readings[`anchored-${root}`] = await anchored.evaluate(story200PanelReading);
+        await story200Shot(anchored, `v8-2-anchored-${root}-dark`);
+      } finally { await anchored.context().close(); }
+      t.diagnostic(JSON.stringify({ root, dialogs: readings[`dialogs-${root}`], anchored: readings[`anchored-${root}`] }));
+    }
+  } finally { await browser.close(); }
+  await story200Record('v8-2-overlays', readings);
+  for (const root of ['wrapper', 'body']) for (const [scene, names] of [['dialogs', ['ConfirmActionDialog', 'Dialog']], ['anchored', ['Popover', 'Menu', 'Tooltip', 'MultiSelect']]]) {
+    const reading = readings[`${scene}-${root}`];
+    assert.equal(reading.probe.theme, 'dark');
+    for (const name of names) {
+      assert.equal(reading[name]?.portal, 'BODY', `${root}: ${name} is portaled into document.body`);
+      assert.equal(reading[name].background, reading.probe.background, `${root}: ${name} paints the dark panel`);
+      assert.equal(reading[name].color, reading.probe.color, `${root}: ${name} takes the dark ink`);
+      assert.equal(reading[name].font, reading.probe.font, `${root}: ${name} is set in the DS font`);
+    }
+  }
+});
+
+const story200SheetReading = width => {
+  const visible = node => node.checkVisibility() && node.getBoundingClientRect().width > 0;
+  const name = node => node?.getAttribute('aria-label') ?? node?.getAttribute('title') ?? node?.textContent?.trim() ?? node?.tagName ?? null;
+  const hitAt = (x, y) => document.elementFromPoint(x, y)?.closest('a,button,input') ?? null;
+  const sheet = document.querySelector('.tcrn-shell-sheet__panel');
+  const scope = sheet ?? document.querySelector('.tcrn-shell-menu');
+  const rows = [...scope.querySelectorAll('a.tcrn-nav-item, input')].filter(visible).map(row => {
+    const r = row.getBoundingClientRect(), hit = hitAt(r.left + r.width / 2, r.top + r.height / 2);
+    return { row: name(row), hit: hit === row ? 'itself' : name(hit) };
+  });
+  const pins = [...scope.querySelectorAll('.tcrn-nav-pin')].filter(visible).map(pin => {
+    const r = pin.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, after = getComputedStyle(pin, '::after');
+    const reaches = (x, y) => hitAt(x, y) === pin;
+    return {
+      pin: name(pin), box: [r.width, r.height], position: getComputedStyle(pin).position,
+      after: { content: after.content, position: after.position, width: after.width, height: after.height },
+      inside: [reaches(r.left - 9, cy), reaches(r.right + 9, cy), reaches(cx, r.top - 9), reaches(cx, r.bottom + 9)],
+      outside: [reaches(r.left - 11, cy), reaches(r.right + 11, cy), reaches(cx, r.top - 11), reaches(cx, r.bottom + 11)],
+    };
+  });
+  return { width, sheet: !!sheet, rows, pins };
+};
+
+test('V8-8: at 390 a press at the middle of each navigation Sheet row reaches that row and a pin takes presses one ring of space-2h round itself; at 1280 each row reaches itself (TCRN-DS-STORY-200)', async t => {
+  const browser = await chromium.launch();
+  const readings = {};
+  try {
+    for (const width of [390, 1280]) {
+      const page = await story200Page(browser, { scene: 'sheet' }, { width, height: 844 });
+      try {
+        await page.locator('.tcrn-shell-brand').click();
+        await page.getByRole('dialog', { name: 'Navigation' }).waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        readings[width] = await page.evaluate(story200SheetReading, width);
+        if (width === 390) await story200Shot(page, 'v8-8-sheet-390');
+        t.diagnostic(JSON.stringify(readings[width]));
+      } finally { await page.context().close(); }
+    }
+  } finally { await browser.close(); }
+  await story200Record('v8-8-sheet', readings);
+  const narrow = readings[390], wide = readings[1280];
+  assert.equal(narrow.sheet, true, '390 shows the Sheet');
+  assert.ok(narrow.rows.length >= 4 && narrow.pins.length >= 2, JSON.stringify(narrow));
+  for (const row of narrow.rows) assert.equal(row.hit, 'itself', `390: a press on ${row.row} reaches ${row.hit}`);
+  for (const pin of narrow.pins) {
+    assert.deepEqual(pin.after, { content: '""', position: 'absolute', width: `${pin.box[0] + 20}px`, height: `${pin.box[1] + 20}px` }, `390: ${pin.pin} takes presses space-2h round its box`);
+    assert.deepEqual(pin.inside, [true, true, true, true], `390: ${pin.pin} reaches 9px past each edge`);
+    assert.deepEqual(pin.outside, [false, false, false, false], `390: ${pin.pin} does not reach 11px past an edge`);
+  }
+  assert.equal(wide.sheet, false, '1280 shows the full menu, not the Sheet');
+  assert.ok(wide.rows.length >= 4);
+  for (const row of wide.rows) assert.equal(row.hit, 'itself', `1280: a press on ${row.row} reaches ${row.hit}`);
+  for (const pin of wide.pins) assert.equal(pin.after.content, 'none', `1280: ${pin.pin} keeps its own box`);
+});

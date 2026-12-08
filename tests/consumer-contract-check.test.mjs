@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import os from "node:os";
@@ -55,13 +56,45 @@ test("normal entry rejects stale versions and required source corruption", t => 
   const copiedIndex = path.join(artifact, "ai/index.json");
   const global = index.rules.find(rule => rule.id === "global");
   fs.rmSync(path.join(artifact, global.path));
-  assert.throws(() => loadRuleClosure(copiedIndex, input.declaration), /ENOENT/);
+  assert.throws(() => loadRuleClosure(copiedIndex, input.declaration), { message: `AI_RULE_FILE_MISSING:global:${global.path}` });
   fs.writeFileSync(path.join(artifact, global.path), "{broken");
   assert.throws(() => loadRuleClosure(copiedIndex, input.declaration), /AI_RULE_DIGEST_MISMATCH/);
   const bad = structuredClone(index);
   bad.rules = bad.rules.filter(rule => rule.id !== "global");
   fs.writeFileSync(copiedIndex, JSON.stringify(bad));
   assert.throws(() => loadRuleClosure(copiedIndex, input.declaration), /AI_REQUIRED_RULE_MISSING:global/);
+});
+
+// TCRN-DS-STORY-200 (V8-4): an index entry whose shard file is absent fails with a named code that
+// carries the rule id and the path the index gives, as the missing entry, changed bytes and bad JSON
+// do, never with the file system's raw ENOENT; at the command line too.
+test("an absent required shard fails with its rule id and expected path, in the loader and at the command line", t => {
+  const input = fixture(t);
+  const artifact = path.join(input.directory, "artifact");
+  fs.cpSync(path.join(producer, "ai"), path.join(artifact, "ai"), { recursive: true });
+  const copiedIndex = path.join(artifact, "ai/index.json");
+  for (const id of ["global", "tokens/core", "component/Button", "component/Input"]) {
+    const entry = index.rules.find(rule => rule.id === id);
+    const file = path.join(artifact, entry.path);
+    const bytes = fs.readFileSync(file);
+    fs.rmSync(file);
+    assert.throws(() => loadRuleClosure(copiedIndex, input.declaration), { message: `AI_RULE_FILE_MISSING:${id}:${entry.path}` }, id);
+    fs.writeFileSync(file, bytes);
+  }
+  // A shard's whole directory gone is the same absence.
+  const components = path.join(artifact, path.dirname(index.rules.find(rule => rule.id === "component/Button").path));
+  fs.renameSync(components, `${components}.gone`);
+  assert.throws(() => loadRuleClosure(copiedIndex, input.declaration), /^Error: AI_RULE_FILE_MISSING:component\/Button:ai\/[^:]+\/component\/Button\.json$/);
+  fs.renameSync(`${components}.gone`, components);
+  assert.equal(loadRuleClosure(copiedIndex, input.declaration).rules.has("component/Button"), true, "restored, the closure loads");
+
+  const button = index.rules.find(rule => rule.id === "component/Button");
+  fs.rmSync(path.join(artifact, button.path));
+  const run = spawnSync(process.execPath, [path.join(root, "scripts/consumer-contract-check.mjs"), "--project", input.directory, "--index", copiedIndex, "--declaration", ".tcrn-ds.json"], { encoding: "utf8" });
+  assert.equal(run.status, 1, run.stderr);
+  assert.equal(run.stdout, "");
+  assert.deepEqual(JSON.parse(run.stderr), { ok: false, error: `AI_RULE_FILE_MISSING:component/Button:${button.path}` });
+  assert.doesNotMatch(run.stderr, /ENOENT/);
 });
 
 test("same normal checker rejects actual token, family, style and adapter violations", t => {

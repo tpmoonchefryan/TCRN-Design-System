@@ -341,14 +341,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 25
+        "line": 26
       },
       "propsType": "DrawerProps",
       "typeDefinitions": [
         {
           "name": "DrawerProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 9,
+          "line": 10,
           "declaration": "export interface DrawerProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n}"
         }
       ]
@@ -1571,20 +1571,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 916
+        "line": 1015
       },
       "propsType": "ConfirmActionDialogProps",
       "typeDefinitions": [
         {
           "name": "ConfirmTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 898,
+          "line": 997,
           "declaration": "export type ConfirmTone = \"warning\" | \"danger\";"
         },
         {
           "name": "ConfirmActionDialogProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 900,
+          "line": 999,
           "declaration": "export interface ConfirmActionDialogProps {\n  title: string;\n  message: ReactNode;\n  confirmLabel: string;\n  cancelLabel: string;\n  open?: boolean;\n  tone?: ConfirmTone;\n  disabled?: boolean;\n  disabledReason?: string;\n  className?: string;\n  triggerRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n  onConfirm?: () => void;\n  onCancel?: () => void;\n}"
         }
       ]
@@ -1832,14 +1832,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 15
+        "line": 16
       },
       "propsType": "DrawerProps",
       "typeDefinitions": [
         {
           "name": "DrawerProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 9,
+          "line": 10,
           "declaration": "export interface DrawerProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n}"
         }
       ]
@@ -2077,26 +2077,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 576
+        "line": 661
       },
       "propsType": "DialogProps",
       "typeDefinitions": [
         {
           "name": "DialogSurface",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 553,
+          "line": 638,
           "declaration": "export type DialogSurface = \"panel\" | \"stage\";"
         },
         {
           "name": "DialogSize",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 554,
+          "line": 639,
           "declaration": "export type DialogSize = \"sm\" | \"md\" | \"lg\";"
         },
         {
           "name": "DialogProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 556,
+          "line": 641,
           "declaration": "export interface DialogProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  /** Optional subtitle rendered beneath the dialog title. */\n  subtitle?: ReactNode;\n  /** Surface tone: \"panel\" (default paper/theme surface) or \"stage\" (dark archival showcase dialog). */\n  surface?: DialogSurface;\n  /** Width preset: \"sm\" (400px), \"md\" (480px, default), or \"lg\" (680px). */\n  size?: DialogSize;\n  /** Accessible label for the optional top-right close button (shown when onOpenChange is provided). */\n  closeLabel?: string;\n  /** Close the dialog when clicking directly on the backdrop (default true when onOpenChange is provided). */\n  closeOnBackdropClick?: boolean;\n  className?: string;\n  triggerRef?: RefObject<HTMLElement | null>;\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n}"
         }
       ]
@@ -3749,20 +3749,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 1006
+        "line": 1105
       },
       "propsType": "InlineConfirmBarProps",
       "typeDefinitions": [
         {
           "name": "ConfirmTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 898,
+          "line": 997,
           "declaration": "export type ConfirmTone = \"warning\" | \"danger\";"
         },
         {
           "name": "InlineConfirmBarProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 991,
+          "line": 1090,
           "declaration": "export interface InlineConfirmBarProps extends Omit<HTMLAttributes<HTMLDivElement>, \"title\"> {\n  title?: string;\n  message: ReactNode;\n  confirmLabel: string;\n  cancelLabel: string;\n  tone?: ConfirmTone;\n  open?: boolean;\n  disabled?: boolean;\n  disabledReason?: string;\n  onConfirm?: () => void;\n  onCancel?: () => void;\n  onOpenChange?: (open: boolean) => void;\n  triggerRef?: RefObject<HTMLElement | null>;\n}"
         }
       ]
@@ -4419,32 +4419,32 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 758
+        "line": 855
       },
       "propsType": "MenuProps",
       "typeDefinitions": [
         {
           "name": "PopoverPlacement",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 35,
+          "line": 36,
           "declaration": "export type PopoverPlacement = \"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top-end\";"
         },
         {
           "name": "MenuItemTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 726,
+          "line": 823,
           "declaration": "export type MenuItemTone = \"neutral\" | \"danger\";"
         },
         {
           "name": "MenuItemDescriptor",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 737,
+          "line": 834,
           "declaration": "export interface MenuItemDescriptor {\n  id: string;\n  label: ReactNode;\n  description?: ReactNode;\n  tone?: MenuItemTone;\n  danger?: boolean;\n  disabled?: boolean;\n  onSelect?: () => void;\n}"
         },
         {
           "name": "MenuProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 747,
+          "line": 844,
           "declaration": "export interface MenuProps {\n  items: MenuItemDescriptor[];\n  open: boolean;\n  /** Accessible name for the command list. */\n  label: string;\n  className?: string;\n  placement?: PopoverPlacement;\n  onOpenChange?: (open: boolean) => void;\n  triggerRef?: RefObject<HTMLElement | null>;\n}"
         }
       ]
@@ -5461,20 +5461,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 467
+        "line": 550
       },
       "propsType": "PopoverProps",
       "typeDefinitions": [
         {
           "name": "PopoverPlacement",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 35,
+          "line": 36,
           "declaration": "export type PopoverPlacement = \"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top-end\";"
         },
         {
           "name": "PopoverProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 456,
+          "line": 539,
           "declaration": "export interface PopoverProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  className?: string;\n  placement?: PopoverPlacement;\n  triggerRef?: RefObject<HTMLElement | null>;\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n}"
         }
       ]
@@ -11242,20 +11242,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 378
+        "line": 459
       },
       "propsType": "TooltipProps",
       "typeDefinitions": [
         {
           "name": "TooltipPlacement",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 36,
+          "line": 37,
           "declaration": "export type TooltipPlacement = \"top\" | \"right\" | \"bottom\" | \"left\";"
         },
         {
           "name": "TooltipProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 369,
+          "line": 450,
           "declaration": "export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, \"children\" | \"content\"> {\n  content: string;\n  children: ReactElement<Record<string, unknown>>;\n  placement?: TooltipPlacement;\n  /** Forces a visible documentation specimen, including inline SSR. This is not\n   * an interactive controlled-open mode and is not dismissed by Escape. */\n  staticPreview?: boolean;\n}"
         }
       ]

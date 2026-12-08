@@ -2750,6 +2750,9 @@ mark.tcrn-highlight__mark{background:var(--tcrn-color-acc-bg);color:inherit;font
 .tcrn-shell-sheet .tcrn-nav-item[data-nav-item-has-icon="false"] > .tcrn-nav-item__content {
   grid-column: 2;
 }
+.tcrn-shell-sheet .tcrn-nav-pin {
+  position: relative;
+}
 .tcrn-shell-sheet .tcrn-nav-pin::after {
   content: "";
   position: absolute;

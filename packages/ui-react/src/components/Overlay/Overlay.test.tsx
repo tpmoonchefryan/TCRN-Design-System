@@ -14,6 +14,7 @@ import {
   mountStaticOverlayBoundary
 } from "./Overlay.js";
 import { overlayCss } from "../../styles/overlay.css.js";
+import { MultiSelect } from "../Form/index.js";
 import { createDomInteractionHarness } from "../../test/dom-harness.js";
 
 test("overlay primitives separate structural drawers from scoped dialog capabilities", () => {
@@ -620,5 +621,186 @@ test("Dialog portals into document.body backdrop when running in a browser DOM",
     assert.ok(backdrop.querySelector(".tcrn-dialog"), "Backdrop contains .tcrn-dialog");
   } finally {
     await harness.cleanup();
+  }
+});
+
+// TCRN-DS-STORY-200 (V8-2). A layer portaled into document.body leaves the page behind it, so a DS
+// root and theme set on a wrapper element, as the usage examples and the seasonal pattern's scoped
+// activation do, no longer reach it. Each layer takes them along: data-tcrn-root when the closest DS
+// root does not hold document.body, and the data-tcrn-theme of the closest themed ancestor when that
+// ancestor does not hold it. With both on html or body it takes nothing and its markup is as before.
+const scopeOf = (element: Element | null) => element && { root: element.getAttribute("data-tcrn-root"), theme: element.getAttribute("data-tcrn-theme"), parent: element.parentElement?.tagName };
+const darkWrapper = { root: "", theme: "dark", parent: "BODY" };
+const nothingTaken = { root: null, theme: null, parent: "BODY" };
+
+function ScopedConfirm({ open = true }: { open?: boolean }) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button ref={triggerRef} type="button">Delete project</button>
+      <ConfirmActionDialog open={open} title="Delete this project?" message="It is removed for everyone." confirmLabel="Delete" cancelLabel="Cancel" triggerRef={triggerRef} onOpenChange={() => undefined} />
+    </>
+  );
+}
+
+test("Dialog and ConfirmActionDialog portaled from a themed wrapper take its DS root and theme, and follow it while open (TCRN-DS-STORY-200)", async () => {
+  const harness = createDomInteractionHarness();
+  try {
+    const backdrop = () => harness.document.body.querySelector(":scope > .tcrn-dialog-backdrop");
+    await harness.render(<div data-tcrn-root="" data-tcrn-theme="dark" data-wrapper=""><ScopedConfirm /></div>);
+    await flushOverlayEffects();
+    assert.deepEqual(scopeOf(backdrop()), darkWrapper, "ConfirmActionDialog: the backdrop carries the wrapper's root and theme");
+    assert.equal(backdrop()?.querySelector(".tcrn-confirm-dialog")?.hasAttribute("data-tcrn-theme"), false, "the panel itself names no theme");
+
+    await harness.render(
+      <div data-tcrn-root="" data-tcrn-theme="dark" data-wrapper="">
+        <Dialog title="Broadcast policy" open onOpenChange={() => undefined}><p>Body</p></Dialog>
+      </div>
+    );
+    await flushOverlayEffects();
+    assert.deepEqual(scopeOf(backdrop()), darkWrapper, "Dialog without a trigger: the backdrop carries the wrapper's root and theme");
+
+    const wrapper = harness.document.querySelector("[data-wrapper]") as HTMLElement;
+    await act(async () => { wrapper.setAttribute("data-tcrn-theme", "halloween"); });
+    await flushOverlayEffects();
+    assert.equal(backdrop()?.getAttribute("data-tcrn-theme"), "halloween", "a theme switch on the wrapper reaches the open dialog");
+    await act(async () => { wrapper.removeAttribute("data-tcrn-theme"); wrapper.removeAttribute("data-tcrn-root"); });
+    await flushOverlayEffects();
+    assert.deepEqual(scopeOf(backdrop()), nothingTaken, "without a root and theme on the wrapper the backdrop takes none");
+
+    // A new wrapper: the attributes removed by hand above are not React's to put back.
+    await harness.render(<div key="stage" data-tcrn-root="" data-tcrn-theme="light"><Dialog title="Inspect" surface="stage" open><p>Stage</p></Dialog></div>);
+    await flushOverlayEffects();
+    assert.deepEqual(scopeOf(backdrop()), { root: "", theme: "light", parent: "BODY" });
+    assert.equal(backdrop()?.querySelector(".tcrn-dialog")?.getAttribute("data-tcrn-theme"), "dark", "the stage surface keeps its own dark theme");
+
+    await harness.render(<div data-tcrn-root="" data-tcrn-theme="dark"><ScopedConfirm open={false} /></div>);
+    await flushOverlayEffects();
+    assert.equal(backdrop(), null, "a closed dialog renders nothing");
+    assert.equal(harness.document.querySelector("[data-dialog-place]"), null, "and leaves nothing in the page");
+  } finally {
+    await harness.cleanup();
+  }
+});
+
+test("with the DS root and theme on body and html, or a nearer theme on a wrapper, a dialog takes only what its portal would lose (TCRN-DS-STORY-200)", async () => {
+  const harness = createDomInteractionHarness();
+  try {
+    const backdrop = () => harness.document.body.querySelector(":scope > .tcrn-dialog-backdrop");
+    harness.document.body.setAttribute("data-tcrn-root", "");
+    harness.document.documentElement.setAttribute("data-tcrn-theme", "dark");
+    await harness.render(<ScopedConfirm />);
+    await flushOverlayEffects();
+    assert.deepEqual(scopeOf(backdrop()), nothingTaken, "root and theme on body and html: the portal inherits them and takes nothing");
+
+    await harness.render(<div data-tcrn-theme="light"><ScopedConfirm /></div>);
+    await flushOverlayEffects();
+    assert.deepEqual(scopeOf(backdrop()), { root: null, theme: "light", parent: "BODY" }, "a nearer light theme on a wrapper wins over the dark html");
+  } finally {
+    harness.document.body.removeAttribute("data-tcrn-root");
+    harness.document.documentElement.removeAttribute("data-tcrn-theme");
+    await harness.cleanup();
+  }
+});
+
+test("server-rendered dialogs stay in place, unchanged, without the backdrop (TCRN-DS-STORY-200)", () => {
+  const html = renderToStaticMarkup(
+    <div data-tcrn-root="" data-tcrn-theme="dark">
+      <Dialog title="Broadcast policy" open><p>Body</p></Dialog>
+    </div>
+  );
+  assert.match(html, /^<div data-tcrn-root="" data-tcrn-theme="dark"><section role="dialog" aria-modal="true"/);
+  assert.doesNotMatch(html, /tcrn-dialog-backdrop|data-dialog-place|<template/);
+  assert.equal(html.match(/data-tcrn-root/g)?.length, 1, "the panel in place inherits; nothing is added to it");
+});
+
+function AnchoredOverlays() {
+  const popoverTrigger = useRef<HTMLButtonElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <Tooltip content="Workspace settings"><button type="button" data-tooltip-trigger="">Settings</button></Tooltip>
+      <button ref={popoverTrigger} type="button">Limits</button>
+      <Popover title="Rate limit" open triggerRef={popoverTrigger} onOpenChange={() => undefined}><p>Four messages every ten seconds.</p></Popover>
+      <button ref={menuTrigger} type="button">Actions</button>
+      <Menu label="Project actions" open triggerRef={menuTrigger} onOpenChange={() => undefined} items={[{ id: "rename", label: "Rename" }]} />
+    </>
+  );
+}
+
+test("Tooltip, Popover and Menu portaled from a themed wrapper take its DS root and theme; on body and html they take nothing (TCRN-DS-STORY-200)", async () => {
+  for (const placement of ["wrapper", "body"] as const) {
+    const harness = createDomInteractionHarness();
+    try {
+      if (placement === "body") {
+        harness.document.body.setAttribute("data-tcrn-root", "");
+        harness.document.documentElement.setAttribute("data-tcrn-theme", "dark");
+      }
+      await harness.render(placement === "wrapper" ? <div data-tcrn-root="" data-tcrn-theme="dark"><AnchoredOverlays /></div> : <AnchoredOverlays />);
+      await flushOverlayEffects();
+      const trigger = harness.document.querySelector("[data-tooltip-trigger]") as HTMLButtonElement;
+      await act(async () => { trigger.focus(); });
+      await flushOverlayEffects();
+      const expected = placement === "wrapper" ? darkWrapper : nothingTaken;
+      for (const [name, selector] of [["Tooltip", ".tcrn-tooltip__content[data-tooltip-open]"], ["Popover", ".tcrn-popover"], ["Menu", ".tcrn-menu"]] as const) {
+        assert.deepEqual(scopeOf(harness.document.querySelector(selector)), expected, `${placement}: ${name}`);
+      }
+    } finally {
+      harness.document.body.removeAttribute("data-tcrn-root");
+      harness.document.documentElement.removeAttribute("data-tcrn-theme");
+      await harness.cleanup();
+    }
+  }
+});
+
+test("mountStaticOverlayBoundary takes the trigger's DS root and theme into document.body, keeps a layer's own theme, and gives the layer back as it was (TCRN-DS-STORY-200)", async () => {
+  const harness = createDomInteractionHarness();
+  try {
+    await harness.render(
+      <div data-tcrn-root="" data-tcrn-theme="dark" data-wrapper="">
+        <button id="static-trigger" type="button">Actions</button>
+        <div id="static-layer" role="menu" className="tcrn-menu" hidden>
+          <button type="button" role="menuitem" className="tcrn-menu__item">Inspect</button>
+        </div>
+        <button id="own-trigger" type="button">Help</button>
+        <span id="own-layer" role="tooltip" className="tcrn-tooltip__content" data-tcrn-theme="light" hidden>Shown in light</span>
+      </div>
+    );
+    const wrapper = harness.document.querySelector("[data-wrapper]") as HTMLElement;
+    const layer = harness.document.querySelector("#static-layer") as HTMLElement;
+    const own = harness.document.querySelector("#own-layer") as HTMLElement;
+    const boundary = mountStaticOverlayBoundary({ trigger: harness.document.querySelector("#static-trigger") as HTMLElement, layer, kind: "menu", placement: "bottom-start" });
+    const ownBoundary = mountStaticOverlayBoundary({ trigger: harness.document.querySelector("#own-trigger") as HTMLElement, layer: own, kind: "tooltip", placement: "top" });
+    assert.deepEqual(scopeOf(layer), darkWrapper);
+    assert.deepEqual(scopeOf(own), { root: "", theme: "light", parent: "BODY" }, "a theme written on the layer stays its own");
+    await act(async () => { wrapper.setAttribute("data-tcrn-theme", "light"); });
+    assert.equal(layer.getAttribute("data-tcrn-theme"), "light", "a theme switch on the wrapper reaches the layer");
+    boundary.destroy();
+    ownBoundary.destroy();
+    assert.deepEqual(scopeOf(layer), { root: null, theme: null, parent: "DIV" }, "back in place, the layer has what it had");
+    assert.deepEqual(scopeOf(own), { root: null, theme: "light", parent: "DIV" });
+  } finally {
+    await harness.cleanup();
+  }
+});
+
+test("a MultiSelect listbox portaled from a wrapper DS root takes the root as well as the theme (TCRN-DS-STORY-200)", async () => {
+  const harness = createDomInteractionHarness();
+  // The listbox's own theme follow-up (multi-select-dropdown.ts) observes with the global MutationObserver.
+  const globals = globalThis as { MutationObserver?: unknown };
+  const previousObserver = globals.MutationObserver;
+  globals.MutationObserver = harness.window.MutationObserver;
+  try {
+    await harness.render(
+      <div data-tcrn-root="" data-tcrn-theme="dark">
+        <MultiSelect presentation="dropdown" aria-label="Regions" name="regions" emptySelectionLabel="Any region" options={[{ value: "eu", label: "Europe" }, { value: "jp", label: "Japan" }]} />
+      </div>
+    );
+    await flushOverlayEffects();
+    assert.deepEqual(scopeOf(harness.document.body.querySelector(":scope > .tcrn-multi-select-dropdown__list")), darkWrapper);
+  } finally {
+    await harness.cleanup();
+    if (previousObserver === undefined) delete globals.MutationObserver;
+    else globals.MutationObserver = previousObserver;
   }
 });

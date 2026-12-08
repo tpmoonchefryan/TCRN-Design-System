@@ -12,7 +12,9 @@
 // the board re-declares for the Sheet point at the touch token, shell.touch (44; 07b board,
 // section F: shell.row-h and shell.srch-h, 44 under a coarse pointer, TCRN-DS-SUB-142), so every
 // row and the search are 44 high here whatever the pointer; a pin keeps its 24 box and takes
-// presses 44 across, as the nav-item pin does under a coarse pointer (base.css.ts). The list's scrollport reaches into the Sheet's side
+// presses 44 across: its ::after reaches space-2h past each edge, and the pin is that ::after's
+// containing block (position: relative), since a static pin would leave it sized against the fixed
+// Sheet panel, where the last one covered every row (TCRN-DS-STORY-200). The list's scrollport reaches into the Sheet's side
 // inset (its margin takes the inset back as padding, so the rows do not move), so the part of a
 // pin's 44 that passes the row's end is not clipped. Rows keep the full menu's icon column, so a row
 // without an icon starts its text where the others do. The grab line is a picture: 36 by space-1,
@@ -87,6 +89,9 @@ export const shellSheetCss01 = `
 }
 .tcrn-shell-sheet .tcrn-nav-item[data-nav-item-has-icon="false"] > .tcrn-nav-item__content {
   grid-column: 2;
+}
+.tcrn-shell-sheet .tcrn-nav-pin {
+  position: relative;
 }
 .tcrn-shell-sheet .tcrn-nav-pin::after {
   content: "";

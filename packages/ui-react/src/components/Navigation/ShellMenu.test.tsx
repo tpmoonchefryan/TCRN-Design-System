@@ -534,6 +534,9 @@ test("in the Sheet rows and the search are 44 high and a pin takes presses 44 ac
   const hotZone = ruleBody(".tcrn-shell-sheet .tcrn-nav-pin::after", shellSheetCss01);
   assert.equal(declaration(hotZone, "position"), "absolute");
   assert.equal(declaration(hotZone, "inset"), "calc(-1 * var(--tcrn-space-2h))");
+  // The pin is the containing block of that inset, not the fixed Sheet panel (TCRN-DS-STORY-200;
+  // the browser reading is in tests/storybook-visual-proof.test.mjs, V8-8).
+  assert.equal(declaration(ruleBody(".tcrn-shell-sheet .tcrn-nav-pin", shellSheetCss01), "position"), "relative");
   const tokens = createTokenMap();
   const px = (variable: string) => Number.parseFloat(tokens[variable]);
   assert.equal(px("--tcrn-shell-touch"), 44);
