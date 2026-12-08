@@ -2142,3 +2142,242 @@ test('V8-8: at 390 a press at the middle of each navigation Sheet row reaches th
   for (const row of wide.rows) assert.equal(row.hit, 'itself', `1280: a press on ${row.row} reaches ${row.hit}`);
   for (const pin of wide.pins) assert.equal(pin.after.content, 'none', `1280: ${pin.pin} keeps its own box`);
 });
+
+// TCRN-DS-STORY-195: the DetailDrawer and ActionDrawer modal panels in a real browser — a right-side
+// panel over a dark (stage-bg 32%) scrim that rises from the bottom below 720px, focus entry and
+// return, Escape, background inertness, and a Menu opened inside painted above the panel. As the
+// STORY-200 fixture, the module is built only from the packages' dist output and served through
+// request interception, so no server listens and no port is opened. TCRN_STORY195_EVIDENCE names a
+// directory for the readings and screenshots.
+const story195FixtureSource = `
+import { useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { ActionDrawer, Button, DetailDrawer, Input, KeyValueList, Menu, Text, tcrnComponentCss } from "./packages/ui-react/dist/approved.js";
+import { tcrnTokenCss } from "./packages/ui-tokens/dist/index.js";
+
+const { scene } = window.__fixture;
+const style = document.createElement("style");
+style.textContent = tcrnTokenCss + tcrnComponentCss;
+document.head.append(style);
+document.body.setAttribute("data-tcrn-root", "");
+
+function DetailScene() {
+  const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  return (
+    <div data-page="">
+      <button type="button" data-outside="">Outside</button>
+      <Button ref={triggerRef} onClick={() => setOpen(true)}>View record</Button>
+      <DetailDrawer open={open} onOpenChange={setOpen} triggerRef={triggerRef} title="North Star Logistics" subtitle="CUS-2026-0412" closeLabel="Close"
+        actions={<Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>}>
+        <button ref={menuRef} type="button" data-menu-trigger="" onClick={() => setMenuOpen(true)}>Actions</button>
+        <Menu label="Row actions" open={menuOpen} triggerRef={menuRef} onOpenChange={setMenuOpen} items={[{ id: "rename", label: "Rename" }, { id: "delete", label: "Delete", tone: "danger" }]} />
+        <KeyValueList items={[{ key: "owner", label: "Owner", value: "Lin Wei" }, { key: "phone", label: "Phone", value: "138 0013 8000" }]} />
+      </DetailDrawer>
+    </div>
+  );
+}
+
+function ActionScene() {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef(null);
+  return (
+    <div data-page="">
+      <Button ref={triggerRef} onClick={() => setOpen(true)}>Edit customer</Button>
+      <ActionDrawer open={open} onOpenChange={setOpen} triggerRef={triggerRef} title="Edit customer" closeLabel="Close"
+        actions={<><Button variant="quiet" onClick={() => setOpen(false)}>Cancel</Button><Button variant="primary" onClick={() => setOpen(false)}>Save</Button></>}>
+        <label style={{ display: "grid", gap: "var(--tcrn-space-1)" }}>Customer name<Input data-first-field="" name="name" /></label>
+      </ActionDrawer>
+    </div>
+  );
+}
+
+const Scene = { detail: DetailScene, action: ActionScene }[scene];
+createRoot(document.getElementById("root")).render(<Scene />);
+`;
+
+import { createRequire as story195CreateRequire } from 'node:module';
+const story195Require = story195CreateRequire(import.meta.url);
+let story195Script;
+const story195Evidence = process.env.TCRN_STORY195_EVIDENCE;
+async function story195Shot(page, name) {
+  if (!story195Evidence) return;
+  fs.mkdirSync(story195Evidence, { recursive: true });
+  await page.screenshot({ path: path.join(story195Evidence, `${name}.png`), animations: 'disabled', caret: 'hide' });
+}
+async function story195Record(name, data) {
+  if (!story195Evidence) return;
+  fs.mkdirSync(story195Evidence, { recursive: true });
+  fs.writeFileSync(path.join(story195Evidence, `${name}.json`), `${JSON.stringify(data, null, 2)}\n`);
+}
+async function story195Page(browser, fixture, viewport = { width: 1280, height: 844 }) {
+  story195Script ??= (await bundleStory200Fixture({
+    stdin: { contents: story195FixtureSource, resolveDir: ROOT, sourcefile: 'story-195-fixture.tsx', loader: 'tsx' },
+    bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', logLevel: 'silent',
+    define: { 'process.env.NODE_ENV': '"production"' },
+  })).outputFiles[0].text;
+  const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>STORY-195 fixture</title></head><body><div id="root"></div><script>window.__fixture=${JSON.stringify(fixture)};</script><script src="/fixture.js"></script></body></html>`;
+  await page.route('http://story-195.test/**', route => route.fulfill(new URL(route.request().url()).pathname === '/fixture.js'
+    ? { contentType: 'text/javascript; charset=utf-8', body: story195Script }
+    : { contentType: 'text/html; charset=utf-8', body: html }));
+  await page.goto('http://story-195.test/');
+  return page;
+}
+
+test('V195-1: DetailDrawer is a modal panel on the inline-end edge over a stage-bg scrim, enters its body, inerts the page, and returns focus on Escape (TCRN-DS-STORY-195)', async t => {
+  const browser = await chromium.launch();
+  try {
+    const page = await story195Page(browser, { scene: 'detail' });
+    try {
+      await page.getByRole('button', { name: 'View record' }).click();
+      await page.locator('.tcrn-drawer-backdrop .tcrn-drawer--detail').waitFor();
+      const reading = await page.evaluate(() => {
+        const backdrop = document.querySelector('.tcrn-drawer-backdrop');
+        const panel = backdrop.querySelector('.tcrn-drawer--detail');
+        const body = panel.querySelector('.tcrn-drawer__body');
+        const b = panel.getBoundingClientRect();
+        // A probe painted with the two candidate scrims, to compare the computed colour exactly.
+        const probe = document.createElement('div');
+        document.body.appendChild(probe);
+        probe.style.backgroundColor = 'color-mix(in srgb, var(--tcrn-stage-bg) 32%, transparent)';
+        const expectedStage = getComputedStyle(probe).backgroundColor;
+        probe.style.backgroundColor = 'color-mix(in srgb, var(--tcrn-color-ink) 32%, transparent)';
+        const oldInk = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return {
+          portalParent: backdrop.parentElement.tagName,
+          role: panel.getAttribute('role'), ariaModal: panel.getAttribute('aria-modal'),
+          scrim: getComputedStyle(backdrop).backgroundColor, expectedStage, oldInk,
+          rightEdge: Math.round(window.innerWidth - b.right), top: Math.round(b.top), width: Math.round(b.width), fullHeight: Math.round(b.height) === window.innerHeight,
+          bodyFocused: document.activeElement === body,
+          outsideInert: document.querySelector('[data-outside]').closest('[inert]') !== null,
+          panelInert: panel.closest('[inert]') !== null,
+          overflow: getComputedStyle(document.documentElement).overflow,
+        };
+      });
+      t.diagnostic(JSON.stringify(reading));
+      await story195Record('v195-1-detail-desktop', reading);
+      await story195Shot(page, 'v195-1-detail-desktop');
+      assert.equal(reading.portalParent, 'BODY', 'the backdrop is a direct child of document.body');
+      assert.equal(reading.role, 'dialog');
+      assert.equal(reading.ariaModal, 'true');
+      assert.equal(reading.scrim, reading.expectedStage, 'the scrim is stage-bg at 32%');
+      assert.notEqual(reading.scrim, reading.oldInk, 'the scrim is not the old page-ink mix');
+      assert.equal(reading.rightEdge, 0, 'the panel sits on the inline-end edge');
+      assert.equal(reading.top, 0, 'the panel is full height from the top');
+      assert.equal(reading.width, 480, 'md width is 480');
+      assert.equal(reading.fullHeight, true);
+      assert.equal(reading.bodyFocused, true, 'focus enters the scrolling body');
+      assert.equal(reading.outsideInert, true, 'the page behind is inert');
+      assert.equal(reading.panelInert, false, 'the panel is not inert');
+      assert.equal(reading.overflow, 'hidden', 'document scroll is locked');
+
+      await page.keyboard.press('Escape');
+      await page.locator('.tcrn-drawer--detail').waitFor({ state: 'detached' });
+      const after = await page.evaluate(() => ({ focused: document.activeElement?.textContent, overflow: getComputedStyle(document.documentElement).overflow, inlineOverflow: document.documentElement.style.overflow }));
+      assert.equal(after.focused, 'View record', 'Escape returns focus to the trigger');
+      assert.notEqual(after.overflow, 'hidden', 'the scroll lock is released');
+      assert.equal(after.inlineOverflow, '', 'the inline overflow lock is removed');
+    } finally { await page.context().close(); }
+
+    // Narrow: the panel becomes a full-width bottom sheet.
+    const narrow = await story195Page(browser, { scene: 'detail' }, { width: 390, height: 844 });
+    try {
+      await narrow.getByRole('button', { name: 'View record' }).click();
+      await narrow.locator('.tcrn-drawer--detail').waitFor();
+      const sheet = await narrow.evaluate(() => {
+        const b = document.querySelector('.tcrn-drawer--detail').getBoundingClientRect();
+        return { left: Math.round(b.left), width: Math.round(b.width), bottom: Math.round(window.innerHeight - b.bottom), topAboveZero: b.top > 0 };
+      });
+      t.diagnostic(JSON.stringify(sheet));
+      await story195Record('v195-1-detail-narrow', sheet);
+      await story195Shot(narrow, 'v195-1-detail-narrow');
+      assert.equal(sheet.left, 0, '390: the sheet spans from the left edge');
+      assert.equal(sheet.width, 390, '390: the sheet is full width');
+      assert.equal(sheet.bottom, 0, '390: the sheet sits on the bottom edge');
+      assert.equal(sheet.topAboveZero, true, '390: the sheet does not fill the full height');
+    } finally { await narrow.context().close(); }
+  } finally { await browser.close(); }
+});
+
+test('V195-2: a Menu opened inside a drawer is portaled into the drawer backdrop above the panel, and ActionDrawer enters its first field (TCRN-DS-STORY-195)', async t => {
+  const browser = await chromium.launch();
+  try {
+    const page = await story195Page(browser, { scene: 'detail' });
+    try {
+      await page.getByRole('button', { name: 'View record' }).click();
+      await page.locator('.tcrn-drawer--detail').waitFor();
+      const hitTest = await page.evaluate(() => {
+        const btn = document.querySelector('[data-menu-trigger]');
+        const panel = document.querySelector('.tcrn-drawer--detail');
+        const backdrop = document.querySelector('.tcrn-drawer-backdrop');
+        const r = btn.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const top = document.elementFromPoint(cx, cy);
+        const cs = el => { const s = getComputedStyle(el); return { position: s.position, zIndex: s.zIndex, transform: s.transform, pointerEvents: s.pointerEvents, opacity: s.opacity, contain: s.contain }; };
+        return {
+          topIsTrigger: top === btn, topTag: top?.tagName, topClass: top?.className,
+          stack: document.elementsFromPoint(cx, cy).slice(0, 5).map(e => `${e.tagName}.${typeof e.className === 'string' ? e.className : ''}`),
+          btnRect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
+          panel: cs(panel), backdrop: cs(backdrop), btn: cs(btn),
+          panelParent: panel.parentElement === backdrop,
+        };
+      });
+      t.diagnostic(`menu-trigger hit test: ${JSON.stringify(hitTest)}`);
+      await story195Record('v195-2-hit-test', hitTest);
+      assert.equal(hitTest.topIsTrigger, true, `a press at the menu trigger lands on it, not the backdrop (got ${hitTest.topTag}.${hitTest.topClass})`);
+      // Open via the real handler without Playwright's actionability wait (the trigger is reachable per the hit test above).
+      await page.locator('[data-menu-trigger]').dispatchEvent('click');
+      await page.locator('.tcrn-menu[role="menu"]').waitFor();
+      const menu = await page.evaluate(() => {
+        const m = document.querySelector('.tcrn-menu[role="menu"]');
+        const panel = document.querySelector('.tcrn-drawer--detail');
+        return { parent: m.parentElement.className, boundary: m.getAttribute('data-overlay-boundary'), zMenu: getComputedStyle(m).zIndex, zPanel: getComputedStyle(panel).zIndex, inInertPage: m.closest('[inert]') !== null };
+      });
+      t.diagnostic(JSON.stringify(menu));
+      await story195Record('v195-2-menu-in-drawer', menu);
+      assert.match(menu.parent, /tcrn-drawer-backdrop/, 'the menu is portaled into the drawer backdrop');
+      assert.equal(menu.boundary, 'modal-layer');
+      assert.equal(Number(menu.zMenu), 202, 'the menu is at z-index 202');
+      assert.equal(Number(menu.zPanel), 201, 'above the panel at 201');
+      assert.equal(menu.inInertPage, false, 'the menu is not in the inert page');
+    } finally { await page.context().close(); }
+
+    const action = await story195Page(browser, { scene: 'action' });
+    try {
+      await action.getByRole('button', { name: 'Edit customer' }).click();
+      await action.locator('.tcrn-drawer--action').waitFor();
+      const r = await action.evaluate(() => ({
+        firstFieldFocused: document.activeElement === document.querySelector('[data-first-field]'),
+        bodyTabindex: document.querySelector('.tcrn-drawer__body').getAttribute('tabindex'),
+        hasFooterSave: !!document.querySelector('.tcrn-drawer__footer'),
+      }));
+      await story195Record('v195-2-action', r);
+      await story195Shot(action, 'v195-2-action-desktop');
+      assert.equal(r.firstFieldFocused, true, 'ActionDrawer enters the first field');
+      assert.equal(r.bodyTabindex, '-1', 'the action body is not a tab stop');
+      assert.equal(r.hasFooterSave, true, 'the required footer renders');
+    } finally { await action.context().close(); }
+  } finally { await browser.close(); }
+});
+
+test('V195-3: the open drawer has no axe violations (TCRN-DS-STORY-195)', async t => {
+  const browser = await chromium.launch();
+  try {
+    const page = await story195Page(browser, { scene: 'detail' });
+    try {
+      await page.getByRole('button', { name: 'View record' }).click();
+      await page.locator('.tcrn-drawer--detail').waitFor();
+      await page.addScriptTag({ path: story195Require.resolve('axe-core') });
+      const result = await page.evaluate(async () => await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
+      const violations = result.violations.map(v => ({ id: v.id, nodes: v.nodes.length }));
+      t.diagnostic(JSON.stringify(violations));
+      await story195Record('v195-3-axe', violations);
+      assert.deepEqual(violations, [], 'axe reports no violations on the open drawer');
+    } finally { await page.context().close(); }
+  } finally { await browser.close(); }
+});

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import {
-  Button, ConfirmActionDialog, Dialog, IconButton, InlineConfirmBar, Menu, Popover, Text, Tooltip,
-  type DialogSize, type MenuItemDescriptor, type TooltipPlacement,
+  ActionDrawer, Button, ConfirmActionDialog, DetailDrawer, Dialog, IconButton, Input, InlineConfirmBar, KeyValueList, LinkButton, Menu, Popover, Text, Tooltip,
+  type DialogSize, type DrawerSize, type MenuItemDescriptor, type TooltipPlacement,
 } from "@tcrn/ui-react/approved";
 import type { DocsLocale } from "../approved-source.js";
 import type { ComponentFamily } from "./types.js";
@@ -112,7 +112,107 @@ const sampleCopy: Record<DocsLocale, SampleCopy> = {
   },
 };
 
+// Drawer sample copy, kept out of SampleCopy so the five shared blocks above stay as they were.
+interface DrawerCopy {
+  viewRecord: string; detailTitle: string; detailMeta: string; openInPage: string; edit: string; loading: string;
+  owner: string; ownerValue: string; phone: string; phoneValue: string; email: string; emailValue: string;
+  editCustomer: string; customerName: string; contact: string; note: string; save: string; cancel: string; close: string;
+  discardTitle: string; discardBody: string; discard: string; keepEditing: string;
+}
+const drawerCopy: Record<DocsLocale, DrawerCopy> = {
+  en: {
+    viewRecord: "View record", detailTitle: "North Star Logistics", detailMeta: "Customer CUS-2026-0412 · updated 5 Dec 14:20",
+    openInPage: "Open in a new page", edit: "Edit", loading: "Loading…",
+    owner: "Account owner", ownerValue: "Lin Wei", phone: "Phone", phoneValue: "138 0013 8000", email: "Email", emailValue: "lin.wei@beichen.example",
+    editCustomer: "Edit customer", customerName: "Customer name", contact: "Contact", note: "Note", save: "Save", cancel: "Cancel", close: "Close",
+    discardTitle: "Discard unsaved changes?", discardBody: "The changes in this drawer are lost once it closes.", discard: "Discard", keepEditing: "Keep editing",
+  },
+  "zh-CN": {
+    viewRecord: "查看记录", detailTitle: "北辰物流有限公司", detailMeta: "客户编号 CUS-2026-0412 · 最近更新 12 月 5 日 14:20",
+    openInPage: "在新页面打开", edit: "编辑", loading: "正在加载…",
+    owner: "负责人", ownerValue: "林微", phone: "联系电话", phoneValue: "138 0013 8000", email: "邮箱", emailValue: "lin.wei@beichen.example",
+    editCustomer: "编辑客户", customerName: "客户名称", contact: "联系人", note: "备注", save: "保存", cancel: "取消", close: "关闭",
+    discardTitle: "放弃未保存的更改？", discardBody: "关闭后此抽屉中的更改不会保存。", discard: "放弃", keepEditing: "继续编辑",
+  },
+  ja: {
+    viewRecord: "レコードを見る", detailTitle: "北辰物流有限公司", detailMeta: "顧客番号 CUS-2026-0412 · 更新 12月5日 14:20",
+    openInPage: "新しいページで開く", edit: "編集", loading: "読み込み中…",
+    owner: "担当者", ownerValue: "林微", phone: "電話", phoneValue: "138 0013 8000", email: "メール", emailValue: "lin.wei@beichen.example",
+    editCustomer: "顧客を編集", customerName: "顧客名", contact: "連絡先", note: "メモ", save: "保存", cancel: "キャンセル", close: "閉じる",
+    discardTitle: "保存していない変更を破棄しますか？", discardBody: "閉じるとこのドロワーの変更は失われます。", discard: "破棄", keepEditing: "編集を続ける",
+  },
+  ko: {
+    viewRecord: "레코드 보기", detailTitle: "북극성 물류", detailMeta: "고객 번호 CUS-2026-0412 · 수정 12월 5일 14:20",
+    openInPage: "새 페이지에서 열기", edit: "편집", loading: "불러오는 중…",
+    owner: "담당자", ownerValue: "린웨이", phone: "전화", phoneValue: "138 0013 8000", email: "이메일", emailValue: "lin.wei@beichen.example",
+    editCustomer: "고객 편집", customerName: "고객 이름", contact: "연락처", note: "메모", save: "저장", cancel: "취소", close: "닫기",
+    discardTitle: "저장하지 않은 변경을 취소할까요?", discardBody: "닫으면 이 서랍의 변경 내용이 사라집니다.", discard: "취소", keepEditing: "계속 편집",
+  },
+  fr: {
+    viewRecord: "Voir la fiche", detailTitle: "North Star Logistics", detailMeta: "Client CUS-2026-0412 · modifié le 5 déc. 14:20",
+    openInPage: "Ouvrir dans une nouvelle page", edit: "Modifier", loading: "Chargement…",
+    owner: "Responsable du compte", ownerValue: "Lin Wei", phone: "Téléphone", phoneValue: "138 0013 8000", email: "E-mail", emailValue: "lin.wei@beichen.example",
+    editCustomer: "Modifier le client", customerName: "Nom du client", contact: "Contact", note: "Note", save: "Enregistrer", cancel: "Annuler", close: "Fermer",
+    discardTitle: "Abandonner les modifications non enregistrées ?", discardBody: "Les modifications de ce panneau sont perdues à la fermeture.", discard: "Abandonner", keepEditing: "Continuer",
+  },
+};
+
 interface Scene { state: string; locale: DocsLocale }
+
+function DetailDrawerScene({ state, locale }: Scene) {
+  const c = drawerCopy[locale];
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const size: DrawerSize = state === "large" ? "lg" : "md";
+  return <div className="tcrn-doc-row">
+    <Button ref={triggerRef} onClick={() => setOpen(true)}>{c.viewRecord}</Button>
+    <DetailDrawer open={open} onOpenChange={setOpen} triggerRef={triggerRef} size={size} busy={state === "busy"}
+      title={c.detailTitle} subtitle={c.detailMeta} closeLabel={c.close}
+      actions={<>
+        <LinkButton href="#detail-drawer-record" variant="quiet" className="tcrn-drawer__footer-start">{c.openInPage}</LinkButton>
+        <Button variant="secondary" onClick={() => setOpen(false)}>{c.close}</Button>
+      </>}>
+      {state === "busy"
+        ? <Text>{c.loading}</Text>
+        : <KeyValueList items={[
+            { key: "owner", label: c.owner, value: c.ownerValue },
+            { key: "phone", label: c.phone, value: c.phoneValue },
+            { key: "email", label: c.email, value: c.emailValue },
+          ]} />}
+    </DetailDrawer>
+  </div>;
+}
+
+function ActionDrawerScene({ state, locale }: Scene) {
+  const c = drawerCopy[locale];
+  const [open, setOpen] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const close = () => { setDiscarding(false); setOpen(false); };
+  // A close request with unsaved input swaps the footer for an InlineConfirmBar (design decision 1).
+  const requestClose = () => setDiscarding(true);
+  return <div className="tcrn-doc-row">
+    <Button ref={triggerRef} onClick={() => { setDiscarding(state === "discard"); setOpen(true); }}>{c.editCustomer}</Button>
+    <ActionDrawer open={open} onOpenChange={next => { if (!next) requestClose(); }} triggerRef={triggerRef}
+      title={c.editCustomer} closeLabel={c.close}
+      actions={discarding
+        ? <InlineConfirmBar tone="warning" title={c.discardTitle} message={c.discardBody} confirmLabel={c.discard} cancelLabel={c.keepEditing}
+            onConfirm={close} onCancel={() => setDiscarding(false)} />
+        : <>
+            <Button variant="quiet" onClick={requestClose}>{c.cancel}</Button>
+            <Button variant="primary" onClick={() => setOpen(false)}>{c.save}</Button>
+          </>}>
+      <label className="component-choice-label" style={{ display: "grid", gap: "var(--tcrn-space-1)", alignItems: "stretch" }}>
+        {c.customerName}
+        <Input name="name" defaultValue={state === "default" ? "" : c.detailTitle} />
+      </label>
+      <label className="component-choice-label" style={{ display: "grid", gap: "var(--tcrn-space-1)", alignItems: "stretch" }}>
+        {c.contact}
+        <Input name="contact" defaultValue={c.ownerValue} />
+      </label>
+    </ActionDrawer>
+  </div>;
+}
 
 // The state examples render each overlay where it can be read on the portal contract page and in
 // Storybook. A Menu or Popover without triggerRef and an InlineConfirmBar render in place, so their
@@ -295,7 +395,7 @@ export const overlays = {
           "With triggerRef the list is portaled into document.body with fixed positioning at placement (default bottom-start). It flips above or below when that side has no room, stays inside the viewport and follows scroll and resize, so the content around the trigger does not move. It takes the DS root and theme of the trigger's place: data-tcrn-root and the closest themed ancestor's data-tcrn-theme when they sit on a wrapper element, nothing when they are on html or body. Without triggerRef it renders in place and does not return focus.",
           "Menu does not label its trigger: give the trigger aria-haspopup=\"menu\" and aria-expanded={open}. label names the list.",
           "Disabled items stay visible and the keys skip them. tone: \"danger\" (or the older danger: true) colors the item and its description red. A closed menu renders nothing.",
-          "Opened from inside a Dialog, the list is painted below the dialog: the portal uses z-index var(--tcrn-z-popover) (3), the Dialog backdrop 200.",
+          "Opened from inside a Dialog or a drawer, the list is portaled into that modal's backdrop and painted above the panel (z-index 202, the panel 201), so it stays out of the inert page; Escape and an outside press dismiss it before the modal.",
           "In server-rendered HTML without React, mountStaticOverlayBoundary({ trigger, layer, kind: \"menu\", placement }) gives a role=\"menu\" layer the same portal, arrow keys, Escape and outside-press closing.",
         ],
       },
@@ -343,7 +443,7 @@ export const overlays = {
           "When open turns false, the popover focuses triggerRef if you pass it, so after Escape focus is back on the trigger. After a press outside, the press itself then moves focus to where it landed. Unmounting the popover does not move focus.",
           "With triggerRef the panel is portaled into document.body with fixed positioning at placement (default bottom-start). It flips above or below when that side has no room, stays inside the viewport and follows scroll and resize. It takes the DS root and theme of the trigger's place: data-tcrn-root and the closest themed ancestor's data-tcrn-theme when they sit on a wrapper element, nothing when they are on html or body. Without triggerRef it renders in place.",
           "Popover does not label its trigger: give it aria-haspopup=\"dialog\" and aria-expanded={open}. A closed popover renders nothing.",
-          "Opened from inside a Dialog, the panel is painted below the dialog: the portal uses z-index var(--tcrn-z-popover) (3), the Dialog backdrop 200.",
+          "Opened from inside a Dialog or a drawer, the panel is portaled into that modal's backdrop and painted above the panel (z-index 202, the panel 201), so it stays out of the inert page; Escape and an outside press dismiss it before the modal.",
           "In server-rendered HTML without React, mountStaticOverlayBoundary({ trigger, layer, kind: \"popover\", placement }) gives the layer the same portal, trigger toggle, Escape and outside-press closing.",
         ],
       },
@@ -388,7 +488,7 @@ export const overlays = {
           "content is plain text: markup is shown as text, and an empty string shows the fallback \"Supplemental information unavailable\". The bubble ignores the pointer, so it cannot be hovered or clicked.",
           "In the browser the bubble is portaled into document.body with fixed positioning at placement (default top). It flips to the opposite side when there is no room and stays inside the viewport. While shown it takes the DS root and theme of its wrapper's place: data-tcrn-root and the closest themed ancestor's data-tcrn-theme when they sit on a wrapper element, nothing when they are on html or body. Server-rendered HTML holds it inside the wrapper until the page hydrates.",
           "staticPreview forces the bubble visible for documentation specimens, also in server-rendered HTML. It is not an open state you control, and Escape does not hide it.",
-          "Inside a Dialog the bubble is painted below the dialog: the portal uses z-index var(--tcrn-z-popover) (3), the Dialog backdrop 200.",
+          "Inside a Dialog or a drawer the bubble is portaled into that modal's backdrop and painted above the panel (z-index 202, the panel 201), so it stays out of the inert page.",
           "In server-rendered HTML without React, mountStaticOverlayBoundary({ trigger, layer, kind: \"tooltip\", placement }) gives a role=\"tooltip\" layer the same portal, hover and focus reveal and Escape.",
         ],
       },
@@ -429,12 +529,12 @@ export const overlays = {
           "You hold the open state. Escape, a press on the backdrop itself and the close button call onOpenChange(false); without onOpenChange none of them closes the dialog. closeOnBackdropClick={false} keeps it open on backdrop presses, for content that must not be lost to a stray click.",
           "The close button appears only when you pass both closeLabel, its accessible name, and onOpenChange.",
           "When it opens, focus moves to initialFocusRef, or to the dialog itself. Tab and Shift+Tab cycle through the dialog's focusable elements, and focus that has reached the page behind is pulled back on the next Tab. When open turns false, focus returns to triggerRef; unmounting an open dialog does not move focus.",
-          "In the browser it is portaled into document.body over a full-viewport backdrop. The backdrop takes the DS root and theme of the place the dialog is rendered: when data-tcrn-root and data-tcrn-theme sit on a wrapper element, as in the usage example, it carries data-tcrn-root and the data-tcrn-theme of the closest themed ancestor, and follows a theme change there while open; with both on html or body it inherits them and carries neither. While open, an empty template element stays at that place. The page behind is not made inert and can still scroll. Server-rendered HTML holds only the dialog panel, in place and without the backdrop.",
+          "In the browser it is portaled into document.body over a full-viewport backdrop. The backdrop takes the DS root and theme of the place the dialog is rendered: when data-tcrn-root and data-tcrn-theme sit on a wrapper element, as in the usage example, it carries data-tcrn-root and the data-tcrn-theme of the closest themed ancestor, and follows a theme change there while open; with both on html or body it inherits them and carries neither. While open, an empty template element stays at that place, the rest of the page is made inert and the document does not scroll. Server-rendered HTML holds only the dialog panel, in place and without the backdrop.",
           "Dialog renders the title as its heading, which names it, plus the optional subtitle and close button. Lay out your content with the package classes tcrn-dialog__body and tcrn-dialog__actions, as ConfirmActionDialog does.",
-          "Keys pressed inside another dialog element, such as a Popover or a nested Dialog, are left to that element. A Menu, Popover or Tooltip opened from inside the dialog is painted below it (their portals use z-index 3). A closed dialog renders nothing.",
+          "Keys pressed inside another dialog element, such as a Popover or a nested Dialog, are left to that element. A Menu, Popover, Tooltip or MultiSelect opened from inside the dialog is portaled into the dialog's backdrop and painted above the panel (z-index 202, the panel 201), so it is not in the inert page; Escape and a backdrop press dismiss such a layer before the dialog. A closed dialog renders nothing.",
         ],
       },
-      layout: { sizing: "fixed", constraint: "Width presets sm 400px, md 480px (default) and lg 680px, each capped at viewport − 32px; the height caps at viewport − 32px and the dialog scrolls inside. It is centered over a full-viewport backdrop (z-index 200): the theme ink at 32% for the panel surface, near-black at 78% with a 4px blur for the stage surface. It takes no space in the page.", implementation: "overlay.css.ts" },
+      layout: { sizing: "fixed", constraint: "Width presets sm 400px, md 480px (default) and lg 680px, each capped at viewport − 32px; the height caps at viewport − 32px and the dialog scrolls inside. It is centered over a full-viewport backdrop (z-index 200): the stage ink at 32% for the panel surface, near-black at 78% with a 4px blur for the stage surface. It takes no space in the page.", implementation: "overlay.css.ts" },
       usage: {
         typeImports: hooks, imports: ["Button", "Text"], setup: openState, alignStart: true,
         parameters: "{ onSave }: { onSave: () => void }",
@@ -480,7 +580,7 @@ export const overlays = {
           "Confirm only calls onConfirm. The dialog stays open until you set open to false, so you can keep it while the action runs or after it fails.",
           "disabled keeps Confirm disabled and gives it disabledReason as its title and screen-reader text. Without a reason it falls back to the fixed English text \"Action is blocked until an authorized route clears it\".",
           "tone=\"danger\" (default) gives Confirm the danger variant; tone=\"warning\" gives it the primary variant.",
-          "It is a Dialog: portaled into document.body over the backdrop, which takes the DS root and theme of the place the dialog is rendered (a wrapper's data-tcrn-root and data-tcrn-theme, as in the usage example), Tab stays inside, and focus returns to triggerRef when it closes. It has no close button and no subtitle.",
+          "It is a Dialog: portaled into document.body over the backdrop, which takes the DS root and theme of the place the dialog is rendered (a wrapper's data-tcrn-root and data-tcrn-theme, as in the usage example), Tab stays inside, the rest of the page is inert and does not scroll while it is open, and focus returns to triggerRef when it closes. It has no close button and no subtitle.",
         ],
       },
       layout: { sizing: "fixed", constraint: "440px wide, capped at viewport − 32px, centered over the Dialog backdrop; it takes no space in the page. Cancel and Confirm sit at the end of the footer and wrap on a narrow screen.", implementation: "overlay.css.ts" },
@@ -544,6 +644,94 @@ export const overlays = {
       },
       states: ["default", "warning", "disabled", "two-stage"],
       render: ({ state, locale }) => <InlineConfirmScene state={state} locale={locale} />,
+    },
+    DetailDrawer: {
+      summary: {
+        "zh-CN": "贴在页面右侧的模态面板，用来查看一条记录，背后页面仍可见但不可操作。打开状态由你持有：Esc、点遮罩和关闭按钮都调用 onOpenChange(false)。窄屏从底部升起。",
+        en: "A modal panel on the right for viewing one record; the page behind stays visible but inert. You hold open: Escape, a backdrop press and the close button call onOpenChange(false). It rises from the bottom on a narrow screen.",
+        ja: "レコードを 1 件見るための右側のモーダルパネルです。背後のページは見えますが操作できません。開閉は利用側が持ち、Esc・背景の操作・閉じるボタンで onOpenChange(false) を呼びます。狭い画面では下から出ます。",
+        ko: "레코드 하나를 보기 위한 오른쪽 모달 패널입니다. 뒤 페이지는 보이지만 조작할 수 없습니다. 열림 상태는 사용하는 쪽이 갖고 Esc·배경 누르기·닫기 버튼이 onOpenChange(false)를 호출합니다. 좁은 화면에서는 아래에서 올라옵니다.",
+        fr: "Panneau modal à droite pour consulter une fiche ; la page derrière reste visible mais inerte. Vous gérez open : Échap, un clic sur le fond et le bouton de fermeture appellent onOpenChange(false). Il monte du bas sur écran étroit.",
+      },
+      props: ["title", "open", "children", "onOpenChange", "closeLabel", "triggerRef", "initialFocusRef", "subtitle", "size md|lg", "closeOnBackdropClick", "busy", "actions"],
+      guidance: {
+        purpose: "Show one record's details in a modal panel beside the list it came from, closed again when the reader is done.",
+        use: [
+          "Viewing a row or card in depth while the list behind stays in view: contact details, a metadata summary, a read-only record.",
+          "Content that may be long and scroll; a footer with at most an \"open in a new page\" or \"edit\" entry.",
+        ],
+        avoid: [
+          "Editing several fields: use ActionDrawer.",
+          "A short decision that fits on one screen: use Dialog, or ConfirmActionDialog for yes or no.",
+          "Two columns that must stay side by side: use SplitView. A page worth linking to or deep navigation: use its own page.",
+        ],
+        behavior: [
+          "You hold the open state. Escape, a press on the backdrop itself and the close button call onOpenChange(false); the close button needs closeLabel, which is its accessible name. closeOnBackdropClick={false} keeps it open on a backdrop press.",
+          "It is modal, the same behaviour as Dialog: when it opens, focus enters its scrolling body (or initialFocusRef), Tab and Shift+Tab stay inside the panel, and the rest of the page is made inert and does not scroll while it is open. Focus returns to triggerRef when open turns false; unmounting it does not move focus.",
+          "In the browser it is portaled into document.body over a full-viewport backdrop (the stage ink at 32%). The backdrop takes the DS root and theme of the place the drawer is rendered, as Dialog's does, and an empty template stays at that place while it is open. Server-rendered HTML holds only the panel, in place and without the backdrop.",
+          "The panel sits on the inline-end edge, full height, 480px wide (size=\"lg\" 680px). Below a 720px viewport it rises from the bottom edge, full width and at most 84% high, like the ShellMenu Sheet. The body scrolls and stays a Tab stop, so the arrow keys scroll it; busy marks the body aria-busy.",
+          "A Menu, Popover, Tooltip or MultiSelect opened inside the drawer is portaled into the drawer's backdrop and painted above the panel (z-index 202 over the panel's 201), so it is not in the inert page; Escape and a backdrop press dismiss such a layer before the drawer.",
+          "A closed drawer renders nothing.",
+        ],
+      },
+      layout: { sizing: "fixed", constraint: "480px wide (size=\"lg\" 680px), full height on the inline-end edge over a full-viewport backdrop (z-index 200, stage ink 32%); below 720px it is a full-width bottom sheet, at most 84% high and never above the top band. It takes no space in the page.", implementation: "overlay.css.ts" },
+      usage: {
+        typeImports: hooks, imports: ["Button", "KeyValueList", "LinkButton"], setup: openState, alignStart: true,
+        parameters: "{ record }: { record: { owner: string } }",
+        element: lines(
+          "<Button ref={triggerRef} onClick={() => setOpen(true)}>View record</Button>",
+          '<DetailDrawer title="North Star Logistics" subtitle="Customer CUS-2026-0412" closeLabel="Close"',
+          "  open={open} onOpenChange={setOpen} triggerRef={triggerRef}",
+          '  actions={<LinkButton href="/customers/cus-2026-0412" variant="quiet" className="tcrn-drawer__footer-start">Open in a new page</LinkButton>}>',
+          '  <KeyValueList items={[{ key: "owner", label: "Account owner", value: record.owner }]} />',
+          "</DetailDrawer>",
+        ),
+      },
+      states: ["default", "large", "busy"],
+      render: ({ state, locale }) => <DetailDrawerScene state={state} locale={locale} />,
+    },
+    ActionDrawer: {
+      summary: {
+        "zh-CN": "贴在页面右侧的模态面板，用来不离开当前页面完成一次多字段的新建或编辑，有明确的提交和取消。焦点进入第一个字段；有未保存改动时关闭请求把底栏换成放弃确认。窄屏从底部升起。",
+        en: "A modal panel on the right for a multi-field create or edit without leaving the page, with an explicit submit and cancel. Focus enters the first field; a close request with unsaved input swaps the footer for a discard confirmation. It rises from the bottom on a narrow screen.",
+        ja: "ページを離れずに複数項目の作成・編集を行う右側のモーダルパネルで、送信と取消が明確です。フォーカスは最初の項目に入り、未保存のまま閉じようとすると下部が破棄確認に変わります。狭い画面では下から出ます。",
+        ko: "페이지를 떠나지 않고 여러 필드를 만들거나 편집하는 오른쪽 모달 패널로, 제출과 취소가 분명합니다. 포커스가 첫 필드에 들어가며, 저장하지 않은 채 닫으려 하면 하단이 취소 확인으로 바뀝니다. 좁은 화면에서는 아래에서 올라옵니다.",
+        fr: "Panneau modal à droite pour créer ou modifier plusieurs champs sans quitter la page, avec un envoi et une annulation explicites. Le focus entre dans le premier champ ; une demande de fermeture avec des modifications non enregistrées remplace le pied par une confirmation d’abandon. Il monte du bas sur écran étroit.",
+      },
+      props: ["title", "open", "children", "onOpenChange", "closeLabel", "actions", "triggerRef", "initialFocusRef", "subtitle", "size md|lg", "closeOnBackdropClick", "busy"],
+      guidance: {
+        purpose: "Create or edit a record with several fields in a modal panel, without leaving the page behind it.",
+        use: [
+          "A multi-field form that belongs to the current list or record: new customer, edit details.",
+          "Work the reader should finish or deliberately abandon, with Save and Cancel in the footer.",
+        ],
+        avoid: [
+          "Only reading a record: use DetailDrawer.",
+          "A single yes or no, or one short confirmation: use ConfirmActionDialog, or InlineConfirmBar beside the affected row.",
+          "A long, multi-step flow, or something worth linking to: give it its own page.",
+        ],
+        behavior: [
+          "You hold the open state. Escape, a press on the backdrop and the close button call onOpenChange(false); with unsaved input, keep it open and swap the footer actions for an InlineConfirmBar that asks whether to discard (its Keep editing is focused, Escape means keep editing).",
+          "actions is required: the footer holds the submit and cancel. Focus enters initialFocusRef, which should point at the first field; without it, focus enters the body.",
+          "It is modal, the same behaviour as Dialog and DetailDrawer: Tab stays inside the panel, the rest of the page is inert and does not scroll, and focus returns to triggerRef on close. The body is not a Tab stop; its fields are.",
+          "In the browser it is portaled into document.body over a full-viewport backdrop (the stage ink at 32%) that takes the drawer's place's DS root and theme; server-rendered HTML holds only the panel. Below 720px it rises from the bottom, full width.",
+          "A Menu, Popover, Tooltip or MultiSelect opened inside is painted above the panel in the drawer's backdrop (z-index 202), not in the inert page; a submit failure belongs at the top of the body in an InlineAlert, not a Toast. A closed drawer renders nothing.",
+        ],
+      },
+      layout: { sizing: "fixed", constraint: "480px wide (size=\"lg\" 680px), full height on the inline-end edge over a full-viewport backdrop (z-index 200, stage ink 32%); below 720px a full-width bottom sheet at most 84% high. Its fields fill the panel body; it takes no space in the page.", implementation: "overlay.css.ts" },
+      usage: {
+        typeImports: hooks, imports: ["Button", "Input"], setup: openState, alignStart: true,
+        parameters: "{ onSave }: { onSave: () => void }",
+        element: lines(
+          "<Button ref={triggerRef} onClick={() => setOpen(true)}>Edit customer</Button>",
+          '<ActionDrawer title="Edit customer" closeLabel="Close" open={open} onOpenChange={setOpen} triggerRef={triggerRef}',
+          '  actions={<><Button variant="quiet" onClick={() => setOpen(false)}>Cancel</Button><Button variant="primary" onClick={() => { onSave(); setOpen(false); }}>Save</Button></>}>',
+          '  <label style={{ display: "grid", gap: "var(--tcrn-space-1)" }}>Customer name<Input name="name" /></label>',
+          "</ActionDrawer>",
+        ),
+      },
+      states: ["default", "discard"],
+      render: ({ state, locale }) => <ActionDrawerScene state={state} locale={locale} />,
     },
   },
 } as const satisfies ComponentFamily;

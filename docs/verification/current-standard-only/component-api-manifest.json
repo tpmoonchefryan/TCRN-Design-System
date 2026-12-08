@@ -319,10 +319,46 @@
       "kind": "function",
       "props": [
         {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": true,
           "slot": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "closeOnBackdropClick",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "initialFocusRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": true
         },
         {
           "name": "open",
@@ -330,26 +366,59 @@
           "required": true
         },
         {
+          "name": "size",
+          "type": "DrawerSize",
+          "required": false,
+          "enumValues": [
+            "md",
+            "lg"
+          ]
+        },
+        {
+          "name": "subtitle",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
           "name": "title",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "triggerRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false
         }
       ],
-      "variants": {},
+      "variants": {
+        "size": [
+          "md",
+          "lg"
+        ]
+      },
       "slots": [
-        "children"
+        "actions",
+        "children",
+        "subtitle"
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 26
+        "line": 1075
       },
       "propsType": "DrawerProps",
       "typeDefinitions": [
         {
+          "name": "DrawerSize",
+          "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
+          "line": 932,
+          "declaration": "export type DrawerSize = \"md\" | \"lg\";"
+        },
+        {
           "name": "DrawerProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 10,
-          "declaration": "export interface DrawerProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n}"
+          "line": 935,
+          "declaration": "export interface DrawerProps {\n  /** Heading that names the drawer; read first by a screen reader. */\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  /** A line beneath the title, such as a record id and the last change. */\n  subtitle?: ReactNode;\n  /** Width preset: \"md\" (480px, default) or \"lg\" (680px); below 720px it rises from the bottom. */\n  size?: DrawerSize;\n  /** Accessible name of the close button; required, there is no close button without it. */\n  closeLabel: string;\n  /** Escape, a backdrop press and the close button call onOpenChange(false); the consumer decides. */\n  onOpenChange: (open: boolean) => void;\n  /** Focus returns here when the drawer closes. */\n  triggerRef?: RefObject<HTMLElement | null>;\n  /** Where focus enters on open; ActionDrawer should point it at the first field. */\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  /** A backdrop press is a close request (default true), as in Dialog. */\n  closeOnBackdropClick?: boolean;\n  /** The body is loading; it is marked aria-busy and a Skeleton belongs inside it. */\n  busy?: boolean;\n  className?: string;\n  /** Footer content: optional for DetailDrawer, required for ActionDrawer. */\n  actions?: ReactNode;\n}"
         }
       ]
     },
@@ -1571,20 +1640,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 1015
+        "line": 1271
       },
       "propsType": "ConfirmActionDialogProps",
       "typeDefinitions": [
         {
           "name": "ConfirmTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 997,
+          "line": 1253,
           "declaration": "export type ConfirmTone = \"warning\" | \"danger\";"
         },
         {
           "name": "ConfirmActionDialogProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 999,
+          "line": 1255,
           "declaration": "export interface ConfirmActionDialogProps {\n  title: string;\n  message: ReactNode;\n  confirmLabel: string;\n  cancelLabel: string;\n  open?: boolean;\n  tone?: ConfirmTone;\n  disabled?: boolean;\n  disabledReason?: string;\n  className?: string;\n  triggerRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n  onConfirm?: () => void;\n  onCancel?: () => void;\n}"
         }
       ]
@@ -1810,10 +1879,46 @@
       "kind": "function",
       "props": [
         {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": true,
           "slot": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "closeOnBackdropClick",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "initialFocusRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": true
         },
         {
           "name": "open",
@@ -1821,26 +1926,59 @@
           "required": true
         },
         {
+          "name": "size",
+          "type": "DrawerSize",
+          "required": false,
+          "enumValues": [
+            "md",
+            "lg"
+          ]
+        },
+        {
+          "name": "subtitle",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
           "name": "title",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "triggerRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false
         }
       ],
-      "variants": {},
+      "variants": {
+        "size": [
+          "md",
+          "lg"
+        ]
+      },
       "slots": [
-        "children"
+        "actions",
+        "children",
+        "subtitle"
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 16
+        "line": 1067
       },
       "propsType": "DrawerProps",
       "typeDefinitions": [
         {
+          "name": "DrawerSize",
+          "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
+          "line": 932,
+          "declaration": "export type DrawerSize = \"md\" | \"lg\";"
+        },
+        {
           "name": "DrawerProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 10,
-          "declaration": "export interface DrawerProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n}"
+          "line": 935,
+          "declaration": "export interface DrawerProps {\n  /** Heading that names the drawer; read first by a screen reader. */\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  /** A line beneath the title, such as a record id and the last change. */\n  subtitle?: ReactNode;\n  /** Width preset: \"md\" (480px, default) or \"lg\" (680px); below 720px it rises from the bottom. */\n  size?: DrawerSize;\n  /** Accessible name of the close button; required, there is no close button without it. */\n  closeLabel: string;\n  /** Escape, a backdrop press and the close button call onOpenChange(false); the consumer decides. */\n  onOpenChange: (open: boolean) => void;\n  /** Focus returns here when the drawer closes. */\n  triggerRef?: RefObject<HTMLElement | null>;\n  /** Where focus enters on open; ActionDrawer should point it at the first field. */\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  /** A backdrop press is a close request (default true), as in Dialog. */\n  closeOnBackdropClick?: boolean;\n  /** The body is loading; it is marked aria-busy and a Skeleton belongs inside it. */\n  busy?: boolean;\n  className?: string;\n  /** Footer content: optional for DetailDrawer, required for ActionDrawer. */\n  actions?: ReactNode;\n}"
         }
       ]
     },
@@ -2077,26 +2215,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 661
+        "line": 831
       },
       "propsType": "DialogProps",
       "typeDefinitions": [
         {
           "name": "DialogSurface",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 638,
+          "line": 808,
           "declaration": "export type DialogSurface = \"panel\" | \"stage\";"
         },
         {
           "name": "DialogSize",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 639,
+          "line": 809,
           "declaration": "export type DialogSize = \"sm\" | \"md\" | \"lg\";"
         },
         {
           "name": "DialogProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 641,
+          "line": 811,
           "declaration": "export interface DialogProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  /** Optional subtitle rendered beneath the dialog title. */\n  subtitle?: ReactNode;\n  /** Surface tone: \"panel\" (default paper/theme surface) or \"stage\" (dark archival showcase dialog). */\n  surface?: DialogSurface;\n  /** Width preset: \"sm\" (400px), \"md\" (480px, default), or \"lg\" (680px). */\n  size?: DialogSize;\n  /** Accessible label for the optional top-right close button (shown when onOpenChange is provided). */\n  closeLabel?: string;\n  /** Close the dialog when clicking directly on the backdrop (default true when onOpenChange is provided). */\n  closeOnBackdropClick?: boolean;\n  className?: string;\n  triggerRef?: RefObject<HTMLElement | null>;\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n}"
         }
       ]
@@ -3749,20 +3887,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 1105
+        "line": 1361
       },
       "propsType": "InlineConfirmBarProps",
       "typeDefinitions": [
         {
           "name": "ConfirmTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 997,
+          "line": 1253,
           "declaration": "export type ConfirmTone = \"warning\" | \"danger\";"
         },
         {
           "name": "InlineConfirmBarProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 1090,
+          "line": 1346,
           "declaration": "export interface InlineConfirmBarProps extends Omit<HTMLAttributes<HTMLDivElement>, \"title\"> {\n  title?: string;\n  message: ReactNode;\n  confirmLabel: string;\n  cancelLabel: string;\n  tone?: ConfirmTone;\n  open?: boolean;\n  disabled?: boolean;\n  disabledReason?: string;\n  onConfirm?: () => void;\n  onCancel?: () => void;\n  onOpenChange?: (open: boolean) => void;\n  triggerRef?: RefObject<HTMLElement | null>;\n}"
         }
       ]
@@ -4419,32 +4557,32 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 855
+        "line": 1111
       },
       "propsType": "MenuProps",
       "typeDefinitions": [
         {
           "name": "PopoverPlacement",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 36,
+          "line": 10,
           "declaration": "export type PopoverPlacement = \"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top-end\";"
         },
         {
           "name": "MenuItemTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 823,
+          "line": 1079,
           "declaration": "export type MenuItemTone = \"neutral\" | \"danger\";"
         },
         {
           "name": "MenuItemDescriptor",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 834,
+          "line": 1090,
           "declaration": "export interface MenuItemDescriptor {\n  id: string;\n  label: ReactNode;\n  description?: ReactNode;\n  tone?: MenuItemTone;\n  danger?: boolean;\n  disabled?: boolean;\n  onSelect?: () => void;\n}"
         },
         {
           "name": "MenuProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 844,
+          "line": 1100,
           "declaration": "export interface MenuProps {\n  items: MenuItemDescriptor[];\n  open: boolean;\n  /** Accessible name for the command list. */\n  label: string;\n  className?: string;\n  placement?: PopoverPlacement;\n  onOpenChange?: (open: boolean) => void;\n  triggerRef?: RefObject<HTMLElement | null>;\n}"
         }
       ]
@@ -5461,20 +5599,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 550
+        "line": 549
       },
       "propsType": "PopoverProps",
       "typeDefinitions": [
         {
           "name": "PopoverPlacement",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 36,
+          "line": 10,
           "declaration": "export type PopoverPlacement = \"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top-end\";"
         },
         {
           "name": "PopoverProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 539,
+          "line": 538,
           "declaration": "export interface PopoverProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  className?: string;\n  placement?: PopoverPlacement;\n  triggerRef?: RefObject<HTMLElement | null>;\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n}"
         }
       ]
@@ -11242,20 +11380,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 459
+        "line": 458
       },
       "propsType": "TooltipProps",
       "typeDefinitions": [
         {
           "name": "TooltipPlacement",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 37,
+          "line": 11,
           "declaration": "export type TooltipPlacement = \"top\" | \"right\" | \"bottom\" | \"left\";"
         },
         {
           "name": "TooltipProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 450,
+          "line": 449,
           "declaration": "export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, \"children\" | \"content\"> {\n  content: string;\n  children: ReactElement<Record<string, unknown>>;\n  placement?: TooltipPlacement;\n  /** Forces a visible documentation specimen, including inline SSR. This is not\n   * an interactive controlled-open mode and is not dismissed by Escape. */\n  staticPreview?: boolean;\n}"
         }
       ]
