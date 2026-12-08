@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import {
   Avatar, Button, Card, FilterBar, FilterChip, Heading, KeyValueList, Progress, RawPayloadBox,
-  RecordTable, StagePipeline, StatCard, TableShell, TableToolbar, Text,
+  RecordTable, StagePipeline, StatCard, Stepper, TableShell, TableToolbar, Text,
 } from "@tcrn/ui-react/approved";
 import type { DocsLocale } from "../approved-source.js";
 import type { ComponentFamily } from "./types.js";
@@ -56,6 +56,10 @@ interface DemoCopy {
   body: string;
   copyBody: string;
   log: string;
+  setupLabel: string;
+  setupSteps: readonly (readonly [string, string?])[];
+  stepperCases: readonly [string, string, string, string];
+  stepperNarrow: string;
 }
 
 const demoCopy: Readonly<Record<DocsLocale, DemoCopy>> = {
@@ -108,6 +112,10 @@ const demoCopy: Readonly<Record<DocsLocale, DemoCopy>> = {
     body: "Webhook 请求体",
     copyBody: "复制请求体",
     log: "导入日志",
+    setupLabel: "开户进度",
+    setupSteps: [["填写资料", "基本信息与联系方式"], ["上传证件", "身份证正反面"], ["签署合约", "电子签，约 5 分钟"], ["开通账号"]],
+    stepperCases: ["第 2 步进行中", "第 1 步：还没有已完成的步", "最后一步：前面全部完成", "返回修改：第 2、3 步仍为已完成"],
+    stepperNarrow: "在 390px 宽的容器里竖排：标记一列、文字一列，竖线连到下一步。",
   },
   en: {
     summaryTitle: "Weekly summary",
@@ -158,6 +166,10 @@ const demoCopy: Readonly<Record<DocsLocale, DemoCopy>> = {
     body: "Webhook body",
     copyBody: "Copy body",
     log: "Import log",
+    setupLabel: "Account setup",
+    setupSteps: [["Fill in details", "Basic and contact information"], ["Upload documents", "Both sides of the ID card"], ["Sign the contract", "E-signature, about 5 minutes"], ["Open the account"]],
+    stepperCases: ["Step 2 in progress", "Step 1: no step completed yet", "The last step: every step before it completed", "Back to edit: steps 2 and 3 stay completed"],
+    stepperNarrow: "In a 390px container the steps stack: markers in one column, text in the other, and a vertical line to the next step.",
   },
   ja: {
     summaryTitle: "今週の概要",
@@ -208,6 +220,10 @@ const demoCopy: Readonly<Record<DocsLocale, DemoCopy>> = {
     body: "Webhook の本文",
     copyBody: "本文をコピー",
     log: "インポートのログ",
+    setupLabel: "口座開設の手順",
+    setupSteps: [["情報を入力", "基本情報と連絡先"], ["書類をアップロード", "身分証の両面"], ["契約に署名", "電子署名、約 5 分"], ["アカウントを開設"]],
+    stepperCases: ["ステップ 2 を進行中", "ステップ 1：完了したステップはまだありません", "最後のステップ：前のステップはすべて完了", "戻って修正：ステップ 2 と 3 は完了のまま"],
+    stepperNarrow: "幅 390px のコンテナーでは縦に並びます。マーカーが 1 列、文字が 1 列で、縦線が次のステップへつながります。",
   },
   ko: {
     summaryTitle: "이번 주 요약",
@@ -258,6 +274,10 @@ const demoCopy: Readonly<Record<DocsLocale, DemoCopy>> = {
     body: "Webhook 본문",
     copyBody: "본문 복사",
     log: "가져오기 로그",
+    setupLabel: "계정 개설 절차",
+    setupSteps: [["정보 입력", "기본 정보와 연락처"], ["서류 업로드", "신분증 앞뒤"], ["계약 서명", "전자 서명, 약 5분"], ["계정 개설"]],
+    stepperCases: ["2단계 진행 중", "1단계: 아직 완료한 단계 없음", "마지막 단계: 앞 단계 모두 완료", "돌아가서 수정: 2, 3단계는 완료 상태 유지"],
+    stepperNarrow: "너비 390px 컨테이너에서는 세로로 쌓입니다. 표시가 한 열, 글자가 한 열이며 세로선이 다음 단계로 이어집니다.",
   },
   fr: {
     summaryTitle: "Résumé de la semaine",
@@ -308,6 +328,10 @@ const demoCopy: Readonly<Record<DocsLocale, DemoCopy>> = {
     body: "Corps du webhook",
     copyBody: "Copier le corps",
     log: "Journal d’import",
+    setupLabel: "Ouverture du compte",
+    setupSteps: [["Renseigner les informations", "Identité et coordonnées"], ["Déposer les justificatifs", "Recto et verso de la pièce d’identité"], ["Signer le contrat", "Signature électronique, environ 5 minutes"], ["Ouvrir le compte"]],
+    stepperCases: ["Étape 2 en cours", "Étape 1 : aucune étape terminée", "Dernière étape : toutes les précédentes terminées", "Retour en arrière : les étapes 2 et 3 restent terminées"],
+    stepperNarrow: "Dans un conteneur de 390px, les étapes s’empilent : les repères dans une colonne, le texte dans l’autre, et un trait vertical jusqu’à l’étape suivante.",
   },
 };
 
@@ -399,6 +423,32 @@ function ToolbarSelectionDemo({ c, locale }: { c: DemoCopy; locale: DocsLocale }
         columns={orderColumns(c)} rows={orderRows(c)} />
     </div>
   </>;
+}
+
+// Steps of the setup example; complete lists the indexes of the completed steps.
+const setupSteps = (c: DemoCopy, complete: readonly number[]) => c.setupSteps.map(([label, description], index) => ({
+  id: `step-${index + 1}`, label, ...(description ? { description } : {}), ...(complete.includes(index) ? { complete: true } : {}),
+}));
+
+/**
+ * Stepper lays its steps out by its own width, and the portal shares a row of example cells
+ * between a member's states, so its one state shows every case: four at the cell's full width
+ * and, in 390px frames, the stacked arrangement.
+ */
+function StepperExample({ c, locale }: { c: DemoCopy; locale: DocsLocale }) {
+  const cases = [["step-2", [0]], ["step-1", []], ["step-4", [0, 1, 2]], ["step-1", [1, 2]]] as const;
+  return <div style={{ display: "grid", gap: "var(--tcrn-space-4)", minInlineSize: 0 }}>
+    {cases.map(([current, complete], index) => <div key={c.stepperCases[index]} style={{ display: "grid", gap: "var(--tcrn-space-2)", minInlineSize: 0 }}>
+      <Text size="meta">{c.stepperCases[index]}</Text>
+      <Stepper label={c.setupLabel} locale={locale} currentId={current} steps={setupSteps(c, complete)} />
+    </div>)}
+    <Text size="meta">{c.stepperNarrow}</Text>
+    <div className="tcrn-doc-row" style={{ alignItems: "start" }}>
+      {([cases[0], cases[3]] as const).map(([current, complete]) => <div key={current} style={{ inlineSize: "100%", maxInlineSize: "390px" }}>
+        <Stepper label={c.setupLabel} locale={locale} currentId={current} steps={setupSteps(c, complete)} />
+      </div>)}
+    </div>
+  </div>;
 }
 
 /**
@@ -544,6 +594,7 @@ export const dataDisplay = {
         avoid: [
           "A number that is not progress toward a total: use StatCard.",
           "Ordered governance stages with owners and states: use StagePipeline.",
+          "The steps of a linear process: use Stepper.",
         ],
         behavior: [
           "A finite value makes the bar determinate: it is clamped to 0–max and reported with aria-valuenow, aria-valuemin 0 and aria-valuemax.",
@@ -563,6 +614,37 @@ export const dataDisplay = {
         </div>)}</>;
         return <><Text size="meta">{c.importText}</Text><Progress label={c.importLabel} value={40} /></>;
       },
+    },
+    Stepper: {
+      summary: {
+        "zh-CN": "线性流程中的位置：共几步、当前在第几步、哪些已完成。只表达位置，不可点；完成与位置分开记录，返回修改时后面已完成的步仍算已完成。",
+        en: "A position in a linear process: how many steps, which one the reader is on and which are done. It only shows the position and cannot be clicked; completion is kept apart from position, so completed steps after a revisited one stay done.",
+        ja: "直線的な手続きの中の位置を示します。全部で何ステップか、今どのステップか、どれが完了したか。位置を示すだけでクリックはできません。完了と位置は別に記録するため、戻って修正しても完了したその先のステップは完了のままです。",
+        ko: "선형 절차 안의 위치를 보여 줍니다. 모두 몇 단계인지, 지금 어느 단계인지, 어떤 단계가 끝났는지를 나타냅니다. 위치만 보여 주며 클릭할 수 없습니다. 완료와 위치를 따로 기록하므로 돌아가서 수정해도 뒤의 완료된 단계는 완료로 남습니다.",
+        fr: "La position dans un parcours linéaire : combien d’étapes, laquelle est en cours et lesquelles sont terminées. Il montre seulement la position et ne se clique pas ; l’achèvement est noté à part, donc les étapes terminées après une étape revisitée le restent.",
+      },
+      props: ["steps[{id,label,description,complete}]", "currentId", "label", "locale"],
+      guidance: {
+        purpose: "Show where the reader is in a linear process, such as account setup, contract signing or onboarding: how many steps there are, which one is current and which are done.",
+        use: ["A flow whose steps come in a fixed order, shown above the current step's form or page."],
+        avoid: [
+          "Sections the reader may open in any order: use Tabs.",
+          "How much of one task is done: use Progress.",
+          "Governance stages with states, owners and references: use StagePipeline.",
+          "Moving between the steps: Stepper cannot be clicked. To let the reader go back, put links in the step labels and wrap the Stepper in your own nav.",
+        ],
+        behavior: [
+          "It renders a div holding an ordered list named by label; it is not a landmark. The current step has aria-current=\"step\".",
+          "A completed step shows a check on a wash circle and says completed in hidden text after its label; a step ahead shows its number in a thin ring and says not started; the current step is a solid ink circle with its number. The marker numbers are decorative (aria-hidden): the list reports the position.",
+          "The hidden step states are built in for the five locales and follow locale, else the surrounding ProductShell, else the page, which can fall back to zh-CN in a server render: pass locale.",
+          "complete is kept apart from position: after the reader goes back to an earlier step, the completed steps after it stay drawn and announced as completed, and the current step is drawn as current even when it is complete.",
+          "Above 720px of its own width the steps share one row in equal columns, joined by a line that is rule ink after a completed step; at 720px or less they stack, markers in one column and text in the other. It measures its own width, not the viewport. Labels and descriptions wrap anywhere.",
+        ],
+      },
+      layout: { sizing: "fill", constraint: "Fills its parent's width. Above 720px of its own width the steps share one row in equal columns; at 720px or less they stack in one column, markers beside the text. It measures its own container, not the viewport.", implementation: "data-display.css.ts" },
+      usage: { element: '<Stepper\n        label="Account setup"\n        currentId="documents"\n        locale="en"\n        steps={[{ id: "details", label: "Fill in details", description: "Basic and contact information", complete: true }, { id: "documents", label: "Upload documents" }, { id: "contract", label: "Sign the contract" }, { id: "account", label: "Open the account" }]}\n      />' },
+      states: ["default"],
+      render: ({ locale }) => <StepperExample c={demoCopy[locale]} locale={locale} />,
     },
     FilterBar: {
       summary: {
@@ -841,7 +923,7 @@ export const dataDisplay = {
         purpose: "Show the stages of a governance process with each stage's readiness state, owner, supporting references and next action.",
         use: ["Review and handoff stages whose state is one of the governance readiness values (the same roster as RecordTable) and whose owner is known."],
         avoid: [
-          "Steps of a form or a wizard: StagePipeline marks no current step, and there is no published step indicator.",
+          "Steps of a form or a wizard: use Stepper, which marks the current step; StagePipeline marks none.",
           "Business states outside the roster: they render as Unknown; use TableShell with your own text.",
           "Any other table: use TableShell.",
         ],

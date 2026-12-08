@@ -259,7 +259,7 @@ export const layoutNavigation = {
         avoid: [
           "Navigating between pages or top-level views: use links, ProductShell navigation, SegmentedNav or BottomTabBar. SegmentedNav is a nav of buttons with aria-current and one Tab stop per view; Tabs is a tablist with one Tab stop and arrow keys, over a tabpanel.",
           "Choosing a value in a form or a filter: use Select, RadioGroup or a ButtonGroup with aria-pressed.",
-          "A sequence the reader goes through in order, such as a sign-up flow: tabs are peers in any order.",
+          "A sequence the reader goes through in order, such as a sign-up flow: show the position with Stepper; tabs are peers in any order.",
           "Disabling a tab as the usual way to say its content is unavailable: keep the tab and say why in its panel.",
         ],
         behavior: [

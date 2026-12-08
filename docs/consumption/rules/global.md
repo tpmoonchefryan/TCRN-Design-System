@@ -27,9 +27,10 @@ approved exports. Instead of `Field`, label the control natively and keep it in 
 host form column; instead of the `NavItem` component (the approved `NavItem` type
 only describes `SegmentedNav` items), use `LinkButton`, `SegmentedNav` or the shell
 navigation; instead of `SettingChoice`, use `Select`, or `RadioGroup` for two values
-whose labels fit. `Stepper`, a process-position indicator, and `TocRail` have no
-published counterpart: numbers use `NumberInput`, and the page provides its own
-contents list. A formal shard's `normativeText` is the reader text of its board
+whose labels fit. `TocRail` has no published counterpart: the page provides its own
+contents list. `Stepper`, which the inputs board names as the process-position
+indicator, is published: it shows a position in a linear process, and numbers use
+`NumberInput`. A formal shard's `normativeText` is the reader text of its board
 line that the portal shows, with these references replaced or removed; its `source`
 gives the exact pinned line.
 

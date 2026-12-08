@@ -607,9 +607,33 @@ export function ContractPanels() {
   assert.deepEqual(undeclared.findings.map(finding => finding.replace(/^.*: /, "")), ["TASK_RULE_NOT_SELECTED:Tabs"]);
 });
 
+// TCRN-DS-STORY-192: Stepper has its own shard, as Tabs does.
+test("Stepper is a published adopted component: declared it passes, undeclared it is only TASK_RULE_NOT_SELECTED", t => {
+  const shard = index.rules.find(rule => rule.id === "component/Stepper");
+  assert.ok(shard, "component/Stepper is in the index");
+  assert.equal(shard.kind, "adopted-component");
+  assert.ok(shard.required.includes("pattern/batch3-components-and-shell"));
+  const source = `import { Stepper, Text } from "@tcrn/ui-react/approved";
+export function SetupProgress() {
+  return <><Stepper label="Account setup" currentId="documents" locale="en" steps={[{ id: "details", label: "Fill in details", complete: true }, { id: "documents", label: "Upload documents" }]} /><Text>Upload both sides of the ID card.</Text></>;
+}`;
+  const input = fixture(t, source, ["Stepper", "Text"]);
+  input.declaration.patterns = ["batch3-components-and-shell"];
+  input.write();
+  const declared = input.run();
+  assert.equal(declared.ok, true, JSON.stringify(declared.findings));
+  assert.ok(declared.requiredRules.includes("component/Stepper"));
+  assert.deepEqual(declared.usedComponents, ["Stepper", "Text"]);
+  input.declaration.components = ["Text"];
+  input.write();
+  const undeclared = input.run();
+  assert.equal(undeclared.ok, false);
+  assert.deepEqual(undeclared.findings.map(finding => finding.replace(/^.*: /, "")), ["TASK_RULE_NOT_SELECTED:Stepper"]);
+});
+
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
-  assert.equal(adoptedRules.length, 46);
+  assert.equal(adoptedRules.length, 47);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (

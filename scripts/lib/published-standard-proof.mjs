@@ -250,6 +250,7 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.3.0/component/StateSurface.json",
   "ai/4.3.0/component/StatusBadge.json",
   "ai/4.3.0/component/StatusDot.json",
+  "ai/4.3.0/component/Stepper.json",
   "ai/4.3.0/component/SuggestInput.json",
   "ai/4.3.0/component/Surface.json",
   "ai/4.3.0/component/Switch.json",

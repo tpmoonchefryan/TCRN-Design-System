@@ -2473,3 +2473,183 @@ async function story191ServerComponents() {
   const Hydrated = ({ children }) => children;
   return { Collectibles, Hydrated };
 }
+
+// TCRN-DS-STORY-192: the promoted Stepper in a real browser, in the light and dark themes: the ink markers of
+// the current, completed and upcoming steps and the line between them; one row above 720px of its own width
+// and stacked at 720px or less (a 390px frame, then a 390px viewport); no landmark, a named list and hidden
+// step states; axe-core's WCAG A and AA rules. The same dist-only fixture served through request
+// interception as STORY-191's. TCRN_STORY192_EVIDENCE names a directory for the readings and screenshots.
+const story192FixtureSource = `
+import { createRoot } from "react-dom/client";
+import { Stepper, tcrnComponentCss } from "./packages/ui-react/dist/approved.js";
+import { tcrnTokenCss } from "./packages/ui-tokens/dist/index.js";
+
+const { theme } = window.__fixture;
+const style = document.createElement("style");
+style.textContent = tcrnTokenCss + tcrnComponentCss;
+document.head.append(style);
+const steps = (complete) => [
+  { id: "details", label: "Fill in details", description: "Basic and contact information" },
+  { id: "documents", label: "Upload documents", description: "Both sides of the ID card" },
+  { id: "contract", label: "Sign the contract", description: "E-signature, about 5 minutes" },
+  { id: "account", label: "Open the account" }
+].map((step, index) => (complete.includes(index) ? { ...step, complete: true } : step));
+const cases = [["progress", "documents", [0]], ["first", "details", []], ["last", "account", [0, 1, 2]], ["revisit", "details", [1, 2]]];
+createRoot(document.getElementById("root")).render(
+  <div data-tcrn-root="" data-tcrn-theme={theme} style={{ minHeight: "100vh", padding: "var(--tcrn-space-4)", background: "var(--tcrn-color-bg)" }}>
+    <div style={{ display: "grid", gap: "var(--tcrn-space-4)", padding: "var(--tcrn-space-4)", background: "var(--tcrn-color-panel)" }}>
+      {cases.map(([name, current, complete]) => <div key={name} data-case={name}><Stepper label="Account setup" locale="en" currentId={current} steps={steps(complete)} /></div>)}
+      <div data-case="frame-390" style={{ inlineSize: "100%", maxInlineSize: "390px" }}><Stepper label="Account setup" locale="en" currentId="documents" steps={steps([0])} /></div>
+    </div>
+  </div>
+);
+`;
+
+let story192Bundle;
+const story192Evidence = process.env.TCRN_STORY192_EVIDENCE;
+async function story192Record(name, data) {
+  if (!story192Evidence) return;
+  fs.mkdirSync(story192Evidence, { recursive: true });
+  fs.writeFileSync(path.join(story192Evidence, `${name}.json`), `${JSON.stringify(data, null, 2)}\n`);
+}
+async function story192Shot(page, name) {
+  if (!story192Evidence) return;
+  await page.screenshot({ path: path.join(story192Evidence, `${name}.png`), animations: 'disabled', caret: 'hide', fullPage: true });
+}
+async function story192Page(browser, fixture, viewport) {
+  story192Bundle ??= (await bundleStory191Fixture({
+    stdin: { contents: story192FixtureSource, resolveDir: ROOT, sourcefile: 'story-192-fixture.tsx', loader: 'tsx' },
+    bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', logLevel: 'silent',
+    define: { 'process.env.NODE_ENV': '"development"' },
+  })).outputFiles[0].text;
+  const context = await browser.newContext({ viewport });
+  const page = await context.newPage();
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>STORY-192 fixture</title><link rel="stylesheet" href="/fonts/fonts.css"></head><body style="margin:0"><div id="root"></div><script>window.__fixture=${JSON.stringify(fixture)};</script><script src="/fixture.js"></script></body></html>`;
+  const fontRoot = path.join(ROOT, 'packages/ui-tokens/fonts');
+  await page.route('http://story-192.test/**', route => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname === '/fixture.js') return route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: story192Bundle });
+    if (pathname.startsWith('/fonts/')) {
+      const file = path.join(fontRoot, path.basename(pathname));
+      return fs.existsSync(file) ? route.fulfill({ contentType: file.endsWith('.css') ? 'text/css' : 'font/woff2', body: fs.readFileSync(file) }) : route.fulfill({ status: 404, body: '' });
+    }
+    return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
+  });
+  page.on('console', message => { if (['error', 'warning'].includes(message.type())) page.__messages = [...(page.__messages ?? []), `${message.type()}: ${message.text()}`]; });
+  await page.goto('http://story-192.test/');
+  await page.locator('[data-case="frame-390"] .tcrn-stepper').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+const story192Reading = () => {
+  const scope = document.querySelector('[data-tcrn-root]');
+  const resolve = (property, value) => { const probe = document.createElement('span'); probe.style[property] = value; scope.append(probe); const read = getComputedStyle(probe)[property]; probe.remove(); return read; };
+  const box = element => { const rect = element.getBoundingClientRect(); return { x: Math.round(rect.x * 10) / 10, y: Math.round(rect.y * 10) / 10, width: Math.round(rect.width * 10) / 10, height: Math.round(rect.height * 10) / 10 }; };
+  const cases = Object.fromEntries([...document.querySelectorAll('[data-case]')].map(wrapper => {
+    const root = wrapper.querySelector('.tcrn-stepper');
+    const list = root.querySelector(':scope > ol');
+    return [wrapper.getAttribute('data-case'), {
+      root: { tag: root.localName, role: root.getAttribute('role'), width: Math.round(root.getBoundingClientRect().width) },
+      listName: list.getAttribute('aria-label'),
+      steps: [...list.children].map(step => {
+        const marker = step.querySelector('.tcrn-stepper__marker'), label = step.querySelector('.tcrn-stepper__label'), hidden = label.querySelector('.tcrn-sr-only');
+        const markerStyle = getComputedStyle(marker), labelStyle = getComputedStyle(label), line = getComputedStyle(step, '::after');
+        return {
+          state: step.getAttribute('data-step-state'), current: step.getAttribute('aria-current'), completeClass: step.classList.contains('tcrn-stepper__step--complete'),
+          marker: { ...box(marker), background: markerStyle.backgroundColor, color: markerStyle.color, boxShadow: markerStyle.boxShadow, text: marker.textContent, check: Boolean(marker.querySelector('svg[data-icon-name="check"]')), hidden: marker.getAttribute('aria-hidden') },
+          label: { ...box(label), color: labelStyle.color, weight: labelStyle.fontWeight, text: label.textContent },
+          hiddenText: hidden ? { text: hidden.textContent, width: hidden.getBoundingClientRect().width, clip: getComputedStyle(hidden).clip } : null,
+          line: line.content === 'none' ? null : { background: line.backgroundColor, width: Math.round(parseFloat(line.width) * 10) / 10, height: Math.round(parseFloat(line.height) * 10) / 10 },
+        };
+      }),
+    }];
+  }));
+  return {
+    viewport: window.innerWidth, documentScrollWidth: document.documentElement.scrollWidth, landmarks: document.querySelectorAll('nav, [role="navigation"]').length,
+    tokens: { ink: resolve('color', 'var(--tcrn-color-ink)'), ink2: resolve('color', 'var(--tcrn-color-ink-2)'), ink3: resolve('color', 'var(--tcrn-color-ink-3)'), panel: resolve('color', 'var(--tcrn-color-panel)'), rule: resolve('backgroundColor', 'var(--tcrn-color-rule)'), wash: resolve('backgroundColor', 'var(--tcrn-color-wash)'), panelBg: resolve('backgroundColor', 'var(--tcrn-color-panel)'), line2: resolve('backgroundColor', 'var(--tcrn-color-line-2)'), ring: resolve('boxShadow', 'inset 0 0 0 1px var(--tcrn-color-line-ctl)') },
+    cases,
+  };
+};
+const story192Layout = steps => {
+  const same = values => values.every(value => Math.abs(value - values[0]) <= 0.5);
+  const rising = values => values.every((value, index) => index === 0 || value > values[index - 1]);
+  const markers = steps.map(step => step.marker);
+  if (same(markers.map(marker => marker.y)) && rising(markers.map(marker => marker.x)) && steps.every(step => step.label.y > step.marker.y)) return 'row';
+  if (same(markers.map(marker => marker.x)) && rising(markers.map(marker => marker.y)) && steps.every(step => step.label.x > step.marker.x)) return 'stacked';
+  return 'neither';
+};
+
+// A 1px line along the row, or down the stack.
+const expectedLine = (r, name, line) => (r.viewport === 1280 && name !== 'frame-390' ? line.height === 1 && line.width > 0 : line.width === 1 && line.height > 0);
+
+test('STORY-192 Stepper in the light and dark themes: ink markers, a row above 720px of its own width and stacked below, a named list with hidden step states, and axe (TCRN-DS-STORY-192)', async t => {
+  const browser = await chromium.launch();
+  const readings = {};
+  try {
+    for (const theme of ['light', 'dark']) for (const width of [1280, 390]) {
+      const page = await story192Page(browser, { theme }, { width, height: 900 });
+      try {
+        const reading = await page.evaluate(story192Reading);
+        await expect(page.getByRole('list', { name: 'Account setup' })).toHaveCount(5);
+        reading.axe = await story191Axe(page);
+        reading.messages = page.__messages ?? [];
+        await story192Shot(page, `stepper-${theme}-${width}`);
+        readings[`${theme}-${width}`] = reading;
+        t.diagnostic(JSON.stringify({ theme, width, layouts: Object.fromEntries(Object.entries(reading.cases).map(([name, item]) => [name, story192Layout(item.steps)])), axe: reading.axe, messages: reading.messages }));
+      } finally { await page.context().close(); }
+    }
+  } finally { await browser.close(); }
+  await story192Record('stepper-themes', readings);
+  for (const [key, r] of Object.entries(readings)) {
+    const { tokens } = r;
+    assert.equal(r.landmarks, 0, `${key}: no navigation landmark`);
+    assert.ok(r.documentScrollWidth <= r.viewport, `${key}: the page does not widen`);
+    for (const [name, item] of Object.entries(r.cases)) {
+      assert.equal(item.root.tag, 'div', `${key}/${name}: the root is a div`);
+      assert.equal(item.root.role, null);
+      assert.equal(item.listName, 'Account setup', `${key}/${name}: the list carries the name`);
+      const expected = r.viewport === 1280 && name !== 'frame-390' ? 'row' : 'stacked';
+      assert.equal(story192Layout(item.steps), expected, `${key}/${name}: ${expected} at ${item.root.width}px`);
+      for (const step of item.steps) {
+        assert.equal(step.marker.hidden, 'true');
+        assert.equal(step.marker.width, 20, `${key}/${name}: the marker is 20px`);
+        if (step.state === 'current') {
+          assert.equal(step.current, 'step');
+          assert.equal(step.marker.background, tokens.rule, `${key}/${name}: the current marker is solid rule ink`);
+          assert.equal(step.marker.color, tokens.panel, `${key}/${name}: its number is panel-coloured`);
+          assert.equal(step.marker.boxShadow, 'none');
+          assert.equal(step.label.color, tokens.ink);
+          assert.equal(step.label.weight, '600');
+          assert.equal(step.hiddenText, null, `${key}/${name}: aria-current says it`);
+        } else if (step.state === 'complete') {
+          assert.equal(step.marker.background, tokens.wash, `${key}/${name}: a completed marker is wash`);
+          assert.equal(step.marker.check, true, `${key}/${name}: with a check`);
+          assert.equal(step.marker.color, tokens.ink2);
+          assert.equal(step.label.color, tokens.ink2);
+          assert.equal(step.hiddenText?.text, ', completed');
+        } else {
+          assert.equal(step.marker.background, tokens.panelBg, `${key}/${name}: an upcoming marker is panel`);
+          assert.equal(step.marker.boxShadow, tokens.ring, `${key}/${name}: with a thin line-ctl ring`);
+          assert.equal(step.marker.color, tokens.ink3);
+          assert.equal(step.label.color, tokens.ink3);
+          assert.equal(step.label.weight, '500');
+          assert.equal(step.hiddenText?.text, ', not started');
+        }
+        if (step.hiddenText) assert.ok(step.hiddenText.width <= 1, `${key}/${name}: the step state is hidden text`);
+      }
+      // The line after a completed step is rule ink, the others line-2; none after the last step.
+      item.steps.forEach((step, index) => {
+        if (index === item.steps.length - 1) assert.equal(step.line, null, `${key}/${name}: no line after the last step`);
+        else {
+          assert.equal(step.line.background, step.completeClass ? tokens.rule : tokens.line2, `${key}/${name}: line after step ${index + 1}`);
+          assert.equal(expectedLine(r, name, step.line), true, `${key}/${name}: the line after step ${index + 1} runs ${JSON.stringify(step.line)}`);
+        }
+      });
+    }
+    // Going back: the reader is on step 1 again, steps 2 and 3 stay completed.
+    assert.deepEqual(r.cases.revisit.steps.map(step => step.state), ['current', 'complete', 'complete', 'upcoming']);
+    assert.deepEqual(r.cases.progress.steps.map(step => step.state), ['complete', 'current', 'upcoming', 'upcoming']);
+    assert.deepEqual(r.axe, [], `${key}: axe WCAG A/AA`);
+    assert.deepEqual(r.messages, [], `${key}: no console errors or warnings`);
+  }
+});

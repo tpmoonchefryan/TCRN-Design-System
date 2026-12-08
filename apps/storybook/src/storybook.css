@@ -3769,6 +3769,149 @@ mark.tcrn-highlight__mark{background:var(--tcrn-color-acc-bg);color:inherit;font
   }
 }
 
+/* TCRN-DS-STORY-192: Stepper in ink. The current step is a solid rule-ink circle, a completed step a wash
+   circle with a check, a step ahead a thin line-ctl ring; the line after a completed step is rule ink.
+   The marker is 20px (icon-size-lg, the label's line height). At 720px of its own width or less it stacks. */
+.tcrn-stepper {
+  container: tcrn-stepper / inline-size;
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--tcrn-type-family-ui);
+}
+
+.tcrn-stepper__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tcrn-stepper__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  row-gap: var(--tcrn-space-1);
+  min-inline-size: 0;
+  padding-inline-end: var(--tcrn-space-3);
+  color: var(--tcrn-color-ink-3);
+}
+
+.tcrn-stepper__marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tcrn-icon-size-lg);
+  block-size: var(--tcrn-icon-size-lg);
+  border-radius: var(--tcrn-radius-pill);
+  background: var(--tcrn-color-panel);
+  box-shadow: inset 0 0 0 1px var(--tcrn-color-line-ctl);
+  color: var(--tcrn-color-ink-3);
+  font-family: var(--tcrn-type-family-mono);
+  font-size: var(--tcrn-type-size-caption);
+  font-weight: var(--tcrn-type-weight-medium);
+  line-height: 1;
+}
+
+.tcrn-stepper__marker > .tcrn-icon {
+  inline-size: var(--tcrn-icon-size-sm);
+  block-size: var(--tcrn-icon-size-sm);
+}
+
+.tcrn-stepper__label {
+  max-inline-size: 100%;
+  color: var(--tcrn-color-ink-3);
+  font-size: var(--tcrn-type-size-ui);
+  font-weight: var(--tcrn-type-weight-medium);
+  line-height: var(--tcrn-type-line-ui);
+  overflow-wrap: anywhere;
+}
+
+.tcrn-stepper__description {
+  max-inline-size: 100%;
+  color: var(--tcrn-color-ink-3);
+  font-size: var(--tcrn-type-size-meta);
+  line-height: var(--tcrn-type-line-caption);
+  overflow-wrap: anywhere;
+}
+
+.tcrn-stepper__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--tcrn-icon-size-lg) / 2);
+  inset-inline-start: calc(var(--tcrn-icon-size-lg) + var(--tcrn-space-2));
+  inset-inline-end: var(--tcrn-space-2);
+  block-size: 1px;
+  background: var(--tcrn-color-line-2);
+}
+
+.tcrn-stepper__step--complete:not(:last-child)::after {
+  background: var(--tcrn-color-rule);
+}
+
+.tcrn-stepper__step--complete .tcrn-stepper__marker {
+  background: var(--tcrn-color-wash);
+  box-shadow: none;
+  color: var(--tcrn-color-ink-2);
+}
+
+.tcrn-stepper__step--complete .tcrn-stepper__label {
+  color: var(--tcrn-color-ink-2);
+}
+
+/* After the completed rules: a step the reader went back to is drawn as the current one. */
+.tcrn-stepper__step--current .tcrn-stepper__marker {
+  background: var(--tcrn-color-rule);
+  box-shadow: none;
+  color: var(--tcrn-color-panel);
+}
+
+.tcrn-stepper__step--current .tcrn-stepper__label {
+  color: var(--tcrn-color-ink);
+  font-weight: var(--tcrn-type-weight-strong);
+}
+
+@container tcrn-stepper (max-width: 720px) {
+  .tcrn-stepper__list {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+
+  .tcrn-stepper__step {
+    grid-template-columns: var(--tcrn-icon-size-lg) minmax(0, 1fr);
+    column-gap: var(--tcrn-space-2h);
+    row-gap: var(--tcrn-space-0h);
+    padding-inline-end: 0;
+    padding-block-end: var(--tcrn-space-4);
+  }
+
+  .tcrn-stepper__step:last-child {
+    padding-block-end: 0;
+  }
+
+  .tcrn-stepper__marker {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .tcrn-stepper__label,
+  .tcrn-stepper__description {
+    grid-column: 2;
+  }
+
+  .tcrn-stepper__step:not(:last-child)::after {
+    inset-block-start: calc(var(--tcrn-icon-size-lg) + var(--tcrn-space-1));
+    inset-block-end: var(--tcrn-space-1);
+    inset-inline-start: calc(var(--tcrn-icon-size-lg) / 2);
+    inset-inline-end: auto;
+    inline-size: 1px;
+    block-size: auto;
+  }
+}
+
 .tcrn-pagination {
   display: flex;
   flex-wrap: wrap;

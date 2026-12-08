@@ -401,7 +401,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -521,7 +521,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -1632,26 +1632,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 898
+        "line": 923
       },
       "propsType": "ContentScopeProps",
       "typeDefinitions": [
         {
           "name": "ContentScopePhase",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 754,
+          "line": 779,
           "declaration": "export type ContentScopePhase = \"idle\" | \"loading\" | \"content\" | \"empty\" | \"error\";"
         },
         {
           "name": "ContentScopeModel",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 756,
+          "line": 781,
           "declaration": "export interface ContentScopeModel {\n  scope: string;\n  dataSource: string;\n  phase: ContentScopePhase;\n  shownCount: number;\n  totalCount: number;\n  filtered?: boolean;\n  hasContent: boolean;\n  staleContent?: boolean;\n}"
         },
         {
           "name": "ContentScopeProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 889,
+          "line": 914,
           "declaration": "export interface ContentScopeProps extends HTMLAttributes<HTMLElement> {\n  model: ContentScopeModel;\n  emptyState?: ReactNode;\n  loadingState?: ReactNode;\n  errorState?: ReactNode;\n  invalidState?: ReactNode;\n}"
         }
       ]
@@ -1707,26 +1707,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 549
+        "line": 574
       },
       "propsType": "DataGridProps",
       "typeDefinitions": [
         {
           "name": "DataGridColumn",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 531,
+          "line": 556,
           "declaration": "export interface DataGridColumn {\n  id: string;\n  header: ReactNode;\n  sortable?: boolean;\n}"
         },
         {
           "name": "DataGridSortDirection",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 537,
+          "line": 562,
           "declaration": "export type DataGridSortDirection = \"ascending\" | \"descending\";"
         },
         {
           "name": "DataGridProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 539,
+          "line": 564,
           "declaration": "export interface DataGridProps extends HTMLAttributes<HTMLTableElement> {\n  columns: DataGridColumn[];\n  rows: { id: string; cells: ReactNode[] }[];\n  /** Accessible name for the grid. */\n  label: string;\n  sortColumnId?: string;\n  sortDirection?: DataGridSortDirection;\n  onSort?: (columnId: string) => void;\n}"
         }
       ]
@@ -1787,20 +1787,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 621
+        "line": 646
       },
       "propsType": "DefinitionListProps",
       "typeDefinitions": [
         {
           "name": "DefinitionListItem",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 610,
+          "line": 635,
           "declaration": "export interface DefinitionListItem {\n  key: string;\n  term: ReactNode;\n  definition: ReactNode;\n}"
         },
         {
           "name": "DefinitionListProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 616,
+          "line": 641,
           "declaration": "export interface DefinitionListProps extends HTMLAttributes<HTMLDListElement> {\n  items: DefinitionListItem[];\n  dense?: boolean;\n}"
         }
       ]
@@ -1863,7 +1863,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1149
+        "line": 1174
       },
       "propsType": "DetailInspectorProps",
       "typeDefinitions": [
@@ -1876,7 +1876,7 @@
         {
           "name": "DetailInspectorProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1144,
+          "line": 1169,
           "declaration": "export interface DetailInspectorProps {\n  title: string;\n  items: KeyValueItem[];\n}"
         }
       ]
@@ -1964,7 +1964,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -2145,20 +2145,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 690
+        "line": 715
       },
       "propsType": "DictionaryTableProps",
       "typeDefinitions": [
         {
           "name": "DictionaryEntry",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 634,
+          "line": 659,
           "declaration": "export interface DictionaryEntry {\n  value: string;\n  label: ReactNode;\n  description: ReactNode;\n  disabled?: boolean;\n  defaultValue?: boolean;\n}"
         },
         {
           "name": "DictionaryTableProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 642,
+          "line": 667,
           "declaration": "export interface DictionaryTableProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  category: ReactNode;\n  categoryDescription: ReactNode;\n  entries: DictionaryEntry[];\n  valueColumnLabel: string;\n  descriptionColumnLabel: string;\n  tableLabel: string;\n}"
         }
       ]
@@ -2298,7 +2298,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -2839,14 +2839,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 979
+        "line": 1004
       },
       "propsType": "FilterBarProps",
       "typeDefinitions": [
         {
           "name": "FilterBarProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 951,
+          "line": 976,
           "declaration": "export interface FilterBarProps {\n  label: string;\n  children: ReactNode;\n}"
         }
       ]
@@ -3649,7 +3649,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -3911,7 +3911,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -3978,7 +3978,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -4254,7 +4254,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -4344,7 +4344,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -4515,7 +4515,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -5240,7 +5240,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -6031,7 +6031,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -6640,7 +6640,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -6848,14 +6848,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1102
+        "line": 1127
       },
       "propsType": "RawPayloadBoxProps",
       "typeDefinitions": [
         {
           "name": "RawPayloadBoxProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1093,
+          "line": 1118,
           "declaration": "export interface RawPayloadBoxProps extends Omit<HTMLAttributes<HTMLElement>, \"children\"> {\n  payload: string;\n  label?: string;\n  maxHeight?: string;\n  copyable?: boolean;\n  copyLabel?: string;\n  actions?: ReactNode;\n}"
         }
       ]
@@ -6954,7 +6954,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -7107,7 +7107,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -7212,7 +7212,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -7450,7 +7450,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -7646,7 +7646,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -7764,20 +7764,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1340
+        "line": 1365
       },
       "propsType": "SearchableListProps",
       "typeDefinitions": [
         {
           "name": "SearchableListItem",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1281,
+          "line": 1306,
           "declaration": "export interface SearchableListItem {\n  id: string;\n  label: string;\n  /** Trailing note, typically a machine token or count. */\n  meta?: ReactNode;\n  /** Leading content: an icon, a swatch, a status dot. */\n  lead?: ReactNode;\n  description?: string;\n  /** Renders as a link rather than a button; keeps middle-click and new-tab working. */\n  href?: string;\n  disabled?: boolean;\n  disabledReason?: string;\n  /** Pins the item above the separator, for an \"all\"/\"none\" option. */\n  pinned?: boolean;\n}"
         },
         {
           "name": "SearchableListProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1297,
+          "line": 1322,
           "declaration": "export interface SearchableListProps {\n  label: string;\n  items: SearchableListItem[];\n  /** Currently chosen item id, if any. */\n  selectedId?: string;\n  onSelect?: (id: string, item: SearchableListItem) => void;\n  /** Controlled query. Leave both undefined to let the component own it. */\n  query?: string;\n  onQueryChange?: (query: string) => void;\n  searchLabel?: string;\n  searchPlaceholder?: string;\n  /**\n   * Item count from which the search field appears.\n   *\n   * A search box over five options is furniture; over fifty it is the only way\n   * in. The threshold is a prop because the honest answer depends on the list.\n   */\n  searchThreshold?: number;\n  /** Shown while items are being fetched — one of the four states this pattern owes. */\n  loading?: boolean;\n  loadingLabel?: string;\n  emptyLabel?: string;\n  /** Shown when a query matches nothing, which is a different empty from \"no items\". */\n  noMatchLabel?: string;\n  maxVisible?: number;\n  locale?: TcrnLocale;\n}"
         }
       ]
@@ -9626,7 +9626,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -9685,7 +9685,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -10112,6 +10112,11 @@
           "required": true
         },
         {
+          "name": "locale",
+          "type": "TcrnLocale | string",
+          "required": false
+        },
+        {
           "name": "steps",
           "type": "StepperStep[]",
           "required": true
@@ -10121,21 +10126,21 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 365
+        "line": 381
       },
       "propsType": "StepperProps",
       "typeDefinitions": [
         {
           "name": "StepperStep",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 350,
+          "line": 355,
           "declaration": "export interface StepperStep {\n  id: string;\n  label: ReactNode;\n  description?: ReactNode;\n  complete?: boolean;\n}"
         },
         {
           "name": "StepperProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 357,
-          "declaration": "export interface StepperProps extends HTMLAttributes<HTMLElement> {\n  steps: StepperStep[];\n  /** The `id` of the step the reader is on. */\n  currentId: string;\n  /** Accessible name for the sequence. */\n  label: string;\n}"
+          "line": 362,
+          "declaration": "export interface StepperProps extends HTMLAttributes<HTMLElement> {\n  steps: StepperStep[];\n  /** The `id` of the step the reader is on. */\n  currentId: string;\n  /** Accessible name for the sequence. */\n  label: string;\n  /** Which language the built-in step states are said in: the surrounding ProductShell's, else the page's. */\n  locale?: TcrnLocale | string;\n}"
         }
       ]
     },
@@ -10474,20 +10479,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1018
+        "line": 1043
       },
       "propsType": "TableToolbarProps",
       "typeDefinitions": [
         {
           "name": "TableToolbarFilterOption",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 987,
+          "line": 1012,
           "declaration": "export interface TableToolbarFilterOption {\n  id: string;\n  label: string;\n}"
         },
         {
           "name": "TableToolbarProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 992,
+          "line": 1017,
           "declaration": "export interface TableToolbarProps {\n  label: string;\n  controlsId: string;\n  searchLabel: string;\n  searchPlaceholder?: string;\n  filterLabel?: string;\n  filterOptions?: TableToolbarFilterOption[];\n  allFilterLabel?: string;\n  matchCountFormat?: string;\n  collapseLabel?: string;\n  expandLabel?: string;\n  selectedCount?: number;\n  bulkActions?: ReactNode;\n  onClearSelection?: () => void;\n  clearSelectionLabel?: string;\n  /** Which language the built-in \"all\" chip is said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -10927,26 +10932,26 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1194
+        "line": 1219
       },
       "propsType": "TemplateGalleryProps",
       "typeDefinitions": [
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
           "name": "TemplateCard",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1180,
+          "line": 1205,
           "declaration": "export interface TemplateCard {\n  id: string;\n  title: string;\n  description: ReactNode;\n  state?: CopyStateInput;\n}"
         },
         {
           "name": "TemplateGalleryProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1187,
+          "line": 1212,
           "declaration": "export interface TemplateGalleryProps {\n  label?: string;\n  templates: TemplateCard[];\n  density?: Density;\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -11178,7 +11183,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -11348,20 +11353,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 466
+        "line": 491
       },
       "propsType": "TreeProps",
       "typeDefinitions": [
         {
           "name": "TreeNode",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 402,
+          "line": 427,
           "declaration": "export interface TreeNode {\n  id: string;\n  label: ReactNode;\n  children?: TreeNode[];\n}"
         },
         {
           "name": "TreeProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 408,
+          "line": 433,
           "declaration": "export interface TreeProps extends Omit<HTMLAttributes<HTMLUListElement>, \"onSelect\" | \"onToggle\"> {\n  nodes: TreeNode[];\n  /** Accessible name for the hierarchy. */\n  label: string;\n  expandedIds?: readonly string[];\n  selectedId?: string;\n  onToggle?: (id: string) => void;\n  onSelect?: (id: string) => void;\n}"
         }
       ]
@@ -11414,7 +11419,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -11479,7 +11484,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1158,
+          "line": 1183,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
