@@ -12,6 +12,10 @@ published design contract. Use the action family for actions, links for navigati
 Select for a closed single value, MultiSelect for a collection, SuggestInput for
 an open value, and the shell family for menus, pins and dropdowns. Native semantic
 HTML remains appropriate for business text, labels, headings and table cells.
+Render a data list with the data display family: `DataGrid` when readers sort it by
+a column or move through it cell by cell, `TableShell` for read-only lists and rows
+selected for a bulk action, and `RecordTable` only for records with a governance
+readiness state and an owner (`pattern/batch3-components-and-shell`).
 
 A component is published for use when the AI index has its shard. These approved
 exports have no shard of their own. `PageHeader`, `ProductShellSearch`,

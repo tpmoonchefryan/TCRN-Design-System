@@ -407,6 +407,77 @@ test("STORY-092 a data grid declares its sort in aria-sort, not in an arrow glyp
   assert.match(html, /role="gridcell"/);
 });
 
+const settlementColumns = [
+  { id: "no", header: "Number", sortable: true },
+  { id: "status", header: "Status" },
+  { id: "amount", header: "Amount", sortable: true, align: "end" as const },
+];
+const settlementRows = [
+  { id: "a", cells: ["A-1", "Paid", "1,200.00"] },
+  { id: "b", cells: ["A-2", "Open", "300.00"] },
+];
+
+test("STORY-189 DataGrid sits in the scrolling frame, aligns its columns and gives a sort button and aria-sort only where a column can sort", () => {
+  const html = renderToStaticMarkup(
+    <DataGrid label="Settlements" className="product-grid" sortColumnId="amount" sortDirection="descending" onSort={() => {}}
+      columns={settlementColumns} rows={settlementRows} />
+  );
+  // The frame owns the scrolling; the table keeps role grid, the name, the DOM counts and the caller's class.
+  assert.match(html, /^<div class="tcrn-data-grid" data-data-grid="true"><table /);
+  assert.doesNotMatch(html, /data-scrollable/, "a server render has no measured frame");
+  assert.match(html, /<table role="grid" aria-label="Settlements" aria-rowcount="3" aria-colcount="3" class="tcrn-data-grid__table product-grid">/);
+  assert.equal((html.match(/<button type="button" class="tcrn-data-grid__sort"/g) ?? []).length, 2);
+  assert.equal((html.match(/aria-sort="none"/g) ?? []).length, 1);
+  assert.equal((html.match(/aria-sort="descending"/g) ?? []).length, 1);
+  assert.equal((html.match(/aria-sort=/g) ?? []).length, 2, "the plain Status column carries no aria-sort");
+  // The sorted column shows its direction; the unsorted sortable one keeps an ascending arrow for hover and focus.
+  assert.match(html, /aria-sort="descending" data-align="end"|data-align="end" aria-sort="descending"/);
+  assert.match(html, /<th role="columnheader" scope="col" data-align="end" aria-sort="descending"><button[^>]*><span class="tcrn-data-grid__header-label">Amount<\/span><svg[^>]*data-icon-name="chevron-down"/);
+  assert.match(html, /<th role="columnheader" scope="col" aria-sort="none"><button[^>]*><span class="tcrn-data-grid__header-label">Number<\/span><svg[^>]*data-icon-name="chevron-up"/);
+  assert.equal((html.match(/data-align="end"/g) ?? []).length, 3, "the header and both cells of the amount column");
+  // One Tab stop for the whole grid: the first body cell; the headers are -1 until the arrows reach them.
+  assert.equal((html.match(/tabindex="0"/g) ?? []).length, 1);
+  assert.match(html, /<td role="gridcell" tabindex="0">A-1<\/td>/);
+  assert.match(html, /<th role="columnheader" scope="col" tabindex="-1">Status<\/th>/);
+  // The status message is empty until the order changes.
+  assert.match(html, /<span class="tcrn-live-region" role="status"><\/span><\/div>$/);
+});
+
+test("STORY-189 a sortable column without onSort is a plain header, and a grid without rows keeps its headers above one empty row", () => {
+  const plain = renderToStaticMarkup(<DataGrid label="Settlements" columns={settlementColumns} rows={settlementRows} sortColumnId="no" sortDirection="ascending" />);
+  assert.doesNotMatch(plain, /aria-sort=|tcrn-data-grid__sort/);
+
+  const empty = renderToStaticMarkup(<DataGrid label="Settlements" locale="en" columns={settlementColumns} rows={[]} onSort={() => {}} />);
+  assert.match(empty, /aria-rowcount="2" aria-colcount="3"/);
+  assert.match(empty, /<tr role="row" class="tcrn-data-grid__empty-row"><td role="gridcell" colSpan="3" class="tcrn-data-grid__empty" tabindex="-1"><div class="tcrn-data-grid__empty-content"><section[^>]*data-state-surface-kind="empty"[^>]*><h4[^>]*>No data<\/h4><\/section><\/div><\/td><\/tr>/);
+  // With no rows the Tab stop is the first header, here its sort button.
+  assert.equal((empty.match(/tabindex="0"/g) ?? []).length, 1);
+  assert.match(empty, /<button type="button" class="tcrn-data-grid__sort" tabindex="0"><span class="tcrn-data-grid__header-label">Number</);
+
+  const defaults = { "zh-CN": "暂无数据", en: "No data", ja: "データがありません", ko: "데이터가 없습니다", fr: "Aucune donnée" } as const;
+  for (const [locale, text] of Object.entries(defaults)) {
+    assert.ok(renderToStaticMarkup(<DataGrid label="Settlements" locale={locale} columns={settlementColumns} rows={[]} />).includes(`>${text}</h4>`), locale);
+  }
+  const custom = renderToStaticMarkup(<DataGrid label="Settlements" columns={settlementColumns} rows={[]}
+    emptyState={<EmptyState headingLevel={4} title="No settlements match" description="Clear the filters and try again." />} />);
+  assert.match(custom, /<h4[^>]*>No settlements match<\/h4>/);
+  assert.doesNotMatch(custom, /暂无数据|No data/);
+});
+
+test("STORY-189 dataDisplayCss styles the grid from tokens: frame, sort arrows, cell focus, the empty row and the fixed first column", () => {
+  const start = dataDisplayCss.indexOf(".tcrn-data-grid {");
+  const end = dataDisplayCss.indexOf(".tcrn-table-toolbar {");
+  assert.ok(start > 0 && end > start);
+  const grid = dataDisplayCss.slice(start, end);
+  assert.match(grid, /\.tcrn-data-grid \{[^}]*border: 1px solid var\(--tcrn-color-line-2\);[^}]*border-radius: var\(--tcrn-radius-panel\);/);
+  assert.match(grid, /th\[aria-sort="none"\] \.tcrn-data-grid__sort-icon \{\s*visibility: hidden;/);
+  assert.match(grid, /:is\(td, th\)\[tabindex\]:focus-visible \{[^}]*box-shadow: inset 0 0 0 var\(--tcrn-space-0h\) var\(--tcrn-color-acc\);/);
+  assert.match(grid, /\.tcrn-data-grid\[data-scrollable="true"\] \.tcrn-data-grid__table :is\(th, td\):first-child:not\(\.tcrn-data-grid__empty\) \{[^}]*position: sticky;/);
+  assert.match(grid, /\.tcrn-data-grid__empty-content \{[^}]*position: sticky;/);
+  for (const name of ["tcrn-data-grid__header-label", "tcrn-data-grid__sort-icon", "tcrn-data-grid__empty-row", "tcrn-data-grid__empty-content"]) assert.ok(grid.includes(`.${name}`), name);
+  assert.doesNotMatch(grid, /#[0-9a-f]{3,8}\b|rgba?\(/i, "colours come from tokens");
+});
+
 test("STORY-160 STORY-161 STORY-162 Avatar short sizes, TableShell selection, TableToolbar bulk actions, RawPayloadBox, and dataDisplayCss", () => {
   const smAvatar = renderToStaticMarkup(<Avatar name="Ada Lovelace" size="sm" />);
   assert.match(smAvatar, /class="tcrn-avatar tcrn-avatar--sm"/);

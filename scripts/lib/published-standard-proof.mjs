@@ -200,6 +200,7 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.3.0/component/CollectibleStage.json",
   "ai/4.3.0/component/CollapsibleRegion.json",
   "ai/4.3.0/component/ConfirmActionDialog.json",
+  "ai/4.3.0/component/DataGrid.json",
   "ai/4.3.0/component/DatePicker.json",
   "ai/4.3.0/component/Dialog.json",
   "ai/4.3.0/component/Divider.json",

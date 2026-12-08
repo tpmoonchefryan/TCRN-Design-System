@@ -70,6 +70,7 @@ export {
   Progress,
   FilterBar,
   TableShell,
+  DataGrid,
   TableToolbar,
   KeyValueList,
   RawPayloadBox
@@ -85,6 +86,9 @@ export type {
   FilterBarProps,
   TableColumn,
   TableShellProps,
+  DataGridColumn,
+  DataGridProps,
+  DataGridSortDirection,
   TableToolbarFilterOption,
   TableToolbarProps,
   KeyValueItem,

@@ -11,8 +11,9 @@ Record actual model/effort when available, otherwise unknown; retain the native
 request, actual reads, code writes and raw checks.
 
 Implement a synthetic customer directory fixture with the actual ProductShell,
-SearchInput and Select filters, a native semantic list of six customer fields,
-and permission-filtered create/deactivate/reactivate actions. Preserve URL query,
+SearchInput and Select filters, a `TableShell` table of six customer fields on
+desktop with equivalent narrow cards (`pattern/customer-list-boundary`), and
+permission-filtered create/deactivate/reactivate actions. Preserve URL query,
 activity/membership/page/pageSize, reset page on filter changes, maintain truthful
 page counts, keep current detail/version before deactivate and separate reactivate,
 show pending/error/empty/denied states and keep six exact product locale ids through

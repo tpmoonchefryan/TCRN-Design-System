@@ -968,7 +968,10 @@ async function readDocumentColumn(content) {
    controls: root.matches('[data-approved-board]') ? [...root.querySelectorAll('.tcrn-doc-shell-example:not([data-phone]) > .tcrn-doc-shell-tools')] : [],
    desktop: root.matches('[data-approved-board]') ? [...root.querySelectorAll('.tcrn-doc-shell-frame:not([data-phone])')] : [],
   };
-  const tables = [...root.querySelectorAll('table:not(.tcrn-doc-roster-table)')];
+  // Tables that are shown. A DataGrid's table may be wider than the page and scrolls inside its own frame,
+  // so its frame is what has to stay in the column (TCRN-DS-STORY-189).
+  const tables = [...root.querySelectorAll('table:not(.tcrn-doc-roster-table)')]
+   .filter(table => table.checkVisibility()).map(table => table.closest('.tcrn-data-grid') ?? table);
   const examples = [...body.querySelectorAll('[data-api-example]')];
   const details = [...body.querySelectorAll('details[open] [data-api-formal]')];
   return {
