@@ -15,8 +15,11 @@ publication; once the release is recorded, `docs/releases/4.3.0/release-facts.js
 `/llms.txt` and the Getting started pages give its tag, commit and archive SHA-256.
 No component is added to or promoted into `@tcrn/ui-react/approved`. The new Getting
 started page, the home page button that opens it and its menu entry were submitted
-for the Owner's visual review (`minutes:3aa65ca4717cc6697443f612#D5`); this entry
-does not record the outcome. See `docs/releases/4.3.0/README.md`.
+for the Owner's visual review (`minutes:3aa65ca4717cc6697443f612#D5`) and passed it
+on 2026-12-08 on the 4.3.0 candidate portal built from commit
+`4ba94a47cbb068539e704ba660e687bdbae11cba` (`minutes:026da5a28b1aaf18af8a76a2#D1`);
+the pages opened in that review are listed in `minutes:026da5a28b1aaf18af8a76a2#D2`.
+See `docs/releases/4.3.0/README.md`.
 
 Behavior changes:
 
@@ -42,6 +45,16 @@ Behavior changes:
 - The required reading in the AI index is shorter: `global` no longer requires a
   `standard/*` shard, and the font, icon and brand assets no longer require their
   boards.
+- A layer that `Dialog`, `ConfirmActionDialog`, `Popover`, `Menu`, `Tooltip` or
+  `mountStaticOverlayBoundary` portals into `document.body` carries `data-tcrn-root`
+  and the closest themed ancestor's `data-tcrn-theme` when the root and theme sit on
+  a wrapper element; with both on `html` or `body` it carries neither. In the browser
+  an open `Dialog` leaves an empty `<template data-dialog-place>` element at its place
+  in the page; server-rendered HTML is unchanged. These come from one of the four
+  fixes listed under "Four fixes from the consumer trial of the 4.3.0 candidate"
+  below; the other three are for the click that ends a `ShellPins` drag, the pin
+  press area in the navigation Sheet and a missing required rule shard, which
+  `tcrn-ds-check` now reports as `AI_RULE_FILE_MISSING`.
 
 ### Four fixes from the consumer trial of the 4.3.0 candidate (TCRN-DS-STORY-200)
 

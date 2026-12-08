@@ -42,6 +42,16 @@ component to `@tcrn/ui-react/approved`:
   Storybook adds state stories for the adopted components.
 - CI: `verify` runs the checker's own tests, the `@tcrn/ui-react` DOM tests and the
   release-record tests.
+- Fixes from the consumer trial of the 4.3.0 candidate: a layer that `Dialog`,
+  `ConfirmActionDialog`, `Popover`, `Menu`, `Tooltip` or `mountStaticOverlayBoundary`
+  portals into `document.body` carries `data-tcrn-root` and `data-tcrn-theme` when
+  the root and theme sit on a wrapper element, and an open `Dialog` leaves an empty
+  `<template data-dialog-place>` at its place (see
+  [Behavior changes](#behavior-changes)). The other three fixes are for the click
+  that ends a `ShellPins` drag, the pin press area in the navigation Sheet and a
+  missing required rule shard, which `tcrn-ds-check` now reports as
+  `AI_RULE_FILE_MISSING`; the [CHANGELOG](../../../CHANGELOG.md) describes all four
+  under "Four fixes from the consumer trial of the 4.3.0 candidate".
 - All `4.2.0` additions remain present.
 
 The `4.3.0` section of the [CHANGELOG](../../../CHANGELOG.md) lists each change.
@@ -70,6 +80,13 @@ The `4.3.0` section of the [CHANGELOG](../../../CHANGELOG.md) lists each change.
   `/design-authority.json` no longer carries `engineDesignAuthorityBinding`,
   `sourcePublication` or `candidatePublication`. Release facts are in `/llms.txt`, the
   Getting started pages and `docs/releases/<version>/release-facts.json`.
+- Portaled layers: a layer that `Dialog` (and so `ConfirmActionDialog`), `Popover`,
+  `Menu`, `Tooltip` or `mountStaticOverlayBoundary` (`MultiSelect`'s listbox among
+  them) portals into `document.body` carries `data-tcrn-root` and the closest themed
+  ancestor's `data-tcrn-theme` when the root and theme sit on a wrapper element, and
+  follows a theme change there; with both on `html` or `body` it carries neither, and
+  server-rendered HTML is unchanged. In the browser an open `Dialog` leaves an empty
+  `<template data-dialog-place>` element at its place in the page.
 
 ## Upgrade from 4.2.0
 
@@ -98,9 +115,12 @@ installed. Whether a rules pack is added to the `v4.2.0` Release is an Owner dec
 No component is added to or promoted into `@tcrn/ui-react/approved` in `4.3.0`. The
 new Getting started page, the home page button that opens it, its menu entry and its
 step that keeps the AI rules were submitted for the Owner's visual review
-(`minutes:3aa65ca4717cc6697443f612#D5`, `minutes:4edc6e114aafcc4159cebd27#D1`); these
-notes do not record the outcome. The Owner visual records of the `4.2.0` specimens are
-listed in the [4.2.0 notes](../4.2.0/README.md).
+(`minutes:3aa65ca4717cc6697443f612#D5`, `minutes:4edc6e114aafcc4159cebd27#D1`), and
+all four passed it on 2026-12-08 on the 4.3.0 candidate portal built from commit
+`4ba94a47cbb068539e704ba660e687bdbae11cba` (`minutes:026da5a28b1aaf18af8a76a2#D1`).
+The pages opened in that review are listed in `minutes:026da5a28b1aaf18af8a76a2#D2`.
+The Owner visual records of the `4.2.0` specimens are listed in the
+[4.2.0 notes](../4.2.0/README.md).
 
 ## Build, verify, and pack
 
