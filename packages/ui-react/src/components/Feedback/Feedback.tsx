@@ -306,18 +306,43 @@ export function StateView({ state, title, action, locale }: StateViewProps) {
   );
 }
 
-export interface InlineAlertProps extends HTMLAttributes<HTMLDivElement> {
+export interface InlineAlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   tone?: Tone;
+  /** A short visible title above the message, in the alert's tone. Inline content: it renders in a p. */
+  title?: ReactNode;
+  /** One or two actions about this message, such as Button size="sm" or LinkButton. */
+  actions?: ReactNode;
 }
 
-export function InlineAlert({ tone = "neutral", className, ...props }: InlineAlertProps) {
+const hasContent = (node: ReactNode) => node !== undefined && node !== null && node !== false && node !== "";
+
+/**
+ * A message in the page flow about the task at hand. With `title` or `actions` the box holds the
+ * title and message on the left and the actions on the right, and the actions move under the
+ * message when it would be narrower than 240px, as in InlineConfirmBar (TCRN-DS-STORY-197).
+ * Without either it renders exactly as before. Everything is inside the one live region.
+ */
+export function InlineAlert({ tone = "neutral", title, actions, className, children, ...props }: InlineAlertProps) {
+  const withTitle = hasContent(title);
+  const withActions = hasContent(actions);
+  const structured = withTitle || withActions;
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}
       data-tone={tone}
       {...props}
-      className={cx("tcrn-inline-alert", `tcrn-inline-alert--${tone}`, className)}
-    />
+      className={cx("tcrn-inline-alert", `tcrn-inline-alert--${tone}`, structured && "tcrn-inline-alert--structured", className)}
+    >
+      {structured ? (
+        <>
+          <div className="tcrn-inline-alert__content">
+            {withTitle ? <p className="tcrn-inline-alert__title">{title}</p> : null}
+            <div className="tcrn-inline-alert__body">{children}</div>
+          </div>
+          {withActions ? <div className="tcrn-inline-alert__actions">{actions}</div> : null}
+        </>
+      ) : children}
+    </div>
   );
 }
 

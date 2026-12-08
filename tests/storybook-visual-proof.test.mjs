@@ -2153,7 +2153,7 @@ import { build as bundleFeedbackFixture } from 'esbuild';
 const feedbackFixtureSource = `
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Avatar, Skeleton, tcrnComponentCss } from "./packages/ui-react/dist/approved.js";
+import { Avatar, Button, InlineAlert, Skeleton, tcrnComponentCss } from "./packages/ui-react/dist/approved.js";
 import { tcrnTokenCss } from "./packages/ui-tokens/dist/index.js";
 
 const { scene, theme } = window.__fixture;
@@ -2196,7 +2196,38 @@ function SkeletonScene() {
   );
 }
 
-const Scene = { skeleton: SkeletonScene }[scene];
+const LONG_TITLE = "The import finished, but 3 rows were skipped because a field had the wrong format and need fixing first";
+const LONG_BODY = "Rows 12, 57 and 203 have a phone number that is not 11 digits. Request ID req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233; the failed rows are listed at https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv";
+const MESSAGE = "Two contracts expire this week. Renew them before Friday.";
+
+function AlertScene() {
+  const [inserted, setInserted] = useState(false);
+  control.insertAlert = () => setInserted(true);
+  const action = (label) => <Button size="sm">{label}</Button>;
+  const two = <>{action("Download failed rows")}{action("Import again")}</>;
+  return (
+    <div data-tcrn-root="" data-tcrn-theme={theme} data-scene-ready="" style={{ padding: 16, display: "grid", gap: 16 }}>
+      <div><Button data-case="before">Before</Button></div>
+      {inserted ? <InlineAlert data-case="inserted" tone="danger" title="Save failed" actions={action("Retry")}>The network dropped.</InlineAlert> : null}
+      <InlineAlert data-case="plain" tone="warning">{MESSAGE}</InlineAlert>
+      <InlineAlert data-case="both" tone="warning" title="Contracts expiring" actions={action("Renew contracts")}>{MESSAGE}</InlineAlert>
+      <div data-case="probe-box"><InlineAlert data-case="probe" tone="warning" title="Contracts expiring" actions={action("Renew contracts")}>{MESSAGE}</InlineAlert></div>
+      <InlineAlert data-case="long" tone="warning" title={LONG_TITLE} actions={two}>{LONG_BODY}</InlineAlert>
+      <div style={{ inlineSize: "min(390px, 100%)" }}><InlineAlert data-case="narrow" tone="warning" title={LONG_TITLE} actions={two}>{LONG_BODY}</InlineAlert></div>
+      <InlineAlert data-case="long-plain" tone="warning">{LONG_BODY}</InlineAlert>
+      {["neutral", "positive", "warning", "danger", "accent"].map((tone) => (
+        <div key={tone} data-tone-set={tone} style={{ display: "grid", gap: 8 }}>
+          <InlineAlert tone={tone}>{"Body " + tone + "."}</InlineAlert>
+          <InlineAlert tone={tone} title={"Title " + tone}>{"Body " + tone + "."}</InlineAlert>
+          <InlineAlert tone={tone} actions={action("Act " + tone)}>{"Body " + tone + "."}</InlineAlert>
+          <InlineAlert tone={tone} title={"Title " + tone} actions={action("Act " + tone)}>{"Body " + tone + "."}</InlineAlert>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const Scene = { skeleton: SkeletonScene, alert: AlertScene }[scene];
 createRoot(document.getElementById("root")).render(<Scene />);
 `;
 
@@ -2361,4 +2392,118 @@ test('STORY-196: Skeleton text lines, rectangles and circles keep their sizes in
   assert.equal(readings.forced.adjust, 'none');
   assert.notEqual(readings.forced.background, 'rgba(0, 0, 0, 0)', 'forced colors: the shapes keep a system grey');
   assert.deepEqual(readings.label, { at99: '', at100: 'Loading customers…', statuses: 1 }, 'the label is written 100ms after mount');
+});
+
+const feedbackAlertReading = () => {
+  const box = element => element ? (({ left, top, right, bottom, width, height }) => ({ left, top, right, bottom, width, height }))(element.getBoundingClientRect()) : null;
+  const read = alert => {
+    const style = getComputedStyle(alert);
+    const content = alert.querySelector('.tcrn-inline-alert__content'), actions = alert.querySelector('.tcrn-inline-alert__actions');
+    const title = alert.querySelector('.tcrn-inline-alert__title'), body = alert.querySelector('.tcrn-inline-alert__body');
+    const font = element => { const s = getComputedStyle(element); return { color: s.color, weight: s.fontWeight, size: s.fontSize, line: s.lineHeight, margin: s.margin }; };
+    return {
+      classes: alert.className, role: alert.getAttribute('role'), titleAttribute: alert.getAttribute('title'),
+      box: box(alert), padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft],
+      display: style.display, alignItems: style.alignItems, flexWrap: style.flexWrap, gap: style.gap, overflowWrap: style.overflowWrap,
+      background: style.backgroundColor, color: style.color,
+      content: box(content), actions: box(actions), title: title ? { ...box(title), ...font(title) } : null, body: body ? { ...box(body), color: getComputedStyle(body).color } : null,
+      buttons: actions ? [...actions.querySelectorAll('button')].map(box) : [],
+      overflow: alert.scrollWidth > alert.clientWidth || (body ? body.scrollWidth > body.clientWidth : false),
+      nestedLive: alert.querySelectorAll('[role="status"], [role="alert"], [aria-live]').length,
+    };
+  };
+  const one = name => read(document.querySelector(`[data-case="${name}"]`));
+  return {
+    plain: one('plain'), both: one('both'), long: one('long'), narrow: one('narrow'), longPlain: one('long-plain'),
+    tones: Object.fromEntries([...document.querySelectorAll('[data-tone-set]')].map(set => [set.getAttribute('data-tone-set'), [...set.querySelectorAll('.tcrn-inline-alert')].map(read)])),
+  };
+};
+// The probe alert in a box exactly wide enough for 240px of content, 12px of gap and its actions, then 1px less.
+const feedbackAlertThreshold = async page => {
+  const actions = await page.evaluate(() => document.querySelector('[data-case="probe"] .tcrn-inline-alert__actions').getBoundingClientRect().width);
+  const at = async width => page.evaluate(width => {
+    const holder = document.querySelector('[data-case="probe-box"]');
+    holder.style.inlineSize = `${width}px`;
+    const content = document.querySelector('[data-case="probe"] .tcrn-inline-alert__content').getBoundingClientRect();
+    const actions = document.querySelector('[data-case="probe"] .tcrn-inline-alert__actions').getBoundingClientRect();
+    return { width, contentWidth: content.width, sameRow: actions.top < content.bottom, actionsLeft: actions.left, contentLeft: content.left };
+  }, width);
+  const fits = 12 + 240 + 12 + actions + 12;
+  return { actionsWidth: actions, fit: await at(fits + 0.5), wrap: await at(fits - 0.5) };
+};
+
+test('STORY-197: InlineAlert keeps its old box without title or actions, puts the actions right of the content and under it below 240px, wraps long strings, and keeps one live region in five tones and both themes (TCRN-DS-STORY-197)', async t => {
+  const browser = await chromium.launch();
+  const readings = {};
+  try {
+    for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {
+      const page = await feedbackPage(browser, { scene: 'alert', theme }, { viewport: { width, height: 1400 } });
+      try {
+        const key = `${theme}-${width}`;
+        readings[key] = { ...await page.evaluate(feedbackAlertReading), aria: await page.locator('[data-case="both"]').ariaSnapshot(), axe: await feedbackAxe(page) };
+        if (width === 1440) readings[key].threshold = await feedbackAlertThreshold(page);
+        await feedbackShot(page, `inline-alert-${key}`);
+        t.diagnostic(JSON.stringify({ key, axe: readings[key].axe, aria: readings[key].aria, threshold: readings[key].threshold }));
+      } finally { await page.context().close(); }
+    }
+    // An alert that appears does not move focus; its actions follow in the Tab order.
+    const keys = await feedbackPage(browser, { scene: 'alert', theme: 'light' });
+    try {
+      await keys.locator('[data-case="before"]').focus();
+      await keys.evaluate(() => window.__control.insertAlert());
+      await keys.locator('[data-case="inserted"]').waitFor();
+      const afterInsert = await keys.evaluate(() => document.activeElement?.getAttribute('data-case') ?? document.activeElement?.tagName);
+      await keys.keyboard.press('Tab');
+      const afterTab = await keys.evaluate(() => ({ text: document.activeElement?.textContent, inAlert: document.activeElement?.closest('[data-case]')?.getAttribute('data-case') ?? null }));
+      readings.focus = { afterInsert, afterTab, insertedRole: await keys.locator('[data-case="inserted"]').getAttribute('role') };
+    } finally { await keys.context().close(); }
+  } finally { await browser.close(); }
+  await feedbackRecord('inline-alert', readings);
+  for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {
+    const key = `${theme}-${width}`, r = readings[key];
+    assert.deepEqual(r.axe, [], `${key}: axe`);
+    // Without title and actions: the 4.3.0 box, a top-aligned row with an 8px gap and 8/12 insets.
+    assert.equal(r.plain.classes, 'tcrn-inline-alert tcrn-inline-alert--warning', `${key}: plain classes`);
+    assert.deepEqual([r.plain.display, r.plain.alignItems, r.plain.flexWrap, r.plain.gap], ['flex', 'flex-start', 'nowrap', '8px'], `${key}: plain layout`);
+    assert.deepEqual(r.plain.padding, ['8px', '12px', '8px', '12px'], `${key}: plain insets`);
+    assert.equal(r.plain.content, null);
+    assert.equal(r.plain.overflowWrap, 'anywhere');
+    // Title and actions: one live region holding a 13/20 title at 600 in the alert's ink, 2px above the message.
+    const both = r.both;
+    assert.equal(both.classes, 'tcrn-inline-alert tcrn-inline-alert--warning tcrn-inline-alert--structured', `${key}: structured`);
+    assert.equal(both.titleAttribute, null, `${key}: no tooltip attribute`);
+    assert.equal(both.nestedLive, 0, `${key}: no live region inside`);
+    assert.deepEqual([both.title.size, both.title.line, both.title.weight, both.title.margin], ['13px', '20px', '600', '0px'], `${key}: title type`);
+    assert.equal(both.title.color, both.color, `${key}: title in the alert's ink`);
+    assert.equal(both.body.color, both.color, `${key}: message in the alert's ink`);
+    assert.equal(Math.round(both.body.top - both.title.bottom), 2, `${key}: title to message`);
+    assert.equal(both.buttons[0].height, 28, `${key}: Button size sm`);
+    assert.match(r.aria, /^- status:\n(?:  - .*\n)*  - paragraph: Contracts expiring\n(?:  - .*\n)*  - button "Renew contracts"$/, `${key}: title, message and action in one status`);
+    if (width === 1440) {
+      assert.ok(Math.abs(both.actions.left - both.content.right - 12) < 0.5, `${key}: 12px between content and actions`);
+      assert.ok(Math.abs(both.box.right - 12 - both.actions.right) < 0.5, `${key}: actions at the end inset`);
+      assert.ok(Math.abs((both.actions.top + both.actions.bottom) / 2 - (both.content.top + both.content.bottom) / 2) < 0.5, `${key}: actions centred on the content`);
+      assert.ok(r.long.actions.top < r.long.content.bottom, `${key}: long text, actions stay on the right`);
+      assert.ok(Math.abs(r.long.buttons[1].left - r.long.buttons[0].right - 8) < 0.5, `${key}: 8px between actions`);
+      const { fit, wrap } = r.threshold;
+      assert.ok(fit.sameRow && fit.contentWidth >= 240, `${key}: at 240px of content the actions stay on the row ${JSON.stringify(fit)}`);
+      assert.ok(!wrap.sameRow && Math.abs(wrap.actionsLeft - wrap.contentLeft) < 0.5, `${key}: below 240px the actions move under the content, aligned to its start ${JSON.stringify(wrap)}`);
+    }
+    // In a 390px container the actions sit under the content, aligned to its start, 8px below.
+    assert.ok(r.narrow.actions.top >= r.narrow.content.bottom, `${key}: narrow, actions below`);
+    assert.ok(Math.abs(r.narrow.actions.top - r.narrow.content.bottom - 8) < 0.5, `${key}: narrow, 8px row gap`);
+    assert.ok(Math.abs(r.narrow.actions.left - r.narrow.content.left) < 0.5, `${key}: narrow, actions at the start`);
+    for (const name of ['long', 'narrow', 'longPlain']) assert.equal(r[name].overflow, false, `${key}: ${name} does not overflow`);
+    for (const [tone, alerts] of Object.entries(r.tones)) {
+      assert.equal(alerts.length, 4);
+      for (const alert of alerts) {
+        assert.equal(alert.role, tone === 'danger' ? 'alert' : 'status', `${key}: ${tone} role`);
+        assert.equal(alert.background, alerts[0].background, `${key}: ${tone} fill`);
+        assert.equal(alert.color, alerts[0].color, `${key}: ${tone} ink`);
+        if (alert.title) assert.equal(alert.title.color, alert.color, `${key}: ${tone} title ink`);
+      }
+      assert.deepEqual(alerts.map(alert => alert.classes.includes('--structured')), [false, true, true, true], `${key}: ${tone} structure`);
+    }
+  }
+  assert.deepEqual(readings.focus, { afterInsert: 'before', afterTab: { text: 'Retry', inAlert: 'inserted' }, insertedRole: 'alert' }, 'focus stays, then Tab reaches the action');
 });

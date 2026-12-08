@@ -41,6 +41,11 @@ const en = {
   customerDetails: "Customer details", phone: "Phone", email: "Email", address: "Address",
   skeletonFill: "Parent height 120px", skeletonColumn: "lines={3}",
   person: "Lin Wei", loadAgain: "Load again", srHears: "Screen readers hear:",
+  neutralTitle: "Not published yet", positiveTitle: "Invoices sent", warningTitle: "Contracts expiring", dangerTitle: "Payment failed", accentTitle: "Signing in the app",
+  neutralAction: "Publish", positiveAction: "View invoices", warningAction: "Renew contracts", dangerAction: "Update card", accentAction: "Learn more",
+  longTitle: "The import finished, but 3 rows were skipped because a field had the wrong format and need fixing first",
+  longBody: "Rows 12, 57 and 203 have a phone number that is not 11 digits. Request ID req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233; the failed rows are listed at https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv",
+  longAction: "Download failed rows", importAgain: "Import again", narrowContainer: "A 390px container",
 };
 const copy: Readonly<Record<DocsLocale, typeof en>> = {
   "zh-CN": {
@@ -70,6 +75,11 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     customerDetails: "客户详情", phone: "联系电话", email: "邮箱", address: "地址",
     skeletonFill: "父容器高 120px", skeletonColumn: "lines={3}",
     person: "林薇", loadAgain: "重新加载", srHears: "读屏听到：",
+    neutralTitle: "尚未发布", positiveTitle: "发票已发出", warningTitle: "合同即将到期", dangerTitle: "付款失败", accentTitle: "应用内签署",
+    neutralAction: "发布", positiveAction: "查看发票", warningAction: "续签合同", dangerAction: "更新银行卡", accentAction: "了解详情",
+    longTitle: "导入已完成，但有 3 行因字段格式不符被跳过，需要逐条修正后再导入",
+    longBody: "第 12、57、203 行的联系电话不是 11 位数字。请求编号 req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233，失败明细见 https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv",
+    longAction: "下载失败明细", importAgain: "重新导入", narrowContainer: "390px 宽的容器",
   },
   en,
   ja: {
@@ -99,6 +109,11 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     customerDetails: "顧客の詳細", phone: "電話番号", email: "メール", address: "住所",
     skeletonFill: "親の高さ 120px", skeletonColumn: "lines={3}",
     person: "林 薇", loadAgain: "再読み込み", srHears: "スクリーンリーダーの読み上げ：",
+    neutralTitle: "未公開", positiveTitle: "請求書を送信済み", warningTitle: "契約の期限が近づいています", dangerTitle: "支払いに失敗しました", accentTitle: "アプリ内で署名",
+    neutralAction: "公開", positiveAction: "請求書を表示", warningAction: "契約を更新", dangerAction: "カードを更新", accentAction: "詳細を見る",
+    longTitle: "インポートは完了しましたが、項目の形式が合わない3行をスキップしました。修正してから再度インポートしてください",
+    longBody: "12、57、203行目の電話番号が11桁ではありません。リクエストID req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233。失敗した行の一覧は https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv にあります",
+    longAction: "失敗した行をダウンロード", importAgain: "再インポート", narrowContainer: "幅 390px のコンテナ",
   },
   ko: {
     held: "보류", draft: "초안", paid: "결제 완료", overdue: "연체", pinned: "고정됨",
@@ -127,6 +142,11 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     customerDetails: "고객 상세", phone: "전화번호", email: "이메일", address: "주소",
     skeletonFill: "부모 높이 120px", skeletonColumn: "lines={3}",
     person: "린 웨이", loadAgain: "다시 불러오기", srHears: "화면 낭독기가 읽는 내용:",
+    neutralTitle: "아직 게시되지 않음", positiveTitle: "청구서 발송됨", warningTitle: "계약 만료 임박", dangerTitle: "결제 실패", accentTitle: "앱에서 서명",
+    neutralAction: "게시", positiveAction: "청구서 보기", warningAction: "계약 갱신", dangerAction: "카드 업데이트", accentAction: "자세히 보기",
+    longTitle: "가져오기는 끝났지만 필드 형식이 맞지 않는 3개 행을 건너뛰었습니다. 고친 뒤 다시 가져오세요",
+    longBody: "12, 57, 203행의 전화번호가 11자리가 아닙니다. 요청 ID req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233, 실패한 행 목록은 https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv 에 있습니다",
+    longAction: "실패한 행 내려받기", importAgain: "다시 가져오기", narrowContainer: "너비 390px 컨테이너",
   },
   fr: {
     held: "En attente", draft: "Brouillon", paid: "Payé", overdue: "En retard", pinned: "Épinglé",
@@ -155,8 +175,32 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     customerDetails: "Fiche client", phone: "Téléphone", email: "E-mail", address: "Adresse",
     skeletonFill: "Hauteur du parent 120px", skeletonColumn: "lines={3}",
     person: "Lin Wei", loadAgain: "Recharger", srHears: "Les lecteurs d’écran entendent :",
+    neutralTitle: "Pas encore publié", positiveTitle: "Factures envoyées", warningTitle: "Contrats bientôt échus", dangerTitle: "Échec du paiement", accentTitle: "Signature dans l’application",
+    neutralAction: "Publier", positiveAction: "Voir les factures", warningAction: "Renouveler", dangerAction: "Mettre à jour la carte", accentAction: "En savoir plus",
+    longTitle: "L’import est terminé, mais 3 lignes ont été ignorées car un champ n’avait pas le bon format ; corrigez-les avant de les importer à nouveau",
+    longBody: "Les lignes 12, 57 et 203 ont un numéro de téléphone qui ne compte pas 11 chiffres. Identifiant de requête req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233 ; les lignes en échec sont listées sur https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv",
+    longAction: "Télécharger les lignes en échec", importAgain: "Importer à nouveau", narrowContainer: "Un conteneur de 390px",
   },
 };
+
+// Each tone with the message only, a title, an action, and both.
+const alertTones = ["neutral", "positive", "warning", "danger", "accent"] as const;
+const alertMessages = { neutral: "alertNeutral", positive: "alertPositive", warning: "alertWarning", danger: "alertDanger", accent: "alertAccent" } as const;
+function AlertTones({ locale }: { locale: DocsLocale }) {
+  const c = copy[locale];
+  return <div className="tcrn-doc-section">
+    {alertTones.map(tone => {
+      const message = c[alertMessages[tone]], title = c[`${tone}Title`], action = <Button size="sm">{c[`${tone}Action`]}</Button>;
+      return <div className="tcrn-doc-section" key={tone}>
+        <code className="tcrn-doc-code">{tone}</code>
+        <InlineAlert tone={tone}>{message}</InlineAlert>
+        <InlineAlert tone={tone} title={title}>{message}</InlineAlert>
+        <InlineAlert tone={tone} actions={action}>{message}</InlineAlert>
+        <InlineAlert tone={tone} title={title} actions={action}>{message}</InlineAlert>
+      </div>;
+    })}
+  </div>;
+}
 
 // The loading region carries aria-busy; the action that mounts the skeleton anew stays outside it.
 // Each new mount writes the label into its status again, so it is announced again.
@@ -334,43 +378,61 @@ export const feedback = {
     },
     InlineAlert: {
       summary: {
-        "zh-CN": "放在页面流中、说明当前任务的提示框。宽度填满父级；danger 以 alert 播报，其余语气以礼貌的 status 播报。标题文字也写在 children 里。",
-        en: "A message box in the page flow about the task at hand. It fills its parent; danger is announced as an alert, every other tone as a polite status. Write any heading text inside children.",
-        ja: "ページの流れの中で現在の作業について伝えるメッセージ枠です。親の幅いっぱいに広がり、danger は alert、その他のトーンは控えめな status として読み上げられます。見出しの文字も children に書きます。",
-        ko: "페이지 흐름 안에서 현재 작업에 관해 알리는 메시지 상자입니다. 부모 너비를 채우며 danger는 alert로, 다른 톤은 정중한 status로 읽힙니다. 제목 글자도 children 안에 씁니다.",
-        fr: "Encadré de message dans le flux de la page, à propos de la tâche en cours. Il occupe la largeur du parent ; danger est annoncé comme alerte, les autres teintes comme statut poli. Écrire tout titre dans children.",
+        "zh-CN": "放在页面流中、说明当前任务的提示框，不会自行消失。宽度填满父级；可带 title 标题和 actions 操作，操作在文字右侧，空间不够时换到下方。danger 以 alert 播报，其余语气以礼貌的 status 播报。",
+        en: "A message box in the page flow about the task at hand; it stays until the page removes it. It fills its parent and can carry a title and actions, which sit right of the text and move under it when space runs out. danger is announced as an alert, every other tone as a polite status.",
+        ja: "ページの流れの中で現在の作業について伝えるメッセージ枠で、自動では消えません。親の幅いっぱいに広がり、title で見出し、actions で操作を付けられます。操作は文字の右に置かれ、幅が足りないと下に回ります。danger は alert、その他のトーンは控えめな status として読み上げられます。",
+        ko: "페이지 흐름 안에서 현재 작업에 관해 알리는 메시지 상자이며 스스로 사라지지 않습니다. 부모 너비를 채우고 title로 제목, actions로 동작을 붙일 수 있습니다. 동작은 글자 오른쪽에 있다가 공간이 모자라면 아래로 내려갑니다. danger는 alert로, 다른 톤은 정중한 status로 읽힙니다.",
+        fr: "Encadré de message dans le flux de la page, à propos de la tâche en cours ; il reste jusqu’à ce que la page le retire. Il occupe la largeur du parent et peut porter un titre (title) et des actions (actions), placées à droite du texte et renvoyées dessous quand la place manque. danger est annoncé comme alerte, les autres teintes comme statut poli.",
       },
-      props: ["children", "tone neutral|positive|warning|danger|accent", "role (default by tone)"],
+      props: ["children", "tone neutral|positive|warning|danger|accent", "title", "actions", "role (default by tone)"],
       guidance: {
-        purpose: "Tell the reader something about the current page or task, in the content flow next to what it concerns.",
+        purpose: "Tell the reader something about the current page or task, in the content flow next to what it concerns, with a short title and one or two actions when the message needs them.",
         use: [
           "Validation summaries, permission notices and warnings above a form, table or section.",
           "Confirmation of a completed step that should stay visible on the page.",
+          "A message the reader can act on, such as a failed save with Retry or a quota warning with Upgrade plan: pass title and actions instead of wrapping InlineAlert in a layout of your own.",
         ],
         avoid: [
           "Short notices about an action that just finished and should not take space in the layout: use Toast.",
           "A region with nothing to show or a region that failed: use EmptyState or ErrorState.",
           "The environment the user is working in: use EnvironmentBanner.",
           "A single field’s error: use that field’s own error state.",
+          "Confirming a destructive or irreversible action: use InlineConfirmBar or ConfirmActionDialog.",
+          "More than two actions, an icon or a close button: InlineAlert has no icon and no dismiss control; keep one or two actions.",
         ],
         behavior: [
           "tone=\"danger\" renders role=\"alert\", which screen readers announce at once; every other tone renders role=\"status\", announced politely. A role prop replaces the default.",
-          "title is the native tooltip attribute, not a heading: write the whole message as children.",
-          "Children are laid out in one row (flex, top-aligned, 8px gap): wrap several blocks of text in one element.",
+          "title renders a visible title above the message, in the alert's tone at 600 weight, as a p: it is not a heading and does not enter the document outline, so pass inline content. It replaces the native tooltip attribute, which InlineAlert no longer takes.",
+          "With title or actions the message renders in a div under the title, and the actions sit right of the content, centred on it, 12px from it and 8px apart; once the content would be narrower than 240px they move under it, aligned to the start, 8px below (the InlineConfirmBar rule).",
+          "Without title and actions the alert renders exactly as before: children are laid out in one row (flex, top-aligned, 8px gap), so wrap several blocks of text in one element.",
+          "The title, message and actions are inside the one live region: do not wrap InlineAlert in another role=\"status\" or role=\"alert\". The actions take part in the Tab order in DOM order; the alert does not move focus when it appears.",
+          "Long unbroken strings, such as request ids and URLs, wrap anywhere instead of overflowing.",
         ],
       },
-      layout: { sizing: "fill", constraint: "Fills its parent’s width with token insets (8px block, 12px inline); text wraps. The parent supplies the width and places it next to the content it concerns.", implementation: "feedback.css.ts" },
-      usage: { element: '<InlineAlert tone="warning">Two contracts expire this week. Renew them before Friday.</InlineAlert>' },
-      states: ["default", "tones"],
+      layout: { sizing: "fill", constraint: "Fills its parent’s width with token insets (8px block, 12px inline); text wraps, unbroken strings too. Actions stay right of the content until the content would be narrower than 240px, then wrap under it. The parent supplies the width and places it next to the content it concerns.", implementation: "feedback.css.ts" },
+      usage: {
+        imports: ["Button"],
+        parameters: "{ onRenew }: { onRenew: () => void }",
+        element: '<InlineAlert tone="warning" title="Contracts expiring" actions={<Button size="sm" onClick={onRenew}>Renew contracts</Button>}>Two contracts expire this week. Renew them before Friday.</InlineAlert>',
+      },
+      states: ["default", "with-title", "with-actions", "title-and-actions", "long-text", "tones"],
       render: ({ state, locale }) => {
         const c = copy[locale];
-        if (state === "tones") return <div className="tcrn-doc-section">
-          <InlineAlert tone="neutral">{c.alertNeutral}</InlineAlert>
-          <InlineAlert tone="positive">{c.alertPositive}</InlineAlert>
-          <InlineAlert tone="warning">{c.alertWarning}</InlineAlert>
-          <InlineAlert tone="danger">{c.alertDanger}</InlineAlert>
-          <InlineAlert tone="accent">{c.alertAccent}</InlineAlert>
-        </div>;
+        const renew = <Button size="sm">{c.warningAction}</Button>;
+        if (state === "with-title") return <InlineAlert tone="warning" title={c.warningTitle}>{c.alertWarning}</InlineAlert>;
+        if (state === "with-actions") return <InlineAlert tone="warning" actions={renew}>{c.alertWarning}</InlineAlert>;
+        if (state === "title-and-actions") return <InlineAlert tone="warning" title={c.warningTitle} actions={renew}>{c.alertWarning}</InlineAlert>;
+        // Wide, the actions stay on the right; in a 390px container they move under the text.
+        if (state === "long-text") {
+          const long = <InlineAlert tone="warning" title={c.longTitle} actions={<><Button size="sm">{c.longAction}</Button><Button size="sm">{c.importAgain}</Button></>}>{c.longBody}</InlineAlert>;
+          return <div className="tcrn-doc-section">
+            {long}
+            <Text size="meta">{c.narrowContainer}</Text>
+            <div style={{ maxInlineSize: "390px" }}>{long}</div>
+            <InlineAlert tone="warning">{c.longBody}</InlineAlert>
+          </div>;
+        }
+        if (state === "tones") return <AlertTones locale={locale} />;
         return <InlineAlert tone="warning">{c.alertWarning}</InlineAlert>;
       },
     },

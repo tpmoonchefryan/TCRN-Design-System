@@ -638,6 +638,33 @@ export function CustomersLoading({ loading }: { loading: boolean }) {
   assert.ok(missing.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:Skeleton")), JSON.stringify(missing.findings));
 });
 
+// TCRN-DS-STORY-197: an InlineAlert with a title and an action needs no wrapper of the consumer's own; the
+// checker accepts it with both rules selected and rejects the root entry or an unselected Button.
+test("InlineAlert with title and actions passes from @tcrn/ui-react/approved and fails from the root entry or without the Button rule", t => {
+  const source = `import { Button, InlineAlert } from "@tcrn/ui-react/approved";
+export function QuotaNotice({ onUpgrade }: { onUpgrade: () => void }) {
+  return <InlineAlert tone="warning" title="Quota almost used" actions={<Button size="sm" onClick={onUpgrade}>Upgrade plan</Button>}>This month's export quota is 92% used.</InlineAlert>;
+}`;
+  const input = fixture(t, source, ["Button", "InlineAlert"]);
+  const result = input.run();
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.deepEqual(result.usedComponents, ["Button", "InlineAlert"]);
+  const shard = loadRuleClosure(indexPath, input.declaration).rules.get("component/InlineAlert");
+  assert.equal(shard.kind, "adopted-component");
+  assert.deepEqual(shard.content.template.missing, []);
+  assert.deepEqual(shard.content.stories.map(story => story.id),
+    ["default", "with-title", "with-actions", "title-and-actions", "long-text", "tones"].map(state => `components-inlinealert--${state}`));
+  const props = new Map(shard.content.types.props.map(prop => [prop.name, prop]));
+  assert.equal(props.get("title")?.type, "ReactNode");
+  assert.equal(props.get("actions")?.type, "ReactNode");
+  assert.ok(shard.content.example.usage.includes("title=") && shard.content.example.usage.includes("actions="), "the usage example shows both");
+
+  const engineering = fixture(t, source.replace("@tcrn/ui-react/approved", "@tcrn/ui-react"), ["Button", "InlineAlert"]);
+  assert.match(engineering.run().findings.join("\n"), /UNPUBLISHED_COMPONENT_FAMILY:InlineAlert/);
+  const unselected = fixture(t, source, ["InlineAlert"]).run();
+  assert.ok(unselected.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:Button")), JSON.stringify(unselected.findings));
+});
+
 test("required closures stay slim: global reads no board or font file list, and Badge or Divider read no shell, brand or icon board", t => {
   const rules = new Map(index.rules.map(rule => [rule.id, rule]));
   const shard = id => JSON.parse(fs.readFileSync(path.join(producer, rules.get(id).path), "utf8"));

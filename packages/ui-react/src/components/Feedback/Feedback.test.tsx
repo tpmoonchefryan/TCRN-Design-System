@@ -158,6 +158,51 @@ test("skeleton remains decorative and supports bounded variants", () => {
   assert.equal((lines.match(/class="tcrn-skeleton tcrn-skeleton--rectangular"/g) ?? []).length, 3);
 });
 
+// TCRN-DS-STORY-197: title and actions give InlineAlert a content column and an actions group in its
+// one live region; an alert with neither renders the markup it always had.
+test("STORY-197 an InlineAlert without title or actions renders exactly as before", () => {
+  assert.equal(renderToStaticMarkup(<InlineAlert tone="warning">Two contracts expire this week.</InlineAlert>),
+    '<div role="status" data-tone="warning" class="tcrn-inline-alert tcrn-inline-alert--warning">Two contracts expire this week.</div>');
+  assert.equal(renderToStaticMarkup(<InlineAlert tone="danger" title="" actions={null}>Failed.</InlineAlert>),
+    '<div role="alert" data-tone="danger" class="tcrn-inline-alert tcrn-inline-alert--danger">Failed.</div>');
+  assert.equal(renderToStaticMarkup(<InlineAlert role="note"><span>A</span><span>B</span></InlineAlert>),
+    '<div role="note" data-tone="neutral" class="tcrn-inline-alert tcrn-inline-alert--neutral"><span>A</span><span>B</span></div>');
+});
+
+test("STORY-197 an InlineAlert with a title or actions holds them in its one live region", () => {
+  const both = renderToStaticMarkup(
+    <InlineAlert tone="warning" title="Contracts expiring" actions={<button type="button">Renew contracts</button>}>Two contracts expire this week.</InlineAlert>
+  );
+  assert.equal(both, '<div role="status" data-tone="warning" class="tcrn-inline-alert tcrn-inline-alert--warning tcrn-inline-alert--structured">'
+    + '<div class="tcrn-inline-alert__content"><p class="tcrn-inline-alert__title">Contracts expiring</p><div class="tcrn-inline-alert__body">Two contracts expire this week.</div></div>'
+    + '<div class="tcrn-inline-alert__actions"><button type="button">Renew contracts</button></div></div>');
+  assert.doesNotMatch(both, / title="/, "title is the visible title, not the tooltip attribute");
+  assert.equal((both.match(/role="/g) ?? []).length, 1, "one live region");
+
+  const titled = renderToStaticMarkup(<InlineAlert tone="danger" title="Payment failed">Check the card details.</InlineAlert>);
+  assert.match(titled, /^<div role="alert" data-tone="danger" class="tcrn-inline-alert tcrn-inline-alert--danger tcrn-inline-alert--structured"><div class="tcrn-inline-alert__content"><p class="tcrn-inline-alert__title">Payment failed<\/p><div class="tcrn-inline-alert__body">Check the card details.<\/div><\/div><\/div>$/);
+  const acting = renderToStaticMarkup(<InlineAlert actions={<a href="/downloads">View downloads</a>}>Export queued.</InlineAlert>);
+  assert.equal(acting, '<div role="status" data-tone="neutral" class="tcrn-inline-alert tcrn-inline-alert--neutral tcrn-inline-alert--structured">'
+    + '<div class="tcrn-inline-alert__content"><div class="tcrn-inline-alert__body">Export queued.</div></div>'
+    + '<div class="tcrn-inline-alert__actions"><a href="/downloads">View downloads</a></div></div>');
+  for (const tone of ["neutral", "positive", "warning", "danger", "accent"] as const) {
+    assert.match(renderToStaticMarkup(<InlineAlert tone={tone} title="T">m</InlineAlert>), new RegExp(`role="${tone === "danger" ? "alert" : "status"}"[^>]*tcrn-inline-alert--${tone} tcrn-inline-alert--structured`));
+  }
+});
+
+test("STORY-197 InlineAlert styles wrap the actions under the content below 240px, as InlineConfirmBar", () => {
+  const block = (selector: string) => {
+    const start = feedbackCss.indexOf(`\n${selector} {`);
+    assert.ok(start >= 0, `${selector} rule`);
+    return feedbackCss.slice(start, feedbackCss.indexOf("}", start));
+  };
+  assert.match(block(".tcrn-inline-alert"), /overflow-wrap: anywhere;/);
+  assert.match(block(".tcrn-inline-alert--structured"), /flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  column-gap: var\(--tcrn-space-3\);\n  row-gap: var\(--tcrn-space-2\);/);
+  assert.match(block(".tcrn-inline-alert__content"), /flex: 1 1 240px;/);
+  assert.match(block(".tcrn-inline-alert__title"), /color: var\(--tcrn-pair-ink\);[\s\S]*font-weight: var\(--tcrn-type-weight-strong\);/);
+  assert.match(block(".tcrn-inline-alert__actions"), /flex: 0 0 auto;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var\(--tcrn-space-2\);/);
+});
+
 // TCRN-DS-STORY-196: the label is one polite status beside the hidden shapes. The server writes it
 // empty, so the text arrives after mount and is announced; without a label there is no status at all.
 test("STORY-196 skeleton label renders one empty polite status after the hidden shapes", () => {

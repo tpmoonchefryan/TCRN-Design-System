@@ -2967,6 +2967,50 @@ mark.tcrn-highlight__mark{background:var(--tcrn-color-acc-bg);color:inherit;font
   box-shadow: var(--tcrn-pair-edge);
   font-size: var(--tcrn-type-size-ui);
   line-height: var(--tcrn-type-line-ui);
+  overflow-wrap: anywhere;
+}
+
+/* With a title or actions (TCRN-DS-STORY-197) the content and the actions share one row,
+   the actions centred on the content's right, and the actions move under the content,
+   aligned to the start, once the content would be narrower than 240px (as InlineConfirmBar).
+   Unbroken strings such as request ids and URLs wrap anywhere, with or without them. */
+.tcrn-inline-alert--structured {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--tcrn-space-3);
+  row-gap: var(--tcrn-space-2);
+}
+
+.tcrn-inline-alert__content {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: var(--tcrn-space-0h);
+  min-inline-size: 0;
+}
+
+.tcrn-inline-alert__title {
+  margin: 0;
+  color: var(--tcrn-pair-ink);
+  font-family: var(--tcrn-type-family-ui);
+  font-size: var(--tcrn-type-size-ui);
+  font-weight: var(--tcrn-type-weight-strong);
+  line-height: var(--tcrn-type-line-ui);
+}
+
+.tcrn-inline-alert__body {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.tcrn-inline-alert__actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tcrn-space-2);
+  min-inline-size: 0;
 }
 
 .tcrn-environment-banner {
