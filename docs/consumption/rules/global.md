@@ -19,9 +19,7 @@ exports have no shard of their own. `PageHeader`, `ProductShellSearch`,
 `SkipLink` and `TcrnBrandMark` are parts that published components render: use
 them through `ProductShell` (`pageHeader`, `searchProvider`, its locale and theme
 controls and `skipLinkLabel`), `ShellMenu`, `ShellDropdown`, `PublicSiteHeader`,
-`ProductLogo` and `ProductLockup`. `Tabs` stays exported for compatibility while
-its promotion awaits Owner visual review; until it has a shard, switch views with
-`SegmentedNav` or separate routes. The normal checker reports importing or
+`ProductLogo` and `ProductLockup`. The normal checker reports importing or
 rendering any of these exports as `UNPUBLISHED_COMPONENT_FAMILY`.
 
 The pinned boards quote Site v2 as published and also name components that are not
@@ -67,7 +65,9 @@ server render and the hydrating client.
 Separate distinct top-level functional modules into dedicated pages or switched views
 rather than stacking unrelated domains onto a single monolithic page. Navigate
 between pages or top-level views with published DS navigation primitives
-(`ProductShell`, `PublicSiteHeader`, `SegmentedNav`, or `BottomTabBar`).
+(`ProductShell`, `PublicSiteHeader`, `SegmentedNav`, or `BottomTabBar`), and switch
+panels within one page with `Tabs`: it does not change the page and is not for
+navigating between pages; its shard sets out how it differs from `SegmentedNav`.
 Paginate long tables, galleries, catalogs, rosters, and feeds with bounded page
 sizes and page controls composed from DS `Button` / `Select`; reset to page 1
 whenever search or filter criteria change. `Pagination` is a link cursor with

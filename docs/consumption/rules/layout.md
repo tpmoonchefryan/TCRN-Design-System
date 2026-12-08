@@ -117,6 +117,8 @@ datasets onto a single vertical page.
   detail or workflow views, searchable catalogs/rosters, community/activity
   boards, and settings on separate routes or switched views navigated through
   `ProductShell`, `PublicSiteHeader`, `SegmentedNav`, or `BottomTabBar`.
+  Switch panels inside one page with `Tabs`, which changes neither the page nor
+  the route; a tab strip wider than its parent scrolls inside its own box.
   An overview route may link to sibling pages with concise entry cards, but must
   not embed full sibling pages inline beneath it.
 - **Paginate long collections**: Tables, card grids, rosters, and feeds whose item

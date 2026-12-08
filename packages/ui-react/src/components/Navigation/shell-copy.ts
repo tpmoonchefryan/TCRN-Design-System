@@ -260,7 +260,13 @@ export interface ProductShellChromeCopy {
   searchEmpty: string;
   currentLocation: string;
   shellWorkspace: string;
+  /** The skip link's text where it lands on the page's main content, the shell's default. */
   skipToContent: string;
+  /**
+   * The skip link's text where it lands on the shell's own content, a region inside a page that has
+   * its own main (contentRole="region"). Without it such a shell uses `skipToContent` (TCRN-DS-STORY-191).
+   */
+  skipToShellContent?: string;
   /**
    * The five with no prop behind them at all.
    *

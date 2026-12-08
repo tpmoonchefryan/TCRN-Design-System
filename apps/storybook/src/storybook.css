@@ -388,6 +388,15 @@
 .tcrn-tabs__tab[aria-selected="true"],.tcrn-tabs__tab[aria-current="page"]{color:var(--tcrn-color-ink);font-weight:600}
 .tcrn-tabs__tab[aria-selected="true"]:after,.tcrn-tabs__tab[aria-current="page"]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--tcrn-color-rule)}
 .tcrn-tabs__label{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* TCRN-DS-STORY-191: the paper Tabs keep the 07a/07b look and add hover, their own focus ring, the
+   disabled cursor and a strip that scrolls inside its own box. The scroller's space-1 inset keeps the
+   focus ring and the underline visible; its negative margin keeps the strip where it was. */
+.tcrn-tabs__scroller{min-width:0;margin:calc(var(--tcrn-space-1) * -1);padding:var(--tcrn-space-1);overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scrollbar-width:none}
+.tcrn-tabs__scroller::-webkit-scrollbar{display:none}
+.tcrn-tabs__scroller>.tcrn-tabs__list{width:max-content;min-width:100%}
+.tcrn-tabs--panel .tcrn-tabs__tab:where(:not(:disabled,[aria-selected="true"])):hover{color:var(--tcrn-color-ink-2)}
+.tcrn-tabs--panel .tcrn-tabs__tab:focus-visible,.tcrn-tabs--panel>.tcrn-tabs__panel:focus-visible{outline:2px solid transparent;outline-offset:2px;border-radius:var(--tcrn-radius-sm);box-shadow:var(--tcrn-focus-ring)}
+.tcrn-tabs--panel .tcrn-tabs__tab:disabled{cursor:not-allowed}
 
 
 /* Surface and Divider */

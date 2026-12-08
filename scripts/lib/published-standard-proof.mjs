@@ -255,6 +255,7 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.3.0/component/Switch.json",
   "ai/4.3.0/component/TableShell.json",
   "ai/4.3.0/component/TableToolbar.json",
+  "ai/4.3.0/component/Tabs.json",
   "ai/4.3.0/component/TactileCard.json",
   "ai/4.3.0/component/Text.json",
   "ai/4.3.0/component/Textarea.json",

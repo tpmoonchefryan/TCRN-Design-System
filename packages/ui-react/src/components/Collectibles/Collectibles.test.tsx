@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { tcrnTokenCss } from "@tcrn/ui-tokens";
+import { ProductShell } from "../Navigation/Navigation.js";
+import { createDomInteractionHarness } from "../../test/dom-harness.js";
+import { inheritedLocaleContext } from "../../utils.js";
 import { collectiblesCss } from "../../styles/collectibles.css.js";
 import { tcrnComponentCss } from "../../styles/index.js";
 import {
@@ -202,4 +206,108 @@ test("TcrnGyroController clamps simulated tilt and fires idle callback cleanly i
   assert.deepEqual(states, ["simulated:14:-14", "idle:0:0"]);
   assert.equal(idleCount, 1);
   controller.destroy();
+});
+
+/**
+ * TCRN-DS-STORY-191 (TCRN-DS-MIN-20261206-INIT018-STORY193 D2, TCRN-DS-MIN-20261207-INIT018-INTEGRATION-R1
+ * D3): what a foil pack and a card print when the caller gives no pack name or tags follows the
+ * ProductShell they sit in, on the server and in the browser alike; outside a shell it stays Chinese.
+ */
+const defaultsByLocale: Record<string, { pack: string; tags: string[] }> = {
+  "zh-CN": { pack: "特别包", tags: ["UR 蛋白石虹彩", "UR 星冕秘印"] },
+  en: { pack: "Special Pack", tags: ["UR Opal", "UR Crown"] },
+  ja: { pack: "スペシャルパック", tags: ["UR オパール", "UR 星冠印"] },
+  ko: { pack: "스페셜 팩", tags: ["UR 오팔", "UR 별왕관"] },
+  fr: { pack: "Pack spécial", tags: ["UR Opale", "UR Sceau"] }
+};
+const pillsOf = (html: string) => [...html.matchAll(/letter-spacing="0\.7">([^<]*)<\/text>/g)].map((match) => match[1]);
+// The trait tags of the card's bottom bar, in the mono face at y 431.
+const tagsOf = (html: string) => [...html.matchAll(/y="431" fill="[^"]*" font-family="IBM Plex Mono, [^"]*" font-size="9\.2" font-weight="700">([^<]*)<\/text>/g)].map((match) => match[1]);
+const hanCount = (text: string) => (text.match(/\p{Script=Han}/gu) ?? []).length;
+function inShell(locale: string, children: ReactNode) {
+  return renderToStaticMarkup(
+    <ProductShell productName="Archive" moduleName="Cards" brandProductId="tms" currentRouteLabel="Cards"
+      pageHeader={{ title: "Cards" }} currentLocale={locale} locales={[{ locale, nativeName: locale }]}
+      navGroups={[{ id: "cards", label: "Cards", items: [{ id: "deck", label: "Deck", href: "/deck", selected: true }] }]}
+      menuShortcut={false}>
+      {children}
+    </ProductShell>
+  );
+}
+
+test("STORY-191 a foil pack's default name and a card's demo tags follow the ProductShell's language and stay Chinese outside a shell (TCRN-DS-STORY-191)", () => {
+  const specimen = <>
+    <FoilPack rarity="ur" title="Collector Foil" />
+    <TactileCard rarity="ur" title="Crimson Opal" edition="Vol. I" />
+  </>;
+  for (const [locale, expected] of Object.entries(defaultsByLocale)) {
+    const html = inShell(locale, specimen);
+    const pills = pillsOf(html);
+    assert.ok(pills.length >= 1, locale);
+    assert.deepEqual([...new Set(pills)], [expected.pack], locale);
+    assert.deepEqual(tagsOf(html), expected.tags, locale);
+    // An English, French or Korean shell has no Chinese left in it; a region or script tag names its language.
+    if (["en", "fr", "ko"].includes(locale)) assert.equal(hanCount(html), 0, locale);
+  }
+  assert.deepEqual([...new Set(pillsOf(inShell("en-US", specimen)))], ["Special Pack"]);
+  assert.deepEqual(tagsOf(inShell("fr-FR", specimen)), defaultsByLocale.fr.tags);
+  // Outside a shell nothing changes: the Chinese tier name and demo tags, as before.
+  const outside = renderToStaticMarkup(specimen);
+  assert.deepEqual([...new Set(pillsOf(outside))], ["特别包"]);
+  assert.deepEqual(tagsOf(outside), defaultsByLocale["zh-CN"].tags);
+  // What the caller passes wins, in or out of a shell; empty tags still blank the bar.
+  const given = inShell("en", <>
+    <FoilPack rarity="ur" title="Collector Foil" tierPillLabel="Founders" />
+    <TactileCard rarity="ur" title="Crimson Opal" tags={[["UR", "Gold"]]} />
+    <TactileCard rarity="ur" title="Crimson Opal" tags={[]} />
+  </>);
+  assert.deepEqual([...new Set(pillsOf(given))], ["Founders"]);
+  assert.deepEqual(tagsOf(given), ["UR Gold"]);
+  // The envelope's GIFT SEAL is not a tier name and does not change.
+  const envelope = inShell("ja", <FoilPack variant="envelope" rarity="ur" title="Wax Seal" />);
+  assert.deepEqual([...new Set([...envelope.matchAll(/letter-spacing="0\.6">([^<]*)<\/text>/g)].map((match) => match[1]))], ["GIFT SEAL"]);
+});
+
+test("STORY-191 the SVG renderers print the tier defaults in a given locale and the Chinese ones without it (TCRN-DS-STORY-191)", () => {
+  const rarityNames: Record<string, [string, string, string, string, string]> = {
+    "zh-CN": ["基础包", "高级包", "稀有包", "精选包", "特别包"],
+    en: ["Basic Pack", "Advanced Pack", "Rare Pack", "Premier Pack", "Special Pack"],
+    ja: ["ベーシックパック", "アドバンスパック", "レアパック", "プレミアムパック", "スペシャルパック"],
+    ko: ["베이직 팩", "어드밴스 팩", "레어 팩", "프리미엄 팩", "스페셜 팩"],
+    fr: ["Pack de base", "Pack avancé", "Pack rare", "Pack premium", "Pack spécial"]
+  };
+  for (const [locale, names] of Object.entries(rarityNames)) {
+    tcrnCollectibleRarities.forEach((rarity, index) => {
+      assert.deepEqual(pillsOf(renderCollectiblePackSvg({ uid: `p-${locale}-${rarity}`, rarity, title: "Pack", locale })), [names[index]], `${locale}/${rarity}`);
+      const tags = tagsOf(renderCollectibleCardFrameSvg({ uid: `c-${locale}-${rarity}`, rarity, title: "Card", locale }));
+      assert.ok(tags.length >= 1 && tags.length <= 2, `${locale}/${rarity}`);
+      // A card prints the first five characters of a tag name; every built-in name fits.
+      for (const tag of tags) assert.ok([...tag.slice(tag.indexOf(" ") + 1)].length <= 5, `${locale}/${rarity}: ${tag}`);
+    });
+  }
+  // Without a locale, and with one that resolves to no built-in language, the Chinese defaults stay.
+  assert.deepEqual(pillsOf(renderCollectiblePackSvg({ uid: "p-none", rarity: "sr", title: "Pack" })), ["稀有包"]);
+  assert.deepEqual(tagsOf(renderCollectibleCardFrameSvg({ uid: "c-none", rarity: "r", title: "Card" })), ["R 钴蓝精印", "N 黄铜铆边"]);
+  assert.deepEqual(pillsOf(renderCollectiblePackSvg({ uid: "p-ko-KR", rarity: "sr", title: "Pack", locale: "ko-KR" })), ["레어 팩"]);
+  assert.deepEqual(tagsOf(renderCollectibleCardFrameSvg({ uid: "c-ja-JP", rarity: "r", title: "Card", locale: "ja-JP" })), ["R 藍刷り", "N 真鍮縁"]);
+});
+
+test("STORY-191 a CardDeckStack's summary grid prints the same demo tags as its cards, in the shell's language (TCRN-DS-STORY-191)", async () => {
+  const harness = createDomInteractionHarness();
+  try {
+    await harness.render(
+      <inheritedLocaleContext.Provider value="en">
+        <CardDeckStack items={[{ id: "c1", rarity: "r", title: "Cobalt Plate" }, { id: "c2", rarity: "ur", title: "Opal Prism" }]} skipLabel="Skip to summary" />
+      </inheritedLocaleContext.Provider>
+    );
+    // The pile renders the lower card first.
+    assert.deepEqual(tagsOf(harness.document.body.innerHTML).sort(), ["N Brass", "R Print", "UR Crown", "UR Opal"], "the stacked cards");
+    const skip = [...harness.document.querySelectorAll("button")].find((button) => button.textContent === "Skip to summary");
+    assert.ok(skip);
+    await harness.dispatchClick(skip);
+    assert.equal(harness.document.querySelector('[data-summary="true"]') !== null, true, "the summary grid shows");
+    assert.deepEqual(tagsOf(harness.document.body.innerHTML), ["R Print", "N Brass", "UR Opal", "UR Crown"], "the summary grid");
+  } finally {
+    await harness.cleanup();
+  }
 });

@@ -13,7 +13,7 @@ import {
   type PointerEvent,
   type ReactNode
 } from "react";
-import { cx } from "../../utils.js";
+import { cx, useInheritedLocale } from "../../utils.js";
 import type { TcrnGyroController } from "./gyro.js";
 import {
   guillochePath,
@@ -642,6 +642,9 @@ export function TactileCard({
   ...props
 }: TactileCardProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  // Without tags the card prints its tier's demo tags in the language of the ProductShell it sits
+  // in, and the Chinese ones outside a shell (TCRN-DS-STORY-191).
+  const shellLocale = useInheritedLocale(undefined);
   const [uncontrolledFlipped, setUncontrolledFlipped] = useState(defaultFlipped);
   const [tilting, setTilting] = useState(false);
   const isFlipped = controlledFlipped ?? uncontrolledFlipped;
@@ -674,10 +677,12 @@ export function TactileCard({
             moreLabel,
             sceneSvg,
             sceneImageHref,
-            transparentSceneWindow: Boolean(sceneContent)
+            transparentSceneWindow: Boolean(sceneContent),
+            locale: shellLocale
           }),
     [
       uid,
+      shellLocale,
       frontContent,
       rarity,
       backingSpec,
@@ -911,6 +916,9 @@ export const FoilPack = forwardRef<{ triggerAutoTear: () => void }, FoilPackProp
   ref
 ) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  // Without tierPillLabel a foil pack prints its tier's name in the language of the ProductShell it
+  // sits in, and the Chinese one outside a shell (TCRN-DS-STORY-191).
+  const shellLocale = useInheritedLocale(undefined);
   const effectivePreview = previewRarity ?? rarity;
   const previewTier = tcrnCollectibleTierSpecs[effectivePreview];
   const [uncontrolledTorn, setUncontrolledTorn] = useState(defaultTorn);
@@ -998,7 +1006,8 @@ export const FoilPack = forwardRef<{ triggerAutoTear: () => void }, FoilPackProp
         subtitle,
         tierPillLabel,
         countLabel,
-        splitTearStrip
+        splitTearStrip,
+        locale: shellLocale
       });
     return {
       bodySvg: renderFoil("body", false, emblemSvg),
@@ -1008,6 +1017,7 @@ export const FoilPack = forwardRef<{ triggerAutoTear: () => void }, FoilPackProp
     customSvg,
     tearable,
     uid,
+    shellLocale,
     variant,
     rarity,
     title,
@@ -1326,6 +1336,8 @@ export function CardDeckStack({
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(null);
   const dragRef = useRef<{ downX: number; downY: number; moved: boolean; dx: number; dy: number } | null>(null);
   const busyRef = useRef(false);
+  // The summary grid prints the same demo tags as the cards: in the shell's language (TCRN-DS-STORY-191).
+  const shellLocale = useInheritedLocale(undefined);
 
   const current = items.length ? Math.min(items.length - 1, Math.max(0, controlledIndex ?? uncontrolledIndex)) : 0;
   const activeItem = items[current];
@@ -1446,7 +1458,8 @@ export function CardDeckStack({
               moreLabel: item.moreLabel,
               sceneSvg: item.sceneSvg,
               sceneImageHref: item.sceneImageHref,
-              transparentSceneWindow: Boolean(item.sceneContent)
+              transparentSceneWindow: Boolean(item.sceneContent),
+              locale: shellLocale
             });
             return (
               <button

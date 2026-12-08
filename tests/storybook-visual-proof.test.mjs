@@ -2142,3 +2142,334 @@ test('V8-8: at 390 a press at the middle of each navigation Sheet row reaches th
   for (const row of wide.rows) assert.equal(row.hit, 'itself', `1280: a press on ${row.row} reaches ${row.hit}`);
   for (const pin of wide.pins) assert.equal(pin.after.content, 'none', `1280: ${pin.pin} keeps its own box`);
 });
+
+// TCRN-DS-STORY-191: the promoted Tabs in a real browser, in the light and dark themes: the 07a/07b look
+// with hover, its own focus ring and the disabled tab; the arrow keys, Home and End; the tab-to-panel
+// association; the strip that scrolls inside its own box at 390; axe-core's WCAG A and AA rules. Then the
+// defaults that now follow the ProductShell's language (a foil pack's tier name, a card's demo tags), server
+// rendered and hydrated. As the STORY-200 fixture, built only from the packages' dist output and served
+// through request interception, so no server listens and no port is opened. TCRN_STORY191_EVIDENCE names a
+// directory for the readings and screenshots.
+import { build as bundleStory191Fixture } from 'esbuild';
+import { createElement as story191Element } from 'react';
+import { renderToString as story191RenderToString } from 'react-dom/server';
+
+const story191FixtureSource = `
+import { useEffect, useState } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { FoilPack, ProductShell, TactileCard, Tabs, Text, tcrnComponentCss } from "./packages/ui-react/dist/approved.js";
+import { tcrnTokenCss } from "./packages/ui-tokens/dist/index.js";
+
+const { scene, theme, selected, locale } = window.__fixture;
+const obs = (window.__obs = { console: [], recoverable: [], hydrated: false });
+const style = document.createElement("style");
+style.textContent = tcrnTokenCss + tcrnComponentCss;
+document.head.append(style);
+
+const four = [
+  { id: "all", label: "All", badge: "24" },
+  { id: "signed", label: "Signed", badge: "18" },
+  { id: "trial", label: "Trial", badge: "4" },
+  { id: "pending", label: "Invited", badge: "3", disabled: true, disabledReason: "Invitations are not enabled" }
+];
+const seven = [...four.slice(0, 3), { id: "pending", label: "Invited", badge: "3" }, { id: "ended", label: "Ended", badge: "12" }, { id: "archived", label: "Archived", badge: "40" }, { id: "paused", label: "Paused", badge: "2" }];
+
+function Roster({ items }) {
+  const [tab, setTab] = useState(selected ?? "all");
+  return <Tabs label="Roster" selectedId={tab} onSelect={setTab} items={items}><Text>Panel for {tab}</Text></Tabs>;
+}
+// Paper, as in the 07 boards: the tabs sit on the panel.
+const Paper = ({ children }) => <div data-tcrn-root="" data-tcrn-theme={theme} style={{ minHeight: "100vh", padding: "var(--tcrn-space-4)", background: "var(--tcrn-color-bg)" }}>
+  <div data-paper="" style={{ padding: "var(--tcrn-space-4)", background: "var(--tcrn-color-panel)" }}>{children}</div>
+</div>;
+
+export function Collectibles({ locale }) {
+  return <ProductShell productName="Archive" moduleName="Cards" brandProductId="tms" currentRouteLabel="Cards"
+    pageHeader={{ title: "Cards" }} currentLocale={locale} locales={[{ locale, nativeName: locale }]}
+    navGroups={[{ id: "cards", label: "Cards", items: [{ id: "deck", label: "Deck", href: "#deck", selected: true }] }]}
+    menuShortcut={false}>
+    <FoilPack rarity="ur" size="sm" title="Collector Foil" />
+    <TactileCard rarity="ur" size="sm" title="Crimson Opal" edition="Vol. I" />
+  </ProductShell>;
+}
+function Hydrated({ children }) {
+  useEffect(() => { obs.hydrated = true; }, []);
+  return children;
+}
+
+const rootElement = document.getElementById("root");
+if (scene === "hydrate") {
+  hydrateRoot(rootElement, <Hydrated><div data-tcrn-root="" data-tcrn-theme="light"><Collectibles locale={locale} /></div></Hydrated>, { onRecoverableError: (error) => obs.recoverable.push(String(error && error.message || error)) });
+} else {
+  createRoot(rootElement).render(<Paper><Roster items={scene === "narrow" ? seven : four} /></Paper>);
+}
+`;
+
+let story191Bundle;
+const story191Evidence = process.env.TCRN_STORY191_EVIDENCE;
+async function story191Record(name, data) {
+  if (!story191Evidence) return;
+  fs.mkdirSync(story191Evidence, { recursive: true });
+  fs.writeFileSync(path.join(story191Evidence, `${name}.json`), `${JSON.stringify(data, null, 2)}\n`);
+}
+async function story191Shot(page, name) {
+  if (!story191Evidence) return;
+  await page.screenshot({ path: path.join(story191Evidence, `${name}.png`), animations: 'disabled', caret: 'hide' });
+}
+async function story191Page(browser, fixture, { viewport = { width: 1280, height: 720 }, serverHtml = '' } = {}) {
+  // The development build, so that React reports every hydration difference it sees.
+  story191Bundle ??= (await bundleStory191Fixture({
+    stdin: { contents: story191FixtureSource, resolveDir: ROOT, sourcefile: 'story-191-fixture.tsx', loader: 'tsx' },
+    bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', logLevel: 'silent',
+    define: { 'process.env.NODE_ENV': '"development"' },
+  })).outputFiles[0].text;
+  const context = await browser.newContext({ viewport });
+  const page = await context.newPage();
+  const lang = fixture.locale ?? 'en';
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>STORY-191 fixture</title><link rel="stylesheet" href="/fonts/fonts.css"></head><body style="margin:0"><div id="root">${serverHtml}</div><script>window.__fixture=${JSON.stringify(fixture)};</script><script src="/fixture.js"></script></body></html>`;
+  const fontRoot = path.join(ROOT, 'packages/ui-tokens/fonts');
+  await page.route('http://story-191.test/**', route => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname === '/fixture.js') return route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: story191Bundle });
+    if (pathname.startsWith('/fonts/')) {
+      const file = path.join(fontRoot, path.basename(pathname));
+      return fs.existsSync(file) ? route.fulfill({ contentType: file.endsWith('.css') ? 'text/css' : 'font/woff2', body: fs.readFileSync(file) }) : route.fulfill({ status: 404, body: '' });
+    }
+    return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
+  });
+  page.on('console', message => { if (['error', 'warning'].includes(message.type())) page.__messages = [...(page.__messages ?? []), `${message.type()}: ${message.text()}`]; });
+  await page.goto('http://story-191.test/');
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+async function story191Axe(page) {
+  await page.addScriptTag({ content: fs.readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8') });
+  return page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }))
+    .violations.map(violation => ({ id: violation.id, nodes: violation.nodes.map(node => node.target.join(' ')) })));
+}
+// The computed paint of a tab and of what a token resolves to in the same root.
+const story191TabReading = () => {
+  const scope = document.querySelector('[data-tcrn-root]');
+  const resolve = (property, value) => { const probe = document.createElement('span'); probe.style[property] = value; scope.append(probe); const read = getComputedStyle(probe)[property]; probe.remove(); return read; };
+  const tab = id => document.querySelector(`[role="tab"][data-tab-id="${id}"]`);
+  const paint = element => { const style = getComputedStyle(element), after = getComputedStyle(element, '::after'); return { color: style.color, weight: style.fontWeight, cursor: style.cursor, boxShadow: style.boxShadow, radius: style.borderRadius, underline: after.content === 'none' ? null : { height: after.height, background: after.backgroundColor } }; };
+  return {
+    tokens: { ink: resolve('color', 'var(--tcrn-color-ink)'), ink2: resolve('color', 'var(--tcrn-color-ink-2)'), ink3: resolve('color', 'var(--tcrn-color-ink-3)'), rule: resolve('backgroundColor', 'var(--tcrn-color-rule)'), ring: resolve('boxShadow', 'var(--tcrn-focus-ring)'), radius: resolve('borderRadius', 'var(--tcrn-radius-sm)') },
+    tabs: Object.fromEntries([...document.querySelectorAll('[role="tab"]')].map(element => [element.getAttribute('data-tab-id'), paint(element)])),
+    panel: paint(document.querySelector('[role="tabpanel"]')),
+    focused: document.activeElement?.getAttribute('data-tab-id') ?? document.activeElement?.getAttribute('role') ?? document.activeElement?.tagName ?? null,
+  };
+};
+const story191Association = () => {
+  const list = document.querySelector('[role="tablist"]'), panel = document.querySelector('[role="tabpanel"]');
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  return {
+    label: list.getAttribute('aria-label'),
+    owned: [...list.children].map(child => child.getAttribute('role')),
+    tabs: tabs.map(tab => ({ id: tab.getAttribute('data-tab-id'), selected: tab.getAttribute('aria-selected'), tabindex: tab.getAttribute('tabindex'), controls: tab.getAttribute('aria-controls') === panel.id, disabled: tab.disabled, title: tab.title })),
+    panelLabelledBy: document.getElementById(panel.getAttribute('aria-labelledby'))?.getAttribute('data-tab-id') ?? null,
+    panelTabindex: panel.getAttribute('tabindex'),
+  };
+};
+const story191NarrowReading = () => {
+  const scroller = document.querySelector('.tcrn-tabs__scroller'), box = scroller.getBoundingClientRect(), style = getComputedStyle(scroller);
+  const inset = parseFloat(style.paddingLeft);
+  const focused = document.activeElement?.closest('[role="tab"]') ?? document.querySelector('[role="tab"][aria-selected="true"]');
+  const tab = focused.getBoundingClientRect();
+  return {
+    viewport: window.innerWidth, documentScrollWidth: document.documentElement.scrollWidth, pageScroll: [window.scrollX, window.scrollY],
+    scroller: { clientWidth: scroller.clientWidth, scrollWidth: scroller.scrollWidth, scrollLeft: Math.round(scroller.scrollLeft), overflowX: style.overflowX, scrollbarWidth: style.scrollbarWidth, inset },
+    tab: focused.getAttribute('data-tab-id'),
+    // The tab and its 4px focus ring inside the scroller's visible box.
+    inView: tab.left - inset >= box.left - 0.5 && tab.right + inset <= box.right + 0.5,
+    tabEdges: [Math.round(tab.left - box.left), Math.round(box.right - tab.right)],
+  };
+};
+
+test('STORY-191 Tabs in the light and dark themes: hover, focus ring, disabled tab, keyboard, panel association and axe (TCRN-DS-STORY-191)', async t => {
+  const browser = await chromium.launch();
+  const readings = {};
+  try {
+    for (const theme of ['light', 'dark']) {
+      const page = await story191Page(browser, { scene: 'roster', theme });
+      try {
+        const reading = { theme };
+        const tab = id => page.locator(`[role="tab"][data-tab-id="${id}"]`);
+        await page.mouse.move(0, 0);
+        reading.rest = await page.evaluate(story191TabReading);
+        await tab('signed').hover();
+        reading.hoverSigned = (await page.evaluate(story191TabReading)).tabs.signed;
+        await tab('pending').hover();
+        reading.hoverDisabled = (await page.evaluate(story191TabReading)).tabs.pending;
+        await tab('all').hover();
+        reading.hoverSelected = (await page.evaluate(story191TabReading)).tabs.all;
+        await page.mouse.move(0, 0);
+        await story191Shot(page, `tabs-${theme}-1280-rest`);
+        // Keyboard: Tab reaches the one stop, the selected tab, with the component's own ring.
+        await page.keyboard.press('Tab');
+        reading.focusSelected = await page.evaluate(story191TabReading);
+        await story191Shot(page, `tabs-${theme}-1280-focus-tab`);
+        const keys = [];
+        for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'End', 'Home', 'ArrowLeft', 'ArrowDown', 'ArrowUp']) {
+          await page.keyboard.press(key);
+          keys.push([key, await page.evaluate(() => document.activeElement?.getAttribute('data-tab-id')), await page.evaluate(() => document.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute('data-tab-id'))]);
+        }
+        reading.keys = keys;
+        reading.association = await page.evaluate(story191Association);
+        await page.keyboard.press('Tab');
+        reading.focusPanel = await page.evaluate(story191TabReading);
+        await story191Shot(page, `tabs-${theme}-1280-focus-panel`);
+        await expect(tab('pending')).toHaveAccessibleDescription('Invitations are not enabled');
+        await expect(tab('pending')).toHaveAccessibleName(/^Invited\s*3$/);
+        await expect(page.getByRole('tabpanel')).toHaveAccessibleName(/^Trial\s*4$/);
+        reading.description = 'Invitations are not enabled';
+        reading.axe = await story191Axe(page);
+        reading.messages = page.__messages ?? [];
+        readings[theme] = reading;
+        t.diagnostic(JSON.stringify({ theme, keys, axe: reading.axe, messages: reading.messages }));
+      } finally { await page.context().close(); }
+    }
+  } finally { await browser.close(); }
+  await story191Record('tabs-themes', readings);
+  for (const [theme, r] of Object.entries(readings)) {
+    const { tokens, tabs } = r.rest;
+    for (const id of ['signed', 'trial', 'pending']) assert.equal(tabs[id].color, tokens.ink3, `${theme}: ${id} at rest is ink-3`);
+    assert.equal(tabs.all.color, tokens.ink, `${theme}: the selected tab is ink`);
+    assert.equal(tabs.all.weight, '600', `${theme}: the selected tab is 600`);
+    assert.deepEqual(tabs.all.underline, { height: '1px', background: tokens.rule }, `${theme}: the selected tab's 1px rule-ink underline`);
+    assert.equal(r.hoverSigned.color, tokens.ink2, `${theme}: hover lifts an unselected tab to ink-2`);
+    assert.equal(r.hoverSigned.boxShadow, 'none', `${theme}: hover adds no fill or line`);
+    assert.equal(r.hoverDisabled.color, tokens.ink3, `${theme}: a disabled tab does not react to hover`);
+    assert.equal(r.hoverDisabled.cursor, 'not-allowed', `${theme}: the disabled cursor`);
+    assert.equal(r.hoverSelected.color, tokens.ink, `${theme}: hover leaves the selected tab ink`);
+    assert.equal(r.focusSelected.focused, 'all', `${theme}: Tab reaches the selected tab`);
+    assert.equal(r.focusSelected.tabs.all.boxShadow, tokens.ring, `${theme}: the tab's own focus ring`);
+    assert.equal(r.focusSelected.tabs.all.radius, tokens.radius, `${theme}: the ring's radius-sm`);
+    assert.deepEqual(r.keys, [
+      ['ArrowRight', 'signed', 'signed'], ['ArrowRight', 'trial', 'trial'], ['ArrowRight', 'all', 'all'], ['ArrowLeft', 'trial', 'trial'],
+      ['End', 'trial', 'trial'], ['Home', 'all', 'all'], ['ArrowLeft', 'trial', 'trial'], ['ArrowDown', 'all', 'all'], ['ArrowUp', 'trial', 'trial'],
+    ], `${theme}: arrows wrap and skip the disabled tab, Home and End reach the enabled ends`);
+    assert.equal(r.association.label, 'Roster');
+    assert.deepEqual(r.association.owned, ['tab', 'tab', 'tab', 'tab'], `${theme}: the tablist owns only tabs`);
+    assert.ok(r.association.tabs.every(item => item.controls), `${theme}: every tab controls the panel`);
+    assert.equal(r.association.panelLabelledBy, 'trial', `${theme}: the panel is named by the selected tab`);
+    assert.deepEqual(r.association.tabs.map(item => item.tabindex), ['-1', '-1', '0', '-1'], `${theme}: one Tab stop`);
+    assert.equal(r.association.tabs[3].title, 'Invited — Invitations are not enabled');
+    assert.equal(r.focusPanel.focused, 'tabpanel', `${theme}: Tab moves into the panel`);
+    assert.equal(r.focusPanel.panel.boxShadow, tokens.ring, `${theme}: the panel's focus ring`);
+    assert.deepEqual(r.axe, [], `${theme}: axe WCAG A/AA`);
+    assert.deepEqual(r.messages, [], `${theme}: no console errors or warnings`);
+  }
+});
+
+test('STORY-191 at 390 seven tabs scroll inside the strip, the page does not widen and the focused or selected tab scrolls into view (TCRN-DS-STORY-191)', async t => {
+  const browser = await chromium.launch();
+  const readings = {};
+  try {
+    for (const theme of ['light', 'dark']) {
+      const page = await story191Page(browser, { scene: 'narrow', theme }, { viewport: { width: 390, height: 700 } });
+      try {
+        const reading = { theme, initial: await page.evaluate(story191NarrowReading) };
+        await story191Shot(page, `tabs-${theme}-390-initial`);
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('End');
+        reading.end = await page.evaluate(story191NarrowReading);
+        await story191Shot(page, `tabs-${theme}-390-end`);
+        await page.keyboard.press('Home');
+        reading.home = await page.evaluate(story191NarrowReading);
+        await page.keyboard.press('ArrowLeft');
+        reading.wrapped = await page.evaluate(story191NarrowReading);
+        reading.axe = await story191Axe(page);
+        reading.messages = page.__messages ?? [];
+        readings[theme] = reading;
+        t.diagnostic(JSON.stringify(reading));
+      } finally { await page.context().close(); }
+      // A selection on the last tab is in view from the first paint.
+      const selectedLast = await story191Page(browser, { scene: 'narrow', theme, selected: 'paused' }, { viewport: { width: 390, height: 700 } });
+      try {
+        readings[theme].selectedLast = await selectedLast.evaluate(story191NarrowReading);
+        await story191Shot(selectedLast, `tabs-${theme}-390-selected-last`);
+      } finally { await selectedLast.context().close(); }
+    }
+  } finally { await browser.close(); }
+  await story191Record('tabs-narrow', readings);
+  for (const [theme, r] of Object.entries(readings)) {
+    for (const [step, reading] of Object.entries({ initial: r.initial, end: r.end, home: r.home, wrapped: r.wrapped, selectedLast: r.selectedLast })) {
+      assert.ok(reading.documentScrollWidth <= reading.viewport, `${theme}/${step}: the page does not widen (${reading.documentScrollWidth} > ${reading.viewport})`);
+      assert.deepEqual(reading.pageScroll, [0, 0], `${theme}/${step}: the page does not scroll`);
+      assert.ok(reading.scroller.scrollWidth > reading.scroller.clientWidth, `${theme}/${step}: the strip overflows its own box`);
+      assert.equal(reading.scroller.overflowX, 'auto');
+      assert.equal(reading.scroller.scrollbarWidth, 'none', `${theme}/${step}: no visible scrollbar`);
+      assert.ok(reading.inView, `${theme}/${step}: ${reading.tab} and its ring are in view ${JSON.stringify(reading.tabEdges)}`);
+    }
+    assert.equal(r.initial.scroller.scrollLeft, 0);
+    assert.equal(r.end.tab, 'paused');
+    assert.ok(r.end.scroller.scrollLeft > 0, `${theme}: End scrolled the strip`);
+    assert.equal(r.home.tab, 'all');
+    assert.equal(r.home.scroller.scrollLeft, 0, `${theme}: Home scrolled back`);
+    assert.equal(r.wrapped.tab, 'paused', `${theme}: ArrowLeft wraps to the last tab`);
+    assert.equal(r.selectedLast.tab, 'paused');
+    assert.ok(r.selectedLast.scroller.scrollLeft > 0, `${theme}: a selected last tab is scrolled into view`);
+    assert.deepEqual(r.axe, [], `${theme}: axe WCAG A/AA at 390`);
+    assert.deepEqual(r.messages, [], `${theme}: no console errors or warnings`);
+  }
+});
+
+test('STORY-191 a foil pack and a card in a ProductShell print their defaults in the shell language and hydrate without a difference (TCRN-DS-STORY-191)', async t => {
+  const { Collectibles, Hydrated } = await story191ServerComponents();
+  const expected = {
+    en: { pack: 'Special Pack', tags: ['UR Opal', 'UR Crown'] },
+    fr: { pack: 'Pack spécial', tags: ['UR Opale', 'UR Sceau'] },
+    ko: { pack: '스페셜 팩', tags: ['UR 오팔', 'UR 별왕관'] },
+    ja: { pack: 'スペシャルパック', tags: ['UR オパール', 'UR 星冠印'] },
+    'zh-CN': { pack: '特别包', tags: ['UR 蛋白石虹彩', 'UR 星冕秘印'] },
+  };
+  const browser = await chromium.launch();
+  const readings = {};
+  try {
+    for (const locale of Object.keys(expected)) {
+      const serverHtml = story191RenderToString(story191Element(Hydrated, null, story191Element('div', { 'data-tcrn-root': '', 'data-tcrn-theme': 'light' }, story191Element(Collectibles, { locale }))));
+      const page = await story191Page(browser, { scene: 'hydrate', locale }, { serverHtml });
+      try {
+        await page.waitForFunction(() => window.__obs.hydrated);
+        await page.waitForTimeout(200);
+        const read = html => ({
+          pills: [...new Set([...html.matchAll(/letter-spacing="0\.7">([^<]*)<\/text>/g)].map(match => match[1]))],
+          tags: [...html.matchAll(/y="431" fill="[^"]*" font-family="IBM Plex Mono, [^"]*" font-size="9\.2" font-weight="700">([^<]*)<\/text>/g)].map(match => match[1]),
+        });
+        const browserHtml = await page.evaluate(() => document.getElementById('root').innerHTML);
+        const text = await page.evaluate(() => document.body.innerText + [...document.querySelectorAll('svg text')].map(node => node.textContent).join(' '));
+        readings[locale] = {
+          server: read(serverHtml), browser: read(browserHtml),
+          hanCount: (text.match(/\p{Script=Han}/gu) ?? []).length,
+          recoverable: await page.evaluate(() => window.__obs.recoverable),
+          messages: page.__messages ?? [],
+        };
+        if (locale === 'en' || locale === 'ja') await story191Shot(page, `collectibles-hydrated-${locale}`);
+        t.diagnostic(JSON.stringify({ locale, ...readings[locale] }));
+      } finally { await page.context().close(); }
+    }
+  } finally { await browser.close(); }
+  await story191Record('collectibles-hydration', readings);
+  for (const [locale, r] of Object.entries(readings)) {
+    assert.deepEqual(r.server.pills, [expected[locale].pack], `${locale}: server pack name`);
+    assert.deepEqual(r.server.tags, expected[locale].tags, `${locale}: server demo tags`);
+    assert.deepEqual(r.browser, r.server, `${locale}: the browser keeps what the server rendered`);
+    if (['en', 'fr', 'ko'].includes(locale)) assert.equal(r.hanCount, 0, `${locale}: no Chinese in the page`);
+    assert.deepEqual(r.recoverable, [], `${locale}: no recoverable hydration error`);
+    assert.deepEqual(r.messages, [], `${locale}: no console errors or warnings`);
+  }
+});
+// The fixture's server half: the same ProductShell scene, rendered in Node from the packages' dist output.
+async function story191ServerComponents() {
+  const ui = await import(new URL('../packages/ui-react/dist/approved.js', import.meta.url).href);
+  const Collectibles = ({ locale }) => story191Element(ui.ProductShell, {
+    productName: 'Archive', moduleName: 'Cards', brandProductId: 'tms', currentRouteLabel: 'Cards',
+    pageHeader: { title: 'Cards' }, currentLocale: locale, locales: [{ locale, nativeName: locale }],
+    navGroups: [{ id: 'cards', label: 'Cards', items: [{ id: 'deck', label: 'Deck', href: '#deck', selected: true }] }],
+    menuShortcut: false,
+  }, story191Element(ui.FoilPack, { rarity: 'ur', size: 'sm', title: 'Collector Foil' }), story191Element(ui.TactileCard, { rarity: 'ur', size: 'sm', title: 'Crimson Opal', edition: 'Vol. I' }));
+  // The browser half wraps the scene in a component that only marks the hydration; the server renders the same tree.
+  const Hydrated = ({ children }) => children;
+  return { Collectibles, Hydrated };
+}

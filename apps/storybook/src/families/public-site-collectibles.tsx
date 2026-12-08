@@ -8,9 +8,11 @@ import type { ComponentFamily } from "./types.js";
 const RARITIES = ["n", "r", "sr", "ssr", "ur"] as const;
 
 /**
- * Trait tags of the card examples in each documentation locale. A card without tags
- * shows its tier's built-in Chinese demo tags on every page; zh-CN repeats them. The
- * card shows only the first five characters of a name, so every name has five or fewer.
+ * Trait tags of the card examples in each documentation locale, the same as the cards'
+ * built-in demo tags in that locale. A card without tags prints its tier's demo tags in
+ * the language of the ProductShell it sits in and the Chinese ones outside a shell; the
+ * portal pages have no ProductShell, so the examples pass them. The card shows only the
+ * first five characters of a name, so every name has five or fewer.
  */
 const traitTags: Readonly<Record<DocsLocale, Readonly<Record<(typeof RARITIES)[number], readonly [string, string][]>>>> = {
   "zh-CN": {
@@ -342,6 +344,7 @@ export const publicSiteCollectibles = {
           "flippable makes the card a role=\"button\" in the tab order with aria-pressed, and Enter or Space flips it; without it the card is non-interactive.",
           "The reducedMotion prop replaces the UR spin (urSpin) with a plain flip; the OS reduced-motion setting shortens the flip to 140–200 ms but keeps the UR spin. Neither stops pointer tilt or the showSweep sheen, which is hidden only inside a CollectibleStage given reducedMotion.",
           "Omitted edition, serial, snapshot, quote, stats, tags and moreLabel fall back to built-in demo values; pass empty strings or empty arrays to blank them.",
+          "Without tags the card prints its tier's demo trait tags in the language of the ProductShell it sits in, and the Chinese ones outside a shell; a CardDeckStack's summary grid prints the same. Pass tags in your own language outside a shell.",
           "The headline, title · edition, is one line that is never shortened: a long one runs under the score at its right end. The archival note's quote is one line as well: text past its box runs on to the card's edge and is cut off there, with no ellipsis. Keep both short at the sizes you use.",
         ],
       },
@@ -371,7 +374,7 @@ export const publicSiteCollectibles = {
         use: ["The pre-reveal pack in a CollectibleStage.", "A gallery of pack and envelope styles across the five tiers."],
         avoid: ["A generic container or button.", "Showing the cards inside; the pack is only the sealed state."],
         behavior: [
-          "Without tierPillLabel a foil pack's name defaults to a built-in Chinese tier name that does not follow the shell or document language, so pass tierPillLabel when the surrounding language is not Chinese; the minimal example passes it.",
+          "Without tierPillLabel a foil pack prints its tier's built-in pack name in the language of the ProductShell it sits in, and the Chinese name outside a shell, so pass tierPillLabel outside a shell when the page is not Chinese; the minimal example passes it. The envelope variant prints GIFT SEAL unless tierPillLabel is given.",
           "tearable defaults to true at size=\"md\" and false at sm and fluid. Dragging the tear strip to the right by at least tearThreshold (0.62 by default) of 185 px and releasing ruptures the pack, a shorter drag snaps back, and Enter or Space on the strip tears it automatically.",
           "Pointer tilt and a shared gyroController drive tilt and sheen. With reducedMotion, or the OS setting, the automatic tear skips its twelve-step shake and ruptures at once; a drag still follows the pointer.",
           "The pack body and tear-strip layers are given distinct SVG ids so the two never collide.",

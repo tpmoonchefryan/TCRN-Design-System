@@ -94,6 +94,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     currentLocation: "当前位置",
     shellWorkspace: "产品外壳工作区",
     skipToContent: "跳到主要内容",
+    skipToShellContent: "跳到外壳内容",
     navItemUnavailable: "该导航项在此路由下不可用",
     moduleSections: "模块分区",
     sectionNavigation: "分区导航",
@@ -121,6 +122,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     currentLocation: "Current location",
     shellWorkspace: "Product shell workspace",
     skipToContent: "Skip to main content",
+    skipToShellContent: "Skip to shell content",
     navItemUnavailable: "Navigation item unavailable in this route",
     moduleSections: "Module sections",
     sectionNavigation: "Section navigation",
@@ -148,6 +150,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     currentLocation: "現在の位置",
     shellWorkspace: "製品シェルのワークスペース",
     skipToContent: "本文へスキップ",
+    skipToShellContent: "シェルの本文へスキップ",
     navItemUnavailable: "このルートではこのナビゲーション項目を使用できません",
     moduleSections: "モジュールのセクション",
     sectionNavigation: "セクションのナビゲーション",
@@ -175,6 +178,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     currentLocation: "현재 위치",
     shellWorkspace: "제품 셸 작업 공간",
     skipToContent: "본문으로 이동",
+    skipToShellContent: "셸 본문으로 이동",
     navItemUnavailable: "이 경로에서는 이 내비게이션 항목을 사용할 수 없습니다",
     moduleSections: "모듈 섹션",
     sectionNavigation: "섹션 내비게이션",
@@ -202,6 +206,7 @@ const shellChromeLabels: Record<TcrnLocale, ProductShellChromeCopy> = {
     currentLocation: "Emplacement actuel",
     shellWorkspace: "Espace de travail de la coque produit",
     skipToContent: "Aller au contenu principal",
+    skipToShellContent: "Aller au contenu de la coque",
     navItemUnavailable: "Élément de navigation indisponible sur cette route",
     moduleSections: "Sections du module",
     sectionNavigation: "Navigation des sections",
@@ -1209,11 +1214,23 @@ export type TabsVariant = "panel" | "nav" | "segmented";
  * Home and End jump to the ends, and only the selected tab is in the tab order —
  * `tabIndex={-1}` on the rest. Without that, tabbing through a four-tab strip
  * costs four stops before reaching the content the tabs exist to reveal.
+ *
+ * Tabs switch panels on one page; they do not navigate between pages (SegmentedNav,
+ * ProductShell and links do). A strip wider than its parent scrolls sideways inside
+ * its own box instead of widening the page, and keeps the selected or focused tab in
+ * view there (TCRN-DS-STORY-191).
  */
 export interface TabItem {
   id: string;
   label: ReactNode;
+  /** A short count or status after the label, such as the rows in its panel; rendered only when not empty. */
+  badge?: ReactNode;
   disabled?: boolean;
+  /**
+   * Why a disabled tab is unavailable: it follows the label in the tab's title and is the tab's
+   * accessible description, as on Button. Prefer keeping the tab enabled and saying why in its panel.
+   */
+  disabledReason?: string;
 }
 
 export interface TabsProps {
@@ -1230,12 +1247,44 @@ export interface TabsProps {
 export function Tabs({ items, selectedId, onSelect, label, children }: TabsProps) {
   const instanceId = useId();
   const listRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const panelId = `${instanceId}-tabpanel`;
+  const tabIdOf = (id: string) => `${instanceId}-tab-${id}`;
+  const tabOf = (id: string) => Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('button[role="tab"]') ?? []).find(button=>button.dataset.tabId===id);
   const activate = (id: string) => {
     onSelect(id);
-    Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('button[role="tab"]') ?? []).find(button=>button.dataset.tabId===id)?.focus();
+    tabOf(id)?.focus();
   };
+  // A strip wider than its parent scrolls inside its own box. The selected tab, and a tab that
+  // takes focus, move into view there, past the inset that keeps the focus ring and underline
+  // visible; the page itself is not scrolled.
+  const reveal = (tab: HTMLElement | null | undefined) => {
+    const scroller = scrollerRef.current;
+    if (!tab || !scroller) return;
+    const box = scroller.getBoundingClientRect();
+    const target = tab.getBoundingClientRect();
+    const style = getComputedStyle(scroller);
+    const start = box.left + (parseFloat(style.paddingLeft) || 0);
+    const end = box.right - (parseFloat(style.paddingRight) || 0);
+    const delta = target.left < start || target.width > end - start ? target.left - start : target.right > end ? target.right - end : 0;
+    if (delta !== 0) scroller.scrollLeft += delta;
+  };
+  useEffect(() => {
+    reveal(tabOf(selectedId));
+    const list = listRef.current, scroller = scrollerRef.current;
+    if (!list || !scroller || typeof ResizeObserver === "undefined") return;
+    // The strip and its tabs change size late, as web fonts swap in or the parent resizes: the
+    // selected tab stays in view.
+    const observer = new ResizeObserver(() => reveal(tabOf(selectedId)));
+    observer.observe(list);
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, [selectedId]);
   const enabled = items.filter((item) => !item.disabled);
+  // When selectedId names no enabled tab, the first enabled one keeps the strip's single Tab
+  // stop; the selection stays as given.
+  const stopId = enabled.some((item) => item.id === selectedId) ? selectedId : enabled[0]?.id;
+  const reasonOf = (item: TabItem) => (item.disabled ? item.disabledReason?.trim() || undefined : undefined);
   const move = (delta: number) => {
     if (enabled.length === 0) return;
     const at = enabled.findIndex((item) => item.id === selectedId);
@@ -1252,29 +1301,44 @@ export function Tabs({ items, selectedId, onSelect, label, children }: TabsProps
   };
   return (
     <div className="tcrn-tabs tcrn-tabs--panel" data-tabs="true">
-      <div className="tcrn-tabs__list" ref={listRef} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
-        {items.map((item) => {
-          const selected = item.id === selectedId;
-          return (
-            <button key={item.id} type="button"
-              id={`${instanceId}-tab-${item.id}`}
-              data-tab-id={item.id}
-              role="tab"
-              className="tcrn-tabs__tab"
-              data-selected={selected ? "true" : undefined}
-              aria-selected={selected}
-              aria-controls={panelId}
-              disabled={item.disabled}
-              tabIndex={selected ? 0 : -1}
-              title={typeof item.label === "string" ? item.label : undefined}
-              onClick={() => onSelect(item.id)}
-            >
-              <span className="tcrn-tabs__label">{item.label}</span>
-            </button>
-          );
-        })}
+      <div className="tcrn-tabs__scroller" ref={scrollerRef}>
+        <div className="tcrn-tabs__list" ref={listRef} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+          {items.map((item) => {
+            const selected = item.id === selectedId;
+            const reason = reasonOf(item);
+            const text = typeof item.label === "string" ? item.label : undefined;
+            return (
+              <button key={item.id} type="button"
+                id={tabIdOf(item.id)}
+                data-tab-id={item.id}
+                role="tab"
+                className="tcrn-tabs__tab"
+                data-selected={selected ? "true" : undefined}
+                aria-selected={selected}
+                aria-controls={panelId}
+                aria-describedby={reason ? `${tabIdOf(item.id)}-reason` : undefined}
+                disabled={item.disabled}
+                tabIndex={item.id === stopId ? 0 : -1}
+                title={reason ? (text ? `${text} — ${reason}` : reason) : text}
+                onClick={() => onSelect(item.id)}
+                onFocus={(event) => reveal(event.currentTarget)}
+              >
+                <span className="tcrn-tabs__label">{item.label}</span>
+                {item.badge !== undefined && item.badge !== null && item.badge !== "" ? (
+                  <span className="tcrn-tabs__badge">{item.badge}</span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <div className="tcrn-tabs__panel" role="tabpanel" id={panelId} aria-labelledby={`${instanceId}-tab-${selectedId}`} tabIndex={0}>
+      {items.map((item) => {
+        const reason = reasonOf(item);
+        // Outside the tablist, which owns only tabs; a hidden element still gives its text as a description.
+        return reason ? <span key={item.id} id={`${tabIdOf(item.id)}-reason`} hidden>{reason}</span> : null;
+      })}
+      <div className="tcrn-tabs__panel" role="tabpanel" id={panelId}
+        aria-labelledby={items.some((item) => item.id === selectedId) ? tabIdOf(selectedId) : undefined} tabIndex={0}>
         {children}
       </div>
     </div>
@@ -2013,9 +2077,10 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
   contentRole?: "main" | "region";
   contentLabel?: string;
   /**
-   * The skip link's text; without it, the shell copy's `skipToContent`. The built-in copy says that the
-   * link goes to the main content, where it lands with the default `contentRole` (TCRN-DS-STORY-193).
-   * With contentRole="region" it lands on this shell's own content instead, so give a label that says so.
+   * The skip link's text. Without it the shell copy says where the link lands: `skipToContent`, the
+   * main content, with the default `contentRole` (TCRN-DS-STORY-193), and `skipToShellContent`, this
+   * shell's own content, with contentRole="region"; a product copy without `skipToShellContent` uses
+   * its `skipToContent` there (TCRN-DS-STORY-191).
    */
   skipLinkLabel?: string;
 }
@@ -2215,7 +2280,10 @@ function ProductShellContent({
   // Every named landmark goes through one composition: the shell's name, then the landmark's own.
   const landmarkName = (name: string) => tcrnShellLandmarkName(currentLocale, landmarkLabel, name, copy);
   const resolvedContentLabel = contentLabel ?? landmarkName(chrome.shellWorkspace);
-  const resolvedSkipLinkLabel = skipLinkLabel ?? chrome.skipToContent;
+  // The built-in text names where the link lands: the page's main content, or this shell's own
+  // content when it is a region (TCRN-DS-STORY-191).
+  const resolvedSkipLinkLabel = skipLinkLabel
+    ?? (contentRole === "region" ? chrome.skipToShellContent ?? chrome.skipToContent : chrome.skipToContent);
   const baseId = useId();
   const menuId = `${baseId}-menu`;
   const accountId = `${baseId}-account`;
