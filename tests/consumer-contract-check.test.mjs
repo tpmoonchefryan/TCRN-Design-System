@@ -563,6 +563,94 @@ export function Fields() { return <div className="customer-form-column"><Select 
   assert.ok(input.run().findings.some(finding => finding.includes("HOST_FIELD_COLUMN_BOUND_UNRESOLVED")));
 });
 
+// TCRN-DS-STORY-187: a page laid out with the layout primitives and spacing tokens passes; a bare gap, padding
+// or margin value is BARE_DESIGN_VALUE in CSS and in TS/TSX object properties, as a bare colour is.
+const primitivesPage = `import { Button, Grid, Inline, Select, SidebarLayout, Stack, Text } from "@tcrn/ui-react/approved";
+export function Customers() {
+  return <Stack gap="7">
+    <Grid columns={{ base: 1, md: 2 }} gap="4" rowGap="3" align="end">
+      <Stack as="label" gap="1h"><span>Status</span><Select options={[{ value: "all", label: "All" }]} /></Stack>
+      <Inline gap="2" justify="end"><Button variant="secondary">Apply</Button></Inline>
+    </Grid>
+    <SidebarLayout sidebarLabel="Summary" sidebar={<Text>12 customers</Text>}>
+      <div className="customer-list" style={{ display: "grid", gap: "var(--tcrn-space-3)", padding: 0, marginBlock: "calc(var(--tcrn-space-4) * 2)" }}><Text>Customers</Text></div>
+    </SidebarLayout>
+  </Stack>;
+}`;
+const primitivesComponents = ["Button", "Grid", "Inline", "Select", "SidebarLayout", "Stack", "Text"];
+const tokenSpacingCss = ".customer-list{gap:var(--tcrn-space-6);row-gap:var(--tcrn-space-4, 16px);padding:0;margin:0 auto;padding-inline:calc(2 * var(--tcrn-space-3h));margin-block-end:0px}\n/* a comment with padding: 24px is not a declaration */";
+
+test("a page laid out with the layout primitives and spacing tokens passes, and bare gap, padding or margin values are rejected", t => {
+  const input = fixture(t, primitivesPage, primitivesComponents);
+  fs.writeFileSync(path.join(input.directory, "src/page.css"), tokenSpacingCss);
+  const accepted = input.run();
+  assert.equal(accepted.ok, true, JSON.stringify(accepted.findings));
+  assert.deepEqual(accepted.usedComponents, ["Button", "Grid", "Inline", "Select", "SidebarLayout", "Stack", "Text"]);
+  const findings = () => input.run().findings.map(finding => finding.slice(finding.indexOf(": ") + 2));
+  const cssCases = [
+    [".customer-list{gap:24px}", "gap"],
+    [".customer-list{display:grid;row-gap:5%}", "row-gap"],
+    [".customer-list{padding:1rem 0}", "padding"],
+    [".customer-list{margin-top:-4px}", "margin-top"],
+    [".customer-list{padding-inline:var(--customer-gutter)}", "padding-inline"],
+    [".customer-list{margin:calc(var(--tcrn-space-4) + 2px) auto}", "margin"],
+    [".customer-list{column-gap:var(--tcrn-space-2) !important;grid-gap:12px}", "grid-gap"],
+  ];
+  for (const [css, property] of cssCases) {
+    fs.writeFileSync(path.join(input.directory, "src/page.css"), css);
+    assert.deepEqual(findings().map(finding => finding.split(": ")[0]), [`BARE_DESIGN_VALUE:${property}`], css);
+  }
+  fs.writeFileSync(path.join(input.directory, "src/page.css"), tokenSpacingCss);
+  const source = path.join(input.directory, "src/customer.tsx");
+  const tsxCases = [
+    ['gap: "var(--tcrn-space-3)"', 'gap: 24', "gap"],
+    ['padding: 0', 'padding: "16px"', "padding"],
+    ['padding: 0', 'paddingTop: -2', "paddingTop"],
+    ['marginBlock: "calc(var(--tcrn-space-4) * 2)"', 'marginBlock: "var(--customer-space)"', "marginBlock"],
+    ['gap: "var(--tcrn-space-3)"', 'columnGap: "1.5em"', "columnGap"],
+  ];
+  for (const [from, to, property] of tsxCases) {
+    fs.writeFileSync(source, primitivesPage.replace(from, to));
+    const reported = findings();
+    assert.equal(reported.length, 1, `${to}: ${JSON.stringify(reported)}`);
+    assert.match(reported[0], new RegExp(`^BARE_DESIGN_VALUE:${property}: gap, padding and margin take var\\(--tcrn-space-\\*\\) tokens; for page layout use Stack, Inline, Grid or SidebarLayout$`), to);
+  }
+  // A token the registry does not have is still UNREGISTERED_TOKEN, not a spacing finding.
+  fs.writeFileSync(source, primitivesPage.replace('gap: "var(--tcrn-space-3)"', 'gap: "var(--tcrn-space-9)"'));
+  assert.deepEqual(findings(), ["UNREGISTERED_TOKEN:--tcrn-space-9"]);
+});
+
+test("a fill field in a cell of a DS Grid with more than one column is in its form column; one column or no Grid is not", t => {
+  const page = grid => `import { Grid, Input, Select } from "@tcrn/ui-react/approved";
+export function Filters() { return ${grid.replace("FIELDS", '<Select aria-label="Status" options={[]} /><label><span>Name</span><Input name="name" /></label>')}; }`;
+  const input = fixture(t, page("<Grid columns={{ base: 1, md: 2, lg: 4 }}>FIELDS</Grid>"), ["Grid", "Input", "Select"]);
+  input.declaration.fieldColumns = [];
+  input.write();
+  const missing = () => input.run().findings.filter(finding => finding.includes("HOST_FIELD_COLUMN_MISSING")).length;
+  assert.equal(missing(), 0, JSON.stringify(input.run().findings));
+  const source = path.join(input.directory, "src/customer.tsx");
+  for (const [grid, expected] of [
+    ["<Grid columns={3}>FIELDS</Grid>", 0],
+    ["<Grid columns={{ lg: 2 }}>FIELDS</Grid>", 0],
+    ["<div><Grid columns={2}><div>FIELDS</div></Grid></div>", 0],
+    ["<Grid>FIELDS</Grid>", 2],
+    ["<Grid columns={1}>FIELDS</Grid>", 2],
+    ["<Grid columns={{ base: 1, md: 1 }}>FIELDS</Grid>", 2],
+    ["<Grid columns={count}>FIELDS</Grid>", 2],
+    ["<div>FIELDS</div>", 2],
+  ]) {
+    fs.writeFileSync(source, page(grid).replace("export function Filters() {", "const count = 2;\nexport function Filters() {"));
+    assert.equal(missing(), expected, grid);
+  }
+  // A product component named Grid is not the DS Grid.
+  fs.writeFileSync(source, `import { Input } from "@tcrn/ui-react/approved";
+const Grid = ({ children }: { columns: number; children: unknown }) => children;
+export function Filters() { return <Grid columns={2}><Input name="name" aria-label="Name" /></Grid>; }`);
+  input.declaration.components = ["Input"];
+  input.write();
+  assert.equal(missing(), 1);
+});
+
 test("generated field usage and checker requirements share the actual AI closure", () => {
   const closure = loadRuleClosure(indexPath, { schemaVersion: "tcrn.consumer-contract.v1", identity: index.identity, components: ["Select", "DatePicker"], patterns: [] });
   assert.ok(closure.rules.has("pattern/component-layout"));
@@ -582,7 +670,7 @@ test("generated field usage and checker requirements share the actual AI closure
 
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
-  assert.equal(adoptedRules.length, 45);
+  assert.equal(adoptedRules.length, 49);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (

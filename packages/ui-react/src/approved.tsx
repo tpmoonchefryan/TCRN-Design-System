@@ -111,7 +111,11 @@ export {
   PublicSiteHeader,
   PublicSiteFooter,
   EditorialArticle,
-  EditorialNote
+  EditorialNote,
+  Stack,
+  Inline,
+  Grid,
+  SidebarLayout
 } from "./components/Layout/index.js";
 export type {
   SurfaceProps,
@@ -124,7 +128,19 @@ export type {
   EditorialNoteTone,
   EditorialNoteProps,
   EditorialRelatedLink,
-  EditorialArticleProps
+  EditorialArticleProps,
+  LayoutSpace,
+  LayoutBreakpoint,
+  LayoutPassThroughProps,
+  StackElement,
+  StackProps,
+  InlineElement,
+  InlineProps,
+  GridColumnCount,
+  GridColumns,
+  GridElement,
+  GridProps,
+  SidebarLayoutProps
 } from "./components/Layout/index.js";
 export {
   TcrnBrandMark,

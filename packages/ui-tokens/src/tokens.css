@@ -214,6 +214,16 @@
   --tcrn-card-radius: 15px;
   --tcrn-pack-w: 240px;
   --tcrn-pack-h: 346px;
+  --tcrn-space-5: 20px;
+  --tcrn-space-6: 24px;
+  --tcrn-space-7: 28px;
+  --tcrn-space-8: 32px;
+  --tcrn-space-10: 40px;
+  --tcrn-space-12: 48px;
+  --tcrn-breakpoint-md: 720px;
+  --tcrn-breakpoint-lg: 1024px;
+  --tcrn-layout-sidebar-sm: 220px;
+  --tcrn-layout-sidebar-md: 320px;
 }
 @media (pointer: coarse) {
   :root {

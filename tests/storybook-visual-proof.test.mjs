@@ -2142,3 +2142,226 @@ test('V8-8: at 390 a press at the middle of each navigation Sheet row reaches th
   for (const row of wide.rows) assert.equal(row.hit, 'itself', `1280: a press on ${row.row} reaches ${row.hit}`);
   for (const pin of wide.pins) assert.equal(pin.after.content, 'none', `1280: ${pin.pin} keeps its own box`);
 });
+
+// TCRN-DS-STORY-187: the layout primitives Stack, Inline, Grid and SidebarLayout in Chromium. A bundled fixture of
+// the built package, served through a route (no port), lays the same primitives out in frames of fixed widths: Grid
+// and SidebarLayout must switch at the container breakpoints of their own frame (720px and 1024px, inclusive), with
+// the token gaps and sidebar widths, the DOM keeping the main column first. A small list page built only from
+// primitives and published components runs through axe-core in both themes at 1440 and 390. With
+// TCRN_STORY187_EVIDENCE set to a directory, the test also writes its readings and screenshots there.
+import { build as bundleLayoutFixture } from 'esbuild';
+
+const layoutFixtureSource = `
+import { createRoot } from "react-dom/client";
+import { Badge, Button, Grid, Heading, Inline, KeyValueList, Pagination, SearchInput, Select, SidebarLayout, Stack, StatCard, Surface, TableShell, Text, tcrnComponentCss } from "./packages/ui-react/dist/approved.js";
+import { tcrnTokenCss } from "./packages/ui-tokens/dist/index.js";
+
+const { scene, theme } = window.__fixture;
+const style = document.createElement("style");
+style.textContent = tcrnTokenCss + tcrnComponentCss + "html,body{margin:0}";
+document.head.append(style);
+
+const cell = (n) => <div data-cell=""><Text>Cell {n}</Text></div>;
+function Frame({ width }) {
+  return (
+    <section data-frame={width} aria-label={"Frame " + width} style={{ inlineSize: width + "px", marginBlockEnd: "var(--tcrn-space-12)" }}>
+      <Stack gap="7" data-probe="stack">
+        <Grid columns={{ base: 1, md: 2, lg: 4 }} gap="4" rowGap="3" data-probe="grid">{cell(1)}{cell(2)}{cell(3)}{cell(4)}</Grid>
+        <SidebarLayout sidebarLabel={"Summary " + width} data-probe="sidebar-lg" sidebar={<Button>Side action lg {width}</Button>}>
+          <Button>Main action lg {width}</Button>
+        </SidebarLayout>
+        <div><Button data-before="md">Before md {width}</Button></div>
+        <SidebarLayout sidebarLabel={"Sections " + width} sidebarWidth="sm" collapseBelow="md" sidebarPosition="start" stackedOrder="sidebar-first" data-probe="sidebar-md" sidebar={<Button>Side action md {width}</Button>}>
+          <Button>Main action md {width}</Button>
+        </SidebarLayout>
+        <Inline gap="2" rowGap="3" data-probe="inline">
+          {Array.from({ length: 12 }, (_, i) => <Badge key={i}>Item {String(i + 1).padStart(2, "0")}</Badge>)}
+        </Inline>
+      </Stack>
+    </section>
+  );
+}
+
+const rows = Array.from({ length: 6 }, (_, i) => ({ id: "viewer-" + i, viewer: "viewer-" + (1024 + i), reason: i % 2 ? "Link spam" : "Flooding", added: "12-0" + (i + 1) + " 21:14", actions: <Button size="sm" variant="secondary">Remove</Button> }));
+function ListPage() {
+  return (
+    <main data-tcrn-root="" data-tcrn-theme={theme} style={{ background: "var(--tcrn-color-bg)", color: "var(--tcrn-color-ink)", padding: "var(--tcrn-space-7)" }}>
+      <Stack gap="7">
+        <Inline justify="between" gap="3">
+          <Stack gap="1"><Heading level={1}>Blocked viewers</Heading><Text>Review blocked messages and the viewers on the channel blocklist.</Text></Stack>
+          <Button variant="primary">Add to blocklist</Button>
+        </Inline>
+        <Surface aria-label="Blocklist filters">
+          <Grid columns={{ base: 1, md: 2, lg: 4 }} gap="4" rowGap="3" align="end">
+            <Stack as="label" gap="1h"><span>Search viewers or messages</span><SearchInput fill /></Stack>
+            <Stack as="label" gap="1h"><span>Reason</span><Select options={[{ value: "all", label: "All reasons" }, { value: "flood", label: "Flooding" }]} /></Stack>
+            <Stack as="label" gap="1h"><span>Added</span><Select options={[{ value: "7d", label: "Last 7 days" }, { value: "all", label: "Any time" }]} /></Stack>
+            <Inline gap="2" justify="end"><Button variant="quiet">Reset</Button><Button variant="secondary">Apply filters</Button></Inline>
+          </Grid>
+        </Surface>
+        <SidebarLayout sidebarLabel="Today at a glance" gap="6" sidebar={
+          <Stack gap="4">
+            <Surface heading={<Heading level={2} visualLevel={4}>Today</Heading>}>
+              <Grid columns={2} gap="3"><StatCard label="Blocked today" value="128" /><StatCard label="To review" value="14" /></Grid>
+            </Surface>
+            <Surface heading={<Heading level={2} visualLevel={4}>Reasons</Heading>}>
+              <KeyValueList items={[{ key: "flood", label: "Flooding", value: "21" }, { key: "link", label: "Link spam", value: "13" }]} />
+            </Surface>
+          </Stack>
+        }>
+          <Stack gap="3">
+            <Inline justify="between" gap="3"><Heading level={2} visualLevel={3}>Blocked viewers (46)</Heading><Text size="meta">Newest first</Text></Inline>
+            <TableShell label="Blocked viewers" columns={[{ key: "viewer", label: "Viewer" }, { key: "reason", label: "Reason" }, { key: "added", label: "Added" }, { key: "actions", label: "Actions", align: "end", width: "max-content" }]} rows={rows} />
+            <Pagination label="Blocklist pages" shown={6} total={46} nextHref="#page-2" locale="en" />
+          </Stack>
+        </SidebarLayout>
+      </Stack>
+    </main>
+  );
+}
+
+const Scene = { frames: () => <div style={{ padding: "var(--tcrn-space-4)" }}>{[1200, 1024, 1023, 720, 719, 390].map(width => <Frame key={width} width={width} />)}</div>, page: ListPage }[scene];
+createRoot(document.getElementById("root")).render(<Scene />);
+`;
+
+let layoutFixtureScript;
+const layoutEvidence = process.env.TCRN_STORY187_EVIDENCE;
+function layoutRecord(name, data) {
+  if (!layoutEvidence) return;
+  fs.mkdirSync(layoutEvidence, { recursive: true });
+  fs.writeFileSync(path.join(layoutEvidence, `${name}.json`), `${JSON.stringify(data, null, 2)}\n`);
+}
+async function layoutPage(browser, fixture, viewport) {
+  layoutFixtureScript ??= (await bundleLayoutFixture({
+    stdin: { contents: layoutFixtureSource, resolveDir: ROOT, sourcefile: 'layout-primitives-fixture.tsx', loader: 'tsx' },
+    bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', logLevel: 'silent',
+    define: { 'process.env.NODE_ENV': '"production"' },
+  })).outputFiles[0].text;
+  const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Layout primitives</title></head><body><div id="root"></div><script>window.__fixture=${JSON.stringify(fixture)};</script><script src="/fixture.js"></script></body></html>`;
+  await page.route('http://layout-primitives.test/**', route => route.fulfill(new URL(route.request().url()).pathname === '/fixture.js'
+    ? { contentType: 'text/javascript; charset=utf-8', body: layoutFixtureScript }
+    : { contentType: 'text/html; charset=utf-8', body: html }));
+  await page.goto('http://layout-primitives.test/');
+  return { page, errors };
+}
+
+const layoutFrameReading = () => [...document.querySelectorAll('[data-frame]')].map(frame => {
+  const rect = node => { const r = node.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }; };
+  const cells = [...frame.querySelector('[data-probe="grid"]').children].map(rect);
+  const firstRow = cells.filter(cell => Math.abs(cell.top - cells[0].top) < 0.5);
+  const below = cells.find(cell => cell.top > cells[0].bottom - 0.5);
+  const layout = probe => {
+    const node = frame.querySelector(`[data-probe="${probe}"]`);
+    const main = node.querySelector('.tcrn-sidebar-layout__main'), aside = node.querySelector('.tcrn-sidebar-layout__sidebar');
+    return { main: rect(main), aside: rect(aside), label: aside.getAttribute('aria-label'), domMainFirst: Boolean(main.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING) };
+  };
+  const stack = [...frame.querySelector('[data-probe="stack"]').children].map(rect);
+  const items = [...frame.querySelector('[data-probe="inline"]').children].map(rect);
+  const lines = [...new Set(items.map(item => Math.round(item.top)))];
+  const secondLine = items.find(item => item.top > items[0].bottom - 0.5);
+  return {
+    width: Number(frame.dataset.frame), frame: rect(frame).width,
+    grid: { columns: firstRow.length, columnGap: firstRow.length > 1 ? firstRow[1].left - firstRow[0].right : null, rowGap: below ? below.top - cells[0].bottom : null, cellWidths: cells.map(cell => cell.width) },
+    lg: layout('sidebar-lg'), md: layout('sidebar-md'),
+    stackGaps: stack.slice(1).map((box, index) => box.top - stack[index].bottom),
+    inline: { lines: lines.length, columnGap: items[1].left - items[0].right, rowGap: secondLine ? secondLine.top - items[0].bottom : null },
+  };
+});
+
+test('layout primitives switch at the container breakpoints of their own frame, with the token gaps and sidebar widths (TCRN-DS-STORY-187)', async t => {
+  const browser = await chromium.launch();
+  let readings, focusOrder, errors;
+  try {
+    const opened = await layoutPage(browser, { scene: 'frames' }, { width: 1400, height: 1000 });
+    errors = opened.errors;
+    const { page } = opened;
+    try {
+      await page.locator('[data-frame="390"] [data-probe="inline"]').waitFor();
+      readings = await page.evaluate(layoutFrameReading);
+      // The md layouts show the sidebar first (start at 1200, sidebar-first stacked at 390); focus still meets the main column first.
+      focusOrder = {};
+      for (const width of [1200, 390]) {
+        await page.locator(`[data-frame="${width}"] [data-before="md"]`).focus();
+        const order = [];
+        for (let i = 0; i < 2; i++) { await page.keyboard.press('Tab'); order.push(await page.evaluate(() => document.activeElement?.textContent ?? null)); }
+        focusOrder[width] = order;
+      }
+      if (layoutEvidence) await page.screenshot({ path: path.join(layoutEvidence, 'frames-1400.png'), fullPage: true, animations: 'disabled', caret: 'hide' });
+    } finally { await page.context().close(); }
+  } finally { await browser.close(); }
+  layoutRecord('frames', { readings, focusOrder, errors });
+  t.diagnostic(JSON.stringify({ readings, focusOrder }));
+  assert.deepEqual(errors, []);
+  for (const r of readings) {
+    const label = `frame ${r.width}`;
+    assert.equal(Math.round(r.frame), r.width, `${label}: the frame has its width`);
+    const columns = r.width >= 1024 ? 4 : r.width >= 720 ? 2 : 1;
+    assert.equal(r.grid.columns, columns, `${label}: Grid columns`);
+    if (columns > 1) assert.equal(r.grid.columnGap, 16, `${label}: gap="4" is 16px`);
+    if (columns < 4) assert.equal(r.grid.rowGap, 12, `${label}: rowGap="3" is 12px`);
+    for (const width of r.grid.cellWidths) assert.ok(Math.abs(width - (r.width - 16 * (columns - 1)) / columns) < 0.5, `${label}: equal cells`);
+    // collapseBelow="lg", sidebarWidth="md", end, main-first.
+    if (r.width >= 1024) {
+      assert.equal(r.lg.aside.width, 320, `${label}: md sidebar is 320px`);
+      assert.equal(r.lg.aside.left - r.lg.main.right, 24, `${label}: gap="6" between the columns`);
+      assert.equal(r.lg.aside.top, r.lg.main.top, `${label}: side by side`);
+    } else {
+      assert.equal(r.lg.aside.top - r.lg.main.bottom, 24, `${label}: stacked main first, 24px apart`);
+      assert.equal(r.lg.aside.width, r.width, `${label}: the stacked sidebar takes the width`);
+    }
+    // collapseBelow="md", sidebarWidth="sm", start, sidebar-first.
+    if (r.width >= 720) {
+      assert.equal(r.md.aside.width, 220, `${label}: sm sidebar is 220px`);
+      assert.equal(r.md.main.left - r.md.aside.right, 24, `${label}: the sidebar at the start`);
+      assert.equal(r.md.aside.top, r.md.main.top, `${label}: side by side`);
+    } else {
+      assert.equal(r.md.main.top - r.md.aside.bottom, 24, `${label}: stacked sidebar first, 24px apart`);
+    }
+    for (const layout of [r.lg, r.md]) assert.equal(layout.domMainFirst, true, `${label}: the DOM keeps the main column first`);
+    assert.deepEqual(r.stackGaps, [28, 28, 28, 28], `${label}: Stack gap="7" is 28px`);
+    assert.equal(r.inline.columnGap, 8, `${label}: Inline gap="2" is 8px`);
+    if (r.inline.lines > 1) assert.equal(r.inline.rowGap, 12, `${label}: Inline rowGap="3" is 12px`);
+  }
+  assert.ok(readings.find(r => r.width === 390).inline.lines > 1, '390: the Inline row wraps');
+  assert.equal(readings.find(r => r.width === 1200).inline.lines, 1, '1200: the Inline row fits one line');
+  for (const width of [1200, 390]) assert.deepEqual(focusOrder[width], [`Main action md ${width}`, `Side action md ${width}`], `${width}: focus order`);
+});
+
+test('a list page laid out with the primitives has no axe violations and no horizontal overflow in light and dark, at 1440 and 390 (TCRN-DS-STORY-187)', async t => {
+  const browser = await chromium.launch();
+  const results = {};
+  try {
+    for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {
+      const { page, errors } = await layoutPage(browser, { scene: 'page', theme }, { width, height: 900 });
+      try {
+        await page.locator('[role="table"]').waitFor();
+        await page.addScriptTag({ path: path.join(ROOT, 'node_modules/axe-core/axe.min.js') });
+        const axe = await page.evaluate(async () => {
+          const result = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } });
+          return { violations: result.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => n.target.join(' ')) })), passes: result.passes.length, incomplete: result.incomplete.map(v => v.id) };
+        });
+        const reading = await page.evaluate(() => ({
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          complementary: [...document.querySelectorAll('aside')].map(node => node.getAttribute('aria-label')),
+          fields: [...document.querySelectorAll('.tcrn-grid > label')].map(node => Math.round(node.getBoundingClientRect().width)),
+        }));
+        results[`${theme}-${width}`] = { ...axe, ...reading, errors };
+        if (layoutEvidence) await page.screenshot({ path: path.join(layoutEvidence, `list-page-${theme}-${width}.png`), fullPage: true, animations: 'disabled', caret: 'hide' });
+      } finally { await page.context().close(); }
+    }
+  } finally { await browser.close(); }
+  layoutRecord('list-page-axe', results);
+  t.diagnostic(JSON.stringify(results));
+  for (const [key, result] of Object.entries(results)) {
+    assert.deepEqual(result.violations, [], `${key}: axe violations`);
+    assert.deepEqual(result.errors, [], `${key}: no page errors`);
+    assert.ok(result.overflow <= 0, `${key}: no horizontal overflow (${result.overflow}px)`);
+    assert.deepEqual(result.complementary, ['Today at a glance'], `${key}: the sidebar is one named complementary landmark`);
+    assert.equal(result.fields.length, 3, key);
+  }
+});
