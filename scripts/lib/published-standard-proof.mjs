@@ -70,7 +70,14 @@ export function checkProjection(registry,apis,{source=readApprovedSource()}={}){
   if(new Set(apis.map(a=>a.name)).size!==apis.length)issues.push("Duplicate API contracts");
   return issues;
 }
+const applicationScenarioSource = "application-scenarios.stories.tsx";
+const applicationScenarioNames = new Map([
+  ["application-scenarios--vox-ward", "VoxWard"],
+  ["application-scenarios--astra-v", "AstraV"],
+]);
+
 export const CURRENT_STORY_SOURCE_FILES = Object.freeze([
+  applicationScenarioSource,
   "DocsTopicNav.tsx",
   "api-reference.tsx",
   "app.tsx",
@@ -150,6 +157,7 @@ export const CURRENT_STORY_SOURCE_FILES = Object.freeze([
   "voxward-batch3.stories.tsx"
 ]);
 export const CURRENT_CSF_FILES = Object.freeze([
+  applicationScenarioSource,
   "components/Button.stories.tsx",
   "components/ButtonGroup.stories.tsx",
   "components/Checkbox.stories.tsx",
@@ -328,7 +336,7 @@ export function checkSourceClosure(root=ROOT){
   const main=read(root,"apps/storybook/.storybook/main.ts");
   const storyDeclaration = /stories:\s*\[([^\]]*)\]/.exec(main)?.[1];
   const declaredStories = storyDeclaration ? [...storyDeclaration.matchAll(/"([^"\n]+)"/g)].map(match => match[1]) : [];
-  const managerEntries = ["../src/standards.stories.tsx", "../src/support.stories.tsx", "../src/seasonal-halloween.stories.tsx", "../src/voxward-batch3.stories.tsx", "../src/components/*.stories.tsx"];
+  const managerEntries = ["../src/standards.stories.tsx", `../src/${applicationScenarioSource}`, "../src/support.stories.tsx", "../src/seasonal-halloween.stories.tsx", "../src/voxward-batch3.stories.tsx", "../src/components/*.stories.tsx"];
   if (JSON.stringify(declaredStories) !== JSON.stringify(managerEntries) || /tcrn-brand-mark|staticDirs[^\n]*assets\//.test(main)) issues.push("Manager CSF/asset closure is not the explicit approved entrypoint");
   const csf = listFiles(path.join(root, "apps/storybook/src")).filter(file => file.endsWith(".stories.tsx"));
   issues.push(...checkCsfMembers(csf, adopted.members).map(issue => `CSF source closure: ${issue}`));
@@ -659,6 +667,7 @@ export const MANAGER_STORY_IDS = Object.freeze([
   "adopted-support-customer-list-boundary--overview",
   "adopted-support-seasonal-halloween-theme--interactive-workspace",
   "adopted-support-seasonal-halloween-theme--overview",
+  ...applicationScenarioNames.keys(),
   "components-button--active",
   "components-button--default",
   "components-button--disabled",
@@ -824,6 +833,13 @@ export function managerIndexIssues(index, adopted = []) {
   const issues = validateOutputMembers(entries.map(([id]) => id), [...MANAGER_STORY_IDS, ...adoptedStories.keys()]).map(issue => `Manager stories: ${issue}`);
   for (const [id, story] of entries) {
     if (story.id !== id || story.type !== "story") issues.push(`Invalid Manager story ${id}`);
+    const applicationScenarioName = applicationScenarioNames.get(id);
+    if (applicationScenarioName !== undefined) {
+      if (story.title !== "应用场景" || story.name !== applicationScenarioName || story.importPath !== `./src/${applicationScenarioSource}`) {
+        issues.push(`Unapproved manager CSF module ${id}`);
+      }
+      continue;
+    }
     const family = Object.keys(APPROVED_API_BOARDS).find(name => id.startsWith(`components-${name.toLowerCase()}--`));
     const member = adoptedStories.get(id);
     const support = id === "adopted-support-customer-list-boundary--overview";
