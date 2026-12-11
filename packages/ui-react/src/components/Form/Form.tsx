@@ -3,6 +3,7 @@ import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useSt
 import type { TcrnLocale } from "@tcrn/ui-copy-state";
 import { Icon } from "../Icon/index.js";
 import { FileUpload } from "./FileUpload.js";
+import { DateRangePicker } from "./DateTimeInputs.js";
 import { mountStaticMultiSelect, type StaticMultiSelectHandle } from "./multi-select-dropdown.js";
 import { childPropsOf, cx, mergeIds, requiredText, resolveDocumentLocale, useInheritedLocale } from "../../utils.js";
 
@@ -54,7 +55,7 @@ type FieldArrangement = "stack" | "composite" | "group" | "radio" | "switch" | "
 function fieldArrangement(control: ReactElement<Record<string, unknown>> | undefined, layout: FieldLayout | undefined): FieldArrangement {
   if (control?.type === RadioGroup) return "radio";
   if (control?.type === Switch) return "switch";
-  if (control?.type === FileUpload) return "composite";
+  if (control?.type === FileUpload || control?.type === DateRangePicker) return "composite";
   const composite = control?.type === MultiSelect && (control.props.presentation === "dropdown" || control.props.presentation === "checkboxes");
   if (layout === "group") return "group";
   if (layout === "inline") return "inline";
@@ -172,7 +173,7 @@ export function Field({ label, hint, error, required, requiredLabel, locale, lay
     );
   }
   const composite = arrangement === "composite";
-  const compositeProps = control.type === FileUpload
+  const compositeProps = control.type === FileUpload || control.type === DateRangePicker
     ? {
       id: controlId,
       "aria-labelledby": mergeIds(labelId, own["aria-labelledby"] as string | undefined),

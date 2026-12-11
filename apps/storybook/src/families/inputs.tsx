@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import {
-  Button, Checkbox, DatePicker, Field, FileUpload, FormColumn, Input, MultiSelect, NumberInput, RadioGroup,
+  Button, Checkbox, DatePicker, DateRangePicker, Field, FileUpload, FormColumn, Input, MultiSelect, NumberInput, RadioGroup,
   SearchInput, Select, SuggestInput, Switch, Textarea,
+  TimeInput,
 } from "@tcrn/ui-react/approved";
 import type { DocsLocale } from "../approved-source.js";
 import type { FileUploadItem } from "@tcrn/ui-react/approved";
@@ -65,6 +66,67 @@ const uploadCopy: Readonly<Record<DocsLocale, {
     unsupported: "Type de fichier non accepté (PDF, PNG ou JPG uniquement) — non ajouté", tooLarge: "Dépasse 10 Mo — non ajouté", failed: "Échec de l’envoi : la connexion réseau a été interrompue",
   },
 };
+
+const dateTimeCopy: Readonly<Record<DocsLocale, {
+  range: string; hint: string; start: string; end: string; orderError: string;
+  disabledReason: string; time: string; timeHint: string; timeError: string;
+}>> = {
+  "zh-CN": { range: "复核日期范围", hint: "包含结束日期", start: "开始日期", end: "结束日期", orderError: "结束日期不得早于开始日期。", disabledReason: "此记录的日期已锁定", time: "复核时间", timeHint: "按团队所在时区", timeError: "请选择营业时间内的时刻", },
+  en: { range: "Review date range", hint: "Include the end date", start: "Start date", end: "End date", orderError: "End date must be on or after the start date.", disabledReason: "The dates are locked for this record", time: "Review time", timeHint: "In the team’s time zone", timeError: "Choose a time during business hours", },
+  ja: { range: "確認する期間", hint: "終了日を含みます", start: "開始日", end: "終了日", orderError: "終了日は開始日以降の日付にしてください。", disabledReason: "この記録の日付はロックされています", time: "確認時刻", timeHint: "チームのタイムゾーンで", timeError: "営業時間内の時刻を選んでください", },
+  ko: { range: "검토 날짜 범위", hint: "종료 날짜를 포함합니다", start: "시작 날짜", end: "종료 날짜", orderError: "종료 날짜는 시작 날짜와 같거나 이후여야 합니다.", disabledReason: "이 기록의 날짜는 잠겨 있습니다", time: "검토 시간", timeHint: "팀 시간대 기준", timeError: "업무 시간 중에서 선택하세요", },
+  fr: { range: "Période de revue", hint: "La date de fin est incluse", start: "Date de début", end: "Date de fin", orderError: "La date de fin doit être égale ou postérieure à la date de début.", disabledReason: "Les dates de ce dossier sont verrouillées", time: "Heure de revue", timeHint: "Dans le fuseau de l’équipe", timeError: "Choisissez une heure pendant les heures ouvrées", },
+};
+
+function DateRangeStory({ locale, state }: { locale: DocsLocale; state: string }) {
+  const c = dateTimeCopy[locale];
+  const fieldError = state === "field-error" ? c.orderError : undefined;
+  const value = state === "order-error"
+    ? { start: "2026-05-02", end: "2026-05-01" }
+    : state === "start-only" ? { start: "2026-05-01", end: "" } : undefined;
+  const inner = (
+    <FormColumn>
+      <Field label={c.range} hint={c.hint} error={fieldError} required={state === "required"} locale={locale}>
+        <DateRangePicker
+          startName={`range-start-${state}`}
+          endName={`range-end-${state}`}
+          locale={locale}
+          startLabel={c.start}
+          endLabel={c.end}
+          min="2026-01-01"
+          max="2026-12-31"
+          defaultValue={value ?? (state === "filled" ? { start: "2026-05-01", end: "2026-05-12" } : undefined)}
+          disabled={state === "disabled"}
+          disabledReason={state === "disabled" ? c.disabledReason : undefined}
+        />
+      </Field>
+    </FormColumn>
+  );
+  return state === "narrow" ? <div style={{ maxInlineSize: "20rem" }}>{inner}</div> : inner;
+}
+
+function TimeInputStory({ locale, state }: { locale: DocsLocale; state: string }) {
+  const c = dateTimeCopy[locale];
+  const hasError = state === "error";
+  const isDisabled = state === "disabled";
+  return (
+    <FormColumn>
+      <Field label={c.time} hint={c.timeHint} error={hasError ? c.timeError : undefined} required={state === "required"} locale={locale}>
+        <TimeInput
+          name={`review-time-${state}`}
+          locale={locale}
+          min="09:00"
+          max="17:30"
+          step={60}
+          defaultValue="10:15"
+          readOnly={state === "readonly"}
+          disabled={isDisabled}
+          disabledReason={isDisabled ? c.disabledReason : undefined}
+        />
+      </Field>
+    </FormColumn>
+  );
+}
 
 function FileUploadStory({ locale, state }: { locale: DocsLocale; state: string }) {
   const c = uploadCopy[locale];
@@ -368,7 +430,7 @@ export const inputs = {
       guidance: {
         purpose: "Give one input control its visible label, standing help and current error, associated so that the label is the control’s name and the error, then the help, its description.",
         use: [
-          "A visible label above Input, Textarea, SearchInput, SuggestInput, Select, MultiSelect, NumberInput, DatePicker or FileUpload, and after a Checkbox or a Switch.",
+          "A visible label above Input, Textarea, SearchInput, SuggestInput, Select, MultiSelect, NumberInput, DatePicker, DateRangePicker, TimeInput or FileUpload, and after a Checkbox or a Switch.",
           "The question of a RadioGroup: inside Field the group takes Field’s label as its legend, and Field’s help and error describe the group.",
           "A required field: required shows the marker and sets required on the control.",
           "A group of native controls under one question: layout=\"group\" wraps them in a fieldset whose legend is the label.",
@@ -380,12 +442,12 @@ export const inputs = {
           "Width or spacing: Field sets neither; put the fields in FormColumn or the project’s own form column.",
         ],
         behavior: [
-          "The label is a label element pointing at the control; Field gives the control an id when it has none. A MultiSelect dropdown or checklist and FileUpload use aria-labelledby instead, so a click on the label does not open their chooser, and the chooser name is the label followed by its button text.",
+          "The label is a label element pointing at the control; Field gives the control an id when it has none. A MultiSelect dropdown or checklist, DateRangePicker and FileUpload use aria-labelledby instead; a DateRangePicker adds its start or end sub-label to each date name.",
           "aria-describedby lists the error, then the help, then the control’s own descriptions, so a screen reader hears the problem first; on screen the help stays above the error.",
           "With error the control gets aria-invalid=\"true\". A RadioGroup, whose role is group, gets none: its error is read through the description.",
           "required sets required on the control, which screen readers announce, and shows a marker hidden from them. The marker is in the locale prop’s language, otherwise the ProductShell’s, then the document’s; requiredLabel replaces it. A server-rendered page outside a ProductShell passes locale, so the marker matches on hydration.",
           "Label, help and error wrap and never end in an ellipsis. Field has no outer margin and sets no width; a disabled control’s label turns ink-3, and the control keeps its own disabledReason.",
-          "Checkbox and Switch come before their label, with help and error aligned to the label text; inside Field a Switch takes Field’s label. RadioGroup, Switch and FileUpload keep their arrangement; layout changes it for the other controls.",
+          "Checkbox and Switch come before their label, with help and error aligned to the label text; inside Field a Switch takes Field’s label. RadioGroup, Switch, DateRangePicker and FileUpload keep their arrangement; layout changes it for the other controls.",
           "Field does not announce an error when it appears. On submit, move focus to the first field with an error and summarize the form’s errors with InlineAlert.",
         ],
       },
@@ -488,6 +550,54 @@ export const inputs = {
       },
       states: ["default", "hover", "focus", "drag-over", "multiple", "type-error", "size-error", "failed", "limit", "disabled", "required", "single"],
       render: ({ state, locale }: { state: string; locale: DocsLocale }) => <FileUploadStory locale={locale} state={state} />,
+    },
+    DateRangePicker: {
+      required: ["pattern/batch3-components-and-shell"],
+      summary: {
+        "zh-CN": "用两个原生日期字段表示一个日期范围。值始终是 ISO 日期；起止顺序通过原生表单有效性和可读错误说明共同校验。",
+        en: "Use two native date fields for one date range. Values stay ISO; start/end order is checked through native form validity and a readable error.",
+        ja: "2 つのネイティブ日付欄で 1 つの日付範囲を指定します。値は ISO 形式のままです。開始・終了の順序はネイティブのフォーム検証と読めるエラーで確認します。",
+        ko: "두 개의 네이티브 날짜 입력으로 하나의 날짜 범위를 지정합니다. 값은 ISO 형식으로 유지되며 시작과 종료 순서는 네이티브 폼 유효성 검사와 읽을 수 있는 오류로 확인합니다.",
+        fr: "Définit une période avec deux champs de date natifs. Les valeurs restent au format ISO ; l’ordre des dates est vérifié par la validation native et un message lisible.",
+      },
+      props: ["value / defaultValue { start, end } (ISO)", "onChange", "startName", "endName", "startLabel", "endLabel", "min", "max", "required", "disabled", "disabledReason", "locale"],
+      guidance: {
+        purpose: "Collect an inclusive start and end date for one reporting or scheduling interval.",
+        use: ["A form needs one bounded date interval with separately named start and end values.", "A field needs native calendar controls and locale-correct date display while the product keeps ISO values."],
+        avoid: ["One date only: use DatePicker.", "A time of day: use TimeInput.", "Recurring, multi-date or per-day availability: model those product rules separately."],
+        behavior: ["The start and end fields are native type=date inputs. Their display follows the browser locale and their submitted values stay YYYY-MM-DD.", "The order must be start on or before end. A reversed range marks both inputs invalid, announces the localized reason, and makes native form submission invalid.", "Each input has its own localized sub-label. Inside Field, its accessible name includes the Field label and the start or end sub-label; Field help and error describe both inputs.", "Tab reaches start then end. Native picker keyboard and screen-reader behavior stay browser-owned.", "The five built-in language labels follow locale, then ProductShell, then document language; min and max are ISO dates."],
+      },
+      layout: { sizing: "fill", parent: "host-form-column", constraint: "The pair fills the assigned form column. At 24rem or less it stacks into one column; the native date segments and picker area remain intact.", implementation: "inputs.css.ts" },
+      usage: {
+        imports: ["DateRangePicker", "Field"],
+        element: '<Field label="Review date range" hint="Include the end date"><DateRangePicker startName="from" endName="through" min="2026-01-01" max="2026-12-31" /></Field>',
+      },
+      states: ["default", "filled", "start-only", "order-error", "field-error", "required", "disabled", "narrow"],
+      render: ({ state, locale }: { state: string; locale: DocsLocale }) => <DateRangeStory locale={locale} state={state} />,
+    },
+    TimeInput: {
+      required: ["pattern/batch3-components-and-shell"],
+      summary: {
+        "zh-CN": "原生时间输入，保留浏览器的本地化显示与键盘行为，表单值为 HH:mm；产品可设置可选时段。",
+        en: "A native time input keeps the browser’s localised display and keyboard behavior. Its form value is HH:mm; the product can set the allowed time window.",
+        ja: "ブラウザーのローカライズ表示とキーボード操作を保つネイティブ時刻入力です。フォーム値は HH:mm で、製品側で選択可能な時間帯を指定できます。",
+        ko: "브라우저의 현지화 표시와 키보드 동작을 유지하는 네이티브 시간 입력입니다. 폼 값은 HH:mm이고 제품에서 허용 시간대를 지정할 수 있습니다.",
+        fr: "Champ horaire natif qui conserve l’affichage localisé et le clavier du navigateur. La valeur du formulaire est HH:mm ; le produit peut définir la plage autorisée.",
+      },
+      props: ["value / defaultValue (HH:mm)", "min / max", "step", "required", "disabled", "disabledReason", "locale"],
+      guidance: {
+        purpose: "Collect a time of day without asking the product to parse a localised string.",
+        use: ["A form needs a time of day, optionally bounded by min and max.", "A visible label, help or error belongs to the time control: wrap it in Field."],
+        avoid: ["A date: use DatePicker.", "A date interval: use DateRangePicker.", "Elapsed duration or a timezone conversion: those are product rules, not a local time input."],
+        behavior: ["The input is native type=time. Browsers choose the visible clock format for the page language; the submitted value is HH:mm, or HH:mm:ss when seconds are enabled.", "min, max and step use native time validity. The component does not add custom key handling or picker UI.", "The locale prop sets lang on the native control; otherwise ProductShell then document language is used.", "Field supplies the accessible name and description. disabledReason is added to the description and title when disabled."],
+      },
+      layout: { sizing: "fill", parent: "host-form-column", constraint: "Fills its assigned form column while retaining the browser’s native time segments and picker affordance.", implementation: "inputs.css.ts" },
+      usage: {
+        imports: ["Field", "TimeInput"],
+        element: '<Field label="Review time" hint="In the team’s time zone"><TimeInput name="reviewTime" min="09:00" max="17:30" step={60} /></Field>',
+      },
+      states: ["default", "bounds", "error", "disabled", "readonly", "required"],
+      render: ({ state, locale }: { state: string; locale: DocsLocale }) => <TimeInputStory locale={locale} state={state} />,
     },
   },
 } as const satisfies ComponentFamily;

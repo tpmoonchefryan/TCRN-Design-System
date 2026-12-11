@@ -812,3 +812,40 @@ export const inputsSmallSwitchCss = `
 .tcrn-switch--sm .tcrn-switch__control::before{inline-size:12px;block-size:12px}
 .tcrn-switch--sm .tcrn-switch__control:where(:checked)::before{transform:translateX(12px)}
 `;
+
+export const inputsDateTimeCss = `
+.tcrn-date-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tcrn-space-2);
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  container-type: inline-size;
+}
+.tcrn-date-range__field {
+  display: grid;
+  gap: var(--tcrn-space-1);
+  min-inline-size: 0;
+}
+.tcrn-date-range__label {
+  min-inline-size: 0;
+  color: var(--tcrn-color-ink-2);
+  font: var(--tcrn-type-weight-medium) var(--tcrn-type-size-meta)/var(--tcrn-type-line-caption) var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-date-range__input { inline-size: 100%; }
+.tcrn-date-range__error {
+  grid-column: 1 / -1;
+  color: var(--tcrn-color-bad);
+  font: var(--tcrn-type-weight-regular) var(--tcrn-type-size-meta)/var(--tcrn-type-line-caption) var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-time-input { min-inline-size: 0; }
+@container (max-width: 24rem) {
+  .tcrn-date-range { grid-template-columns: minmax(0, 1fr); }
+  .tcrn-date-range__error { grid-column: 1; }
+}
+`;

@@ -70,7 +70,7 @@ Owner visual acceptance or future model compliance.
 ## Fill fields sit in a form column
 
 Input, Textarea, SearchInput, SuggestInput, Select, MultiSelect, NumberInput,
-DatePicker and FileUpload fill their assigned **form column**, not the viewport. Before generating
+DatePicker, DateRangePicker, TimeInput and FileUpload fill their assigned **form column**, not the viewport. Before generating
 any of these fields, inspect the target project:
 
 1. **The project has a form-column rule** (a token, a layout rule or a container

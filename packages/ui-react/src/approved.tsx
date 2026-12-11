@@ -24,6 +24,8 @@ export {
   Field,
   FormColumn,
   FileUpload,
+  DateRangePicker,
+  TimeInput,
   mountStaticMultiSelect
 } from "./components/Form/index.js";
 export type {
@@ -45,7 +47,10 @@ export type {
   FormColumnProps,
   FileUploadProps,
   FileUploadItem,
-  FileUploadStatus
+  FileUploadStatus,
+  DateRangePickerProps,
+  DateRangeValue,
+  TimeInputProps
 } from "./components/Form/index.js";
 export {
   Badge,
