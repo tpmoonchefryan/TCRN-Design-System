@@ -257,6 +257,7 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.3.0/component/ShellMenu.json",
   "ai/4.3.0/component/ShellPins.json",
   "ai/4.3.0/component/SidebarLayout.json",
+  "ai/4.3.0/component/Skeleton.json",
   "ai/4.3.0/component/SplitView.json",
   "ai/4.3.0/component/Stack.json",
   "ai/4.3.0/component/StagePipeline.json",

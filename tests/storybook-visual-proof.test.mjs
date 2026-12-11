@@ -2880,3 +2880,368 @@ test('STORY-192 Stepper in the light and dark themes: ink markers, a row above 7
     assert.deepEqual(r.messages, [], `${key}: no console errors or warnings`);
   }
 });
+
+// TCRN-DS-EPIC-063 (TCRN-DS-STORY-196, 197, 198): the feedback components on scenes built only from the
+// packages' dist output and the vendored fonts. As STORY-200's fixture, the page is served through
+// request interception, so no server listens and no port is opened. TCRN_FEEDBACK_EVIDENCE names a
+// directory for the readings and screenshots; node --test-name-pattern selects one story's tests.
+import { createRequire } from 'node:module';
+import { build as bundleFeedbackFixture } from 'esbuild';
+
+const feedbackFixtureSource = `
+import { useState } from "react";
+import { createRoot } from "react-dom/client";
+import { Avatar, Button, InlineAlert, Skeleton, tcrnComponentCss } from "./packages/ui-react/dist/approved.js";
+import { tcrnTokenCss } from "./packages/ui-tokens/dist/index.js";
+
+const { scene, theme } = window.__fixture;
+const style = document.createElement("style");
+style.textContent = tcrnTokenCss + tcrnComponentCss;
+document.head.append(style);
+const control = (window.__control = {});
+
+// Painted with one colour token, to read the value a component should resolve in this theme.
+const Probe = ({ name, color }) => <div data-probe={name} style={{ background: "var(--tcrn-color-" + color + ")", inlineSize: 8, blockSize: 8 }} />;
+
+function SkeletonScene() {
+  const [run, setRun] = useState(0);
+  control.remount = () => setRun((value) => value + 1);
+  return (
+    <div data-tcrn-root="" data-tcrn-theme={theme} data-scene-ready="" style={{ padding: 16 }}>
+      <Probe name="line-2" color="line-2" />
+      <div data-panel="" style={{ display: "grid", gap: 16, padding: 16, background: "var(--tcrn-color-panel)" }}>
+        <Skeleton data-case="text-1" variant="text" />
+        <Skeleton data-case="text-3" variant="text" lines={3} />
+        <Skeleton data-case="text-5" variant="text" lines={5} />
+        <Skeleton data-case="rect" />
+        <div style={{ blockSize: 120 }}><Skeleton data-case="rect-120" /></div>
+        <Skeleton data-case="rect-3" lines={3} />
+        {["sm", "md", "lg"].map((size) => (
+          <div key={size} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <Skeleton data-case={"circle-" + size} variant="circular" size={size} />
+            <Avatar data-case={"avatar-" + size} name="Lin Wei" size={size} />
+          </div>
+        ))}
+        <div data-case="row" style={{ display: "flex", gap: 8, alignItems: "center", inlineSize: 200 }}>
+          <Skeleton data-case="row-circle" variant="circular" />
+          <Skeleton data-case="row-text" variant="text" lines={2} />
+        </div>
+        <section data-case="region" aria-busy="true" aria-label="Customers">
+          <Skeleton key={run} variant="text" lines={3} label="Loading customers…" />
+        </section>
+      </div>
+    </div>
+  );
+}
+
+const LONG_TITLE = "The import finished, but 3 rows were skipped because a field had the wrong format and need fixing first";
+const LONG_BODY = "Rows 12, 57 and 203 have a phone number that is not 11 digits. Request ID req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233; the failed rows are listed at https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv";
+const MESSAGE = "Two contracts expire this week. Renew them before Friday.";
+
+function AlertScene() {
+  const [inserted, setInserted] = useState(false);
+  control.insertAlert = () => setInserted(true);
+  const action = (label) => <Button size="sm">{label}</Button>;
+  const two = <>{action("Download failed rows")}{action("Import again")}</>;
+  return (
+    <div data-tcrn-root="" data-tcrn-theme={theme} data-scene-ready="" style={{ padding: 16, display: "grid", gap: 16 }}>
+      <div><Button data-case="before">Before</Button></div>
+      {inserted ? <InlineAlert data-case="inserted" tone="danger" title="Save failed" actions={action("Retry")}>The network dropped.</InlineAlert> : null}
+      <InlineAlert data-case="plain" tone="warning">{MESSAGE}</InlineAlert>
+      <InlineAlert data-case="both" tone="warning" title="Contracts expiring" actions={action("Renew contracts")}>{MESSAGE}</InlineAlert>
+      <div data-case="probe-box"><InlineAlert data-case="probe" tone="warning" title="Contracts expiring" actions={action("Renew contracts")}>{MESSAGE}</InlineAlert></div>
+      <InlineAlert data-case="long" tone="warning" title={LONG_TITLE} actions={two}>{LONG_BODY}</InlineAlert>
+      <div style={{ inlineSize: "min(390px, 100%)" }}><InlineAlert data-case="narrow" tone="warning" title={LONG_TITLE} actions={two}>{LONG_BODY}</InlineAlert></div>
+      <InlineAlert data-case="long-plain" tone="warning">{LONG_BODY}</InlineAlert>
+      {["neutral", "positive", "warning", "danger", "accent"].map((tone) => (
+        <div key={tone} data-tone-set={tone} style={{ display: "grid", gap: 8 }}>
+          <InlineAlert tone={tone}>{"Body " + tone + "."}</InlineAlert>
+          <InlineAlert tone={tone} title={"Title " + tone}>{"Body " + tone + "."}</InlineAlert>
+          <InlineAlert tone={tone} actions={action("Act " + tone)}>{"Body " + tone + "."}</InlineAlert>
+          <InlineAlert tone={tone} title={"Title " + tone} actions={action("Act " + tone)}>{"Body " + tone + "."}</InlineAlert>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const Scene = { skeleton: SkeletonScene, alert: AlertScene }[scene];
+createRoot(document.getElementById("root")).render(<Scene />);
+`;
+
+let feedbackScript;
+const feedbackRequire = createRequire(import.meta.url);
+const feedbackEvidence = process.env.TCRN_FEEDBACK_EVIDENCE;
+async function feedbackRecord(name, data) {
+  if (!feedbackEvidence) return;
+  fs.mkdirSync(feedbackEvidence, { recursive: true });
+  fs.writeFileSync(path.join(feedbackEvidence, `${name}.json`), `${JSON.stringify(data, null, 2)}\n`);
+}
+async function feedbackShot(page, name) {
+  if (!feedbackEvidence) return;
+  fs.mkdirSync(feedbackEvidence, { recursive: true });
+  // Settled frames: finite transitions run to their end and the infinite pulse is cancelled.
+  await page.screenshot({ path: path.join(feedbackEvidence, `${name}.png`), fullPage: true, animations: 'disabled', caret: 'hide' });
+}
+async function feedbackPage(browser, fixture, { viewport = { width: 1440, height: 900 }, reducedMotion = 'no-preference', forcedColors = 'none', clock = false } = {}) {
+  feedbackScript ??= (await bundleFeedbackFixture({
+    stdin: { contents: feedbackFixtureSource, resolveDir: ROOT, sourcefile: 'feedback-fixture.tsx', loader: 'tsx' },
+    bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', logLevel: 'silent',
+    define: { 'process.env.NODE_ENV': '"production"' },
+  })).outputFiles[0].text;
+  const context = await browser.newContext({ viewport, reducedMotion, forcedColors });
+  const page = await context.newPage();
+  if (clock) await page.clock.install();
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Feedback fixture</title><link rel="stylesheet" href="/fonts/fonts.css"></head><body><div id="root"></div><script>window.__fixture=${JSON.stringify(fixture)};</script><script src="/fixture.js"></script></body></html>`;
+  const fontRoot = path.join(ROOT, 'packages/ui-tokens/fonts');
+  await page.route('http://feedback.test/**', route => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname === '/fixture.js') return route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: feedbackScript });
+    if (pathname.startsWith('/fonts/')) {
+      const file = path.join(fontRoot, path.basename(pathname));
+      return fs.existsSync(file) ? route.fulfill({ path: file, contentType: file.endsWith('.css') ? 'text/css' : 'font/woff2' }) : route.fulfill({ status: 404, body: '' });
+    }
+    return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
+  });
+  await page.goto('http://feedback.test/');
+  await page.locator('[data-scene-ready]').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+// axe-core's WCAG 2.0, 2.1 and 2.2 A and AA rules on the scene root; returns the violations.
+async function feedbackAxe(page, selector = '[data-scene-ready]') {
+  await page.addScriptTag({ path: feedbackRequire.resolve('axe-core/axe.min.js') });
+  return page.evaluate(async selector => {
+    const result = await window.axe.run(document.querySelector(selector), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] });
+    return result.violations.map(violation => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.map(node => node.target.join(' ')) }));
+  }, selector);
+}
+
+const feedbackSkeletonReading = () => {
+  const box = selector => {
+    const element = document.querySelector(selector), rect = element.getBoundingClientRect(), style = getComputedStyle(element);
+    return {
+      width: rect.width, height: rect.height, marginTop: style.marginTop, marginBottom: style.marginBottom, radius: style.borderTopLeftRadius,
+      background: style.backgroundColor, animation: [style.animationName, style.animationDuration, style.animationIterationCount, style.animationDirection, style.animationTimingFunction].join(' '),
+    };
+  };
+  const lines = selector => [...document.querySelectorAll(`${selector} > .tcrn-skeleton`)].map(element => { const rect = element.getBoundingClientRect(); return { width: rect.width, height: rect.height, background: getComputedStyle(element).backgroundColor }; });
+  const keyframes = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules]).find(rule => rule instanceof CSSKeyframesRule && rule.name === 'tcrn-skeleton-pulse');
+  return {
+    line2: getComputedStyle(document.querySelector('[data-probe="line-2"]')).backgroundColor,
+    panel: document.querySelector('[data-panel]').getBoundingClientRect().width,
+    text1: box('[data-case="text-1"]'), text3: box('[data-case="text-3"]'), text3Lines: lines('[data-case="text-3"]'), text5: box('[data-case="text-5"]'),
+    rect: box('[data-case="rect"]'), rect120: box('[data-case="rect-120"]'), rect3: box('[data-case="rect-3"]'), rect3Lines: lines('[data-case="rect-3"]'),
+    circles: Object.fromEntries(['sm', 'md', 'lg'].map(size => [size, { skeleton: box(`[data-case="circle-${size}"]`), avatar: box(`[data-case="avatar-${size}"]`) }])),
+    row: { circle: box('[data-case="row-circle"]'), text: box('[data-case="row-text"]') },
+    keyframes: keyframes ? [...keyframes.cssRules].map(frame => ({ key: frame.keyText, properties: [...frame.style] })) : null,
+    hidden: [...document.querySelectorAll('.tcrn-skeleton, .tcrn-skeleton-group')].every(element => element.closest('[aria-hidden="true"]') !== null),
+    focusable: document.querySelectorAll('[data-panel] :is(a, button, input, select, textarea, [tabindex])').length,
+  };
+};
+// The pulse's opacity at five points of its timeline, read through the Web Animations API.
+const feedbackPulseOpacity = () => {
+  const element = document.querySelector('[data-case="rect"]');
+  const [animation] = element.getAnimations();
+  if (!animation) return null;
+  animation.pause();
+  return [0, 450, 900, 1350, 1800].map(time => { animation.currentTime = time; return Number(getComputedStyle(element).opacity).toFixed(3); });
+};
+
+test('STORY-196: Skeleton text lines, rectangles and circles keep their sizes in both themes, breathe in opacity only, stand still under reduced motion and give one busy label to screen readers (TCRN-DS-STORY-196)', async t => {
+  const browser = await chromium.launch();
+  const readings = {};
+  try {
+    for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {
+      const page = await feedbackPage(browser, { scene: 'skeleton', theme }, { viewport: { width, height: 1100 } });
+      try {
+        const key = `${theme}-${width}`;
+        const status = page.locator('[data-case="region"] [role="status"]');
+        await expect(status).toHaveText('Loading customers…');
+        readings[key] = { ...await page.evaluate(feedbackSkeletonReading), pulse: await page.evaluate(feedbackPulseOpacity), aria: await page.locator('[data-case="region"]').ariaSnapshot(), axe: await feedbackAxe(page) };
+        await feedbackShot(page, `skeleton-${key}`);
+        t.diagnostic(JSON.stringify({ key, axe: readings[key].axe, aria: readings[key].aria, pulse: readings[key].pulse }));
+      } finally { await page.context().close(); }
+    }
+    const still = await feedbackPage(browser, { scene: 'skeleton', theme: 'light' }, { reducedMotion: 'reduce' });
+    try {
+      readings.reduced = await still.evaluate(() => {
+        const element = document.querySelector('[data-case="rect"]'), style = getComputedStyle(element);
+        return { animationName: style.animationName, opacity: style.opacity, animations: element.getAnimations().length };
+      });
+      await feedbackShot(still, 'skeleton-reduced-motion-light-1440');
+    } finally { await still.context().close(); }
+    const forced = await feedbackPage(browser, { scene: 'skeleton', theme: 'light' }, { forcedColors: 'active' });
+    try {
+      readings.forced = await forced.evaluate(() => {
+        const style = getComputedStyle(document.querySelector('[data-case="rect"]'));
+        return { background: style.backgroundColor, adjust: style.forcedColorAdjust };
+      });
+      await feedbackShot(forced, 'skeleton-forced-colors-light-1440');
+    } finally { await forced.context().close(); }
+    // The label reaches the empty status 100 ms after a mount, on the page's own clock.
+    const timed = await feedbackPage(browser, { scene: 'skeleton', theme: 'light' }, { clock: true });
+    try {
+      const status = timed.locator('[data-case="region"] [role="status"]');
+      await expect(status).toHaveText('Loading customers…');
+      await timed.clock.pauseAt(await timed.evaluate(() => Date.now() + 1000));
+      await timed.evaluate(() => window.__control.remount());
+      await expect(status).toHaveText('');
+      await timed.clock.runFor(99);
+      const at99 = await status.textContent();
+      await timed.clock.runFor(1);
+      readings.label = { at99, at100: await status.textContent(), statuses: await timed.locator('[role="status"]').count() };
+    } finally { await timed.context().close(); }
+  } finally { await browser.close(); }
+  await feedbackRecord('skeleton', readings);
+  for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {
+    const key = `${theme}-${width}`, r = readings[key];
+    assert.deepEqual(r.axe, [], `${key}: axe`);
+    assert.notEqual(r.line2, 'rgba(0, 0, 0, 0)', `${key}: line-2 paints`);
+    // A text line is one 20px body line: a 12px bar with 4px above and below, radius check (4px).
+    assert.deepEqual([r.text1.height, r.text1.marginTop, r.text1.marginBottom, r.text1.radius], [12, '4px', '4px', '4px'], `${key}: text line`);
+    assert.deepEqual([r.text3.height, r.text5.height], [60, 100], `${key}: 3 and 5 lines`);
+    assert.equal(r.text3Lines.length, 3);
+    assert.ok(r.text3Lines.every(line => line.height === 12 && line.background === r.line2), `${key}: each line`);
+    assert.ok(Math.abs(r.text3Lines[2].width - 0.6 * r.text3Lines[0].width) < 0.5, `${key}: the last line ends at 60%`);
+    // A rectangle fills the panel's width, is one control high, or fills a parent that gives a height.
+    assert.deepEqual([r.rect.width, r.rect.height, r.rect.radius], [r.panel - 32, 32, '8px'], `${key}: rectangle`);
+    assert.equal(r.rect120.height, 120, `${key}: a parent's height`);
+    assert.equal(r.rect3.height, 3 * 32 + 2 * 8, `${key}: three rectangles 8px apart`);
+    assert.ok(r.rect3Lines.every(line => line.height === 32), `${key}: each rectangle`);
+    for (const [size, px] of [['sm', 28], ['md', 32], ['lg', 40]]) {
+      const { skeleton, avatar } = r.circles[size];
+      assert.deepEqual([skeleton.width, skeleton.height, skeleton.radius], [px, px, '999px'], `${key}: circle ${size}`);
+      assert.deepEqual([avatar.width, avatar.height], [px, px], `${key}: Avatar ${size}`);
+    }
+    assert.deepEqual([r.row.circle.width, r.row.text.width], [32, 200 - 32 - 8], `${key}: the circle keeps its size and the text bars shrink`);
+    for (const shape of [r.text1, r.rect, r.rect120, r.circles.md.skeleton]) {
+      assert.equal(shape.background, r.line2, `${key}: line-2 fill`);
+      assert.equal(shape.animation, 'tcrn-skeleton-pulse 0.9s infinite alternate linear', `${key}: pulse`);
+    }
+    assert.deepEqual(r.keyframes, [{ key: '0%', properties: ['opacity'] }, { key: '100%', properties: ['opacity'] }], `${key}: opacity only`);
+    assert.deepEqual(r.pulse, ['1.000', '0.750', '0.500', '0.750', '1.000'], `${key}: one breath takes 1.8s`);
+    assert.equal(r.hidden, true, `${key}: every shape is aria-hidden`);
+    assert.equal(r.focusable, 0, `${key}: nothing takes focus`);
+    assert.match(r.aria, /^- region "Customers"(?: \[[^\]]*\])?:\n  - status: Loading customers…$/, `${key}: the region holds one status and no shapes`);
+  }
+  assert.notEqual(readings['light-1440'].line2, readings['dark-1440'].line2, 'line-2 follows the theme');
+  assert.deepEqual(readings.reduced, { animationName: 'none', opacity: '1', animations: 0 }, 'reduced motion: no pulse, full opacity');
+  assert.equal(readings.forced.adjust, 'none');
+  assert.notEqual(readings.forced.background, 'rgba(0, 0, 0, 0)', 'forced colors: the shapes keep a system grey');
+  assert.deepEqual(readings.label, { at99: '', at100: 'Loading customers…', statuses: 1 }, 'the label is written 100ms after mount');
+});
+
+const feedbackAlertReading = () => {
+  const box = element => element ? (({ left, top, right, bottom, width, height }) => ({ left, top, right, bottom, width, height }))(element.getBoundingClientRect()) : null;
+  const read = alert => {
+    const style = getComputedStyle(alert);
+    const content = alert.querySelector('.tcrn-inline-alert__content'), actions = alert.querySelector('.tcrn-inline-alert__actions');
+    const title = alert.querySelector('.tcrn-inline-alert__title'), body = alert.querySelector('.tcrn-inline-alert__body');
+    const font = element => { const s = getComputedStyle(element); return { color: s.color, weight: s.fontWeight, size: s.fontSize, line: s.lineHeight, margin: s.margin }; };
+    return {
+      classes: alert.className, role: alert.getAttribute('role'), titleAttribute: alert.getAttribute('title'),
+      box: box(alert), padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft],
+      display: style.display, alignItems: style.alignItems, flexWrap: style.flexWrap, gap: style.gap, overflowWrap: style.overflowWrap,
+      background: style.backgroundColor, color: style.color,
+      content: box(content), actions: box(actions), title: title ? { ...box(title), ...font(title) } : null, body: body ? { ...box(body), color: getComputedStyle(body).color } : null,
+      buttons: actions ? [...actions.querySelectorAll('button')].map(box) : [],
+      overflow: alert.scrollWidth > alert.clientWidth || (body ? body.scrollWidth > body.clientWidth : false),
+      nestedLive: alert.querySelectorAll('[role="status"], [role="alert"], [aria-live]').length,
+    };
+  };
+  const one = name => read(document.querySelector(`[data-case="${name}"]`));
+  return {
+    plain: one('plain'), both: one('both'), long: one('long'), narrow: one('narrow'), longPlain: one('long-plain'),
+    tones: Object.fromEntries([...document.querySelectorAll('[data-tone-set]')].map(set => [set.getAttribute('data-tone-set'), [...set.querySelectorAll('.tcrn-inline-alert')].map(read)])),
+  };
+};
+// The probe alert in a box exactly wide enough for 240px of content, 12px of gap and its actions, then 1px less.
+const feedbackAlertThreshold = async page => {
+  const actions = await page.evaluate(() => document.querySelector('[data-case="probe"] .tcrn-inline-alert__actions').getBoundingClientRect().width);
+  const at = async width => page.evaluate(width => {
+    const holder = document.querySelector('[data-case="probe-box"]');
+    holder.style.inlineSize = `${width}px`;
+    const content = document.querySelector('[data-case="probe"] .tcrn-inline-alert__content').getBoundingClientRect();
+    const actions = document.querySelector('[data-case="probe"] .tcrn-inline-alert__actions').getBoundingClientRect();
+    return { width, contentWidth: content.width, sameRow: actions.top < content.bottom, actionsLeft: actions.left, contentLeft: content.left };
+  }, width);
+  const fits = 12 + 240 + 12 + actions + 12;
+  return { actionsWidth: actions, fit: await at(fits + 0.5), wrap: await at(fits - 0.5) };
+};
+
+test('STORY-197: InlineAlert keeps its old box without title or actions, puts the actions right of the content and under it below 240px, wraps long strings, and keeps one live region in five tones and both themes (TCRN-DS-STORY-197)', async t => {
+  const browser = await chromium.launch();
+  const readings = {};
+  try {
+    for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {
+      const page = await feedbackPage(browser, { scene: 'alert', theme }, { viewport: { width, height: 1400 } });
+      try {
+        const key = `${theme}-${width}`;
+        readings[key] = { ...await page.evaluate(feedbackAlertReading), aria: await page.locator('[data-case="both"]').ariaSnapshot(), axe: await feedbackAxe(page) };
+        if (width === 1440) readings[key].threshold = await feedbackAlertThreshold(page);
+        await feedbackShot(page, `inline-alert-${key}`);
+        t.diagnostic(JSON.stringify({ key, axe: readings[key].axe, aria: readings[key].aria, threshold: readings[key].threshold }));
+      } finally { await page.context().close(); }
+    }
+    // An alert that appears does not move focus; its actions follow in the Tab order.
+    const keys = await feedbackPage(browser, { scene: 'alert', theme: 'light' });
+    try {
+      await keys.locator('[data-case="before"]').focus();
+      await keys.evaluate(() => window.__control.insertAlert());
+      await keys.locator('[data-case="inserted"]').waitFor();
+      const afterInsert = await keys.evaluate(() => document.activeElement?.getAttribute('data-case') ?? document.activeElement?.tagName);
+      await keys.keyboard.press('Tab');
+      const afterTab = await keys.evaluate(() => ({ text: document.activeElement?.textContent, inAlert: document.activeElement?.closest('[data-case]')?.getAttribute('data-case') ?? null }));
+      readings.focus = { afterInsert, afterTab, insertedRole: await keys.locator('[data-case="inserted"]').getAttribute('role') };
+    } finally { await keys.context().close(); }
+  } finally { await browser.close(); }
+  await feedbackRecord('inline-alert', readings);
+  for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {
+    const key = `${theme}-${width}`, r = readings[key];
+    assert.deepEqual(r.axe, [], `${key}: axe`);
+    // Without title and actions: the 4.3.0 box, a top-aligned row with an 8px gap and 8/12 insets.
+    assert.equal(r.plain.classes, 'tcrn-inline-alert tcrn-inline-alert--warning', `${key}: plain classes`);
+    assert.deepEqual([r.plain.display, r.plain.alignItems, r.plain.flexWrap, r.plain.gap], ['flex', 'flex-start', 'nowrap', '8px'], `${key}: plain layout`);
+    assert.deepEqual(r.plain.padding, ['8px', '12px', '8px', '12px'], `${key}: plain insets`);
+    assert.equal(r.plain.content, null);
+    assert.equal(r.plain.overflowWrap, 'anywhere');
+    // Title and actions: one live region holding a 13/20 title at 600 in the alert's ink, 2px above the message.
+    const both = r.both;
+    assert.equal(both.classes, 'tcrn-inline-alert tcrn-inline-alert--warning tcrn-inline-alert--structured', `${key}: structured`);
+    assert.equal(both.titleAttribute, null, `${key}: no tooltip attribute`);
+    assert.equal(both.nestedLive, 0, `${key}: no live region inside`);
+    assert.deepEqual([both.title.size, both.title.line, both.title.weight, both.title.margin], ['13px', '20px', '600', '0px'], `${key}: title type`);
+    assert.equal(both.title.color, both.color, `${key}: title in the alert's ink`);
+    assert.equal(both.body.color, both.color, `${key}: message in the alert's ink`);
+    assert.equal(Math.round(both.body.top - both.title.bottom), 2, `${key}: title to message`);
+    assert.equal(both.buttons[0].height, 28, `${key}: Button size sm`);
+    assert.match(r.aria, /^- status:\n(?:  - .*\n)*  - paragraph: Contracts expiring\n(?:  - .*\n)*  - button "Renew contracts"$/, `${key}: title, message and action in one status`);
+    if (width === 1440) {
+      assert.ok(Math.abs(both.actions.left - both.content.right - 12) < 0.5, `${key}: 12px between content and actions`);
+      assert.ok(Math.abs(both.box.right - 12 - both.actions.right) < 0.5, `${key}: actions at the end inset`);
+      assert.ok(Math.abs((both.actions.top + both.actions.bottom) / 2 - (both.content.top + both.content.bottom) / 2) < 0.5, `${key}: actions centred on the content`);
+      assert.ok(r.long.actions.top < r.long.content.bottom, `${key}: long text, actions stay on the right`);
+      assert.ok(Math.abs(r.long.buttons[1].left - r.long.buttons[0].right - 8) < 0.5, `${key}: 8px between actions`);
+      const { fit, wrap } = r.threshold;
+      assert.ok(fit.sameRow && fit.contentWidth >= 240, `${key}: at 240px of content the actions stay on the row ${JSON.stringify(fit)}`);
+      assert.ok(!wrap.sameRow && Math.abs(wrap.actionsLeft - wrap.contentLeft) < 0.5, `${key}: below 240px the actions move under the content, aligned to its start ${JSON.stringify(wrap)}`);
+    }
+    // In a 390px container the actions sit under the content, aligned to its start, 8px below.
+    assert.ok(r.narrow.actions.top >= r.narrow.content.bottom, `${key}: narrow, actions below`);
+    assert.ok(Math.abs(r.narrow.actions.top - r.narrow.content.bottom - 8) < 0.5, `${key}: narrow, 8px row gap`);
+    assert.ok(Math.abs(r.narrow.actions.left - r.narrow.content.left) < 0.5, `${key}: narrow, actions at the start`);
+    for (const name of ['long', 'narrow', 'longPlain']) assert.equal(r[name].overflow, false, `${key}: ${name} does not overflow`);
+    for (const [tone, alerts] of Object.entries(r.tones)) {
+      assert.equal(alerts.length, 4);
+      for (const alert of alerts) {
+        assert.equal(alert.role, tone === 'danger' ? 'alert' : 'status', `${key}: ${tone} role`);
+        assert.equal(alert.background, alerts[0].background, `${key}: ${tone} fill`);
+        assert.equal(alert.color, alerts[0].color, `${key}: ${tone} ink`);
+        if (alert.title) assert.equal(alert.title.color, alert.color, `${key}: ${tone} title ink`);
+      }
+      assert.deepEqual(alerts.map(alert => alert.classes.includes('--structured')), [false, true, true, true], `${key}: ${tone} structure`);
+    }
+  }
+  assert.deepEqual(readings.focus, { afterInsert: 'before', afterTab: { text: 'Retry', inAlert: 'inserted' }, insertedRole: 'alert' }, 'focus stays, then Tab reaches the action');
+});

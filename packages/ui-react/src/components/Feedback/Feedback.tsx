@@ -1,4 +1,4 @@
-import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useState, type HTMLAttributes, type ReactNode } from "react";
 import { Icon } from "../Icon/index.js";
 import {
   presentCopyState,
@@ -306,18 +306,43 @@ export function StateView({ state, title, action, locale }: StateViewProps) {
   );
 }
 
-export interface InlineAlertProps extends HTMLAttributes<HTMLDivElement> {
+export interface InlineAlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   tone?: Tone;
+  /** A short visible title above the message, in the alert's tone. Inline content: it renders in a p. */
+  title?: ReactNode;
+  /** One or two actions about this message, such as Button size="sm" or LinkButton. */
+  actions?: ReactNode;
 }
 
-export function InlineAlert({ tone = "neutral", className, ...props }: InlineAlertProps) {
+const hasContent = (node: ReactNode) => node !== undefined && node !== null && node !== false && node !== "";
+
+/**
+ * A message in the page flow about the task at hand. With `title` or `actions` the box holds the
+ * title and message on the left and the actions on the right, and the actions move under the
+ * message when it would be narrower than 240px, as in InlineConfirmBar (TCRN-DS-STORY-197).
+ * Without either it renders exactly as before. Everything is inside the one live region.
+ */
+export function InlineAlert({ tone = "neutral", title, actions, className, children, ...props }: InlineAlertProps) {
+  const withTitle = hasContent(title);
+  const withActions = hasContent(actions);
+  const structured = withTitle || withActions;
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}
       data-tone={tone}
       {...props}
-      className={cx("tcrn-inline-alert", `tcrn-inline-alert--${tone}`, className)}
-    />
+      className={cx("tcrn-inline-alert", `tcrn-inline-alert--${tone}`, structured && "tcrn-inline-alert--structured", className)}
+    >
+      {structured ? (
+        <>
+          <div className="tcrn-inline-alert__content">
+            {withTitle ? <p className="tcrn-inline-alert__title">{title}</p> : null}
+            <div className="tcrn-inline-alert__body">{children}</div>
+          </div>
+          {withActions ? <div className="tcrn-inline-alert__actions">{actions}</div> : null}
+        </>
+      ) : children}
+    </div>
   );
 }
 
@@ -367,36 +392,73 @@ export function Toast({ tone = "neutral", dismissLabel, onDismiss, className, ch
   );
 }
 
+/** The Avatar size a circular skeleton stands in for: 28, 32 or 40 px, as Avatar sm, md and lg. */
+export type SkeletonSize = "sm" | "md" | "lg";
+
 export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
+  /** "rectangular" (default) fills its parent, "text" is one body line, "circular" stands in for an Avatar. */
   variant?: "text" | "rectangular" | "circular";
   lines?: number;
+  /** Circular only: the Avatar size it stands in for (default md). */
+  size?: SkeletonSize;
+  /** What is loading, announced once and politely after mount. Give one label per loading region. */
+  label?: string;
 }
 
-export function Skeleton({ variant = "rectangular", lines = 1, className, ...props }: SkeletonProps) {
+// Written into the status this long after it mounts: a status region that arrives with its
+// text is not announced by every screen reader, so the region is in the page first.
+const skeletonLabelDelayMs = 100;
+
+function SkeletonStatus({ label }: { label: string }) {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setText(label), skeletonLabelDelayMs);
+    return () => clearTimeout(timer);
+  }, [label]);
+  return <span className="tcrn-sr-only" role="status" aria-live="polite" data-skeleton-status="">{text}</span>;
+}
+
+/**
+ * Holds the place of content whose shape is known while its data is on the way, so the
+ * page does not move when the content replaces it (TCRN-DS-STORY-196). The shapes are
+ * hidden from assistive technology and never focusable; `label` adds the one polite
+ * "loading" announcement of a region. The loading region itself carries aria-busy, set by
+ * the product, and the skeleton leaves with its content's arrival. The only motion is a
+ * slow opacity breath (no travelling highlight), and none under reduced motion.
+ */
+export function Skeleton({ variant = "rectangular", lines = 1, size = "md", label, className, ...props }: SkeletonProps) {
   const lineCount = Math.max(1, Math.floor(lines));
+  const shape = cx("tcrn-skeleton", `tcrn-skeleton--${variant}`, variant === "circular" && `tcrn-skeleton--${size}`);
+  const status = label?.trim() ? <SkeletonStatus label={label} /> : null;
   if (lineCount === 1) {
     return (
-      <div
-        {...props}
-        aria-hidden="true"
-        className={cx("tcrn-skeleton", `tcrn-skeleton--${variant}`, className)}
-        data-skeleton-variant={variant}
-      />
+      <>
+        <div
+          {...props}
+          aria-hidden="true"
+          className={cx(shape, className)}
+          data-skeleton-variant={variant}
+        />
+        {status}
+      </>
     );
   }
 
   return (
-    <div
-      {...props}
-      aria-hidden="true"
-      className={cx("tcrn-skeleton-group", className)}
-      data-skeleton-lines={lineCount}
-      data-skeleton-variant={variant}
-    >
-      {Array.from({ length: lineCount }, (_, index) => (
-        <span key={index} className={cx("tcrn-skeleton", `tcrn-skeleton--${variant}`)} />
-      ))}
-    </div>
+    <>
+      <div
+        {...props}
+        aria-hidden="true"
+        className={cx("tcrn-skeleton-group", className)}
+        data-skeleton-lines={lineCount}
+        data-skeleton-variant={variant}
+      >
+        {Array.from({ length: lineCount }, (_, index) => (
+          <span key={index} className={shape} />
+        ))}
+      </div>
+      {status}
+    </>
   );
 }
 

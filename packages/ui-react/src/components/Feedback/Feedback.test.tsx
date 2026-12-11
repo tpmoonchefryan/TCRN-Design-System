@@ -158,6 +158,89 @@ test("skeleton remains decorative and supports bounded variants", () => {
   assert.equal((lines.match(/class="tcrn-skeleton tcrn-skeleton--rectangular"/g) ?? []).length, 3);
 });
 
+// TCRN-DS-STORY-197: title and actions give InlineAlert a content column and an actions group in its
+// one live region; an alert with neither renders the markup it always had.
+test("STORY-197 an InlineAlert without title or actions renders exactly as before", () => {
+  assert.equal(renderToStaticMarkup(<InlineAlert tone="warning">Two contracts expire this week.</InlineAlert>),
+    '<div role="status" data-tone="warning" class="tcrn-inline-alert tcrn-inline-alert--warning">Two contracts expire this week.</div>');
+  assert.equal(renderToStaticMarkup(<InlineAlert tone="danger" title="" actions={null}>Failed.</InlineAlert>),
+    '<div role="alert" data-tone="danger" class="tcrn-inline-alert tcrn-inline-alert--danger">Failed.</div>');
+  assert.equal(renderToStaticMarkup(<InlineAlert role="note"><span>A</span><span>B</span></InlineAlert>),
+    '<div role="note" data-tone="neutral" class="tcrn-inline-alert tcrn-inline-alert--neutral"><span>A</span><span>B</span></div>');
+});
+
+test("STORY-197 an InlineAlert with a title or actions holds them in its one live region", () => {
+  const both = renderToStaticMarkup(
+    <InlineAlert tone="warning" title="Contracts expiring" actions={<button type="button">Renew contracts</button>}>Two contracts expire this week.</InlineAlert>
+  );
+  assert.equal(both, '<div role="status" data-tone="warning" class="tcrn-inline-alert tcrn-inline-alert--warning tcrn-inline-alert--structured">'
+    + '<div class="tcrn-inline-alert__content"><p class="tcrn-inline-alert__title">Contracts expiring</p><div class="tcrn-inline-alert__body">Two contracts expire this week.</div></div>'
+    + '<div class="tcrn-inline-alert__actions"><button type="button">Renew contracts</button></div></div>');
+  assert.doesNotMatch(both, / title="/, "title is the visible title, not the tooltip attribute");
+  assert.equal((both.match(/role="/g) ?? []).length, 1, "one live region");
+
+  const titled = renderToStaticMarkup(<InlineAlert tone="danger" title="Payment failed">Check the card details.</InlineAlert>);
+  assert.match(titled, /^<div role="alert" data-tone="danger" class="tcrn-inline-alert tcrn-inline-alert--danger tcrn-inline-alert--structured"><div class="tcrn-inline-alert__content"><p class="tcrn-inline-alert__title">Payment failed<\/p><div class="tcrn-inline-alert__body">Check the card details.<\/div><\/div><\/div>$/);
+  const acting = renderToStaticMarkup(<InlineAlert actions={<a href="/downloads">View downloads</a>}>Export queued.</InlineAlert>);
+  assert.equal(acting, '<div role="status" data-tone="neutral" class="tcrn-inline-alert tcrn-inline-alert--neutral tcrn-inline-alert--structured">'
+    + '<div class="tcrn-inline-alert__content"><div class="tcrn-inline-alert__body">Export queued.</div></div>'
+    + '<div class="tcrn-inline-alert__actions"><a href="/downloads">View downloads</a></div></div>');
+  for (const tone of ["neutral", "positive", "warning", "danger", "accent"] as const) {
+    assert.match(renderToStaticMarkup(<InlineAlert tone={tone} title="T">m</InlineAlert>), new RegExp(`role="${tone === "danger" ? "alert" : "status"}"[^>]*tcrn-inline-alert--${tone} tcrn-inline-alert--structured`));
+  }
+});
+
+test("STORY-197 InlineAlert styles wrap the actions under the content below 240px, as InlineConfirmBar", () => {
+  const block = (selector: string) => {
+    const start = feedbackCss.indexOf(`\n${selector} {`);
+    assert.ok(start >= 0, `${selector} rule`);
+    return feedbackCss.slice(start, feedbackCss.indexOf("}", start));
+  };
+  assert.match(block(".tcrn-inline-alert"), /overflow-wrap: anywhere;/);
+  assert.match(block(".tcrn-inline-alert--structured"), /flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  column-gap: var\(--tcrn-space-3\);\n  row-gap: var\(--tcrn-space-2\);/);
+  assert.match(block(".tcrn-inline-alert__content"), /flex: 1 1 240px;/);
+  assert.match(block(".tcrn-inline-alert__title"), /color: var\(--tcrn-pair-ink\);[\s\S]*font-weight: var\(--tcrn-type-weight-strong\);/);
+  assert.match(block(".tcrn-inline-alert__actions"), /flex: 0 0 auto;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var\(--tcrn-space-2\);/);
+});
+
+// TCRN-DS-STORY-196: the label is one polite status beside the hidden shapes. The server writes it
+// empty, so the text arrives after mount and is announced; without a label there is no status at all.
+test("STORY-196 skeleton label renders one empty polite status after the hidden shapes", () => {
+  const labelled = renderToStaticMarkup(<Skeleton variant="text" lines={3} label="Loading customers…" />);
+  assert.match(labelled, /^<div aria-hidden="true" class="tcrn-skeleton-group"[^>]*>(?:<span class="tcrn-skeleton tcrn-skeleton--text"><\/span>){3}<\/div><span class="tcrn-sr-only" role="status" aria-live="polite" data-skeleton-status=""><\/span>$/);
+  assert.doesNotMatch(labelled, /Loading customers/, "the server writes the status empty");
+  const single = renderToStaticMarkup(<Skeleton label="Loading the summary…" />);
+  assert.equal((single.match(/role="status"/g) ?? []).length, 1);
+  for (const quiet of [<Skeleton key="none" />, <Skeleton key="blank" label="  " />]) {
+    assert.doesNotMatch(renderToStaticMarkup(quiet), /role="status"|tcrn-sr-only/);
+  }
+});
+
+test("STORY-196 a circular skeleton takes the Avatar sizes, and only circular takes a size", () => {
+  assert.match(renderToStaticMarkup(<Skeleton variant="circular" />), /class="tcrn-skeleton tcrn-skeleton--circular tcrn-skeleton--md"/);
+  for (const size of ["sm", "md", "lg"] as const) {
+    assert.match(renderToStaticMarkup(<Skeleton variant="circular" size={size} />), new RegExp(`class="tcrn-skeleton tcrn-skeleton--circular tcrn-skeleton--${size}"`));
+  }
+  assert.match(renderToStaticMarkup(<Skeleton variant="text" size="lg" />), /class="tcrn-skeleton tcrn-skeleton--text"/);
+  assert.match(renderToStaticMarkup(<Skeleton size="sm" />), /class="tcrn-skeleton tcrn-skeleton--rectangular"/);
+});
+
+test("STORY-196 skeleton styles breathe in opacity only and stand still under reduced motion", () => {
+  const block = (selector: string) => {
+    const start = feedbackCss.indexOf(`${selector} {`);
+    assert.ok(start >= 0, `${selector} rule`);
+    return feedbackCss.slice(start, feedbackCss.indexOf("}", start));
+  };
+  assert.match(block(".tcrn-skeleton"), /background-color: var\(--tcrn-color-line-2\)/);
+  assert.match(block(".tcrn-skeleton"), /animation: tcrn-skeleton-pulse var\(--tcrn-motion-loading-loop\) infinite alternate/);
+  assert.match(block(".tcrn-skeleton--rectangular"), /block-size: 100%;\n  min-block-size: var\(--tcrn-control-height-md\);\n  border-radius: var\(--tcrn-radius-control\)/);
+  const keyframes = feedbackCss.slice(feedbackCss.indexOf("@keyframes tcrn-skeleton-pulse"), feedbackCss.indexOf("@media (prefers-reduced-motion: reduce) {\n  .tcrn-skeleton"));
+  assert.deepEqual([...keyframes.matchAll(/^\s+([a-z-]+):/gm)].map((match) => match[1]), ["opacity", "opacity"], "the pulse changes opacity and nothing else");
+  assert.match(feedbackCss, /@media \(prefers-reduced-motion: reduce\) \{\n  \.tcrn-skeleton \{\n    animation: none;/);
+  assert.match(feedbackCss, /@media \(forced-colors: active\) \{\n  \.tcrn-skeleton \{\n    forced-color-adjust: none;\n    background-color: GrayText;/);
+  assert.match(block(".tcrn-skeleton--text"), /block-size: var\(--tcrn-space-3\);\n  margin-block: var\(--tcrn-space-1\);\n  border-radius: var\(--tcrn-radius-check\)/);
+});
+
 test("state surface primitives stay presentation-only", () => {
   const surface = renderToStaticMarkup(
     <StateSurface title="No evidence yet" description="Connect a proof route before claiming readiness." tone="warning" />

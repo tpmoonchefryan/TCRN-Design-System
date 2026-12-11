@@ -11,4 +11,8 @@ const state = (name: string) => ({
 
 export default { id: "components-inlinealert", title: "Components/Feedback/InlineAlert", parameters: { layout: "fullscreen", adoptedSupport: true } };
 export const Default = state("default");
+export const WithTitle = state("with-title");
+export const WithActions = state("with-actions");
+export const TitleAndActions = state("title-and-actions");
+export const LongText = state("long-text");
 export const Tones = state("tones");

@@ -726,8 +726,8 @@ export function SetupProgress() {
 
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
-  // Existing adopted components, the four layout primitives, DataGrid, NumberedPagination, Tabs and Stepper.
-  assert.equal(adoptedRules.length, 53);
+  // Existing adopted components, four layout primitives, DataGrid, NumberedPagination, Tabs, Stepper and Skeleton.
+  assert.equal(adoptedRules.length, 54);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (
@@ -821,6 +821,61 @@ export function InvoicePages() {
   input.declaration.components = ["Button"];
   input.write();
   assert.deepEqual(report(source), ["TASK_RULE_NOT_SELECTED:NumberedPagination"]);
+});
+
+// TCRN-DS-STORY-196: Skeleton has its own shard, so the normal checker accepts it from the approved entry
+// when the task selects its rule, and rejects it from the engineering root or without its rule.
+test("Skeleton passes from @tcrn/ui-react/approved with its rule selected and fails from the root entry or unselected", t => {
+  const source = `import { Skeleton } from "@tcrn/ui-react/approved";
+export function CustomersLoading({ loading }: { loading: boolean }) {
+  return <section aria-busy={loading} aria-label="Customers">{loading ? <Skeleton variant="text" lines={3} label="Loading customers…" /> : null}</section>;
+}`;
+  const input = fixture(t, source, ["Skeleton"]);
+  const result = input.run();
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.deepEqual(result.usedComponents, ["Skeleton"]);
+  assert.ok(result.requiredRules.includes("component/Skeleton"));
+  assert.ok(result.requiredRules.includes("pattern/batch3-components-and-shell"));
+  const shard = loadRuleClosure(indexPath, input.declaration).rules.get("component/Skeleton");
+  assert.equal(shard.kind, "adopted-component");
+  assert.deepEqual(shard.content.template.missing, []);
+  assert.deepEqual(shard.content.stories.map(story => story.id),
+    ["default", "text", "rectangular", "circular", "composed", "loading-region"].map(state => `components-skeleton--${state}`));
+  assert.deepEqual(shard.content.types.props.map(prop => prop.name).filter(name => ["label", "lines", "size", "variant"].includes(name)).sort(), ["label", "lines", "size", "variant"]);
+
+  const engineering = fixture(t, source.replace("@tcrn/ui-react/approved", "@tcrn/ui-react"), ["Skeleton"]);
+  assert.match(engineering.run().findings.join("\n"), /UNPUBLISHED_COMPONENT_FAMILY:Skeleton/);
+  const unselected = fixture(t, source, ["Badge"]);
+  const missing = unselected.run();
+  assert.equal(missing.ok, false);
+  assert.ok(missing.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:Skeleton")), JSON.stringify(missing.findings));
+});
+
+// TCRN-DS-STORY-197: an InlineAlert with a title and an action needs no wrapper of the consumer's own; the
+// checker accepts it with both rules selected and rejects the root entry or an unselected Button.
+test("InlineAlert with title and actions passes from @tcrn/ui-react/approved and fails from the root entry or without the Button rule", t => {
+  const source = `import { Button, InlineAlert } from "@tcrn/ui-react/approved";
+export function QuotaNotice({ onUpgrade }: { onUpgrade: () => void }) {
+  return <InlineAlert tone="warning" title="Quota almost used" actions={<Button size="sm" onClick={onUpgrade}>Upgrade plan</Button>}>This month's export quota is 92% used.</InlineAlert>;
+}`;
+  const input = fixture(t, source, ["Button", "InlineAlert"]);
+  const result = input.run();
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.deepEqual(result.usedComponents, ["Button", "InlineAlert"]);
+  const shard = loadRuleClosure(indexPath, input.declaration).rules.get("component/InlineAlert");
+  assert.equal(shard.kind, "adopted-component");
+  assert.deepEqual(shard.content.template.missing, []);
+  assert.deepEqual(shard.content.stories.map(story => story.id),
+    ["default", "with-title", "with-actions", "title-and-actions", "long-text", "tones"].map(state => `components-inlinealert--${state}`));
+  const props = new Map(shard.content.types.props.map(prop => [prop.name, prop]));
+  assert.equal(props.get("title")?.type, "ReactNode");
+  assert.equal(props.get("actions")?.type, "ReactNode");
+  assert.ok(shard.content.example.usage.includes("title=") && shard.content.example.usage.includes("actions="), "the usage example shows both");
+
+  const engineering = fixture(t, source.replace("@tcrn/ui-react/approved", "@tcrn/ui-react"), ["Button", "InlineAlert"]);
+  assert.match(engineering.run().findings.join("\n"), /UNPUBLISHED_COMPONENT_FAMILY:InlineAlert/);
+  const unselected = fixture(t, source, ["InlineAlert"]).run();
+  assert.ok(unselected.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:Button")), JSON.stringify(unselected.findings));
 });
 
 test("required closures stay slim: global reads no board or font file list, and Badge or Divider read no shell, brand or icon board", t => {
