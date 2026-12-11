@@ -191,6 +191,28 @@ test("CardDeckStack, FilterChip, and BottomTabBar render semantic markup", () =>
   assert.match(html, /tcrn-bottom-tab-bar__item--active/);
 });
 
+test("CardDeckStack keeps 24px bead targets while preserving its visible dots and tab labels", () => {
+  assert.match(collectiblesCss, /\.tcrn-card-deck__bead\s*\{[^}]*inline-size:\s*24px;[^}]*block-size:\s*24px;/s);
+  assert.match(collectiblesCss, /\.tcrn-card-deck__bead::before\s*\{[^}]*inline-size:\s*10px;[^}]*block-size:\s*10px;/s);
+  assert.match(tcrnComponentCss, /\.tcrn-card-deck__bead\s*\{[^}]*inline-size:\s*24px;[^}]*block-size:\s*24px;/s);
+  assert.match(tcrnComponentCss, /\.tcrn-card-deck__bead::before\s*\{[^}]*inline-size:\s*10px;[^}]*block-size:\s*10px;/s);
+  assert.match(collectiblesCss, /\.tcrn-card-deck__bead:focus-visible\s*\{/);
+
+  const html = renderToStaticMarkup(
+    <CardDeckStack
+      items={[
+        { id: "c1", rarity: "r", title: "Cobalt Plate" },
+        { id: "c2", rarity: "sr", title: "Amethyst Print" },
+        { id: "c3", rarity: "ur", title: "Opal Prism" }
+      ]}
+      activeIndex={1}
+    />
+  );
+  assert.match(html, /role="tablist"/);
+  assert.match(html, /role="tab" aria-selected="false" aria-label="1 \/ 3"/);
+  assert.match(html, /role="tab" aria-selected="true" aria-label="2 \/ 3"/);
+});
+
 test("TcrnGyroController clamps simulated tilt and fires idle callback cleanly in SSR", () => {
   const states: string[] = [];
   let idleCount = 0;
