@@ -190,8 +190,8 @@ test("CardDeckStack, FilterChip, and BottomTabBar render semantic markup", () =>
 test("CardDeckStack keeps 24px bead targets while preserving its visible dots and tab labels", () => {
   assert.match(collectiblesCss, /\.tcrn-card-deck__bead\s*\{[^}]*inline-size:\s*24px;[^}]*block-size:\s*24px;/s);
   assert.match(collectiblesCss, /\.tcrn-card-deck__bead::before\s*\{[^}]*inline-size:\s*10px;[^}]*block-size:\s*10px;/s);
-  assert.match(tcrnComponentCss, /\.tcrn-card-deck__bead\{[^}]*inline-size:24px;[^}]*block-size:24px;/);
-  assert.match(tcrnComponentCss, /\.tcrn-card-deck__bead::before\{[^}]*inline-size:10px;[^}]*block-size:10px;/);
+  assert.match(tcrnComponentCss, /\.tcrn-card-deck__bead\s*\{[^}]*inline-size:\s*24px;[^}]*block-size:\s*24px;/s);
+  assert.match(tcrnComponentCss, /\.tcrn-card-deck__bead::before\s*\{[^}]*inline-size:\s*10px;[^}]*block-size:\s*10px;/s);
   assert.match(collectiblesCss, /\.tcrn-card-deck__bead:focus-visible\s*\{/);
 
   const html = renderToStaticMarkup(
