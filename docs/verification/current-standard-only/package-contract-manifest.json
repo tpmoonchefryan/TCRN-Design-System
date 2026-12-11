@@ -94,6 +94,7 @@
     "ClipboardCopyButton",
     "Field",
     "FormColumn",
+    "FileUpload",
     "Input",
     "NumberInput",
     "Textarea",

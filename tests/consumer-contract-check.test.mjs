@@ -780,7 +780,7 @@ export function SetupProgress() {
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
   // Existing adopted components, four layout primitives, DataGrid, NumberedPagination, Tabs, Stepper, Skeleton, DetailDrawer and ActionDrawer.
-  assert.equal(adoptedRules.length, 58);
+  assert.equal(adoptedRules.length, 59);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (

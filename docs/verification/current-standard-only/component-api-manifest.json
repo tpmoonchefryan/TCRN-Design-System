@@ -3,9 +3,9 @@
   "route": "route_tcrn_design_system_component_api_machine_manifest",
   "generatedFrom": "packages/ui-react/src/index.tsx",
   "typescriptVersion": "5.8.3",
-  "componentCount": 153,
+  "componentCount": 154,
   "coverage": {
-    "registryComponentCount": 153,
+    "registryComponentCount": 154,
     "publicComponentNames": [
       "ActionDrawer",
       "ActivityFeed",
@@ -44,6 +44,7 @@
       "ErrorState",
       "Field",
       "FieldProvenance",
+      "FileUpload",
       "FilterBar",
       "FilterChip",
       "FoilPack",
@@ -199,6 +200,7 @@
       "ErrorState",
       "Field",
       "FieldProvenance",
+      "FileUpload",
       "FilterBar",
       "FilterChip",
       "FoilPack",
@@ -482,7 +484,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -602,7 +604,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -667,20 +669,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 279
+        "line": 281
       },
       "propsType": "AvatarProps",
       "typeDefinitions": [
         {
           "name": "AvatarSize",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 260,
+          "line": 262,
           "declaration": "export type AvatarSize = \"sm\" | \"md\" | \"lg\" | \"small\" | \"medium\" | \"large\";"
         },
         {
           "name": "AvatarProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 262,
+          "line": 264,
           "declaration": "export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {\n  /** The name this stands for. Required: it is the accessible name and the initials. */\n  name: string;\n  src?: string;\n  size?: AvatarSize;\n}"
         }
       ]
@@ -1070,20 +1072,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 236
+        "line": 238
       },
       "propsType": "CardProps",
       "typeDefinitions": [
         {
           "name": "CardTone",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 228,
+          "line": 230,
           "declaration": "export type CardTone = \"neutral\" | \"raised\" | \"quiet\";"
         },
         {
           "name": "CardProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 230,
+          "line": 232,
           "declaration": "export interface CardProps extends HTMLAttributes<HTMLElement> {\n  tone?: CardTone;\n  /** Renders the card as a single activation target. Supply a handler with it. */\n  interactive?: boolean;\n}"
         }
       ]
@@ -1251,14 +1253,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 655
+        "line": 673
       },
       "propsType": "CheckboxProps",
       "typeDefinitions": [
         {
           "name": "CheckboxProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 651,
+          "line": 669,
           "declaration": "export interface CheckboxProps extends InputHTMLAttributes<HTMLInputElement> {\n  disabledReason?: string;\n}"
         }
       ]
@@ -1713,26 +1715,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1099
+        "line": 1061
       },
       "propsType": "ContentScopeProps",
       "typeDefinitions": [
         {
           "name": "ContentScopePhase",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 955,
+          "line": 917,
           "declaration": "export type ContentScopePhase = \"idle\" | \"loading\" | \"content\" | \"empty\" | \"error\";"
         },
         {
           "name": "ContentScopeModel",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 957,
+          "line": 919,
           "declaration": "export interface ContentScopeModel {\n  scope: string;\n  dataSource: string;\n  phase: ContentScopePhase;\n  shownCount: number;\n  totalCount: number;\n  filtered?: boolean;\n  hasContent: boolean;\n  staleContent?: boolean;\n}"
         },
         {
           "name": "ContentScopeProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1090,
+          "line": 1052,
           "declaration": "export interface ContentScopeProps extends HTMLAttributes<HTMLElement> {\n  model: ContentScopeModel;\n  emptyState?: ReactNode;\n  loadingState?: ReactNode;\n  errorState?: ReactNode;\n  invalidState?: ReactNode;\n}"
         }
       ]
@@ -1800,26 +1802,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 627
+        "line": 589
       },
       "propsType": "DataGridProps",
       "typeDefinitions": [
         {
           "name": "DataGridColumn",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 564,
+          "line": 526,
           "declaration": "export interface DataGridColumn {\n  id: string;\n  header: ReactNode;\n  sortable?: boolean;\n  /** Aligns the column's header and cells; end suits amounts and dates. */\n  align?: \"start\" | \"center\" | \"end\";\n}"
         },
         {
           "name": "DataGridSortDirection",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 572,
+          "line": 534,
           "declaration": "export type DataGridSortDirection = \"ascending\" | \"descending\";"
         },
         {
           "name": "DataGridProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 574,
+          "line": 536,
           "declaration": "export interface DataGridProps extends HTMLAttributes<HTMLTableElement> {\n  columns: DataGridColumn[];\n  rows: { id: string; cells: ReactNode[] }[];\n  /** Accessible name for the grid. */\n  label: string;\n  sortColumnId?: string;\n  sortDirection?: DataGridSortDirection;\n  /**\n   * Called by a sortable column's header button with the direction to sort by next:\n   * ascending for a column that is not sorted, then descending, then ascending again.\n   * Without it no column is sortable.\n   */\n  onSort?: (columnId: string, direction: DataGridSortDirection) => void;\n  /** Shown in one row across every column when there are no rows. */\n  emptyState?: ReactNode;\n  /** Language of the built-in text: the default empty state and the sort announcement. */\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -1848,14 +1850,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1107
+        "line": 1125
       },
       "propsType": "DatePickerProps",
       "typeDefinitions": [
         {
           "name": "DatePickerProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1090,
+          "line": 1108,
           "declaration": "export interface DatePickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  /** ISO `YYYY-MM-DD`. The displayed format is the reader's, not this one. */\n  value?: string;\n  /** Earliest selectable date, ISO. */\n  min?: string;\n  /** Latest selectable date, ISO. */\n  max?: string;\n}"
         }
       ]
@@ -1880,20 +1882,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 822
+        "line": 784
       },
       "propsType": "DefinitionListProps",
       "typeDefinitions": [
         {
           "name": "DefinitionListItem",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 811,
+          "line": 773,
           "declaration": "export interface DefinitionListItem {\n  key: string;\n  term: ReactNode;\n  definition: ReactNode;\n}"
         },
         {
           "name": "DefinitionListProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 817,
+          "line": 779,
           "declaration": "export interface DefinitionListProps extends HTMLAttributes<HTMLDListElement> {\n  items: DefinitionListItem[];\n  dense?: boolean;\n}"
         }
       ]
@@ -2025,20 +2027,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1350
+        "line": 1312
       },
       "propsType": "DetailInspectorProps",
       "typeDefinitions": [
         {
           "name": "KeyValueItem",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 175,
+          "line": 177,
           "declaration": "export interface KeyValueItem {\n  key: string;\n  label: string;\n  value: ReactNode;\n}"
         },
         {
           "name": "DetailInspectorProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1345,
+          "line": 1307,
           "declaration": "export interface DetailInspectorProps {\n  title: string;\n  items: KeyValueItem[];\n}"
         }
       ]
@@ -2126,7 +2128,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -2307,20 +2309,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 891
+        "line": 853
       },
       "propsType": "DictionaryTableProps",
       "typeDefinitions": [
         {
           "name": "DictionaryEntry",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 835,
+          "line": 797,
           "declaration": "export interface DictionaryEntry {\n  value: string;\n  label: ReactNode;\n  description: ReactNode;\n  disabled?: boolean;\n  defaultValue?: boolean;\n}"
         },
         {
           "name": "DictionaryTableProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 843,
+          "line": 805,
           "declaration": "export interface DictionaryTableProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  category: ReactNode;\n  categoryDescription: ReactNode;\n  entries: DictionaryEntry[];\n  valueColumnLabel: string;\n  descriptionColumnLabel: string;\n  tableLabel: string;\n}"
         }
       ]
@@ -2460,7 +2462,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -2949,21 +2951,21 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 70
+        "line": 72
       },
       "propsType": "FieldProps",
       "typeDefinitions": [
         {
           "name": "FieldLayout",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 18,
+          "line": 19,
           "declaration": "export type FieldLayout = \"stack\" | \"group\" | \"inline\";"
         },
         {
           "name": "FieldProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 20,
-          "declaration": "export interface FieldProps {\n  /** The visible label. It is the control's whole accessible name. */\n  label: string;\n  /** Standing help, shown below the control. */\n  hint?: string;\n  /** The current error, shown below the help. A screen reader reads it before the help. */\n  error?: string;\n  /** Shows the required marker and sets `required` on the control, which is what a screen reader announces. */\n  required?: boolean;\n  /** Replaces the built-in required marker text (必填, Required, 必須, 필수, Obligatoire). */\n  requiredLabel?: string;\n  /** The language of the built-in required marker; without it, the ProductShell's, then the document's. */\n  locale?: TcrnLocale | string;\n  /**\n   * Overrides the arrangement Field picks from its control: `stack` puts the label above the\n   * control, `inline` puts a checkable control before its label, `group` wraps controls in a\n   * fieldset and legend. RadioGroup and Switch always keep their own arrangement.\n   */\n  layout?: FieldLayout;\n  /** The same as `layout=\"group\"`. */\n  group?: boolean;\n  children: ReactNode;\n}"
+          "line": 21,
+          "declaration": "export interface FieldProps {\n  /** The visible label. It is the control's whole accessible name. */\n  label: string;\n  /** Standing help, shown below the control. */\n  hint?: string;\n  /** The current error, shown below the help. A screen reader reads it before the help. */\n  error?: string;\n  /** Shows the required marker and sets `required` on the control, which is what a screen reader announces. */\n  required?: boolean;\n  /** Replaces the built-in required marker text (必填, Required, 必須, 필수, Obligatoire). */\n  requiredLabel?: string;\n  /** The language of the built-in required marker; without it, the ProductShell's, then the document's. */\n  locale?: TcrnLocale | string;\n  /**\n   * Overrides the arrangement Field picks from its control: `stack` puts the label above the\n   * control, `inline` puts a checkable control before its label, `group` wraps controls in a\n   * fieldset and legend. RadioGroup, Switch and FileUpload keep their own arrangement.\n   */\n  layout?: FieldLayout;\n  /** The same as `layout=\"group\"`. */\n  group?: boolean;\n  children: ReactNode;\n}"
         }
       ]
     },
@@ -3004,15 +3006,142 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1196
+        "line": 1214
       },
       "propsType": "FieldProvenanceProps",
       "typeDefinitions": [
         {
           "name": "FieldProvenanceProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1189,
+          "line": 1207,
           "declaration": "export interface FieldProvenanceProps extends HTMLAttributes<HTMLDivElement> {\n  value: ReactNode;\n  source: ReactNode;\n  action?: ReactNode;\n  overridden?: boolean;\n}"
+        }
+      ]
+    },
+    "FileUpload": {
+      "name": "FileUpload",
+      "kind": "function",
+      "props": [
+        {
+          "name": "accept",
+          "type": "string",
+          "required": false,
+          "default": "defaultAccept"
+        },
+        {
+          "name": "data-tcrn-preview-state",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "disabledReason",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fieldErrorId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fieldExternalDescriptionId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fieldHintId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fieldInvalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "fieldLabelledBy",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fieldRequired",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "files",
+          "type": "readonly FileUploadItem[]",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "TcrnLocale | string",
+          "required": false
+        },
+        {
+          "name": "maxFiles",
+          "type": "number",
+          "required": false,
+          "default": "5"
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "required": false,
+          "default": "defaultSize"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onFilesChange",
+          "type": "(files: FileUploadItem[]) => void",
+          "required": false
+        },
+        {
+          "name": "onRetry",
+          "type": "(file: FileUploadItem) => void",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        }
+      ],
+      "variants": {},
+      "slots": [],
+      "source": {
+        "path": "packages/ui-react/src/components/Form/FileUpload.tsx",
+        "line": 191
+      },
+      "propsType": "FileUploadProps",
+      "typeDefinitions": [
+        {
+          "name": "FileUploadStatus",
+          "path": "packages/ui-react/src/components/Form/FileUpload.tsx",
+          "line": 9,
+          "declaration": "export type FileUploadStatus = \"queued\" | \"uploading\" | \"complete\" | \"failed\" | \"rejected\";"
+        },
+        {
+          "name": "FileUploadItem",
+          "path": "packages/ui-react/src/components/Form/FileUpload.tsx",
+          "line": 12,
+          "declaration": "export interface FileUploadItem {\n  id: string;\n  name: string;\n  size: number;\n  file?: File;\n  status?: FileUploadStatus;\n  progress?: number;\n  error?: string;\n}"
+        },
+        {
+          "name": "FileUploadProps",
+          "path": "packages/ui-react/src/components/Form/FileUpload.tsx",
+          "line": 147,
+          "declaration": "export interface FileUploadProps extends Omit<HTMLAttributes<HTMLDivElement>, \"onChange\" | \"onDrop\" | \"onDragEnter\" | \"onDragOver\" | \"onDragLeave\"> {\n  /** Files and product-owned upload status. If omitted, FileUpload owns the selected list. */\n  files?: readonly FileUploadItem[];\n  /** Called after selection validation or removal; rejected entries stay in this list for explanation. */\n  onFilesChange?: (files: FileUploadItem[]) => void;\n  /** Called when a product-owned upload failure is retried. */\n  onRetry?: (file: FileUploadItem) => void;\n  /** Accepted extensions or MIME types, passed to the native chooser and checked after selection. */\n  accept?: string;\n  /** Maximum accepted file count. Defaults to five. */\n  maxFiles?: number;\n  /** Maximum size in decimal bytes. Defaults to 10,000,000 (10 MB). */\n  maxSize?: number;\n  /** Disables selection and drag-and-drop while keeping the selected list readable. */\n  disabled?: boolean;\n  /** Marks the selection as required for the enclosing form. */\n  required?: boolean;\n  /** Localized built-in text; otherwise the ProductShell, then the document language. */\n  locale?: TcrnLocale | string;\n  /** Name submitted with the valid files in the enclosing form. */\n  name?: string;\n  /** Why the chooser is unavailable. */\n  disabledReason?: string;\n  /** @internal Static state used by the component's Storybook examples. */\n  \"data-tcrn-preview-state\"?: string;\n  /** @internal Field's error and hint IDs keep the composite description in reading order. */\n  fieldErrorId?: string;\n  /** @internal */\n  fieldHintId?: string;\n  /** @internal */\n  fieldExternalDescriptionId?: string;\n  /** @internal */\n  fieldLabelledBy?: string;\n  /** @internal */\n  fieldInvalid?: boolean;\n  /** @internal */\n  fieldRequired?: boolean;\n}"
         }
       ]
     },
@@ -3038,14 +3167,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1180
+        "line": 1142
       },
       "propsType": "FilterBarProps",
       "typeDefinitions": [
         {
           "name": "FilterBarProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1152,
+          "line": 1114,
           "declaration": "export interface FilterBarProps {\n  label: string;\n  children: ReactNode;\n}"
         }
       ]
@@ -3354,14 +3483,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 201
+        "line": 219
       },
       "propsType": "FormColumnProps",
       "typeDefinitions": [
         {
           "name": "FormColumnProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 188,
+          "line": 206,
           "declaration": "export interface FormColumnProps extends HTMLAttributes<HTMLDivElement> {\n  /** The form's actions, such as Save and Cancel, after the fields at their content width. */\n  actions?: ReactNode;\n  children: ReactNode;\n}"
         }
       ]
@@ -4353,7 +4482,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -4529,14 +4658,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 214
+        "line": 232
       },
       "propsType": "InputProps",
       "typeDefinitions": [
         {
           "name": "InputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 210,
+          "line": 228,
           "declaration": "export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {\n  disabledReason?: string;\n}"
         }
       ]
@@ -4555,14 +4684,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 181
+        "line": 183
       },
       "propsType": "{ items: KeyValueItem[] }",
       "typeDefinitions": [
         {
           "name": "KeyValueItem",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 175,
+          "line": 177,
           "declaration": "export interface KeyValueItem {\n  key: string;\n  label: string;\n  value: ReactNode;\n}"
         }
       ]
@@ -4615,7 +4744,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -4682,7 +4811,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -4754,20 +4883,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1223
+        "line": 1241
       },
       "propsType": "LineNumberedEditorProps",
       "typeDefinitions": [
         {
           "name": "LineNumberedEditorFinding",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1210,
+          "line": 1228,
           "declaration": "export interface LineNumberedEditorFinding {\n  line: number;\n  label: ReactNode;\n  tone?: \"warning\" | \"danger\" | \"neutral\";\n}"
         },
         {
           "name": "LineNumberedEditorProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1216,
+          "line": 1234,
           "declaration": "export interface LineNumberedEditorProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, \"value\"> {\n  value?: string;\n  lines?: string[];\n  findings?: LineNumberedEditorFinding[];\n  showLineNumbers?: boolean;\n}"
         }
       ]
@@ -4870,14 +4999,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1292
+        "line": 1310
       },
       "propsType": "LockHintProps",
       "typeDefinitions": [
         {
           "name": "LockHintProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1287,
+          "line": 1305,
           "declaration": "export interface LockHintProps extends HTMLAttributes<HTMLSpanElement> {\n  children?: ReactNode;\n  icon?: ReactNode;\n}"
         }
       ]
@@ -4958,7 +5087,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -5048,7 +5177,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -5213,13 +5342,13 @@
         {
           "name": "KeyValueItem",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 175,
+          "line": 177,
           "declaration": "export interface KeyValueItem {\n  key: string;\n  label: string;\n  value: ReactNode;\n}"
         },
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -5458,20 +5587,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 388
+        "line": 406
       },
       "propsType": "MultiSelectProps",
       "typeDefinitions": [
         {
           "name": "SelectOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 293,
+          "line": 311,
           "declaration": "export interface SelectOption {\n  value: string;\n  label: string;\n  disabled?: boolean;\n}"
         },
         {
           "name": "MultiSelectProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 369,
+          "line": 387,
           "declaration": "export interface MultiSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, \"multiple\" | \"value\" | \"defaultValue\" | \"onChange\"> {\n  options: SelectOption[];\n  value?: string[];\n  defaultValue?: string[];\n  onChange?: (values: string[]) => void;\n  /** Use dropdown for ordinary collection choices. Native remains the compatibility default. */\n  presentation?: \"native\" | \"dropdown\" | \"checkboxes\";\n  /** Localized collapsed text when a dropdown has no selected values. */\n  emptySelectionLabel?: string;\n  /** Required when using the checkbox presentation; describes its clear action. */\n  clearSelectionLabel?: string;\n  disabledReason?: string;\n}"
         }
       ]
@@ -5765,14 +5894,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 246
+        "line": 264
       },
       "propsType": "NumberInputProps",
       "typeDefinitions": [
         {
           "name": "NumberInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 233,
+          "line": 251,
           "declaration": "export interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  disabledReason?: string;\n}"
         }
       ]
@@ -6049,7 +6178,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -6840,7 +6969,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -7136,7 +7265,7 @@
         {
           "name": "SearchInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 675,
+          "line": 693,
           "declaration": "export interface SearchInputProps extends InputHTMLAttributes<HTMLInputElement> {\n  shortcut?: \"auto\" | string | false;\n  disabledReason?: string;\n  /**\n   * Let the control take its container's full inline size.\n   *\n   * The wrapper span owns the width, and `className` reaches the inner input, so\n   * before this a consumer that needed a full-width search had no prop to say it\n   * with — the first one solved it by styling `.tcrn-search-input` from outside,\n   * which is a consumer reaching into this component's class names.\n   */\n  fill?: boolean;\n}"
         },
         {
@@ -7226,15 +7355,15 @@
       "variants": {},
       "slots": [],
       "source": {
-        "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 318
+        "path": "packages/ui-react/src/components/DataDisplay/Progress.tsx",
+        "line": 21
       },
       "propsType": "ProgressProps",
       "typeDefinitions": [
         {
           "name": "ProgressProps",
-          "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 310,
+          "path": "packages/ui-react/src/components/DataDisplay/Progress.tsx",
+          "line": 13,
           "declaration": "export interface ProgressProps extends HTMLAttributes<HTMLDivElement> {\n  /** Omit for an indeterminate bar. */\n  value?: number;\n  max?: number;\n  /** Accessible name. A bar with no label is a bar nobody can ask about. */\n  label: string;\n}"
         }
       ]
@@ -7455,7 +7584,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -7524,20 +7653,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 791
+        "line": 809
       },
       "propsType": "RadioGroupProps",
       "typeDefinitions": [
         {
           "name": "RadioOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 769,
+          "line": 787,
           "declaration": "export interface RadioOption {\n  value: string;\n  label: ReactNode;\n  description?: ReactNode;\n  disabled?: boolean;\n  minInlineSize?: number;\n}"
         },
         {
           "name": "RadioGroupProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 777,
+          "line": 795,
           "declaration": "export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLFieldSetElement>, \"onChange\"> {\n  /** The question. Rendered as the group's legend. */\n  legend: ReactNode;\n  /** Shared form name. Required: two groups sharing one name are one group. */\n  name: string;\n  options: RadioOption[];\n  value?: string;\n  defaultValue?: string;\n  onChange?: (value: string) => void;\n  disabled?: boolean;\n  /** One choice is required: every radio carries `required`, which native validation and screen readers use. */\n  required?: boolean;\n}"
         }
       ]
@@ -7668,14 +7797,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1303
+        "line": 1265
       },
       "propsType": "RawPayloadBoxProps",
       "typeDefinitions": [
         {
           "name": "RawPayloadBoxProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1294,
+          "line": 1256,
           "declaration": "export interface RawPayloadBoxProps extends Omit<HTMLAttributes<HTMLElement>, \"children\"> {\n  payload: string;\n  label?: string;\n  maxHeight?: string;\n  copyable?: boolean;\n  copyLabel?: string;\n  actions?: ReactNode;\n}"
         }
       ]
@@ -7768,13 +7897,13 @@
         {
           "name": "KeyValueItem",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 175,
+          "line": 177,
           "declaration": "export interface KeyValueItem {\n  key: string;\n  label: string;\n  value: ReactNode;\n}"
         },
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -7927,7 +8056,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -8032,7 +8161,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -8270,7 +8399,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -8401,14 +8530,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 689
+        "line": 707
       },
       "propsType": "SearchInputProps",
       "typeDefinitions": [
         {
           "name": "SearchInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 675,
+          "line": 693,
           "declaration": "export interface SearchInputProps extends InputHTMLAttributes<HTMLInputElement> {\n  shortcut?: \"auto\" | string | false;\n  disabledReason?: string;\n  /**\n   * Let the control take its container's full inline size.\n   *\n   * The wrapper span owns the width, and `className` reaches the inner input, so\n   * before this a consumer that needed a full-width search had no prop to say it\n   * with — the first one solved it by styling `.tcrn-search-input` from outside,\n   * which is a consumer reaching into this component's class names.\n   */\n  fill?: boolean;\n}"
         }
       ]
@@ -8466,7 +8595,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -8584,20 +8713,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1541
+        "line": 1503
       },
       "propsType": "SearchableListProps",
       "typeDefinitions": [
         {
           "name": "SearchableListItem",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1482,
+          "line": 1444,
           "declaration": "export interface SearchableListItem {\n  id: string;\n  label: string;\n  /** Trailing note, typically a machine token or count. */\n  meta?: ReactNode;\n  /** Leading content: an icon, a swatch, a status dot. */\n  lead?: ReactNode;\n  description?: string;\n  /** Renders as a link rather than a button; keeps middle-click and new-tab working. */\n  href?: string;\n  disabled?: boolean;\n  disabledReason?: string;\n  /** Pins the item above the separator, for an \"all\"/\"none\" option. */\n  pinned?: boolean;\n}"
         },
         {
           "name": "SearchableListProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1498,
+          "line": 1460,
           "declaration": "export interface SearchableListProps {\n  label: string;\n  items: SearchableListItem[];\n  /** Currently chosen item id, if any. */\n  selectedId?: string;\n  onSelect?: (id: string, item: SearchableListItem) => void;\n  /** Controlled query. Leave both undefined to let the component own it. */\n  query?: string;\n  onQueryChange?: (query: string) => void;\n  searchLabel?: string;\n  searchPlaceholder?: string;\n  /**\n   * Item count from which the search field appears.\n   *\n   * A search box over five options is furniture; over fifty it is the only way\n   * in. The threshold is a prop because the honest answer depends on the list.\n   */\n  searchThreshold?: number;\n  /** Shown while items are being fetched — one of the four states this pattern owes. */\n  loading?: boolean;\n  loadingLabel?: string;\n  emptyLabel?: string;\n  /** Shown when a query matches nothing, which is a different empty from \"no items\". */\n  noMatchLabel?: string;\n  maxVisible?: number;\n  locale?: TcrnLocale;\n}"
         }
       ]
@@ -8715,20 +8844,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 304
+        "line": 322
       },
       "propsType": "SelectProps",
       "typeDefinitions": [
         {
           "name": "SelectOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 293,
+          "line": 311,
           "declaration": "export interface SelectOption {\n  value: string;\n  label: string;\n  disabled?: boolean;\n}"
         },
         {
           "name": "SelectProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 299,
+          "line": 317,
           "declaration": "export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {\n  options: SelectOption[];\n  disabledReason?: string;\n}"
         }
       ]
@@ -8800,20 +8929,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 971
+        "line": 989
       },
       "propsType": "SettingChoiceProps",
       "typeDefinitions": [
         {
           "name": "SettingChoiceOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 845,
+          "line": 863,
           "declaration": "export interface SettingChoiceOption {\n  value: string;\n  label: string;\n  description?: ReactNode;\n  disabled?: boolean;\n  /** Minimum inline size needed for this option's label and control. */\n  minInlineSize?: number;\n}"
         },
         {
           "name": "SettingChoiceProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 952,
+          "line": 970,
           "declaration": "export interface SettingChoiceProps extends Omit<HTMLAttributes<HTMLDivElement>, \"children\" | \"onChange\"> {\n  label: ReactNode;\n  name: string;\n  options: SettingChoiceOption[];\n  value?: string;\n  defaultValue?: string;\n  availableInlineSize?: number;\n  hint?: ReactNode;\n  error?: ReactNode;\n  disabled?: boolean;\n  onChange?: (value: string) => void;\n}"
         }
       ]
@@ -8873,14 +9002,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1139
+        "line": 1157
       },
       "propsType": "SettingRowProps",
       "typeDefinitions": [
         {
           "name": "SettingRowProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1116,
+          "line": 1134,
           "declaration": "export interface SettingRowProps extends HTMLAttributes<HTMLDivElement> {\n  label: ReactNode;\n  description?: ReactNode;\n  control: ReactNode;\n  settingKey?: ReactNode;\n  modified?: boolean;\n  resetLabel?: string;\n  onReset?: () => void;\n}"
         }
       ]
@@ -8902,14 +9031,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1131
+        "line": 1149
       },
       "propsType": "SettingRowListProps",
       "typeDefinitions": [
         {
           "name": "SettingRowListProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1126,
+          "line": 1144,
           "declaration": "export interface SettingRowListProps extends HTMLAttributes<HTMLDivElement> {\n  children: ReactNode;\n}"
         }
       ]
@@ -8980,26 +9109,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1067
+        "line": 1085
       },
       "propsType": "SettingsHostSwitcherProps",
       "typeDefinitions": [
         {
           "name": "SettingChoiceOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 845,
+          "line": 863,
           "declaration": "export interface SettingChoiceOption {\n  value: string;\n  label: string;\n  description?: ReactNode;\n  disabled?: boolean;\n  /** Minimum inline size needed for this option's label and control. */\n  minInlineSize?: number;\n}"
         },
         {
           "name": "SettingChoiceProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 952,
+          "line": 970,
           "declaration": "export interface SettingChoiceProps extends Omit<HTMLAttributes<HTMLDivElement>, \"children\" | \"onChange\"> {\n  label: ReactNode;\n  name: string;\n  options: SettingChoiceOption[];\n  value?: string;\n  defaultValue?: string;\n  availableInlineSize?: number;\n  hint?: ReactNode;\n  error?: ReactNode;\n  disabled?: boolean;\n  onChange?: (value: string) => void;\n}"
         },
         {
           "name": "SettingsHostSwitcherProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1062,
+          "line": 1080,
           "declaration": "export interface SettingsHostSwitcherProps extends Omit<SettingChoiceProps, \"options\"> {\n  hosts: SettingChoiceOption[];\n}"
         }
       ]
@@ -10657,7 +10786,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -10856,7 +10985,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -10989,20 +11118,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 203
+        "line": 205
       },
       "propsType": "StatCardProps",
       "typeDefinitions": [
         {
           "name": "StatCardTone",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 194,
+          "line": 196,
           "declaration": "export type StatCardTone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "StatCardProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 196,
+          "line": 198,
           "declaration": "export interface StatCardProps extends HTMLAttributes<HTMLElement> {\n  label: ReactNode;\n  value: ReactNode;\n  note?: ReactNode;\n  tone?: StatCardTone;\n}"
         }
       ]
@@ -11297,20 +11426,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 381
+        "line": 343
       },
       "propsType": "StepperProps",
       "typeDefinitions": [
         {
           "name": "StepperStep",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 355,
+          "line": 317,
           "declaration": "export interface StepperStep {\n  id: string;\n  label: ReactNode;\n  description?: ReactNode;\n  complete?: boolean;\n}"
         },
         {
           "name": "StepperProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 362,
+          "line": 324,
           "declaration": "export interface StepperProps extends HTMLAttributes<HTMLElement> {\n  steps: StepperStep[];\n  /** The `id` of the step the reader is on. */\n  currentId: string;\n  /** Accessible name for the sequence. */\n  label: string;\n  /** Which language the built-in step states are said in: the surrounding ProductShell's, else the page's. */\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -11377,20 +11506,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 631
+        "line": 649
       },
       "propsType": "SuggestInputProps",
       "typeDefinitions": [
         {
           "name": "InputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 210,
+          "line": 228,
           "declaration": "export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {\n  disabledReason?: string;\n}"
         },
         {
           "name": "SuggestInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 626,
+          "line": 644,
           "declaration": "export interface SuggestInputProps extends Omit<InputProps, \"type\"> {\n  suggestions?: string[];\n}"
         }
       ]
@@ -11460,14 +11589,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 732
+        "line": 750
       },
       "propsType": "SwitchProps",
       "typeDefinitions": [
         {
           "name": "SwitchProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 726,
+          "line": 744,
           "declaration": "export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  label: ReactNode;\n  description?: ReactNode;\n  controlClassName?: string;\n}"
         }
       ]
@@ -11543,20 +11672,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 45
+        "line": 47
       },
       "propsType": "TableShellProps",
       "typeDefinitions": [
         {
           "name": "TableColumn",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 13,
+          "line": 15,
           "declaration": "export interface TableColumn {\n  key: string;\n  label: string;\n  width?: string;\n  align?: \"start\" | \"center\" | \"end\";\n}"
         },
         {
           "name": "TableShellProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 20,
+          "line": 22,
           "declaration": "export interface TableShellProps {\n  columns: TableColumn[];\n  rows: Array<Record<string, ReactNode>>;\n  emptyState?: ReactNode;\n  label?: string;\n  selectableRows?: boolean;\n  selectedRowIds?: readonly string[];\n  onSelectedRowIdsChange?: (ids: string[]) => void;\n  getRowId?: (row: Record<string, ReactNode>, index: number) => string;\n  selectAllLabel?: string;\n  selectRowLabel?: (row: Record<string, ReactNode>, index: number) => string;\n}"
         }
       ]
@@ -11650,20 +11779,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1219
+        "line": 1181
       },
       "propsType": "TableToolbarProps",
       "typeDefinitions": [
         {
           "name": "TableToolbarFilterOption",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1188,
+          "line": 1150,
           "declaration": "export interface TableToolbarFilterOption {\n  id: string;\n  label: string;\n}"
         },
         {
           "name": "TableToolbarProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1193,
+          "line": 1155,
           "declaration": "export interface TableToolbarProps {\n  label: string;\n  controlsId: string;\n  searchLabel: string;\n  searchPlaceholder?: string;\n  filterLabel?: string;\n  filterOptions?: TableToolbarFilterOption[];\n  allFilterLabel?: string;\n  matchCountFormat?: string;\n  collapseLabel?: string;\n  expandLabel?: string;\n  selectedCount?: number;\n  bulkActions?: ReactNode;\n  onClearSelection?: () => void;\n  clearSelectionLabel?: string;\n  /** Which language the built-in \"all\" chip is said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -12103,26 +12232,26 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 1395
+        "line": 1357
       },
       "propsType": "TemplateGalleryProps",
       "typeDefinitions": [
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
           "name": "TemplateCard",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1381,
+          "line": 1343,
           "declaration": "export interface TemplateCard {\n  id: string;\n  title: string;\n  description: ReactNode;\n  state?: CopyStateInput;\n}"
         },
         {
           "name": "TemplateGalleryProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1388,
+          "line": 1350,
           "declaration": "export interface TemplateGalleryProps {\n  label?: string;\n  templates: TemplateCard[];\n  density?: Density;\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -12224,14 +12353,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 274
+        "line": 292
       },
       "propsType": "TextareaProps",
       "typeDefinitions": [
         {
           "name": "TextareaProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 270,
+          "line": 288,
           "declaration": "export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {\n  disabledReason?: string;\n}"
         }
       ]
@@ -12354,7 +12483,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -12524,20 +12653,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-        "line": 491
+        "line": 453
       },
       "propsType": "TreeProps",
       "typeDefinitions": [
         {
           "name": "TreeNode",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 427,
+          "line": 389,
           "declaration": "export interface TreeNode {\n  id: string;\n  label: ReactNode;\n  children?: TreeNode[];\n}"
         },
         {
           "name": "TreeProps",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 433,
+          "line": 395,
           "declaration": "export interface TreeProps extends Omit<HTMLAttributes<HTMLUListElement>, \"onSelect\" | \"onToggle\"> {\n  nodes: TreeNode[];\n  /** Accessible name for the hierarchy. */\n  label: string;\n  expandedIds?: readonly string[];\n  selectedId?: string;\n  onToggle?: (id: string) => void;\n  onSelect?: (id: string) => void;\n}"
         }
       ]
@@ -12590,7 +12719,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
@@ -12655,7 +12784,7 @@
         {
           "name": "Density",
           "path": "packages/ui-react/src/components/DataDisplay/DataDisplay.tsx",
-          "line": 1359,
+          "line": 1321,
           "declaration": "export type Density = \"comfortable\" | \"compact\" | \"dense\";"
         },
         {
