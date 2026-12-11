@@ -3,9 +3,9 @@
   "route": "route_tcrn_design_system_component_api_machine_manifest",
   "generatedFrom": "packages/ui-react/src/index.tsx",
   "typescriptVersion": "5.8.3",
-  "componentCount": 147,
+  "componentCount": 151,
   "coverage": {
-    "registryComponentCount": 147,
+    "registryComponentCount": 151,
     "publicComponentNames": [
       "ActionDrawer",
       "ActivityFeed",
@@ -47,10 +47,12 @@
       "FilterBar",
       "FilterChip",
       "FoilPack",
+      "Grid",
       "Heading",
       "Highlight",
       "Icon",
       "IconButton",
+      "Inline",
       "InlineAlert",
       "InlineCommentList",
       "InlineConfirmBar",
@@ -121,9 +123,11 @@
       "ShellThemeToggle",
       "SideNav",
       "SideNavCollapseButton",
+      "SidebarLayout",
       "Skeleton",
       "SkipLink",
       "SplitView",
+      "Stack",
       "StagePipeline",
       "Stamp",
       "StampRule",
@@ -196,10 +200,12 @@
       "FilterBar",
       "FilterChip",
       "FoilPack",
+      "Grid",
       "Heading",
       "Highlight",
       "Icon",
       "IconButton",
+      "Inline",
       "InlineAlert",
       "InlineCommentList",
       "InlineConfirmBar",
@@ -270,9 +276,11 @@
       "ShellThemeToggle",
       "SideNav",
       "SideNavCollapseButton",
+      "SidebarLayout",
       "Skeleton",
       "SkipLink",
       "SplitView",
+      "Stack",
       "StagePipeline",
       "Stamp",
       "StampRule",
@@ -3131,6 +3139,193 @@
         }
       ]
     },
+    "Grid": {
+      "name": "Grid",
+      "kind": "function",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"stretch\" | \"start\" | \"center\" | \"end\"",
+          "required": false,
+          "default": "\"stretch\"",
+          "enumValues": [
+            "end",
+            "stretch",
+            "start",
+            "center"
+          ]
+        },
+        {
+          "name": "as",
+          "type": "GridElement",
+          "required": false,
+          "default": "\"div\"",
+          "enumValues": [
+            "div",
+            "section",
+            "ul",
+            "ol",
+            "dl"
+          ]
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "columns",
+          "type": "GridColumns",
+          "required": false,
+          "default": "1"
+        },
+        {
+          "name": "gap",
+          "type": "LayoutSpace",
+          "required": false,
+          "default": "\"4\"",
+          "enumValues": [
+            "0",
+            "0h",
+            "1",
+            "1h",
+            "2",
+            "2h",
+            "3",
+            "3h",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12"
+          ]
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "role",
+          "type": "AriaRole",
+          "required": false
+        },
+        {
+          "name": "rowGap",
+          "type": "LayoutSpace",
+          "required": false,
+          "enumValues": [
+            "0",
+            "0h",
+            "1",
+            "1h",
+            "2",
+            "2h",
+            "3",
+            "3h",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12"
+          ]
+        }
+      ],
+      "variants": {
+        "align": [
+          "end",
+          "stretch",
+          "start",
+          "center"
+        ],
+        "as": [
+          "div",
+          "section",
+          "ul",
+          "ol",
+          "dl"
+        ],
+        "gap": [
+          "0",
+          "0h",
+          "1",
+          "1h",
+          "2",
+          "2h",
+          "3",
+          "3h",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "10",
+          "12"
+        ],
+        "rowGap": [
+          "0",
+          "0h",
+          "1",
+          "1h",
+          "2",
+          "2h",
+          "3",
+          "3h",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "10",
+          "12"
+        ]
+      },
+      "slots": [
+        "children"
+      ],
+      "source": {
+        "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+        "line": 138
+      },
+      "propsType": "GridProps",
+      "typeDefinitions": [
+        {
+          "name": "LayoutSpace",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 11,
+          "declaration": "export type LayoutSpace = \"0\" | \"0h\" | \"1\" | \"1h\" | \"2\" | \"2h\" | \"3\" | \"3h\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"10\" | \"12\";"
+        },
+        {
+          "name": "GridColumnCount",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 14,
+          "declaration": "export type GridColumnCount = 1 | 2 | 3 | 4 | 6;"
+        },
+        {
+          "name": "GridColumns",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 16,
+          "declaration": "export type GridColumns = GridColumnCount | { base?: GridColumnCount; md?: GridColumnCount; lg?: GridColumnCount };"
+        },
+        {
+          "name": "GridElement",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 102,
+          "declaration": "export type GridElement = \"div\" | \"ul\" | \"ol\" | \"section\" | \"dl\";"
+        },
+        {
+          "name": "GridProps",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 105,
+          "declaration": "export interface GridProps extends LayoutPassThroughProps {\n  /** Equal columns: one count, or { base, md, lg } counts from each container breakpoint up. Default 1. */\n  columns?: GridColumns;\n  /** Space between columns. Default \"4\" (16px). */\n  gap?: LayoutSpace;\n  /** Space between rows. Default: gap. */\n  rowGap?: LayoutSpace;\n  /** Block alignment of each cell's content. Default \"stretch\". */\n  align?: \"stretch\" | \"start\" | \"center\" | \"end\";\n  as?: GridElement;\n  children?: ReactNode;\n}"
+        }
+      ]
+    },
     "Heading": {
       "name": "Heading",
       "kind": "function",
@@ -3246,6 +3441,7 @@
           "type": "IconName",
           "required": true,
           "enumValues": [
+            "filter",
             "x",
             "alert-triangle",
             "arrow-left",
@@ -3283,7 +3479,19 @@
             "calendar",
             "more-horizontal",
             "chevron-up",
-            "pin"
+            "pin",
+            "pencil",
+            "refresh-cw",
+            "rotate-ccw",
+            "download",
+            "upload",
+            "eye",
+            "eye-off",
+            "play",
+            "pause",
+            "ban",
+            "clock",
+            "lock"
           ]
         },
         {
@@ -3300,6 +3508,7 @@
       ],
       "variants": {
         "name": [
+          "filter",
           "x",
           "alert-triangle",
           "arrow-left",
@@ -3337,16 +3546,34 @@
           "calendar",
           "more-horizontal",
           "chevron-up",
-          "pin"
+          "pin",
+          "pencil",
+          "refresh-cw",
+          "rotate-ccw",
+          "download",
+          "upload",
+          "eye",
+          "eye-off",
+          "play",
+          "pause",
+          "ban",
+          "clock",
+          "lock"
         ]
       },
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-        "line": 100
+        "line": 104
       },
       "propsType": "IconProps",
       "typeDefinitions": [
+        {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
         {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
@@ -3356,19 +3583,19 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "IconSize",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 21,
+          "line": 25,
           "declaration": "type IconSize = \"sm\" | \"md\" | \"lg\" | number;"
         },
         {
           "name": "IconProps",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 93,
+          "line": 97,
           "declaration": "export interface IconProps extends Omit<SVGProps<SVGSVGElement>, \"name\" | \"strokeWidth\"> {\n  name: IconName;\n  decorative?: boolean;\n  size?: IconSize;\n  title?: string;\n}"
         }
       ]
@@ -3398,6 +3625,7 @@
           "type": "IconName",
           "required": false,
           "enumValues": [
+            "filter",
             "x",
             "alert-triangle",
             "arrow-left",
@@ -3435,7 +3663,19 @@
             "calendar",
             "more-horizontal",
             "chevron-up",
-            "pin"
+            "pin",
+            "pencil",
+            "refresh-cw",
+            "rotate-ccw",
+            "download",
+            "upload",
+            "eye",
+            "eye-off",
+            "play",
+            "pause",
+            "ban",
+            "clock",
+            "lock"
           ]
         },
         {
@@ -3467,6 +3707,7 @@
       ],
       "variants": {
         "iconName": [
+          "filter",
           "x",
           "alert-triangle",
           "arrow-left",
@@ -3504,7 +3745,19 @@
           "calendar",
           "more-horizontal",
           "chevron-up",
-          "pin"
+          "pin",
+          "pencil",
+          "refresh-cw",
+          "rotate-ccw",
+          "download",
+          "upload",
+          "eye",
+          "eye-off",
+          "play",
+          "pause",
+          "ban",
+          "clock",
+          "lock"
         ],
         "size": [
           "sm",
@@ -3540,6 +3793,12 @@
           "declaration": "export interface IconButtonProps extends ButtonProps {\n  ariaLabel: string;\n  icon?: ReactNode;\n  iconName?: IconName;\n}"
         },
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -3548,8 +3807,211 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
+        }
+      ]
+    },
+    "Inline": {
+      "name": "Inline",
+      "kind": "function",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"center\" | \"start\" | \"end\" | \"baseline\" | \"stretch\"",
+          "required": false,
+          "default": "\"center\"",
+          "enumValues": [
+            "end",
+            "stretch",
+            "start",
+            "center",
+            "baseline"
+          ]
+        },
+        {
+          "name": "as",
+          "type": "InlineElement",
+          "required": false,
+          "default": "\"div\"",
+          "enumValues": [
+            "div",
+            "ul",
+            "ol",
+            "li",
+            "label",
+            "header",
+            "footer",
+            "span",
+            "nav"
+          ]
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "gap",
+          "type": "LayoutSpace",
+          "required": false,
+          "default": "\"2\"",
+          "enumValues": [
+            "0",
+            "0h",
+            "1",
+            "1h",
+            "2",
+            "2h",
+            "3",
+            "3h",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12"
+          ]
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "justify",
+          "type": "\"start\" | \"center\" | \"end\" | \"between\"",
+          "required": false,
+          "default": "\"start\"",
+          "enumValues": [
+            "end",
+            "start",
+            "center",
+            "between"
+          ]
+        },
+        {
+          "name": "role",
+          "type": "AriaRole",
+          "required": false
+        },
+        {
+          "name": "rowGap",
+          "type": "LayoutSpace",
+          "required": false,
+          "enumValues": [
+            "0",
+            "0h",
+            "1",
+            "1h",
+            "2",
+            "2h",
+            "3",
+            "3h",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12"
+          ]
+        },
+        {
+          "name": "wrap",
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        }
+      ],
+      "variants": {
+        "align": [
+          "end",
+          "stretch",
+          "start",
+          "center",
+          "baseline"
+        ],
+        "as": [
+          "div",
+          "ul",
+          "ol",
+          "li",
+          "label",
+          "header",
+          "footer",
+          "span",
+          "nav"
+        ],
+        "gap": [
+          "0",
+          "0h",
+          "1",
+          "1h",
+          "2",
+          "2h",
+          "3",
+          "3h",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "10",
+          "12"
+        ],
+        "justify": [
+          "end",
+          "start",
+          "center",
+          "between"
+        ],
+        "rowGap": [
+          "0",
+          "0h",
+          "1",
+          "1h",
+          "2",
+          "2h",
+          "3",
+          "3h",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "10",
+          "12"
+        ]
+      },
+      "slots": [
+        "children"
+      ],
+      "source": {
+        "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+        "line": 89
+      },
+      "propsType": "InlineProps",
+      "typeDefinitions": [
+        {
+          "name": "LayoutSpace",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 11,
+          "declaration": "export type LayoutSpace = \"0\" | \"0h\" | \"1\" | \"1h\" | \"2\" | \"2h\" | \"3\" | \"3h\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"10\" | \"12\";"
+        },
+        {
+          "name": "InlineElement",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 70,
+          "declaration": "export type InlineElement = \"div\" | \"span\" | \"ul\" | \"ol\" | \"li\" | \"nav\" | \"header\" | \"footer\" | \"label\";"
+        },
+        {
+          "name": "InlineProps",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 73,
+          "declaration": "export interface InlineProps extends LayoutPassThroughProps {\n  /** Space between the children of a line. Default \"2\" (8px). */\n  gap?: LayoutSpace;\n  /** Space between wrapped lines. Default: gap. */\n  rowGap?: LayoutSpace;\n  /** Block alignment of the children in a line. Default \"center\". */\n  align?: \"center\" | \"start\" | \"end\" | \"baseline\" | \"stretch\";\n  /** Distribution along the line; \"between\" pushes the first and last child to the ends. Default \"start\". */\n  justify?: \"start\" | \"center\" | \"end\" | \"between\";\n  /** Children wrap onto further lines when the line is full. Default true. */\n  wrap?: boolean;\n  as?: InlineElement;\n  children?: ReactNode;\n}"
         }
       ]
     },
@@ -4621,6 +5083,12 @@
           "declaration": "export interface IconButtonProps extends ButtonProps {\n  ariaLabel: string;\n  icon?: ReactNode;\n  iconName?: IconName;\n}"
         },
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -4629,8 +5097,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "MobileNavToggleProps",
@@ -4870,6 +5338,7 @@
           "type": "IconName",
           "required": false,
           "enumValues": [
+            "filter",
             "x",
             "alert-triangle",
             "arrow-left",
@@ -4907,7 +5376,19 @@
             "calendar",
             "more-horizontal",
             "chevron-up",
-            "pin"
+            "pin",
+            "pencil",
+            "refresh-cw",
+            "rotate-ccw",
+            "download",
+            "upload",
+            "eye",
+            "eye-off",
+            "play",
+            "pause",
+            "ban",
+            "clock",
+            "lock"
           ]
         },
         {
@@ -4940,6 +5421,7 @@
       ],
       "variants": {
         "iconName": [
+          "filter",
           "x",
           "alert-triangle",
           "arrow-left",
@@ -4977,7 +5459,19 @@
           "calendar",
           "more-horizontal",
           "chevron-up",
-          "pin"
+          "pin",
+          "pencil",
+          "refresh-cw",
+          "rotate-ccw",
+          "download",
+          "upload",
+          "eye",
+          "eye-off",
+          "play",
+          "pause",
+          "ban",
+          "clock",
+          "lock"
         ]
       },
       "slots": [
@@ -4990,6 +5484,12 @@
       "propsType": "NavItemProps",
       "typeDefinitions": [
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -4998,8 +5498,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "NavItemProps",
@@ -6053,6 +6553,12 @@
           "declaration": "export interface PageHeaderProps {\n  title: string;\n  description?: ReactNode;\n  /**\n   * The trail down to this page, on one line above the title (07b board, section D row 面包屑).\n   * The last crumb without an href is the current page. Inside ProductShell an omitted trail is the\n   * current position in the shell's menu model.\n   */\n  breadcrumbs?: readonly PageHeaderBreadcrumb[];\n  meta?: ReactNode;\n  actions?: ActionDescriptor[] | ReactNode;\n  density?: Density;\n  /** Which language the trail's built-in name is said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n  /**\n   * The title's heading level: 2 when omitted; 1 for the page's own title, which ProductShell's\n   * paper gives it unless told otherwise. Both levels set the title in the level-2 type, so the\n   * level changes the outline and not the look (TCRN-DS-SUB-163).\n   */\n  headingLevel?: 1 | 2;\n  /**\n   * The name of the shell the header sits in, which tells its trail from another page header's on\n   * the same page: the trail is named \"{landmarkLabel} · {trail}\" in the reader's language\n   * (TCRN-DS-SUB-148). ProductShell passes its own `landmarkLabel`.\n   */\n  landmarkLabel?: string;\n}"
         },
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -6061,8 +6567,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "TcrnProductLogoId",
@@ -8518,6 +9024,12 @@
       "propsType": "ShellDropdownProps",
       "typeDefinitions": [
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -8526,8 +9038,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "ProductShellSearchResult",
@@ -8902,6 +9414,12 @@
       "propsType": "ShellMenuProps",
       "typeDefinitions": [
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -8910,8 +9428,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "TcrnProductLogoId",
@@ -9302,6 +9820,12 @@
           "declaration": "export interface IconButtonProps extends ButtonProps {\n  ariaLabel: string;\n  icon?: ReactNode;\n  iconName?: IconName;\n}"
         },
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -9310,8 +9834,8 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "SeasonalShellThemeMode",
@@ -9471,6 +9995,12 @@
           "declaration": "export interface IconButtonProps extends ButtonProps {\n  ariaLabel: string;\n  icon?: ReactNode;\n  iconName?: IconName;\n}"
         },
         {
+          "name": "TcrnAdoptedIconPathName",
+          "path": "packages/ui-react/src/components/Icon/adopted-icon-paths.ts",
+          "line": 10,
+          "declaration": "export type TcrnAdoptedIconPathName = (typeof tcrnAdoptedIconPathNames)[number];"
+        },
+        {
           "name": "TcrnIconPathName",
           "path": "packages/ui-react/src/components/Icon/icon-paths.generated.ts",
           "line": 6,
@@ -9479,14 +10009,174 @@
         {
           "name": "IconName",
           "path": "packages/ui-react/src/components/Icon/Icon.tsx",
-          "line": 20,
-          "declaration": "export type IconName = TcrnIconPathName;"
+          "line": 22,
+          "declaration": "export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;"
         },
         {
           "name": "SideNavCollapseButtonProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
           "line": 900,
           "declaration": "export interface SideNavCollapseButtonProps extends Omit<IconButtonProps, \"ariaLabel\" | \"icon\" | \"iconName\" | \"children\"> {\n  collapsed: boolean;\n  controls: string;\n  expandedLabel?: string;\n  collapsedLabel?: string;\n  /** Which language the two built-in labels are said in; defaults to the page's own. */\n  locale?: TcrnLocale | string;\n  disabledReason?: string;\n  persistedKey?: string;\n  onCollapsedChange?: (collapsed: boolean) => void;\n}"
+        }
+      ]
+    },
+    "SidebarLayout": {
+      "name": "SidebarLayout",
+      "kind": "function",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "collapseBelow",
+          "type": "LayoutBreakpoint",
+          "required": false,
+          "default": "\"lg\"",
+          "enumValues": [
+            "md",
+            "lg"
+          ]
+        },
+        {
+          "name": "gap",
+          "type": "LayoutSpace",
+          "required": false,
+          "default": "\"6\"",
+          "enumValues": [
+            "0",
+            "0h",
+            "1",
+            "1h",
+            "2",
+            "2h",
+            "3",
+            "3h",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12"
+          ]
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "role",
+          "type": "AriaRole",
+          "required": false
+        },
+        {
+          "name": "sidebar",
+          "type": "ReactNode",
+          "required": true,
+          "slot": true
+        },
+        {
+          "name": "sidebarLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "sidebarPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "default": "\"end\"",
+          "enumValues": [
+            "end",
+            "start"
+          ]
+        },
+        {
+          "name": "sidebarWidth",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "enumValues": [
+            "sm",
+            "md"
+          ]
+        },
+        {
+          "name": "stackedOrder",
+          "type": "\"main-first\" | \"sidebar-first\"",
+          "required": false,
+          "default": "\"main-first\"",
+          "enumValues": [
+            "main-first",
+            "sidebar-first"
+          ]
+        }
+      ],
+      "variants": {
+        "collapseBelow": [
+          "md",
+          "lg"
+        ],
+        "gap": [
+          "0",
+          "0h",
+          "1",
+          "1h",
+          "2",
+          "2h",
+          "3",
+          "3h",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "10",
+          "12"
+        ],
+        "sidebarPosition": [
+          "end",
+          "start"
+        ],
+        "sidebarWidth": [
+          "sm",
+          "md"
+        ],
+        "stackedOrder": [
+          "main-first",
+          "sidebar-first"
+        ]
+      },
+      "slots": [
+        "children",
+        "sidebar"
+      ],
+      "source": {
+        "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+        "line": 176
+      },
+      "propsType": "SidebarLayoutProps",
+      "typeDefinitions": [
+        {
+          "name": "LayoutSpace",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 11,
+          "declaration": "export type LayoutSpace = \"0\" | \"0h\" | \"1\" | \"1h\" | \"2\" | \"2h\" | \"3\" | \"3h\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"10\" | \"12\";"
+        },
+        {
+          "name": "LayoutBreakpoint",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 13,
+          "declaration": "export type LayoutBreakpoint = \"md\" | \"lg\";"
+        },
+        {
+          "name": "SidebarLayoutProps",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 153,
+          "declaration": "export interface SidebarLayoutProps extends LayoutPassThroughProps {\n  /** The sidebar's content, rendered in an aside landmark after the main column. */\n  sidebar: ReactNode;\n  /** The aside landmark's name. Required. */\n  sidebarLabel: string;\n  /** sm is --tcrn-layout-sidebar-sm (220px), md --tcrn-layout-sidebar-md (320px). Default \"md\". */\n  sidebarWidth?: \"sm\" | \"md\";\n  /** Side of the sidebar when the two sit side by side. The DOM keeps the main column first. Default \"end\". */\n  sidebarPosition?: \"start\" | \"end\";\n  /** Below this container breakpoint the two stack. Default \"lg\". */\n  collapseBelow?: LayoutBreakpoint;\n  /** Which comes first on screen when stacked; reading and focus order stay main first. Default \"main-first\". */\n  stackedOrder?: \"main-first\" | \"sidebar-first\";\n  /** Space between the main column and the sidebar, side by side or stacked. Default \"6\" (24px). */\n  gap?: LayoutSpace;\n  /** The main column. */\n  children?: ReactNode;\n}"
         }
       ]
     },
@@ -9634,6 +10324,146 @@
           "path": "packages/ui-react/src/components/DataDisplay/DomainDisplay.tsx",
           "line": 571,
           "declaration": "export interface SplitViewProps {\n  label?: string;\n  list: ReactNode;\n  detail: ReactNode;\n  density?: Density;\n  /**\n   * Whether the detail region currently holds a selection.\n   *\n   * The wide layout shows both regions either way. The stacked layout — which\n   * this component now enters on its own when its container is narrow — uses\n   * this to choose between hiding an empty detail and leading with a populated\n   * one. The first consumer implemented exactly that choice by styling this\n   * component's class names from outside, keyed to a viewport width that was\n   * only correct for its own shell; the container query makes the breakpoint\n   * true wherever the split view is mounted, and this prop carries the one bit\n   * only the consumer knows.\n   */\n  detailPopulated?: boolean | undefined;\n  /**\n   * Which language the built-in label is said in; defaults to the page's own.\n   *\n   * This component renders only the two regions it is given, so the label is its\n   * entire contribution to the accessibility tree — the one string here that a\n   * screen-reader user hears and a sighted user never sees.\n   */\n  locale?: TcrnLocale | string;\n}"
+        }
+      ]
+    },
+    "Stack": {
+      "name": "Stack",
+      "kind": "function",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"stretch\" | \"start\" | \"center\" | \"end\"",
+          "required": false,
+          "default": "\"stretch\"",
+          "enumValues": [
+            "end",
+            "stretch",
+            "start",
+            "center"
+          ]
+        },
+        {
+          "name": "as",
+          "type": "StackElement",
+          "required": false,
+          "default": "\"div\"",
+          "enumValues": [
+            "form",
+            "div",
+            "section",
+            "ul",
+            "ol",
+            "li",
+            "fieldset",
+            "label",
+            "header",
+            "footer"
+          ]
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "gap",
+          "type": "LayoutSpace",
+          "required": false,
+          "default": "\"4\"",
+          "enumValues": [
+            "0",
+            "0h",
+            "1",
+            "1h",
+            "2",
+            "2h",
+            "3",
+            "3h",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12"
+          ]
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "role",
+          "type": "AriaRole",
+          "required": false
+        }
+      ],
+      "variants": {
+        "align": [
+          "end",
+          "stretch",
+          "start",
+          "center"
+        ],
+        "as": [
+          "form",
+          "div",
+          "section",
+          "ul",
+          "ol",
+          "li",
+          "fieldset",
+          "label",
+          "header",
+          "footer"
+        ],
+        "gap": [
+          "0",
+          "0h",
+          "1",
+          "1h",
+          "2",
+          "2h",
+          "3",
+          "3h",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "10",
+          "12"
+        ]
+      },
+      "slots": [
+        "children"
+      ],
+      "source": {
+        "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+        "line": 61
+      },
+      "propsType": "StackProps",
+      "typeDefinitions": [
+        {
+          "name": "LayoutSpace",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 11,
+          "declaration": "export type LayoutSpace = \"0\" | \"0h\" | \"1\" | \"1h\" | \"2\" | \"2h\" | \"3\" | \"3h\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"10\" | \"12\";"
+        },
+        {
+          "name": "StackElement",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 47,
+          "declaration": "export type StackElement = \"div\" | \"section\" | \"ul\" | \"ol\" | \"li\" | \"form\" | \"fieldset\" | \"label\" | \"header\" | \"footer\";"
+        },
+        {
+          "name": "StackProps",
+          "path": "packages/ui-react/src/components/Layout/Primitives.tsx",
+          "line": 50,
+          "declaration": "export interface StackProps extends LayoutPassThroughProps {\n  /** Space between the children. Default \"4\" (16px). */\n  gap?: LayoutSpace;\n  /** Inline alignment of the children. Default \"stretch\": each child takes the full width. */\n  align?: \"stretch\" | \"start\" | \"center\" | \"end\";\n  /** The element rendered. Lists and fieldsets lose their default margin, padding, border and markers. */\n  as?: StackElement;\n  children?: ReactNode;\n}"
         }
       ]
     },

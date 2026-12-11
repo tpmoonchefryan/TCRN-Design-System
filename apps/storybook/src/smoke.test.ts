@@ -290,6 +290,22 @@ test("split per-product brand pages and Batch 3 / seasonal portal pages render c
   }
 });
 
+// TCRN-DS-STORY-188: the icon page lists the whole roster, the published names and the adopted ones, once in each of
+// light, dark and the seasonal theme.
+test("the icon page shows every roster name once in light, dark and the seasonal theme, in all five locales", async () => {
+  const { tcrnIconNames } = await import("@tcrn/ui-react/approved");
+  assert.equal(tcrnIconNames.length, 51);
+  for (const locale of supportedLocales) {
+    const html = renderToStaticMarkup(createElement(App, { page: "03-icons", locale }));
+    const panes = html.split(/(?=<div[^>]*\bdata-formal-theme=")/).slice(1);
+    assert.deepEqual(panes.map(pane => /data-formal-theme="([^"]+)"/.exec(pane)?.[1]), ["light", "dark", "halloween"], `${locale} icon page panes`);
+    for (const pane of panes) {
+      const names = [...pane.matchAll(/data-formal-icon="([^"]+)"/g)].map(match => match[1]);
+      assert.deepEqual([...names].sort(), [...tcrnIconNames].sort(), `${locale} icon page: each pane lists every roster name once`);
+    }
+  }
+});
+
 test("adopted state cells carry their member's layout sizing, and only content and fixed examples are held at their own width", async () => {
   const { componentFamilies } = await import("./families/index.js");
   const expected: Record<string, string> = {};

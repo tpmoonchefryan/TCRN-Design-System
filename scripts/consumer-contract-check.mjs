@@ -92,6 +92,27 @@ function projectInputs(root, sourceRoots) {
 
 const designProperty = /^(?:color|background(?:Color|Image)?|border(?:Color|Width|Radius)?|boxShadow|font(?:Family|Size|Weight)?|lineHeight|letterSpacing|fill|stroke)$/;
 const bareColor = /#[a-f0-9]{3,8}\b|\b(?:rgba?|hsla?|oklch|lab|color)\s*\(/i;
+// gap, padding and margin take --tcrn-space-* tokens. A spacing value is bare when, with its --tcrn-* references
+// set aside, it still holds a non-zero length or percentage, or another custom property. Zero, auto, keywords and
+// the unitless factors of a calc() are not lengths.
+const spacingCssProperty = /^(?:(?:row-|column-|grid-(?:row-|column-)?)?gap|(?:padding|margin)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?)$/;
+const spacingProperty = /^(?:(?:row|column|grid(?:Row|Column)?)?[gG]ap|(?:padding|margin)(?:Top|Right|Bottom|Left|Inline(?:Start|End)?|Block(?:Start|End)?)?)$/;
+function bareSpacing(value) {
+  const rest = value.replace(/!important\s*$/i, "").replace(/var\(\s*--tcrn-[\w-]+\s*(?:,[^()]*)?\)/g, " ");
+  if (/var\(/i.test(rest)) return true;
+  return [...rest.matchAll(/(?:^|[^\w.#-])(-?(?:\d+\.?\d*|\.\d+))(?:[a-z]+|%)/gi)].some(match => Number(match[1]) !== 0);
+}
+const bareSpacingFinding = property => `BARE_DESIGN_VALUE:${property}: gap, padding and margin take var(--tcrn-space-*) tokens; for page layout use Stack, Inline, Grid or SidebarLayout`;
+// A DS Grid is the form column of the fields in its cells when its literal columns prop gives more than one column
+// at some width: every cell is then one equal track of the grid. One column, or a value the checker cannot read,
+// bounds nothing.
+function gridColumnBound(opening) {
+  const attribute = opening.attributes.properties.find(attribute => ts.isJsxAttribute(attribute) && attribute.name.getText() === "columns");
+  let value = attribute?.initializer;
+  if (value && ts.isJsxExpression(value)) value = value.expression;
+  if (value && ts.isNumericLiteral(value)) return Number(value.text) > 1;
+  return Boolean(value && ts.isObjectLiteralExpression(value) && value.properties.some(property => ts.isPropertyAssignment(property) && ts.isNumericLiteral(property.initializer) && Number(property.initializer.text) > 1));
+}
 // A prototype or static site without an account backend declares that its shell
 // preferences stay in the browser; it then needs no account adapter or its evidence.
 const browserOnlyShell = declaration => declaration.shellPreferences === "browser-only";
@@ -135,6 +156,9 @@ export function checkConsumerSources(files, declaration, closure, projectRoot) {
       if (bareColor.test(source)) report(file, "BARE_COLOR");
       for (const match of source.matchAll(/(?:^|[;{])\s*(?:color|background(?:-color)?|border-color|fill|stroke)\s*:\s*([^;{}]+)/g)) {
         if (!match[1].includes("var(--tcrn-") && !["inherit", "transparent", "currentColor", "none"].includes(match[1].trim())) report(file, "BARE_DESIGN_VALUE");
+      }
+      for (const match of source.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?:^|[;{])\s*([a-z-]+)\s*:\s*([^;{}]+)/g)) {
+        if (spacingCssProperty.test(match[1]) && bareSpacing(match[2])) report(file, bareSpacingFinding(match[1]));
       }
       if (/\.tcrn-(?!doc)[\w-]+/.test(source)) report(file, "COMPONENT_STYLE_OVERRIDE");
       continue;
@@ -200,10 +224,11 @@ export function checkConsumerSources(files, declaration, closure, projectRoot) {
                 if (value && (ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value))) {
                   hostColumn ||= value.text.split(/\s+/).some(name => fieldColumns.has(name));
                 }
+                hostColumn ||= imported(ancestor.openingElement.tagName) === "Grid" && gridColumnBound(ancestor.openingElement);
               }
               ancestor = ancestor.parent;
             }
-            if (!hostColumn) report(file, "HOST_FIELD_COLUMN_MISSING: inspect and use the target project's existing bounded form-column rule; record its class/source in fieldColumns. Missing host decisions block generation; an unconstrained viewport root is not a field column.");
+            if (!hostColumn) report(file, "HOST_FIELD_COLUMN_MISSING: inspect and use the target project's existing bounded form-column rule; record its class/source in fieldColumns, or place the field in a cell of a DS Grid whose columns give more than one column. Missing host decisions block generation; an unconstrained viewport root is not a field column.");
           }
           if (component === "ProductShell") {
             shellInstances++;
@@ -238,6 +263,17 @@ export function checkConsumerSources(files, declaration, closure, projectRoot) {
       if (ts.isPropertyAssignment(node) && designProperty.test(node.name.getText().replace(/["']/g, ""))) {
         const value = node.initializer.getText();
         if (bareColor.test(value) || (ts.isStringLiteral(node.initializer) && !/^var\(--tcrn-/.test(node.initializer.text) && !["inherit", "transparent", "currentColor"].includes(node.initializer.text))) report(file, "BARE_DESIGN_VALUE");
+      }
+      if (ts.isPropertyAssignment(node)) {
+        const property = node.name.getText().replace(/["']/g, "");
+        if (spacingProperty.test(property) || spacingCssProperty.test(property)) {
+          const value = node.initializer;
+          const text = ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value) ? value.text : undefined;
+          // React writes a number as pixels.
+          const pixels = ts.isNumericLiteral(value) ? Number(value.text)
+            : ts.isPrefixUnaryExpression(value) && value.operator === ts.SyntaxKind.MinusToken && ts.isNumericLiteral(value.operand) ? -Number(value.operand.text) : undefined;
+          if ((text !== undefined && bareSpacing(text)) || (pixels !== undefined && pixels !== 0)) report(file, bareSpacingFinding(property));
+        }
       }
       ts.forEachChild(node, visit);
     };
@@ -364,7 +400,7 @@ export function checkConsumerContract({ projectRoot, indexPath, declarationPath 
     ok: findings.length === 0, findings, identity: closure.index.identity,
     requiredRules: [...closure.rules.keys()], files: files.map(file => path.relative(root, file)),
     usedComponents: scanned.usedComponents,
-    limits: ["Selected source roots and explicit imports/JSX only; run TypeScript for types and indirect/dynamic wiring.", "Native ShellPins markers are explicit data-pins attributes and literal className tokens, including unused JSX; computed values, spreads and runtime reachability are not resolved.", "Adapter observations are caller-supplied, not authenticated by this checker; retain raw HTTP/session evidence.", "shellPreferences \"browser-only\" is the consumer's own statement that no account backend keeps shell preferences; beside it the checker rejects the controller's account inputs and adapterEvidence, but it does not see other code that sends pins to a server.", "Local archive installations are checked against the declared release-manifest.json, which this checker does not authenticate; download it from the GitHub Release itself.", "Static field checks trace literal ancestor classes to selected host CSS max-width/max-inline-size rules; they do not prove prior host approval or resolve tokens, grids, container components or the CSS cascade. Bind indirect layouts to their actual host rule and measure them. Static pass does not measure layout. Use --layout-url for real action and fill-field geometry at desktop/narrow sizes; keyboard/focus, permissions, publication and future model behavior remain outside this check."],
+    limits: ["Selected source roots and explicit imports/JSX only; run TypeScript for types and indirect/dynamic wiring.", "Native ShellPins markers are explicit data-pins attributes and literal className tokens, including unused JSX; computed values, spreads and runtime reachability are not resolved.", "Adapter observations are caller-supplied, not authenticated by this checker; retain raw HTTP/session evidence.", "shellPreferences \"browser-only\" is the consumer's own statement that no account backend keeps shell preferences; beside it the checker rejects the controller's account inputs and adapterEvidence, but it does not see other code that sends pins to a server.", "Local archive installations are checked against the declared release-manifest.json, which this checker does not authenticate; download it from the GitHub Release itself.", "Static field checks trace literal ancestor classes to selected host CSS max-width/max-inline-size rules; they do not prove prior host approval or resolve tokens, grids, container components or the CSS cascade. Bind indirect layouts to their actual host rule and measure them. Static pass does not measure layout. Use --layout-url for real action and fill-field geometry at desktop/narrow sizes; keyboard/focus, permissions, publication and future model behavior remain outside this check.", "An ancestor DS Grid whose literal columns prop gives more than one column also counts as a field's form column; --layout-url measures the actual cell.", "Spacing is read from gap, padding and margin declarations in selected CSS and from literal object properties of those names in TS/TSX; computed, spread and indirect values are not resolved."],
   };
 }
 

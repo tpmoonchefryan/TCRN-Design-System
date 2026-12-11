@@ -1,6 +1,6 @@
 import type { ComponentFamily } from "./types.js";
 
-/** Formal icon component of board 03-icons; names come from the published roster. */
+/** Formal icon component of board 03-icons; names come from the published roster and the adopted icons. */
 export const icons = {
   id: "icons",
   group: "Foundations",

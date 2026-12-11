@@ -83,22 +83,27 @@ export async function measureConsumerLayout(page) {
       const box = element.getBoundingClientRect();
       if (!box.width || !box.height || getComputedStyle(element).visibility === "hidden") continue;
       const fieldRoot = element.closest(".tcrn-select-wrap, .tcrn-date-picker-wrap, .tcrn-search-input, .tcrn-multi-select-dropdown") ?? element;
-      let column = fieldRoot.parentElement;
+      // A cell of a DS Grid that declares more than one column at some width is the field's form column: its track
+      // is the bound.
+      const gridCell = node => node.parentElement?.classList.contains("tcrn-grid") === true
+        && ["data-columns", "data-columns-md", "data-columns-lg"].some(name => Number(node.parentElement.getAttribute(name)) > 1);
+      let column = gridCell(fieldRoot) ? fieldRoot : fieldRoot.parentElement;
       while (column && column !== document.body && column !== document.documentElement) {
         const style = getComputedStyle(column);
-        if (column.matches("[data-tcrn-field-column], [data-doc-field-column]") || (/^[\d.]+px$/.test(style.maxWidth) && number(style.maxWidth) > 0)) break;
+        if (column.matches("[data-tcrn-field-column], [data-doc-field-column]") || gridCell(column) || (/^[\d.]+px$/.test(style.maxWidth) && number(style.maxWidth) > 0)) break;
         column = column.parentElement;
       }
       const canvas = element.closest(".component-story-canvas") ?? document.documentElement;
       const canvasStyle = getComputedStyle(canvas);
       const canvasWidth = canvas.clientWidth - number(canvasStyle.paddingLeft) - number(canvasStyle.paddingRight);
       const style = column ? getComputedStyle(column) : null;
-      const bound = style && /^[\d.]+px$/.test(style.maxWidth) ? number(style.maxWidth) : null;
+      const cell = column ? gridCell(column) : false;
+      const bound = cell ? column.getBoundingClientRect().width : style && /^[\d.]+px$/.test(style.maxWidth) ? number(style.maxWidth) : null;
       const columnWidth = column ? column.clientWidth - number(style.paddingLeft) - number(style.paddingRight) : null;
       const rootWidth = fieldRoot.getBoundingClientRect().width;
       fields.push({ name: element.getAttribute("aria-label") ?? element.getAttribute("name"), type: element.getAttribute("type") ?? element.tagName.toLowerCase(),
         width: box.width, height: box.height, fieldRootWidth: rootWidth, parentWidth: availableWidth(element), columnWidth, columnMaxWidth: bound,
-        columnClass: column?.className ?? null, canvasWidth, viewportWidth: innerWidth });
+        columnClass: column?.className ?? null, gridCell: cell, canvasWidth, viewportWidth: innerWidth });
       const fail = reason => findings.push({ reason, field: fields.length - 1 });
       if (!bound || column === document.body || column === document.documentElement) fail("HOST_FIELD_COLUMN_BOUND_MISSING");
       if (!close(box.width, availableWidth(element)) || !close(rootWidth, columnWidth)) fail("FIELD_DOES_NOT_FILL_ASSIGNED_COLUMN");

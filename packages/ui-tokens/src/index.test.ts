@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { compareSeasonalThemeBlock, compareTokenThemeBlocks, createCssVariables, createResolvedTokenMap, createSeasonalThemeCssVariables, createThemeCssVariables, createTokenMap, findDeprecatedTokenUsages, parseTokenCssBlocks, tcrnAdoptedCollectiblesTokens, tcrnCoarsePointerTokens, tcrnDarkThemeTokens, tcrnDeprecatedTokenAliases, tcrnDeprecatedTokens, tcrnGplusFixedTokens, tcrnGplusThemedTokens, tcrnHalloweenThemeCss, tcrnHalloweenThemeStylesheet, tcrnHalloweenThemeTokens, tcrnTokenCss, tcrnTokenStylesheet, tcrnTokens, type DesignToken } from "./index.js";
+import { compareSeasonalThemeBlock, compareTokenThemeBlocks, createCssVariables, createResolvedTokenMap, createSeasonalThemeCssVariables, createThemeCssVariables, createTokenMap, findDeprecatedTokenUsages, parseTokenCssBlocks, tcrnAdoptedCollectiblesTokens, tcrnAdoptedLayoutTokens, tcrnBreakpoints, tcrnCoarsePointerTokens, tcrnDarkThemeTokens, tcrnDeprecatedTokenAliases, tcrnDeprecatedTokens, tcrnGplusFixedTokens, tcrnGplusThemedTokens, tcrnHalloweenThemeCss, tcrnHalloweenThemeStylesheet, tcrnHalloweenThemeTokens, tcrnTokenCss, tcrnTokenStylesheet, tcrnTokens, type DesignToken } from "./index.js";
 
 // The independent input is the pinned, published CSS, not another generated registry.
 const rawCss = readFileSync(new URL("../../../docs/design/approved-site-v2/src/boards/01-tokens/board.css", import.meta.url), "utf8");
@@ -70,7 +70,7 @@ test("light subtrees rebind all theme values and dark blocks have identical name
 });
 
 test("all actual package dependencies resolve in both themes, including the source-local paper radius", () => {
-  assert.equal(tcrnTokens.length, 129 + tcrnAdoptedCollectiblesTokens.length);
+  assert.equal(tcrnTokens.length, 129 + tcrnAdoptedCollectiblesTokens.length + tcrnAdoptedLayoutTokens.length);
   assert.equal(tcrnAdoptedCollectiblesTokens.length, 81);
   const shellCss=readFileSync(new URL("../../../docs/design/approved-site-v2/src/boards/07b-shell-lower/board.css",import.meta.url),"utf8");
   const localRadius=/\.scr\.ts\{[^}]*--paper-r:([^;}]*)/.exec(shellCss)?.[1];
@@ -163,7 +163,7 @@ test("Batch 3 adopted tokens layer cleanly across light, dark, and halloween wit
   assert.equal(seasonal["--tcrn-brand-suffix-platform"], "#f58a33");
   assert.equal(tcrnTokens.find((token) => token.variable === "--tcrn-brand-suffix-platform")?.group, "brand");
 
-  const nonThemeGroups = new Set(["typography", "space", "radius", "motion", "icon", "control", "zIndex", "container"]);
+  const nonThemeGroups = new Set(["typography", "space", "radius", "motion", "icon", "control", "zIndex", "container", "breakpoint"]);
   const seasonalGeometryOverrides = tcrnHalloweenThemeTokens.filter((override) => {
     const token = tcrnTokens.find((entry) => entry.variable === override.variable);
     return token && nonThemeGroups.has(token.group);
@@ -186,4 +186,37 @@ test("Collectibles extension tokens stay theme-independent and resolve identical
   assert.equal(resolvedLight["--tcrn-card-aspect"], "1 / 2");
   assert.equal(resolvedLight["--tcrn-stage-bg"], "#141411");
   assert.equal(resolvedLight["--tcrn-rarity-ur-deep"], "#6b152c");
+});
+
+// TCRN-DS-STORY-187: the adopted layout tokens are the Owner-passed values of the design draft
+// (minutes:335068597a3de2efd84b29ba#D1): six spacing steps above 16px named N × 4px, two container
+// breakpoints and two sidebar widths, all theme-independent.
+test("adopted layout tokens continue the N × 4px spacing scale and stay theme-independent in every theme", () => {
+  const expected = {
+    "--tcrn-space-5": ["space", "20px"], "--tcrn-space-6": ["space", "24px"], "--tcrn-space-7": ["space", "28px"],
+    "--tcrn-space-8": ["space", "32px"], "--tcrn-space-10": ["space", "40px"], "--tcrn-space-12": ["space", "48px"],
+    "--tcrn-breakpoint-md": ["breakpoint", "720px"], "--tcrn-breakpoint-lg": ["breakpoint", "1024px"],
+    "--tcrn-layout-sidebar-sm": ["container", "220px"], "--tcrn-layout-sidebar-md": ["container", "320px"],
+  };
+  assert.deepEqual(Object.fromEntries(tcrnAdoptedLayoutTokens.map(row => [row.cssVar, [row.group, row.value]])), expected);
+  const seasonal = createResolvedTokenMap("halloween");
+  for (const row of tcrnAdoptedLayoutTokens) {
+    const entry = tcrnTokens.find(token => token.variable === row.cssVar);
+    assert.ok(entry, row.cssVar);
+    assert.equal(entry.scope, "fixed", `${row.cssVar} is theme-independent`);
+    assert.equal(entry.group, row.group, `${row.cssVar} group`);
+    for (const values of [resolvedLight, resolvedDark, seasonal]) assert.equal(values[row.cssVar], row.value, row.cssVar);
+    assert.ok(!tcrnDarkThemeTokens.some(token => token.variable === row.cssVar), `${row.cssVar} has no dark override`);
+    assert.ok(!tcrnHalloweenThemeTokens.some(token => token.variable === row.cssVar), `${row.cssVar} has no seasonal override`);
+  }
+  // Every spacing token, published or adopted, is its step's multiple of 4px (a trailing h adds 2px).
+  for (const token of tcrnTokens.filter(entry => /^--tcrn-space-\d+h?$/.test(entry.variable))) {
+    const step = token.variable.slice("--tcrn-space-".length);
+    assert.equal(token.group, "space", token.variable);
+    assert.equal(token.value, `${Number.parseInt(step, 10) * 4 + (step.endsWith("h") ? 2 : 0)}px`, token.variable);
+  }
+  assert.deepEqual(tcrnBreakpoints, { md: "720px", lg: "1024px" });
+  const fixed = parseTokenCssBlocks(tcrnTokenCss).find(block => block.kind === "theme-independent");
+  for (const row of tcrnAdoptedLayoutTokens) assert.ok(fixed?.declarations.some(([name, value]) => name === row.cssVar && value === row.value), `${row.cssVar} in the theme-independent block`);
+  assert.equal(compareTokenThemeBlocks(tcrnTokenCss).ok, true);
 });

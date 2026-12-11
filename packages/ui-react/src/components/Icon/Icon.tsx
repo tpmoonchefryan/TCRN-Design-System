@@ -8,16 +8,20 @@ import {
   tcrnIconViewBox,
   type TcrnIconPathName
 } from "./icon-paths.generated.js";
+import { tcrnAdoptedIconPathNames, tcrnAdoptedIconPaths, type TcrnAdoptedIconPathName } from "./adopted-icon-paths.js";
 
-// The icon roster is the pinned Sites 03 roster and 07 shell pin. Names, the 20 grid,
-// the stroke width and every path arrive through icon-paths.generated.ts, which only
-// scripts/contract-generate.mjs writes, so this file draws nothing by hand: adding or
-// redrawing an icon is a contract change and a regenerate.
+// The icon roster is the pinned Sites 03 roster and 07 shell pin, then the adopted icons.
+// The published names, the 20 grid, the stroke width and their paths arrive through
+// icon-paths.generated.ts, which only scripts/contract-generate.mjs writes; the adopted
+// names and paths are in adopted-icon-paths.ts under the same contract. This file draws
+// nothing by hand: adding or redrawing an icon changes one of those two sources.
 
-/** The closed roster of icon names, in contract order. */
-export const tcrnIconNames = tcrnIconPathNames;
+/** The closed roster of icon names: the published ones in contract order, then the adopted ones. */
+export const tcrnIconNames = [...tcrnIconPathNames, ...tcrnAdoptedIconPathNames] as const;
 
-export type IconName = TcrnIconPathName;
+export type IconName = TcrnIconPathName | TcrnAdoptedIconPathName;
+
+const tcrnIconBodies: Readonly<Record<IconName, string>> = { ...tcrnIconPaths, ...tcrnAdoptedIconPaths };
 type IconSize = "sm" | "md" | "lg" | number;
 
 // The three named steps are the icon size tokens; the numbers are read from the token
@@ -63,7 +67,7 @@ function readIconChildren(name: IconName): readonly IconChild[] {
   if (cached) {
     return cached;
   }
-  const body = tcrnIconPaths[name];
+  const body = tcrnIconBodies[name];
   const children: IconChild[] = [];
   let consumed = "";
   for (const match of body.matchAll(iconChildPattern)) {

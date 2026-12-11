@@ -4,7 +4,7 @@ import { tcrnGplusBrandTokens, tcrnGplusFixedTokens, tcrnGplusThemedTokens, tcrn
 export { tcrnGplusBrandTokens, tcrnGplusFixedTokens, tcrnGplusThemedTokens, tcrnGplusThemeSelectors } from "./gplus-tokens.generated.js";
 import type { TcrnGplusBrandToken } from "./gplus-tokens.generated.js";
 export type { TcrnGplusFixedToken, TcrnGplusThemedToken } from "./gplus-tokens.generated.js";
-export type TokenGroup = "color"|"selection"|"typography"|"space"|"radius"|"elevation"|"motion"|"zIndex"|"container"|"texture"|"control"|"icon"|"brand";
+export type TokenGroup = "color"|"selection"|"typography"|"space"|"radius"|"elevation"|"motion"|"zIndex"|"container"|"breakpoint"|"texture"|"control"|"icon"|"brand";
 export type TokenScope = "theme"|"fixed";
 export type TokenVariable = `--tcrn-${string}`;
 export interface DeprecatedTokenInfo { replacement:TokenVariable|null; note:string }
@@ -23,6 +23,7 @@ function tokenGroup(variable: string): TokenGroup {
   if (variable.includes("-color-")) return "color";
   if (variable.includes("-type-")) return "typography";
   if (variable.includes("-space-")) return "space";
+  if (variable.includes("-breakpoint-")) return "breakpoint";
   if (variable.includes("-radius-")) return "radius";
   if (variable.includes("-motion-")) return "motion";
   if (variable.includes("-elevation-") || variable.includes("-focus-")) return "elevation";
@@ -173,12 +174,41 @@ export const tcrnAdoptedCollectiblesTokens = [
   { key: "pack-h", cssVar: "--tcrn-pack-h", group: "container", value: "346px", source: "Adopted Collectibles extension · pack height" }
 ] as const;
 
+/**
+ * Adopted layout tokens (TCRN-DS-STORY-187), theme-independent: spacing above 16px, container
+ * breakpoints and sidebar column widths. The spacing steps continue the published scale
+ * --tcrn-space-N = N × 4px. A breakpoint is the narrowest container width of the wider form: a
+ * layout primitive takes its wider arrangement when its own container is at least that wide. CSS
+ * cannot read var() in a container condition, so the component stylesheet writes these values
+ * as literals and a test holds them to tcrnBreakpoints; the custom properties are for scripts and
+ * the token registry.
+ */
+export const tcrnAdoptedLayoutTokens = [
+  { key: "space-5", cssVar: "--tcrn-space-5", group: "space", value: "20px", source: "Adopted layout tokens · spacing 5 × 4px" },
+  { key: "space-6", cssVar: "--tcrn-space-6", group: "space", value: "24px", source: "Adopted layout tokens · spacing 6 × 4px" },
+  { key: "space-7", cssVar: "--tcrn-space-7", group: "space", value: "28px", source: "Adopted layout tokens · spacing 7 × 4px" },
+  { key: "space-8", cssVar: "--tcrn-space-8", group: "space", value: "32px", source: "Adopted layout tokens · spacing 8 × 4px" },
+  { key: "space-10", cssVar: "--tcrn-space-10", group: "space", value: "40px", source: "Adopted layout tokens · spacing 10 × 4px" },
+  { key: "space-12", cssVar: "--tcrn-space-12", group: "space", value: "48px", source: "Adopted layout tokens · spacing 12 × 4px" },
+  { key: "breakpoint-md", cssVar: "--tcrn-breakpoint-md", group: "breakpoint", value: "720px", source: "Adopted layout tokens · container breakpoint md" },
+  { key: "breakpoint-lg", cssVar: "--tcrn-breakpoint-lg", group: "breakpoint", value: "1024px", source: "Adopted layout tokens · container breakpoint lg" },
+  { key: "layout-sidebar-sm", cssVar: "--tcrn-layout-sidebar-sm", group: "container", value: "220px", source: "Adopted layout tokens · sidebar width sm" },
+  { key: "layout-sidebar-md", cssVar: "--tcrn-layout-sidebar-md", group: "container", value: "320px", source: "Adopted layout tokens · sidebar width md" }
+] as const;
+
+/** The container breakpoints by name, from the adopted layout tokens. */
+export const tcrnBreakpoints: Readonly<Record<"md" | "lg", string>> = Object.freeze({
+  md: tcrnAdoptedLayoutTokens.find((token) => token.cssVar === "--tcrn-breakpoint-md")!.value,
+  lg: tcrnAdoptedLayoutTokens.find((token) => token.cssVar === "--tcrn-breakpoint-lg")!.value
+});
+
 const gplusThemedEntries:TokenEntry[]=tcrnGplusThemedTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.light,group:tokenGroup(t.cssVar),description:t.source??"Published 01 token table"},dark:t.dark}));
 const adoptedThemedEntries:TokenEntry[]=tcrnAdoptedThemedTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.light,group:tokenGroup(t.cssVar),description:t.source},dark:t.dark}));
 const gplusFixedEntries:TokenEntry[]=[...tcrnGplusFixedTokens,...tcrnGplusBrandTokens,...tcrnGplusTypeTokens].map((t:TcrnGplusBrandToken)=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:tokenGroup(t.cssVar),description:t.source??"Published board value"},dark:t.dark}));
 const adoptedBrandEntries:TokenEntry[]=tcrnAdoptedBrandTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:t.group,description:t.source},dark:t.dark}));
 const adoptedCollectiblesEntries:TokenEntry[]=tcrnAdoptedCollectiblesTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:t.group,description:t.source}}));
-const allEntries:TokenEntry[]=[...gplusThemedEntries,...adoptedThemedEntries,...gplusFixedEntries,...adoptedBrandEntries,...adoptedCollectiblesEntries];
+const adoptedLayoutEntries:TokenEntry[]=tcrnAdoptedLayoutTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:t.group,description:t.source}}));
+const allEntries:TokenEntry[]=[...gplusThemedEntries,...adoptedThemedEntries,...gplusFixedEntries,...adoptedBrandEntries,...adoptedCollectiblesEntries,...adoptedLayoutEntries];
 function referencedVariables(value: string): string[] {
   return [...value.matchAll(/var\(\s*(--[a-z0-9-]+)/g)].map((match) => match[1]);
 }

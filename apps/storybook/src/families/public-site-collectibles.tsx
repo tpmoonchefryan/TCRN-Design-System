@@ -222,20 +222,20 @@ export const publicSiteCollectibles = {
     },
     BrandIcon: {
       summary: {
-        "zh-CN": "外部平台品牌标（github），填充式单色字形，随 currentColor 取色，默认装饰性，独立于 38 枚描边 Icon 名册。",
-        en: "An external platform brand mark (github) as a filled monochrome glyph tinted by currentColor, decorative by default, separate from the 38-glyph Icon stroke roster.",
-        ja: "外部プラットフォームのブランドマーク（github）。currentColor で色付く塗りのモノクログリフで、既定は装飾用。38 グリフの Icon ストローク名簿とは別。",
-        ko: "외부 플랫폼 브랜드 마크(github). currentColor로 색이 입혀지는 채움 단색 글리프로 기본은 장식용이며 38개 스트로크 Icon 명단과 별개.",
-        fr: "Marque de plateforme externe (github) sous forme de glyphe monochrome plein teinté par currentColor, décoratif par défaut, distinct du catalogue de 38 icônes au trait.",
+        "zh-CN": "外部平台品牌标（github），填充式单色字形，随 currentColor 取色，默认装饰性，独立于描边 Icon 名册。",
+        en: "An external platform brand mark (github) as a filled monochrome glyph tinted by currentColor, decorative by default, separate from the Icon stroke roster.",
+        ja: "外部プラットフォームのブランドマーク（github）。currentColor で色付く塗りのモノクログリフで、既定は装飾用。Icon のストローク名簿とは別。",
+        ko: "외부 플랫폼 브랜드 마크(github). currentColor로 색이 입혀지는 채움 단색 글리프로 기본은 장식용이며 스트로크 Icon 명단과 별개.",
+        fr: "Marque de plateforme externe (github) sous forme de glyphe monochrome plein teinté par currentColor, décoratif par défaut, distinct du catalogue d’icônes au trait.",
       },
       props: ["name (registered brand roster)", "size sm|md|lg|number", "decorative", "title / aria-label"],
       guidance: {
         purpose: "Render an external platform or ecosystem brand mark, such as the GitHub glyph, in a link or footer.",
         use: ["A brand glyph before or beside an external link label (GitHub, and future registered marks).", "A footer or header icon that inherits the surrounding text color."],
-        avoid: ["UI affordances such as navigation, status or actions: use Icon from the 38-glyph roster.", "A product logo or illustration: use ProductLogo / ProductLockup."],
+        avoid: ["UI affordances such as navigation, status or actions: use Icon from the stroke roster.", "A product logo or illustration: use ProductLogo / ProductLockup."],
         behavior: [
           "Decorative by default: aria-hidden=\"true\" and no role. A title or aria-label makes it role=\"img\" with that accessible name.",
-          "Filled monochrome marks tinted by currentColor, separate from the closed 38-glyph Icon stroke roster; only registered names (github) render and an unknown name throws.",
+          "Filled monochrome marks tinted by currentColor, separate from the closed Icon stroke roster; only registered names (github) render and an unknown name throws.",
           "Sizes are the sm/md/lg icon tokens (14/16/20px) or a numeric pixel value; the SVG is focusable=\"false\".",
         ],
       },

@@ -5,7 +5,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { tcrnTokens } from "@tcrn/ui-tokens";
 import { tcrnComponentCss } from "../../styles/index.js";
 import { Icon, tcrnIconNames, type IconName } from "./Icon.js";
-import { tcrnIconPaths } from "./icon-paths.generated.js";
+import { tcrnIconPaths, type TcrnIconPathName } from "./icon-paths.generated.js";
+import { tcrnAdoptedIconPathNames, tcrnAdoptedIconPaths } from "./adopted-icon-paths.js";
+import { Icon as ApprovedIcon, tcrnIconNames as approvedIconNames } from "../../approved.js";
 
 const rawIcons=publishedIconBodies();
 const iconContract={viewBox:"0 0 20 20",strokeWidth:1.25,icons:[...rawIcons].map(([name,body])=>({name,body,variants:name==="pin"?{outline:{fill:[] as number[]},solid:{fill:[0]}}:undefined}))};
@@ -27,10 +29,19 @@ function childrenAsContractMarkup(markup: string): string {
   return normalizePublishedSvg(inner,true);
 }
 
-test("the roster is the published 03 set plus the 07 pin, with no candidate additions", () => {
-  assert.equal(tcrnIconNames.length, 38);
-  assert.deepEqual([...tcrnIconNames], iconContract.icons.map((icon) => icon.name));
+// TCRN-DS-STORY-188: the published 38 are followed by the 13 icons whose draft the Owner passed
+// (minutes:335068597a3de2efd84b29ba#D1, list in D3); key, the sort arrows and file were not taken.
+test("the roster is the published 03 set and the 07 pin, then the adopted icons, with no other candidates", () => {
+  assert.equal(tcrnIconNames.length, 51);
+  assert.deepEqual([...tcrnIconNames].slice(0, 38), iconContract.icons.map((icon) => icon.name));
+  assert.deepEqual([...tcrnIconNames].slice(38), [...tcrnAdoptedIconPathNames]);
+  assert.deepEqual([...tcrnAdoptedIconPathNames], ["pencil", "refresh-cw", "rotate-ccw", "download", "upload", "filter", "eye", "eye-off", "play", "pause", "ban", "clock", "lock"]);
   assert.equal(new Set(tcrnIconNames).size, tcrnIconNames.length);
+  assert.equal(ApprovedIcon, Icon);
+  assert.equal(approvedIconNames, tcrnIconNames);
+  for (const name of ["key", "arrow-up", "arrow-down", "chevrons-up-down", "file", "sparkles"]) {
+    assert.equal((tcrnIconNames as readonly string[]).includes(name), false, `${name} is not in the roster`);
+  }
   for (const name of ["plus", "minus", "users", "bell", "copy", "trash", "calendar", "more-horizontal", "chevron-up", "pin"] as const) {
     assert.ok(tcrnIconNames.includes(name), name);
   }
@@ -41,7 +52,7 @@ test("the roster is the published 03 set plus the 07 pin, with no candidate addi
 
 // TCRN-DS-SUB-123 (STORY-142 GWT3): the pin that replaces the star has two states, the outline
 // one a row shows on hover and focus and the solid one a pinned row keeps. They are one roster
-// name with two variants, so the roster counts 38, not 39; a variant names the body children it
+// name with two variants, so the published roster counts 38, not 39; a variant names the body children it
 // fills with currentColor and leaves the rest stroked.
 test("pin is one roster name with an outline and a solid variant", () => {
   const pin = iconContract.icons.find((icon) => icon.name === "pin");
@@ -68,7 +79,7 @@ test("every icon renders its contract paths on the 20 grid with a 1.25 non-scali
   assert.equal(iconContract.viewBox, "0 0 20 20");
   assert.equal(iconContract.strokeWidth, 1.25);
   for (const icon of iconContract.icons) {
-    const name = icon.name as IconName;
+    const name = icon.name as TcrnIconPathName;
     assert.equal(tcrnIconPaths[name], icon.body, `${name}: generated paths match the contract`);
     const markup = renderToStaticMarkup(<Icon name={name} />);
     const svg = svgOpeningTag(markup);
@@ -79,6 +90,29 @@ test("every icon renders its contract paths on the 20 grid with a 1.25 non-scali
     assert.match(svg, /stroke-linecap="round"/, name);
     assert.match(svg, /stroke-linejoin="round"/, name);
     assert.equal(childrenAsContractMarkup(markup), icon.body, `${name}: children are the contract paths, each non-scaling`);
+  }
+});
+
+// TCRN-DS-STORY-188: each adopted icon is drawn under the published roster contract.
+test("every adopted icon renders its paths on the 20 grid with a 1.25 non-scaling stroke, in the roster grammar", () => {
+  const grammar = /^(?:<(?:path|circle|ellipse|rect)(?: (?:d|cx|cy|r|rx|ry|x|y|width|height)="[-0-9. a-zA-Z]*")+\/>)+$/;
+  for (const name of tcrnAdoptedIconPathNames) {
+    const body = tcrnAdoptedIconPaths[name];
+    assert.match(body, grammar, `${name}: only path, circle, ellipse and rect with geometry attributes`);
+    const markup = renderToStaticMarkup(<Icon name={name} />);
+    const svg = svgOpeningTag(markup);
+    for (const attribute of [/viewBox="0 0 20 20"/, /stroke-width="1.25"/, /fill="none"/, /stroke="currentColor"/, /stroke-linecap="round"/, /stroke-linejoin="round"/, new RegExp(`data-icon-name="${name}"`)]) {
+      assert.match(svg, attribute, name);
+    }
+    assert.equal(childrenAsContractMarkup(markup), normalizePublishedSvg(body, true), `${name}: children are its paths, each non-scaling`);
+    // Every coordinate of the body stays on the 20 grid.
+    for (const value of body.match(/-?\d*\.?\d+/g) ?? []) assert.ok(Math.abs(Number(value)) <= 20, `${name}: ${value}`);
+  }
+  // Published and adopted names and bodies do not overlap.
+  const published = new Set(Object.values(tcrnIconPaths));
+  for (const name of tcrnAdoptedIconPathNames) {
+    assert.equal(Object.prototype.hasOwnProperty.call(tcrnIconPaths, name), false, `${name} is not a published name`);
+    assert.equal(published.has(tcrnAdoptedIconPaths[name]), false, `${name} draws no published body`);
   }
 });
 
@@ -105,7 +139,11 @@ test("names outside the roster and a strokeWidth override do not type-check", ()
   const outside = <Icon name="sparkles" />;
   // @ts-expect-error: strokeWidth is no longer a prop; the stroke is the contract.
   const thicker = <Icon name="search" strokeWidth={2} />;
-  assert.ok(outside && thicker);
+  // An adopted name is a roster name; key was drawn as a candidate and not taken (TCRN-DS-STORY-188).
+  const adopted: IconName = "pencil";
+  // @ts-expect-error: key is not in the roster.
+  const notTaken: IconName = "key";
+  assert.ok(outside && thicker && adopted && notTaken);
   // Forced through anyway, the contract stroke still wins.
   const forced = { name: "search", strokeWidth: 2 } as unknown as Parameters<typeof Icon>[0];
   assert.match(svgOpeningTag(renderToStaticMarkup(<Icon {...forced} />)), /stroke-width="1.25"/);

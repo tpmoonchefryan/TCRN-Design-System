@@ -3,6 +3,7 @@ import {
   BottomTabBar, Button, CollapsibleRegion, Divider, Heading, Icon, Pagination, SegmentedNav,
   Select, SettingsLayout, SplitView, Surface, Switch, Text,
 } from "@tcrn/ui-react/approved";
+import { Badge, Grid, Inline, KeyValueList, SearchInput, SidebarLayout, Stack } from "@tcrn/ui-react/approved";
 import type { DocsLocale } from "../approved-source.js";
 import { docsCopy } from "../locales.js";
 import type { ComponentFamily } from "./types.js";
@@ -17,7 +18,8 @@ import type { ComponentFamily } from "./types.js";
  * examples. SettingsLayout and SplitView measure their own container, and the
  * portal shares a row of example cells between a member's states, so each of the
  * two has one state that shows the wide arrangement and, in a 390px frame, the
- * narrow one.
+ * narrow one. The layout primitives Grid and SidebarLayout measure their own frame
+ * too and follow the same rule.
  */
 export const layoutNavigation = {
   id: "layout-navigation",
@@ -27,6 +29,149 @@ export const layoutNavigation = {
   required: ["pattern/batch3-components-and-shell"],
   optional: ["pattern/seasonal-halloween-theme"],
   adopted: {
+    Stack: {
+      summary: {
+        "zh-CN": "把子元素排成一列，元素之间隔一档间距（--tcrn-space-*，默认 4 即 16px）。只管间距和对齐，不画颜色、边线或圆角；不收 className 和 style。",
+        en: "Children in one column with a spacing step between them (--tcrn-space-*, default 4, 16px). It sets only spacing and alignment, draws no colour, edge or radius, and takes no className or style.",
+        ja: "子要素を1列に並べ、間に間隔の段（--tcrn-space-*、既定は 4 の 16px）を置きます。間隔と揃えだけを決め、色・線・角丸は描かず、className と style は受け取りません。",
+        ko: "자식을 한 열로 쌓고 사이에 간격 단계(--tcrn-space-*, 기본 4, 16px)를 둡니다. 간격과 정렬만 정하며 색, 선, 모서리는 그리지 않고 className과 style을 받지 않습니다.",
+        fr: "Empile les enfants en une colonne, séparés par un pas d’espacement (--tcrn-space-*, 4 par défaut, soit 16px). Il ne règle que l’espacement et l’alignement, sans couleur, bord ni arrondi, et n’accepte ni className ni style.",
+      },
+      props: ["gap (space step, default 4)", "align stretch|start|center|end", "as div|section|ul|ol|li|form|fieldset|label|header|footer", "children", "id, role, aria-*, data-*"],
+      guidance: {
+        purpose: "Stack children in one column with a spacing token between them, without a utility class or a bare length.",
+        use: [
+          "The sections of a page or a panel, one below the other, such as a filter area above a table.",
+          "A label above its control (as=\"label\"), or list items that stack (as=\"ul\" with li children).",
+        ],
+        avoid: [
+          "Children side by side: use Inline for a row that wraps, or Grid for equal columns.",
+          "A raised panel with a heading: use Surface, which already stacks its children with a token gap.",
+          "Colour, edges or a background: Stack draws none; give them to the components inside it.",
+        ],
+        behavior: [
+          "gap takes a step of the --tcrn-space-* scale by name: \"0\", \"0h\", \"1\", \"1h\", \"2\", \"2h\", \"3\", \"3h\", \"4\", \"5\", \"6\", \"7\", \"8\", \"10\" or \"12\" (\"4\" is 16px, \"7\" 28px). Any other value fails the types and throws when it renders.",
+          "It takes no className or style: passing either throws. Only id, role, aria-* and data-* reach the element and other props are dropped, so put handlers such as onSubmit on your own element.",
+          "align=\"stretch\", the default, gives each child the full width; start, center and end keep children at their own width. Actions keep their content width either way.",
+          "as names the element. Lists and fieldsets lose their default margin, padding, border and markers: give a ul or ol li children and add role=\"list\" where Safari must still announce a list, and give a fieldset its legend.",
+        ],
+      },
+      layout: { sizing: "fill", constraint: "Fills the inline size its parent gives it and stacks its children in a column, a token gap apart; height follows content.", implementation: "layout.css.ts" },
+      usage: {
+        imports: ["Heading", "Text", "Button"],
+        element: '<Stack gap="3"><Heading level={3}>Members</Heading><Text>The project has 12 members and 3 pending invitations.</Text><Button variant="secondary">Invite members</Button></Stack>',
+      },
+      states: ["default", "align"],
+      render: ({ state, locale }) => <StackExample state={state} locale={locale} />,
+    },
+    Inline: {
+      summary: {
+        "zh-CN": "把子元素排成可换行的一行，项之间和行之间各隔一档间距（--tcrn-space-*，默认 2 即 8px）。可设纵向对齐和分布；子元素保持自身宽度。",
+        en: "Children in a row that wraps, with a spacing step between items and between lines (--tcrn-space-*, default 2, 8px). It sets block alignment and distribution; children keep their own width.",
+        ja: "子要素を折り返せる1行に並べ、項目の間と行の間に間隔の段（--tcrn-space-*、既定は 2 の 8px）を置きます。縦の揃えと配分を指定でき、子要素は自身の幅を保ちます。",
+        ko: "자식을 줄바꿈되는 한 줄로 놓고, 항목 사이와 줄 사이에 간격 단계(--tcrn-space-*, 기본 2, 8px)를 둡니다. 세로 정렬과 분배를 정할 수 있고 자식은 자기 너비를 유지합니다.",
+        fr: "Aligne les enfants sur une ligne qui passe à la suivante, avec un pas d’espacement entre les éléments et entre les lignes (--tcrn-space-*, 2 par défaut, soit 8px). Il règle l’alignement et la répartition ; les enfants gardent leur largeur.",
+      },
+      props: ["gap (space step, default 2)", "rowGap (space step, default gap)", "align center|start|end|baseline|stretch", "justify start|center|end|between", "wrap (default true)", "as div|span|ul|ol|li|nav|header|footer|label", "children", "id, role, aria-*, data-*"],
+      guidance: {
+        purpose: "Lay children out in a row that wraps, with spacing tokens between items and between lines.",
+        use: [
+          "A row of tags, badges or short facts that may wrap on a narrow width.",
+          "A heading with a note or an action at the other end (justify=\"between\"), or a field and its button lined up at the bottom (align=\"end\").",
+        ],
+        avoid: [
+          "A joined set of actions: use ButtonGroup, which draws one frame round its members.",
+          "Columns that must line up from row to row: use Grid.",
+          "Switching between views: use SegmentedNav or the shell navigation; Inline only lays out.",
+        ],
+        behavior: [
+          "gap is the space between items in a line and rowGap the space between wrapped lines; rowGap defaults to gap. Both take --tcrn-space-* steps by name, as Stack's gap does, and any other value fails the types and throws.",
+          "Children keep their own width and move to the next line when the row is full. wrap={false} keeps one line, so long content can then overflow the parent.",
+          "align is the block alignment of the children in a line (center by default) and justify their distribution along it; \"between\" pushes the first and last child to the two ends.",
+          "It takes no className or style (either throws) and passes only id, role, aria-* and data-*. Grid and SidebarLayout measure their own width: put them in a block parent or a Stack, not in an Inline.",
+        ],
+      },
+      layout: { sizing: "fill", constraint: "Takes the inline size of its parent; children keep their own width and wrap onto further lines, rowGap apart. Height follows the lines.", implementation: "layout.css.ts" },
+      usage: {
+        imports: ["Badge"],
+        element: '<Inline gap="2"><Badge tone="positive">Signed</Badge><Badge>Trial</Badge><Badge tone="warning">Invited</Badge></Inline>',
+      },
+      states: ["default", "between"],
+      render: ({ state, locale }) => <InlineExample state={state} locale={locale} />,
+    },
+    Grid: {
+      summary: {
+        "zh-CN": "把子元素放进等宽的列。列数可随栅格自身宽度变化：720px 起用 md 的列数，1024px 起用 lg 的列数。格子里的填充字段占满格子。",
+        en: "Children in equal columns. The count can follow the grid's own width: the md count from 720px, the lg count from 1024px. A fill field in a cell fills that cell.",
+        ja: "子要素を等幅の列に配置します。列数はグリッド自身の幅に従って変えられ、720px 以上で md、1024px 以上で lg の列数になります。セル内の入力欄はセルいっぱいに広がります。",
+        ko: "자식을 같은 너비의 열에 배치합니다. 열 수는 그리드 자체 너비에 따라 720px부터 md, 1024px부터 lg 값으로 바뀔 수 있습니다. 칸 안의 채우기 필드는 칸을 가득 채웁니다.",
+        fr: "Range les enfants en colonnes égales. Leur nombre peut suivre la largeur propre de la grille : celui de md dès 720px, celui de lg dès 1024px. Un champ de remplissage occupe toute sa cellule.",
+      },
+      props: ["columns 1|2|3|4|6 or { base, md, lg }", "gap (space step, default 4)", "rowGap (space step, default gap)", "align stretch|start|center|end", "as div|ul|ol|section|dl", "children", "id, role, aria-*, data-*"],
+      guidance: {
+        purpose: "Place children in equal columns whose count changes with the grid's own width at the container breakpoints.",
+        use: [
+          "A filter area: labelled fields and their buttons, one per cell, that line up in a row on a wide page and stack on a phone.",
+          "Rows of equal cards or figures, such as StatCards.",
+        ],
+        avoid: [
+          "Tabular data with column headers: use TableShell.",
+          "A main column beside a fixed-width sidebar: use SidebarLayout. A list beside the detail of its selected item: use SplitView.",
+          "Columns of different widths, cells that span columns, or a masonry layout: every cell is one equal track.",
+        ],
+        behavior: [
+          "columns is one count (1, 2, 3, 4 or 6) or { base, md, lg }: base below md, md from --tcrn-breakpoint-md (720px), lg from --tcrn-breakpoint-lg (1024px). A breakpoint left out keeps the count below it.",
+          "The breakpoints are the width of the grid's own frame, not the viewport. The frame is always 100% of its parent's inline size, so give it a parent of definite width (block flow, a Stack, a Surface, the shell's paper); in an Inline row or an auto-sized grid track it can collapse.",
+          "gap is the space between columns and rowGap between rows, both --tcrn-space-* steps by name. align is the block alignment of each cell: \"end\" lines buttons up with the bottom of the fields beside them.",
+          "A fill field in a cell fills that cell. When columns gives more than one column at some width, the consumer checker counts the cell as the field's form column, so a field placed in it needs no fieldColumns binding.",
+          "It takes no className or style (either throws) and passes only id, role, aria-* and data-*, which go on the grid inside the frame. With as=\"ul\" or \"ol\" give li children.",
+        ],
+      },
+      layout: { sizing: "fill", constraint: "Fills its parent's inline size (the frame is 100% wide). Equal columns switch count at 720px and 1024px of the grid's own width; height follows the rows.", implementation: "layout.css.ts" },
+      usage: {
+        imports: ["StatCard"],
+        element: '<Grid columns={{ base: 1, md: 2, lg: 4 }} gap="3"><StatCard label="Signed" value="128" /><StatCard label="Trial" value="14" /><StatCard label="Invited" value="9" /><StatCard label="Expiring" value="5" /></Grid>',
+      },
+      states: ["default"],
+      render: ({ locale }) => <GridExample locale={locale} />,
+    },
+    SidebarLayout: {
+      summary: {
+        "zh-CN": "主栏加一条固定宽度的侧栏（220px 或 320px）：自身宽度达到断点时并排，更窄时上下堆叠。侧栏是带名字的 aside 地标，DOM 中主栏始终在前。",
+        en: "A main column beside a fixed-width sidebar (220px or 320px): side by side from a breakpoint of its own width, stacked below it. The sidebar is a named aside landmark, and the main column always comes first in the DOM.",
+        ja: "メイン列と固定幅のサイドバー（220px または 320px）を並べます。自身の幅がブレークポイント以上なら横並び、未満なら縦に積みます。サイドバーは名前付きの aside ランドマークで、DOM では常にメイン列が先です。",
+        ko: "주 열 옆에 고정 너비 사이드바(220px 또는 320px)를 둡니다. 자기 너비가 중단점 이상이면 나란히, 더 좁으면 세로로 쌓입니다. 사이드바는 이름 있는 aside 랜드마크이며 DOM에서는 항상 주 열이 먼저입니다.",
+        fr: "Une colonne principale à côté d’une barre latérale de largeur fixe (220px ou 320px) : côte à côte dès un point de rupture de sa propre largeur, empilées en dessous. La barre latérale est un repère aside nommé, et la colonne principale vient toujours en premier dans le DOM.",
+      },
+      props: ["children (main column)", "sidebar", "sidebarLabel", "sidebarWidth sm|md", "sidebarPosition start|end", "collapseBelow md|lg", "stackedOrder main-first|sidebar-first", "gap (space step, default 6)", "id, role, aria-*, data-*"],
+      guidance: {
+        purpose: "Put a main column beside a fixed-width sidebar, and stack the two when the layout's own width is below a breakpoint.",
+        use: [
+          "A list or table page with a summary, a status panel or an inspector beside it.",
+          "A detail page whose secondary facts sit in a narrow column at the side.",
+        ],
+        avoid: [
+          "A settings page with local navigation beside one form: use SettingsLayout.",
+          "A list beside the detail of its selected item: use SplitView.",
+          "Navigation across the product: use ProductShell; the sidebar is a complementary region, not a menu.",
+          "Equal columns: use Grid.",
+        ],
+        behavior: [
+          "sidebarWidth is --tcrn-layout-sidebar-sm (220px) or --tcrn-layout-sidebar-md (320px, the default). The main column takes the rest and can shrink to nothing, so keep the sidebar for content that fits its width.",
+          "From collapseBelow (md, 720px, or lg, 1024px, the default) of its own width up, the two share a row, gap apart, with the sidebar at sidebarPosition (end by default); below it they stack, gap apart. It measures its frame, which is 100% of its parent's inline size, not the viewport.",
+          "The sidebar renders in an aside landmark named by sidebarLabel, which is required: an empty name throws. Give each SidebarLayout on a page its own name.",
+          "The DOM always holds the main column first. sidebarPosition=\"start\" and stackedOrder=\"sidebar-first\" change only where the sidebar appears, and keyboard and screen readers still reach the main column first; use them only where that reading order still makes sense.",
+          "gap is a --tcrn-space-* step by name (\"6\", 24px, by default). It takes no className or style (either throws) and passes only id, role, aria-* and data-*.",
+        ],
+      },
+      layout: { sizing: "fill", constraint: "Fills its parent's inline size. From collapseBelow (720px or 1024px of its own width) up, a fluid main column and a 220px or 320px sidebar share a row; below it they stack. Both columns align to the top; height follows content.", implementation: "layout.css.ts" },
+      usage: {
+        imports: ["Surface", "Heading", "Text", "KeyValueList"],
+        element: '<SidebarLayout sidebarLabel="Contract summary" collapseBelow="md" sidebar={<Surface heading={<Heading level={3}>Summary</Heading>}><KeyValueList items={[{ key: "signed", label: "Signed", value: "128" }, { key: "trial", label: "Trial", value: "14" }]} /></Surface>}><Surface heading={<Heading level={3}>Contracts</Heading>}><Text>128 contracts are signed and 14 are on trial.</Text></Surface></SidebarLayout>',
+      },
+      states: ["default"],
+      render: ({ locale }) => <SidebarLayoutExample locale={locale} />,
+    },
     Surface: {
       summary: {
         "zh-CN": "页面中一个区段的凸起面板，可带标题行与区段动作，子元素纵向排列。列表中的条目或整块可点的面板用 Card。",
@@ -420,6 +565,177 @@ interface ExampleProps {
 // gap, and a 390px phone-width container for the narrow arrangement.
 const column = { display: "grid", gap: "var(--tcrn-space-3)", minInlineSize: 0 } as const;
 const phoneFrame = { inlineSize: "100%", maxInlineSize: "390px" } as const;
+
+interface PrimitiveWords {
+  stretch: string;
+  start: string;
+  wraps: string;
+  heading: string;
+  sorted: string;
+  refresh: string;
+  search: string;
+  reset: string;
+  apply: string;
+  cell: string;
+  frame720: string;
+  frame390: string;
+  summary: string;
+  sideBySide: string;
+  startCaption: string;
+  stackedCaption: string;
+}
+
+// Example text of the layout primitives (Stack, Inline, Grid, SidebarLayout) that the documentation copy does not carry.
+const primitiveWords: Record<DocsLocale, PrimitiveWords> = {
+  "zh-CN": {
+    stretch: "align=\"stretch\"（默认）：每个子元素占满整行宽度。", start: "align=\"start\"：子元素保持自身宽度，靠起始边。",
+    wraps: "在 320px 宽的框里，这一行放满后换到下一行。", heading: "合约（128）", sorted: "按更新时间倒序", refresh: "刷新",
+    search: "搜索艺人或合约", reset: "重置", apply: "应用筛选",
+    cell: "按这个格子的宽度：达到 1024px 起四列，720px 起两列，更窄时一列。", frame720: "在 720px 宽的框里：两列。", frame390: "在 390px 宽的框里：一列。",
+    summary: "合约概况", sideBySide: "自身宽度达到 720px 起（collapseBelow=\"md\"），主栏与 220px 的侧栏并排。",
+    startCaption: "sidebarPosition=\"start\" 让侧栏显示在前；键盘和读屏仍先到主栏。", stackedCaption: "在 390px 宽的框里两者上下堆叠；stackedOrder=\"sidebar-first\" 让侧栏显示在上方。",
+  },
+  en: {
+    stretch: "align=\"stretch\", the default: each child takes the full width.", start: "align=\"start\": children keep their own width at the start edge.",
+    wraps: "In a 320px frame the row moves to the next line when it is full.", heading: "Contracts (128)", sorted: "Newest first", refresh: "Refresh",
+    search: "Search talent or contracts", reset: "Reset", apply: "Apply filters",
+    cell: "At the width of this cell: four columns from 1024px, two from 720px, one below.", frame720: "In a 720px frame: two columns.", frame390: "In a 390px frame: one column.",
+    summary: "Contract summary", sideBySide: "From 720px of its own width (collapseBelow=\"md\"), the main column and a 220px sidebar share a row.",
+    startCaption: "sidebarPosition=\"start\" shows the sidebar first; keyboard and screen readers still reach the main column first.", stackedCaption: "In a 390px frame the two stack; stackedOrder=\"sidebar-first\" shows the sidebar on top.",
+  },
+  ja: {
+    stretch: "align=\"stretch\"（既定）：子要素は行の幅いっぱいに広がります。", start: "align=\"start\"：子要素は自身の幅のまま開始側に寄ります。",
+    wraps: "幅 320px の枠では、行が埋まると次の行に移ります。", heading: "契約（128）", sorted: "更新の新しい順", refresh: "再読み込み",
+    search: "タレントや契約を検索", reset: "リセット", apply: "絞り込みを適用",
+    cell: "このセルの幅に従います。1024px 以上で4列、720px 以上で2列、それ未満は1列です。", frame720: "幅 720px の枠：2列。", frame390: "幅 390px の枠：1列。",
+    summary: "契約の概要", sideBySide: "自身の幅が 720px 以上（collapseBelow=\"md\"）のとき、メイン列と 220px のサイドバーを並べます。",
+    startCaption: "sidebarPosition=\"start\" はサイドバーを先に表示します。キーボードと読み上げはメイン列が先のままです。", stackedCaption: "幅 390px の枠では縦に積みます。stackedOrder=\"sidebar-first\" でサイドバーが上に出ます。",
+  },
+  ko: {
+    stretch: "align=\"stretch\"(기본): 자식이 줄의 전체 너비를 차지합니다.", start: "align=\"start\": 자식이 자기 너비를 유지한 채 시작 쪽에 붙습니다.",
+    wraps: "너비 320px 틀에서는 줄이 차면 다음 줄로 넘어갑니다.", heading: "계약 (128)", sorted: "최근 업데이트순", refresh: "새로 고침",
+    search: "탤런트나 계약 검색", reset: "초기화", apply: "필터 적용",
+    cell: "이 칸의 너비를 따릅니다. 1024px 이상은 4열, 720px 이상은 2열, 그보다 좁으면 1열입니다.", frame720: "너비 720px 틀: 2열.", frame390: "너비 390px 틀: 1열.",
+    summary: "계약 요약", sideBySide: "자기 너비가 720px 이상이면(collapseBelow=\"md\") 주 열과 220px 사이드바가 한 줄에 놓입니다.",
+    startCaption: "sidebarPosition=\"start\"는 사이드바를 먼저 보여 줍니다. 키보드와 스크린 리더는 여전히 주 열에 먼저 닿습니다.", stackedCaption: "너비 390px 틀에서는 둘이 세로로 쌓이며, stackedOrder=\"sidebar-first\"는 사이드바를 위에 보여 줍니다.",
+  },
+  fr: {
+    stretch: "align=\"stretch\", par défaut : chaque enfant prend toute la largeur.", start: "align=\"start\" : les enfants gardent leur largeur, au bord de départ.",
+    wraps: "Dans un cadre de 320px, la ligne passe à la suivante quand elle est pleine.", heading: "Contrats (128)", sorted: "Plus récents d’abord", refresh: "Actualiser",
+    search: "Rechercher un talent ou un contrat", reset: "Réinitialiser", apply: "Appliquer les filtres",
+    cell: "À la largeur de cette cellule : quatre colonnes dès 1024px, deux dès 720px, une en dessous.", frame720: "Dans un cadre de 720px : deux colonnes.", frame390: "Dans un cadre de 390px : une colonne.",
+    summary: "Synthèse des contrats", sideBySide: "Dès 720px de largeur propre (collapseBelow=\"md\"), la colonne principale et une barre latérale de 220px partagent une ligne.",
+    startCaption: "sidebarPosition=\"start\" affiche la barre latérale en premier ; le clavier et les lecteurs d’écran atteignent toujours la colonne principale d’abord.", stackedCaption: "Dans un cadre de 390px, les deux s’empilent ; stackedOrder=\"sidebar-first\" affiche la barre latérale au-dessus.",
+  },
+};
+
+// Documentation frames of the layout primitives' examples: a 320px container for the wrapping
+// row and a 720px container for the Grid's middle count. The examples themselves are laid out
+// with the primitives.
+const narrowFrame = { inlineSize: "100%", maxInlineSize: "320px" } as const;
+const mediumFrame = { inlineSize: "100%", maxInlineSize: "720px" } as const;
+
+function StackExample({ state, locale }: ExampleProps) {
+  const c = docsCopy(locale), w = primitiveWords[locale];
+  const items = (key: string) => [c.members, c.contracts, c.schedule].map(label => <Surface key={`${key}-${label}`}><Text>{label}</Text></Surface>);
+  if (state === "align") {
+    return <Stack gap="4">
+      <Stack gap="2"><Text size="meta">{w.stretch}</Text><Stack gap="2">{items("stretch")}</Stack></Stack>
+      <Stack gap="2"><Text size="meta">{w.start}</Text><Stack gap="2" align="start">{items("start")}</Stack></Stack>
+    </Stack>;
+  }
+  return <Stack gap="4">
+    {(["2", "4", "7"] as const).map(gap => <Stack gap="2" key={gap}>
+      <Text size="meta"><code>{`gap="${gap}"`}</code></Text>
+      <Stack gap={gap}>{items(gap)}</Stack>
+    </Stack>)}
+  </Stack>;
+}
+
+function StatusField({ locale }: { locale: DocsLocale }) {
+  const c = docsCopy(locale);
+  return <Stack as="label" gap="1h">
+    <span>{c.status}</span>
+    <Select options={[{ value: "signed", label: c.signed }, { value: "trial", label: c.trial }, { value: "pending", label: c.pending }]} />
+  </Stack>;
+}
+
+function InlineExample({ state, locale }: ExampleProps) {
+  const c = docsCopy(locale), w = primitiveWords[locale];
+  if (state === "between") {
+    return <Stack gap="5">
+      <Inline justify="between" gap="3">
+        <Heading level={4}>{w.heading}</Heading>
+        <Text size="meta">{w.sorted}</Text>
+      </Inline>
+      <Inline align="end" gap="3">
+        <StatusField locale={locale} />
+        <Button variant="secondary">{w.refresh}</Button>
+      </Inline>
+    </Stack>;
+  }
+  const badges = [
+    <Badge tone="positive" key="signed">{c.signed}</Badge>, <Badge key="trial">{c.trial}</Badge>, <Badge tone="warning" key="pending">{c.pending}</Badge>,
+    <Badge key="live">{c.live}</Badge>, <Badge key="events">{c.events}</Badge>, <Badge key="reports">{c.reports}</Badge>, <Badge key="settlements">{c.settlements}</Badge>,
+  ];
+  return <Stack gap="3">
+    <Inline gap="2">{badges}</Inline>
+    <Text size="meta">{w.wraps}</Text>
+    <div style={narrowFrame}><Inline gap="2">{badges}</Inline></div>
+  </Stack>;
+}
+
+function FilterGrid({ locale }: { locale: DocsLocale }) {
+  const c = docsCopy(locale), w = primitiveWords[locale];
+  return <Grid columns={{ base: 1, md: 2, lg: 4 }} gap="4" rowGap="3" align="end">
+    <Stack as="label" gap="1h"><span>{w.search}</span><SearchInput fill /></Stack>
+    <StatusField locale={locale} />
+    <Stack as="label" gap="1h">
+      <span>{c.updated}</span>
+      <Select options={[{ value: "today", label: c.today }, { value: "week", label: c.lastWeek }, { value: "all", label: c.all }]} />
+    </Stack>
+    <Inline gap="2" justify="end"><Button variant="quiet">{w.reset}</Button><Button variant="secondary">{w.apply}</Button></Inline>
+  </Grid>;
+}
+
+function GridExample({ locale }: { locale: DocsLocale }) {
+  const w = primitiveWords[locale];
+  return <Stack gap="4">
+    <Text size="meta">{w.cell}</Text>
+    <FilterGrid locale={locale} />
+    <Text size="meta">{w.frame720}</Text>
+    <div style={mediumFrame}><FilterGrid locale={locale} /></div>
+    <Text size="meta">{w.frame390}</Text>
+    <div style={phoneFrame}><FilterGrid locale={locale} /></div>
+  </Stack>;
+}
+
+function SidebarDemo({ locale, name, position, order }: { locale: DocsLocale; name?: string; position?: "start" | "end"; order?: "main-first" | "sidebar-first" }) {
+  const c = docsCopy(locale), w = primitiveWords[locale];
+  return <SidebarLayout
+    sidebarLabel={name ? `${w.summary} · ${name}` : w.summary} sidebarWidth="sm" collapseBelow="md" sidebarPosition={position} stackedOrder={order}
+    sidebar={<Surface heading={<Heading level={4}>{w.summary}</Heading>}>
+      <KeyValueList items={[{ key: "signed", label: c.signed, value: "128" }, { key: "trial", label: c.trial, value: "14" }, { key: "pending", label: c.pending, value: "9" }]} />
+    </Surface>}
+  >
+    <Surface heading={<Heading level={4}>{w.heading}</Heading>}><Text>{c.body}</Text></Surface>
+  </SidebarLayout>;
+}
+
+function SidebarLayoutExample({ locale }: { locale: DocsLocale }) {
+  const w = primitiveWords[locale];
+  return <Stack gap="4">
+    <Text size="meta">{w.sideBySide}</Text>
+    <SidebarDemo locale={locale} />
+    <Text size="meta">{w.startCaption}</Text>
+    <SidebarDemo locale={locale} name="start" position="start" />
+    <Text size="meta">{w.stackedCaption}</Text>
+    <div className="tcrn-doc-row" style={{ alignItems: "start" }}>
+      <div style={phoneFrame}><SidebarDemo locale={locale} name="390px" /></div>
+      <div style={phoneFrame}><SidebarDemo locale={locale} name="390px · sidebar-first" order="sidebar-first" /></div>
+    </div>
+  </Stack>;
+}
 
 function SurfaceExample({ state, locale }: ExampleProps) {
   const c = docsCopy(locale);
