@@ -3,9 +3,9 @@
   "route": "route_tcrn_design_system_component_api_machine_manifest",
   "generatedFrom": "packages/ui-react/src/index.tsx",
   "typescriptVersion": "5.8.3",
-  "componentCount": 154,
+  "componentCount": 157,
   "coverage": {
-    "registryComponentCount": 154,
+    "registryComponentCount": 157,
     "publicComponentNames": [
       "ActionDrawer",
       "ActivityFeed",
@@ -28,6 +28,7 @@
       "ContentScope",
       "DataGrid",
       "DatePicker",
+      "DateRangePicker",
       "DefinitionList",
       "DetailDrawer",
       "DetailInspector",
@@ -153,7 +154,9 @@
       "TemplateGallery",
       "Text",
       "Textarea",
+      "TimeInput",
       "Toast",
+      "ToastRegion",
       "TocRail",
       "Tooltip",
       "TopBar",
@@ -184,6 +187,7 @@
       "ContentScope",
       "DataGrid",
       "DatePicker",
+      "DateRangePicker",
       "DefinitionList",
       "DetailDrawer",
       "DetailInspector",
@@ -309,7 +313,9 @@
       "TemplateGallery",
       "Text",
       "Textarea",
+      "TimeInput",
       "Toast",
+      "ToastRegion",
       "TocRail",
       "Tooltip",
       "TopBar",
@@ -717,20 +723,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 30
+        "line": 46
       },
       "propsType": "BadgeProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "BadgeProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 17,
+          "line": 33,
           "declaration": "export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {\n  tone?: Tone;\n}"
         }
       ]
@@ -1253,14 +1259,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 673
+        "line": 674
       },
       "propsType": "CheckboxProps",
       "typeDefinitions": [
         {
           "name": "CheckboxProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 669,
+          "line": 670,
           "declaration": "export interface CheckboxProps extends InputHTMLAttributes<HTMLInputElement> {\n  disabledReason?: string;\n}"
         }
       ]
@@ -1850,15 +1856,138 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1125
+        "line": 1126
       },
       "propsType": "DatePickerProps",
       "typeDefinitions": [
         {
           "name": "DatePickerProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1108,
+          "line": 1109,
           "declaration": "export interface DatePickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  /** ISO `YYYY-MM-DD`. The displayed format is the reader's, not this one. */\n  value?: string;\n  /** Earliest selectable date, ISO. */\n  min?: string;\n  /** Latest selectable date, ISO. */\n  max?: string;\n}"
+        }
+      ]
+    },
+    "DateRangePicker": {
+      "name": "DateRangePicker",
+      "kind": "function",
+      "props": [
+        {
+          "name": "data-tcrn-preview-state",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "DateRangeValue",
+          "required": false
+        },
+        {
+          "name": "disabledReason",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "endLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "endName",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fieldErrorId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fieldExternalDescriptionId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fieldHintId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fieldInvalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "fieldLabelledBy",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fieldRequired",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "TcrnLocale | string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "type": "(value: DateRangeValue) => void",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "startLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "startName",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "DateRangeValue",
+          "required": false
+        }
+      ],
+      "variants": {},
+      "slots": [],
+      "source": {
+        "path": "packages/ui-react/src/components/Form/DateTimeInputs.tsx",
+        "line": 90
+      },
+      "propsType": "DateRangePickerProps",
+      "typeDefinitions": [
+        {
+          "name": "DateRangeValue",
+          "path": "packages/ui-react/src/components/Form/DateTimeInputs.tsx",
+          "line": 7,
+          "declaration": "export interface DateRangeValue {\n  /** ISO `YYYY-MM-DD`; never a localised display string. */\n  start: string;\n  /** ISO `YYYY-MM-DD`; never a localised display string. */\n  end: string;\n}"
+        },
+        {
+          "name": "DateRangePickerProps",
+          "path": "packages/ui-react/src/components/Form/DateTimeInputs.tsx",
+          "line": 47,
+          "declaration": "export interface DateRangePickerProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, \"onChange\" | \"defaultValue\"> {\n  /** Controlled ISO date range. */\n  value?: DateRangeValue;\n  /** Initial ISO date range for an uncontrolled control. */\n  defaultValue?: DateRangeValue;\n  /** Fires with both ISO date strings after either native date input changes. */\n  onChange?: (value: DateRangeValue) => void;\n  /** Names submitted for the two native date controls. */\n  startName?: string;\n  endName?: string;\n  /** Earliest and latest dates, in ISO format. */\n  min?: string;\n  max?: string;\n  /** Localized labels for the two native date fields. */\n  startLabel?: string;\n  endLabel?: string;\n  /** Uses the native required validity state on both dates. */\n  required?: boolean;\n  /** Localized sub-labels. Without them the ProductShell, then document locale is used. */\n  locale?: TcrnLocale | string;\n  /** Why this range cannot be changed. */\n  disabledReason?: string;\n  /** @internal Field passes its visible label and help/error IDs to this composite control. */\n  fieldLabelledBy?: string;\n  /** @internal */\n  fieldErrorId?: string;\n  /** @internal */\n  fieldHintId?: string;\n  /** @internal */\n  fieldExternalDescriptionId?: string;\n  /** @internal */\n  fieldInvalid?: boolean;\n  /** @internal */\n  fieldRequired?: boolean;\n  /** @internal Static state used by the component's Storybook examples. */\n  \"data-tcrn-preview-state\"?: string;\n}"
         }
       ]
     },
@@ -2685,32 +2814,32 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 548
+        "line": 1108
       },
       "propsType": "EmptyStateProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "StateSurfaceTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 511,
+          "line": 1071,
           "declaration": "type StateSurfaceTone = Tone;"
         },
         {
           "name": "StateSurfaceProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 513,
+          "line": 1073,
           "declaration": "export interface StateSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  icon?: ReactNode;\n  action?: ReactNode;\n  tone?: StateSurfaceTone;\n  headingLevel?: 2 | 3 | 4;\n}"
         },
         {
           "name": "EmptyStateProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 544,
+          "line": 1104,
           "declaration": "export type EmptyStateProps = Omit<StateSurfaceProps, \"tone\"> & {\n  tone?: Tone;\n};"
         }
       ]
@@ -2760,20 +2889,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 472
+        "line": 1032
       },
       "propsType": "EnvironmentBannerProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "EnvironmentBannerProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 465,
+          "line": 1025,
           "declaration": "export interface EnvironmentBannerProps extends HTMLAttributes<HTMLDivElement> {\n  label: string;\n  state?: CopyStateInput;\n  locale?: TcrnLocale | string;\n  tone?: Tone;\n}"
         }
       ]
@@ -2852,32 +2981,32 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 556
+        "line": 1116
       },
       "propsType": "ErrorStateProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "StateSurfaceTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 511,
+          "line": 1071,
           "declaration": "type StateSurfaceTone = Tone;"
         },
         {
           "name": "StateSurfaceProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 513,
+          "line": 1073,
           "declaration": "export interface StateSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  icon?: ReactNode;\n  action?: ReactNode;\n  tone?: StateSurfaceTone;\n  headingLevel?: 2 | 3 | 4;\n}"
         },
         {
           "name": "ErrorStateProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 552,
+          "line": 1112,
           "declaration": "export type ErrorStateProps = Omit<StateSurfaceProps, \"tone\"> & {\n  tone?: Tone;\n};"
         }
       ]
@@ -2951,20 +3080,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 72
+        "line": 73
       },
       "propsType": "FieldProps",
       "typeDefinitions": [
         {
           "name": "FieldLayout",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 19,
+          "line": 20,
           "declaration": "export type FieldLayout = \"stack\" | \"group\" | \"inline\";"
         },
         {
           "name": "FieldProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 21,
+          "line": 22,
           "declaration": "export interface FieldProps {\n  /** The visible label. It is the control's whole accessible name. */\n  label: string;\n  /** Standing help, shown below the control. */\n  hint?: string;\n  /** The current error, shown below the help. A screen reader reads it before the help. */\n  error?: string;\n  /** Shows the required marker and sets `required` on the control, which is what a screen reader announces. */\n  required?: boolean;\n  /** Replaces the built-in required marker text (必填, Required, 必須, 필수, Obligatoire). */\n  requiredLabel?: string;\n  /** The language of the built-in required marker; without it, the ProductShell's, then the document's. */\n  locale?: TcrnLocale | string;\n  /**\n   * Overrides the arrangement Field picks from its control: `stack` puts the label above the\n   * control, `inline` puts a checkable control before its label, `group` wraps controls in a\n   * fieldset and legend. RadioGroup, Switch and FileUpload keep their own arrangement.\n   */\n  layout?: FieldLayout;\n  /** The same as `layout=\"group\"`. */\n  group?: boolean;\n  children: ReactNode;\n}"
         }
       ]
@@ -3006,14 +3135,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1214
+        "line": 1215
       },
       "propsType": "FieldProvenanceProps",
       "typeDefinitions": [
         {
           "name": "FieldProvenanceProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1207,
+          "line": 1208,
           "declaration": "export interface FieldProvenanceProps extends HTMLAttributes<HTMLDivElement> {\n  value: ReactNode;\n  source: ReactNode;\n  action?: ReactNode;\n  overridden?: boolean;\n}"
         }
       ]
@@ -3483,14 +3612,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 219
+        "line": 220
       },
       "propsType": "FormColumnProps",
       "typeDefinitions": [
         {
           "name": "FormColumnProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 206,
+          "line": 207,
           "declaration": "export interface FormColumnProps extends HTMLAttributes<HTMLDivElement> {\n  /** The form's actions, such as Save and Cancel, after the fields at their content width. */\n  actions?: ReactNode;\n  children: ReactNode;\n}"
         }
       ]
@@ -4416,20 +4545,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 325
+        "line": 341
       },
       "propsType": "InlineAlertProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "InlineAlertProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 309,
+          "line": 325,
           "declaration": "export interface InlineAlertProps extends Omit<HTMLAttributes<HTMLDivElement>, \"title\"> {\n  tone?: Tone;\n  /** A short visible title above the message, in the alert's tone. Inline content: it renders in a p. */\n  title?: ReactNode;\n  /** One or two actions about this message, such as Button size=\"sm\" or LinkButton. */\n  actions?: ReactNode;\n}"
         }
       ]
@@ -4658,14 +4787,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 232
+        "line": 233
       },
       "propsType": "InputProps",
       "typeDefinitions": [
         {
           "name": "InputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 228,
+          "line": 229,
           "declaration": "export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {\n  disabledReason?: string;\n}"
         }
       ]
@@ -4883,20 +5012,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1241
+        "line": 1242
       },
       "propsType": "LineNumberedEditorProps",
       "typeDefinitions": [
         {
           "name": "LineNumberedEditorFinding",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1228,
+          "line": 1229,
           "declaration": "export interface LineNumberedEditorFinding {\n  line: number;\n  label: ReactNode;\n  tone?: \"warning\" | \"danger\" | \"neutral\";\n}"
         },
         {
           "name": "LineNumberedEditorProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1234,
+          "line": 1235,
           "declaration": "export interface LineNumberedEditorProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, \"value\"> {\n  value?: string;\n  lines?: string[];\n  findings?: LineNumberedEditorFinding[];\n  showLineNumbers?: boolean;\n}"
         }
       ]
@@ -4969,7 +5098,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 349
+        "line": 365
       },
       "propsType": "HTMLAttributes<HTMLDivElement>",
       "typeDefinitions": []
@@ -4999,14 +5128,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1310
+        "line": 1311
       },
       "propsType": "LockHintProps",
       "typeDefinitions": [
         {
           "name": "LockHintProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1305,
+          "line": 1306,
           "declaration": "export interface LockHintProps extends HTMLAttributes<HTMLSpanElement> {\n  children?: ReactNode;\n  icon?: ReactNode;\n}"
         }
       ]
@@ -5587,20 +5716,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 406
+        "line": 407
       },
       "propsType": "MultiSelectProps",
       "typeDefinitions": [
         {
           "name": "SelectOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 311,
+          "line": 312,
           "declaration": "export interface SelectOption {\n  value: string;\n  label: string;\n  disabled?: boolean;\n}"
         },
         {
           "name": "MultiSelectProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 387,
+          "line": 388,
           "declaration": "export interface MultiSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, \"multiple\" | \"value\" | \"defaultValue\" | \"onChange\"> {\n  options: SelectOption[];\n  value?: string[];\n  defaultValue?: string[];\n  onChange?: (values: string[]) => void;\n  /** Use dropdown for ordinary collection choices. Native remains the compatibility default. */\n  presentation?: \"native\" | \"dropdown\" | \"checkboxes\";\n  /** Localized collapsed text when a dropdown has no selected values. */\n  emptySelectionLabel?: string;\n  /** Required when using the checkbox presentation; describes its clear action. */\n  clearSelectionLabel?: string;\n  disabledReason?: string;\n}"
         }
       ]
@@ -5894,14 +6023,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 264
+        "line": 265
       },
       "propsType": "NumberInputProps",
       "typeDefinitions": [
         {
           "name": "NumberInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 251,
+          "line": 252,
           "declaration": "export interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  disabledReason?: string;\n}"
         }
       ]
@@ -6052,38 +6181,38 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 198
+        "line": 214
       },
       "propsType": "OperationFeedbackProps",
       "typeDefinitions": [
         {
           "name": "OperationFeedbackPhase",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 124,
+          "line": 140,
           "declaration": "export type OperationFeedbackPhase = \"idle\" | \"loading\" | \"success\" | \"error\";"
         },
         {
           "name": "OperationIdentity",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 162,
+          "line": 178,
           "declaration": "export interface OperationIdentity {\n  operation: string;\n  operationId?: string;\n  actor: string;\n  actorId?: string;\n  occurredAt?: string;\n}"
         },
         {
           "name": "OperationFeedbackLabels",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 170,
+          "line": 186,
           "declaration": "export interface OperationFeedbackLabels {\n  operation: ReactNode;\n  operationId?: ReactNode;\n  actor: ReactNode;\n  actorId?: ReactNode;\n  occurredAt?: ReactNode;\n}"
         },
         {
           "name": "OperationFeedbackStateInput",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 178,
+          "line": 194,
           "declaration": "export type OperationFeedbackStateInput = OperationFeedbackPhase | { phase: OperationFeedbackPhase };"
         },
         {
           "name": "OperationFeedbackProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 185,
+          "line": 201,
           "declaration": "export interface OperationFeedbackProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  phase: OperationFeedbackPhase;\n  state?: OperationFeedbackStateInput;\n  identity: OperationIdentity;\n  identityLabels: OperationFeedbackLabels;\n  detailTitle: ReactNode;\n  detailsLabel: ReactNode;\n  details: ReactNode;\n  expanded?: boolean;\n  onExpandedChange?: (expanded: boolean) => void;\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -7265,7 +7394,7 @@
         {
           "name": "SearchInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 693,
+          "line": 694,
           "declaration": "export interface SearchInputProps extends InputHTMLAttributes<HTMLInputElement> {\n  shortcut?: \"auto\" | string | false;\n  disabledReason?: string;\n  /**\n   * Let the control take its container's full inline size.\n   *\n   * The wrapper span owns the width, and `className` reaches the inner input, so\n   * before this a consumer that needed a full-width search had no prop to say it\n   * with — the first one solved it by styling `.tcrn-search-input` from outside,\n   * which is a consumer reaching into this component's class names.\n   */\n  fill?: boolean;\n}"
         },
         {
@@ -7653,20 +7782,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 809
+        "line": 810
       },
       "propsType": "RadioGroupProps",
       "typeDefinitions": [
         {
           "name": "RadioOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 787,
+          "line": 788,
           "declaration": "export interface RadioOption {\n  value: string;\n  label: ReactNode;\n  description?: ReactNode;\n  disabled?: boolean;\n  minInlineSize?: number;\n}"
         },
         {
           "name": "RadioGroupProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 795,
+          "line": 796,
           "declaration": "export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLFieldSetElement>, \"onChange\"> {\n  /** The question. Rendered as the group's legend. */\n  legend: ReactNode;\n  /** Shared form name. Required: two groups sharing one name are one group. */\n  name: string;\n  options: RadioOption[];\n  value?: string;\n  defaultValue?: string;\n  onChange?: (value: string) => void;\n  disabled?: boolean;\n  /** One choice is required: every radio carries `required`, which native validation and screen readers use. */\n  required?: boolean;\n}"
         }
       ]
@@ -7831,7 +7960,7 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 502
+        "line": 1062
       },
       "propsType": "{ title: string; children: ReactNode }",
       "typeDefinitions": []
@@ -8530,14 +8659,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 707
+        "line": 708
       },
       "propsType": "SearchInputProps",
       "typeDefinitions": [
         {
           "name": "SearchInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 693,
+          "line": 694,
           "declaration": "export interface SearchInputProps extends InputHTMLAttributes<HTMLInputElement> {\n  shortcut?: \"auto\" | string | false;\n  disabledReason?: string;\n  /**\n   * Let the control take its container's full inline size.\n   *\n   * The wrapper span owns the width, and `className` reaches the inner input, so\n   * before this a consumer that needed a full-width search had no prop to say it\n   * with — the first one solved it by styling `.tcrn-search-input` from outside,\n   * which is a consumer reaching into this component's class names.\n   */\n  fill?: boolean;\n}"
         }
       ]
@@ -8844,20 +8973,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 322
+        "line": 323
       },
       "propsType": "SelectProps",
       "typeDefinitions": [
         {
           "name": "SelectOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 311,
+          "line": 312,
           "declaration": "export interface SelectOption {\n  value: string;\n  label: string;\n  disabled?: boolean;\n}"
         },
         {
           "name": "SelectProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 317,
+          "line": 318,
           "declaration": "export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {\n  options: SelectOption[];\n  disabledReason?: string;\n}"
         }
       ]
@@ -8929,20 +9058,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 989
+        "line": 990
       },
       "propsType": "SettingChoiceProps",
       "typeDefinitions": [
         {
           "name": "SettingChoiceOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 863,
+          "line": 864,
           "declaration": "export interface SettingChoiceOption {\n  value: string;\n  label: string;\n  description?: ReactNode;\n  disabled?: boolean;\n  /** Minimum inline size needed for this option's label and control. */\n  minInlineSize?: number;\n}"
         },
         {
           "name": "SettingChoiceProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 970,
+          "line": 971,
           "declaration": "export interface SettingChoiceProps extends Omit<HTMLAttributes<HTMLDivElement>, \"children\" | \"onChange\"> {\n  label: ReactNode;\n  name: string;\n  options: SettingChoiceOption[];\n  value?: string;\n  defaultValue?: string;\n  availableInlineSize?: number;\n  hint?: ReactNode;\n  error?: ReactNode;\n  disabled?: boolean;\n  onChange?: (value: string) => void;\n}"
         }
       ]
@@ -9002,14 +9131,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1157
+        "line": 1158
       },
       "propsType": "SettingRowProps",
       "typeDefinitions": [
         {
           "name": "SettingRowProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1134,
+          "line": 1135,
           "declaration": "export interface SettingRowProps extends HTMLAttributes<HTMLDivElement> {\n  label: ReactNode;\n  description?: ReactNode;\n  control: ReactNode;\n  settingKey?: ReactNode;\n  modified?: boolean;\n  resetLabel?: string;\n  onReset?: () => void;\n}"
         }
       ]
@@ -9031,14 +9160,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1149
+        "line": 1150
       },
       "propsType": "SettingRowListProps",
       "typeDefinitions": [
         {
           "name": "SettingRowListProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1144,
+          "line": 1145,
           "declaration": "export interface SettingRowListProps extends HTMLAttributes<HTMLDivElement> {\n  children: ReactNode;\n}"
         }
       ]
@@ -9109,26 +9238,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1085
+        "line": 1086
       },
       "propsType": "SettingsHostSwitcherProps",
       "typeDefinitions": [
         {
           "name": "SettingChoiceOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 863,
+          "line": 864,
           "declaration": "export interface SettingChoiceOption {\n  value: string;\n  label: string;\n  description?: ReactNode;\n  disabled?: boolean;\n  /** Minimum inline size needed for this option's label and control. */\n  minInlineSize?: number;\n}"
         },
         {
           "name": "SettingChoiceProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 970,
+          "line": 971,
           "declaration": "export interface SettingChoiceProps extends Omit<HTMLAttributes<HTMLDivElement>, \"children\" | \"onChange\"> {\n  label: ReactNode;\n  name: string;\n  options: SettingChoiceOption[];\n  value?: string;\n  defaultValue?: string;\n  availableInlineSize?: number;\n  hint?: ReactNode;\n  error?: ReactNode;\n  disabled?: boolean;\n  onChange?: (value: string) => void;\n}"
         },
         {
           "name": "SettingsHostSwitcherProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1080,
+          "line": 1081,
           "declaration": "export interface SettingsHostSwitcherProps extends Omit<SettingChoiceProps, \"options\"> {\n  hosts: SettingChoiceOption[];\n}"
         }
       ]
@@ -10676,20 +10805,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 429
+        "line": 989
       },
       "propsType": "SkeletonProps",
       "typeDefinitions": [
         {
           "name": "SkeletonSize",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 396,
+          "line": 956,
           "declaration": "export type SkeletonSize = \"sm\" | \"md\" | \"lg\";"
         },
         {
           "name": "SkeletonProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 398,
+          "line": 958,
           "declaration": "export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {\n  /** \"rectangular\" (default) fills its parent, \"text\" is one body line, \"circular\" stands in for an Avatar. */\n  variant?: \"text\" | \"rectangular\" | \"circular\";\n  lines?: number;\n  /** Circular only: the Avatar size it stands in for (default md). */\n  size?: SkeletonSize;\n  /** What is loading, announced once and politely after mount. Give one label per loading region. */\n  label?: string;\n}"
         }
       ]
@@ -11035,20 +11164,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 64
+        "line": 80
       },
       "propsType": "StampProps",
       "typeDefinitions": [
         {
           "name": "StampMoment",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 49,
+          "line": 65,
           "declaration": "export type StampMoment = \"gate-close\" | \"ruling\" | \"release\";"
         },
         {
           "name": "StampProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 51,
+          "line": 67,
           "declaration": "export interface StampProps extends Omit<HTMLAttributes<HTMLSpanElement>, \"children\"> {\n  /** Which identity moment this stamp marks. */\n  moment: StampMoment;\n  /** The impression text, e.g. the gate name or the ruling id. */\n  children: ReactNode;\n}"
         }
       ]
@@ -11061,7 +11190,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 69
+        "line": 85
       },
       "propsType": "HTMLAttributes<HTMLHRElement>",
       "typeDefinitions": []
@@ -11211,26 +11340,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 522
+        "line": 1082
       },
       "propsType": "StateSurfaceProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "StateSurfaceTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 511,
+          "line": 1071,
           "declaration": "type StateSurfaceTone = Tone;"
         },
         {
           "name": "StateSurfaceProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 513,
+          "line": 1073,
           "declaration": "export interface StateSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  icon?: ReactNode;\n  action?: ReactNode;\n  tone?: StateSurfaceTone;\n  headingLevel?: 2 | 3 | 4;\n}"
         }
       ]
@@ -11267,14 +11396,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 297
+        "line": 313
       },
       "propsType": "StateViewProps",
       "typeDefinitions": [
         {
           "name": "StateViewProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 290,
+          "line": 306,
           "declaration": "export interface StateViewProps {\n  state: CopyStateInput;\n  title?: string;\n  action?: ReactNode;\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -11298,26 +11427,26 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 78
+        "line": 94
       },
       "propsType": "StatusBadgeProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "BadgeProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 17,
+          "line": 33,
           "declaration": "export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {\n  tone?: Tone;\n}"
         },
         {
           "name": "StatusBadgeProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 73,
+          "line": 89,
           "declaration": "export interface StatusBadgeProps extends Omit<BadgeProps, \"tone\"> {\n  state: CopyStateInput;\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -11360,20 +11489,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 98
+        "line": 114
       },
       "propsType": "StatusDotProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "StatusDotProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 93,
+          "line": 109,
           "declaration": "export interface StatusDotProps extends Omit<HTMLAttributes<HTMLSpanElement>, \"children\"> {\n  tone?: Tone;\n  label?: ReactNode;\n}"
         }
       ]
@@ -11392,7 +11521,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 489
+        "line": 1049
       },
       "propsType": "{ state: CopyStatePresentation }",
       "typeDefinitions": []
@@ -11506,20 +11635,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 649
+        "line": 650
       },
       "propsType": "SuggestInputProps",
       "typeDefinitions": [
         {
           "name": "InputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 228,
+          "line": 229,
           "declaration": "export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {\n  disabledReason?: string;\n}"
         },
         {
           "name": "SuggestInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 644,
+          "line": 645,
           "declaration": "export interface SuggestInputProps extends Omit<InputProps, \"type\"> {\n  suggestions?: string[];\n}"
         }
       ]
@@ -11589,14 +11718,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 750
+        "line": 751
       },
       "propsType": "SwitchProps",
       "typeDefinitions": [
         {
           "name": "SwitchProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 744,
+          "line": 745,
           "declaration": "export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  label: ReactNode;\n  description?: ReactNode;\n  controlClassName?: string;\n}"
         }
       ]
@@ -12353,15 +12482,46 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 292
+        "line": 293
       },
       "propsType": "TextareaProps",
       "typeDefinitions": [
         {
           "name": "TextareaProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 288,
+          "line": 289,
           "declaration": "export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {\n  disabledReason?: string;\n}"
+        }
+      ]
+    },
+    "TimeInput": {
+      "name": "TimeInput",
+      "kind": "function",
+      "props": [
+        {
+          "name": "disabledReason",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "TcrnLocale | string",
+          "required": false
+        }
+      ],
+      "variants": {},
+      "slots": [],
+      "source": {
+        "path": "packages/ui-react/src/components/Form/DateTimeInputs.tsx",
+        "line": 245
+      },
+      "propsType": "TimeInputProps",
+      "typeDefinitions": [
+        {
+          "name": "TimeInputProps",
+          "path": "packages/ui-react/src/components/Form/DateTimeInputs.tsx",
+          "line": 237,
+          "declaration": "export interface TimeInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  /** Language for the browser's native time control. ProductShell or document language is inherited. */\n  locale?: TcrnLocale | string;\n  /** Why this time cannot be changed. */\n  disabledReason?: string;\n}"
         }
       ]
     },
@@ -12403,21 +12563,80 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 374
+        "line": 396
       },
       "propsType": "ToastProps",
       "typeDefinitions": [
         {
           "name": "ToastTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 365,
+          "line": 383,
           "declaration": "export type ToastTone = \"neutral\" | \"positive\" | \"warning\" | \"danger\";"
         },
         {
           "name": "ToastProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 367,
+          "line": 385,
           "declaration": "export interface ToastProps extends HTMLAttributes<HTMLDivElement> {\n  tone?: ToastTone;\n  /** Rendered as the dismiss control's accessible name. Omit for a toast that stays. */\n  dismissLabel?: string;\n  onDismiss?: () => void;\n}"
+        }
+      ]
+    },
+    "ToastRegion": {
+      "name": "ToastRegion",
+      "kind": "function",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "queue",
+          "type": "ToastQueue",
+          "required": true
+        }
+      ],
+      "variants": {},
+      "slots": [],
+      "source": {
+        "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+        "line": 787
+      },
+      "propsType": "ToastRegionProps",
+      "typeDefinitions": [
+        {
+          "name": "ToastTone",
+          "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+          "line": 383,
+          "declaration": "export type ToastTone = \"neutral\" | \"positive\" | \"warning\" | \"danger\";"
+        },
+        {
+          "name": "ToastOptions",
+          "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+          "line": 419,
+          "declaration": "export interface ToastOptions {\n  /** Showing an id that is already shown or waiting updates that toast in place and restarts its time. */\n  id?: string;\n  tone?: ToastTone;\n  /** One short message. */\n  message: string;\n  /** Milliseconds a neutral, positive or warning toast stays: 6000, 6000 and 10000 by default, at least 5000. danger stays until dismissed. */\n  duration?: number;\n}"
+        },
+        {
+          "name": "ToastQueue",
+          "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+          "line": 430,
+          "declaration": "export interface ToastQueue {\n  /** Shows a toast, or queues it while `max` others are shown; returns its id. */\n  show(options: ToastOptions): string;\n  /** Closes a shown toast, or drops a waiting one. */\n  dismiss(id: string): void;\n  /** Closes every toast and drops the waiting ones. */\n  clear(): void;\n}"
+        },
+        {
+          "name": "ToastRegionProps",
+          "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+          "line": 685,
+          "declaration": "export interface ToastRegionProps {\n  /** The queue that useToastQueue returns. */\n  queue: ToastQueue;\n  /** Names the region; the region adds its shortcut, as in \"Notifications (F8)\". */\n  label: string;\n  /** The accessible name of every toast's dismiss button. */\n  dismissLabel: string;\n  className?: string;\n}"
         }
       ]
     },

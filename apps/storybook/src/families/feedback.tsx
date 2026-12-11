@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Avatar, Badge, Button, EmptyState, EnvironmentBanner, ErrorState, Icon, InlineAlert, KeyValueList,
-  Skeleton, StateSurface, StatusBadge, StatusDot, TableShell, Text, Toast,
+  Skeleton, StateSurface, StatusBadge, StatusDot, TableShell, Text, Toast, ToastRegion, useToastQueue,
 } from "@tcrn/ui-react/approved";
 import type { DocsLocale } from "../approved-source.js";
 import type { ComponentFamily } from "./types.js";
@@ -46,6 +46,10 @@ const en = {
   longTitle: "The import finished, but 3 rows were skipped because a field had the wrong format and need fixing first",
   longBody: "Rows 12, 57 and 203 have a phone number that is not 11 digits. Request ID req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233; the failed rows are listed at https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv",
   longAction: "Download failed rows", importAgain: "Import again", narrowContainer: "A 390px container",
+  regionLabel: "Notifications", regionDismiss: "Dismiss notification", show: "Show", playSequence: "Play the sequence", clearAll: "Clear all", showLong: "Show a long message",
+  seqA: "Customer details saved.", seqB: "12 records synced.", seqC: "10% of the quota is left; renew before the end of the month.",
+  seqD: "The November statement is ready.", seqE: "Export failed: the network dropped. Try again.",
+  longToast: "3 customers are missing billing details for the November statement, so the other 125 statements were generated first; once the details are complete, regenerate theirs on the Statements page.",
 };
 const copy: Readonly<Record<DocsLocale, typeof en>> = {
   "zh-CN": {
@@ -80,6 +84,10 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     longTitle: "导入已完成，但有 3 行因字段格式不符被跳过，需要逐条修正后再导入",
     longBody: "第 12、57、203 行的联系电话不是 11 位数字。请求编号 req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233，失败明细见 https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv",
     longAction: "下载失败明细", importAgain: "重新导入", narrowContainer: "390px 宽的容器",
+    regionLabel: "通知", regionDismiss: "关闭通知", show: "显示", playSequence: "播放连续通知", clearAll: "全部清除", showLong: "显示长消息",
+    seqA: "已保存客户资料", seqB: "已同步 12 条记录", seqC: "配额剩余 10%，月底前请续费",
+    seqD: "已生成 11 月对账单", seqE: "导出失败：网络中断，请重试",
+    longToast: "11 月对账单有 3 位客户缺少开票信息，已先生成其余 125 份；补全后可在“对账单”页单独重新生成",
   },
   en,
   ja: {
@@ -114,6 +122,10 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     longTitle: "インポートは完了しましたが、項目の形式が合わない3行をスキップしました。修正してから再度インポートしてください",
     longBody: "12、57、203行目の電話番号が11桁ではありません。リクエストID req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233。失敗した行の一覧は https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv にあります",
     longAction: "失敗した行をダウンロード", importAgain: "再インポート", narrowContainer: "幅 390px のコンテナ",
+    regionLabel: "通知", regionDismiss: "通知を閉じる", show: "表示", playSequence: "連続通知を再生", clearAll: "すべて消去", showLong: "長いメッセージを表示",
+    seqA: "顧客情報を保存しました。", seqB: "12件のレコードを同期しました。", seqC: "割り当ての残りは10%です。月末までに更新してください。",
+    seqD: "11月の明細書を作成しました。", seqE: "エクスポートに失敗しました。ネットワークが切断されました。もう一度お試しください。",
+    longToast: "11月の明細書で3人の顧客の請求先情報が不足しているため、残り125件を先に作成しました。情報がそろったら「明細書」ページで個別に再作成できます。",
   },
   ko: {
     held: "보류", draft: "초안", paid: "결제 완료", overdue: "연체", pinned: "고정됨",
@@ -147,6 +159,10 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     longTitle: "가져오기는 끝났지만 필드 형식이 맞지 않는 3개 행을 건너뛰었습니다. 고친 뒤 다시 가져오세요",
     longBody: "12, 57, 203행의 전화번호가 11자리가 아닙니다. 요청 ID req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233, 실패한 행 목록은 https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv 에 있습니다",
     longAction: "실패한 행 내려받기", importAgain: "다시 가져오기", narrowContainer: "너비 390px 컨테이너",
+    regionLabel: "알림", regionDismiss: "알림 닫기", show: "표시", playSequence: "연속 알림 재생", clearAll: "모두 지우기", showLong: "긴 메시지 표시",
+    seqA: "고객 정보를 저장했습니다.", seqB: "레코드 12건을 동기화했습니다.", seqC: "할당량이 10% 남았습니다. 월말 전에 갱신하세요.",
+    seqD: "11월 명세서를 만들었습니다.", seqE: "내보내기 실패: 네트워크가 끊겼습니다. 다시 시도하세요.",
+    longToast: "11월 명세서에서 고객 3명의 청구 정보가 없어 나머지 125건을 먼저 만들었습니다. 정보를 채운 뒤 명세서 페이지에서 따로 다시 만들 수 있습니다.",
   },
   fr: {
     held: "En attente", draft: "Brouillon", paid: "Payé", overdue: "En retard", pinned: "Épinglé",
@@ -180,6 +196,10 @@ const copy: Readonly<Record<DocsLocale, typeof en>> = {
     longTitle: "L’import est terminé, mais 3 lignes ont été ignorées car un champ n’avait pas le bon format ; corrigez-les avant de les importer à nouveau",
     longBody: "Les lignes 12, 57 et 203 ont un numéro de téléphone qui ne compte pas 11 chiffres. Identifiant de requête req_01HZX8Q7M3K5TQ9V2B6N4W8YJD-import-batch-20261205-142233 ; les lignes en échec sont listées sur https://example.com/imports/req_01HZX8Q7M3K5TQ9V2B6N4W8YJD/errors.csv",
     longAction: "Télécharger les lignes en échec", importAgain: "Importer à nouveau", narrowContainer: "Un conteneur de 390px",
+    regionLabel: "Notifications", regionDismiss: "Fermer la notification", show: "Afficher", playSequence: "Lancer la séquence", clearAll: "Tout effacer", showLong: "Afficher un long message",
+    seqA: "Fiche client enregistrée.", seqB: "12 enregistrements synchronisés.", seqC: "Il reste 10 % du quota ; renouvelez-le avant la fin du mois.",
+    seqD: "Le relevé de novembre est prêt.", seqE: "Échec de l’export : le réseau a été coupé. Réessayez.",
+    longToast: "Il manque les coordonnées de facturation de 3 clients pour le relevé de novembre : les 125 autres relevés ont été générés d’abord ; une fois les coordonnées complètes, régénérez les leurs depuis la page Relevés.",
   },
 };
 
@@ -213,6 +233,32 @@ function SkeletonLoadingRegion({ locale }: { locale: DocsLocale }) {
     </section>
     <Text size="meta">{c.srHears} {c.loadingCustomers}</Text>
     <div className="tcrn-doc-row"><Button size="sm" onClick={() => setRun(value => value + 1)}>{c.loadAgain}</Button></div>
+  </div>;
+}
+
+// One queue and one region per example, fed by its buttons. "sequence" plays the design draft's
+// timeline: A, B and C fill the three places, D waits, E (danger) appears at once.
+const toastMessages = { neutral: "toastNeutral", positive: "toastPositive", warning: "toastWarning", danger: "toastDanger" } as const;
+function ToastRegionDemo({ state, locale }: { state: string; locale: DocsLocale }) {
+  const c = copy[locale];
+  const toasts = useToastQueue();
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const play = () => {
+    toasts.clear();
+    timers.current.forEach(clearTimeout);
+    const steps = [
+      [0, { tone: "positive", message: c.seqA }], [1500, { tone: "neutral", message: c.seqB }], [3000, { tone: "warning", message: c.seqC }],
+      [3500, { tone: "neutral", message: c.seqD }], [4000, { id: "export", tone: "danger", message: c.seqE }],
+    ] as const;
+    timers.current = steps.map(([ms, toast]) => setTimeout(() => toasts.show(toast), ms));
+  };
+  return <div className="tcrn-doc-row">
+    {state === "sequence" ? <Button size="sm" onClick={play}>{c.playSequence}</Button>
+      : state === "long-message" ? <Button size="sm" onClick={() => { toasts.show({ tone: "warning", message: c.longToast }); toasts.show({ id: "export", tone: "danger", message: c.seqE }); }}>{c.showLong}</Button>
+      : (["neutral", "positive", "warning", "danger"] as const).map(tone => <Button key={tone} size="sm" onClick={() => toasts.show({ tone, message: c[toastMessages[tone]] })}>{`${c.show} ${tone}`}</Button>)}
+    <Button size="sm" variant="quiet" onClick={() => { timers.current.forEach(clearTimeout); toasts.clear(); }}>{c.clearAll}</Button>
+    <ToastRegion queue={toasts} label={c.regionLabel} dismissLabel={c.regionDismiss} />
   </div>;
 }
 
@@ -669,37 +715,39 @@ export const feedback = {
     },
     Toast: {
       summary: {
-        "zh-CN": "关于刚完成操作的简短消息，由产品决定放置位置。只有 danger 会打断读屏。它不会自行关闭：同时提供 dismissLabel 和 onDismiss 才显示关闭按钮。",
-        en: "A short message about an action that just finished, placed by the product. Only danger interrupts screen readers. It never closes itself: the dismiss control appears only with both dismissLabel and onDismiss.",
-        ja: "完了した操作を伝える短いメッセージで、配置は製品側が決めます。スクリーンリーダーを中断するのは danger だけです。自動では閉じず、dismissLabel と onDismiss の両方があるときだけ閉じるボタンが出ます。",
-        ko: "방금 끝난 동작에 관한 짧은 메시지이며 배치는 제품이 정합니다. 화면 낭독기를 끊는 것은 danger뿐입니다. 스스로 닫히지 않으며 dismissLabel과 onDismiss가 모두 있을 때만 닫기 버튼이 나타납니다.",
-        fr: "Message court sur une action qui vient de se terminer, placé par le produit. Seul danger interrompt le lecteur d’écran. Il ne se ferme jamais seul : le bouton de fermeture n’apparaît qu’avec dismissLabel et onDismiss.",
+        "zh-CN": "关于刚完成操作的简短消息，语气色叠在不透明的面板底色上。单独使用时由产品决定位置，只有 danger 会打断读屏；它不会自行关闭，同时提供 dismissLabel 和 onDismiss 才显示关闭按钮。需要排队和自动消失时用 ToastRegion 与 useToastQueue。",
+        en: "A short message about an action that just finished, its tone laid on an opaque panel. On its own the product places it, only danger interrupts screen readers, and it never closes itself: the dismiss control appears only with both dismissLabel and onDismiss. For a queue that closes toasts by itself, use ToastRegion with useToastQueue.",
+        ja: "完了した操作を伝える短いメッセージで、トーン色は不透明なパネルの上に重なります。単独で使うときは配置を製品側が決め、スクリーンリーダーを中断するのは danger だけです。自動では閉じず、dismissLabel と onDismiss の両方があるときだけ閉じるボタンが出ます。キューと自動で閉じる表示には ToastRegion と useToastQueue を使います。",
+        ko: "방금 끝난 동작에 관한 짧은 메시지이며 톤 색이 불투명한 패널 위에 깔립니다. 단독으로 쓸 때는 배치를 제품이 정하고 화면 낭독기를 끊는 것은 danger뿐입니다. 스스로 닫히지 않으며 dismissLabel과 onDismiss가 모두 있을 때만 닫기 버튼이 나타납니다. 대기열과 자동 닫기에는 ToastRegion과 useToastQueue를 씁니다.",
+        fr: "Message court sur une action qui vient de se terminer, sa teinte posée sur un panneau opaque. Seul, il est placé par le produit, seul danger interrompt le lecteur d’écran et il ne se ferme jamais seul : le bouton de fermeture n’apparaît qu’avec dismissLabel et onDismiss. Pour une file qui ferme les messages d’elle-même, employer ToastRegion avec useToastQueue.",
       },
       props: ["children", "tone neutral|positive|warning|danger", "dismissLabel + onDismiss"],
       guidance: {
         purpose: "Confirm or report the outcome of an action in a short message outside the page’s content flow.",
         use: [
           "The outcome of an action the user just took (saved, sent, failed), shown where the product renders its notifications.",
+          "Notices that should queue and close by themselves: show them through useToastQueue in a ToastRegion instead of rendering Toast yourself.",
         ],
         avoid: [
-          "Messages the user must keep reading or act on: use InlineAlert in the page.",
+          "Messages the user must keep reading or act on: use InlineAlert in the page, with its actions.",
           "The state of a region: use StateSurface, EmptyState or ErrorState.",
-          "Long text, links or several actions: a toast holds one short message and an optional dismiss control.",
+          "Long text, links or actions: a toast holds one short message and an optional dismiss control; a notice with an action is an InlineAlert.",
         ],
         behavior: [
-          "tone=\"danger\" renders role=\"alert\" with aria-live=\"assertive\"; neutral, positive and warning render role=\"status\" with aria-live=\"polite\". Both attributes are set after your props and cannot be replaced. There is no accent tone.",
+          "tone=\"danger\" renders role=\"alert\" with aria-live=\"assertive\"; neutral, positive and warning render role=\"status\" with aria-live=\"polite\". Both attributes are set after your props and cannot be replaced. There is no accent tone. Inside ToastRegion a toast has neither: the region announces it.",
           "The dismiss button (an x icon named by dismissLabel) renders only when both dismissLabel and onDismiss are given; it calls onDismiss, and the product removes the toast.",
-          "Toast has no timer and does not position itself: it stays where the product renders it until the product removes it.",
-          "children render inside a span: pass text or inline elements.",
+          "On its own Toast has no timer and does not position itself: it stays where the product renders it until the product removes it. ToastRegion places, queues and closes toasts.",
+          "Every tone lies on an opaque panel: the tone fill is laid over the panel colour, so text underneath does not show through.",
+          "children render inside a span: pass text or inline elements; long unbroken strings wrap.",
         ],
       },
-      layout: { sizing: "content", constraint: "Message and dismiss control at content width, at most 440px or the viewport width minus 32px; the message wraps inside. Toast does not position itself: the product places it.", implementation: "feedback.css.ts" },
+      layout: { sizing: "content", constraint: "Message and dismiss control at content width, at most 440px or the viewport width minus 32px; the message wraps inside, unbroken strings too. Toast does not position itself: the product places it, or ToastRegion stacks it at the region's width.", implementation: "feedback.css.ts" },
       usage: {
         parameters: "{ onDismiss }: { onDismiss: () => void }",
         element: '<Toast tone="positive" dismissLabel="Dismiss" onDismiss={onDismiss}>Contract saved.</Toast>',
         alignStart: true,
       },
-      states: ["default", "tones", "dismissible"],
+      states: ["default", "tones", "dismissible", "over-content"],
       render: ({ state, locale }) => {
         const c = copy[locale];
         if (state === "tones") return <div className="tcrn-doc-section">
@@ -709,8 +757,62 @@ export const feedback = {
           <div className="tcrn-doc-row"><Toast tone="danger">{c.toastDanger}</Toast></div>
         </div>;
         if (state === "dismissible") return <div className="tcrn-doc-row"><DismissibleToast locale={locale} /></div>;
+        // The toasts lie over a paragraph: the opaque panel keeps its text from showing through.
+        if (state === "over-content") return <div style={{ display: "grid" }}>
+          <div style={{ gridArea: "1 / 1" }}><Text>{c.renewalText} {c.renewalText} {c.renewalText}</Text></div>
+          <div className="tcrn-doc-section" style={{ gridArea: "1 / 1", justifySelf: "end", alignItems: "flex-end" }}>
+            <Toast tone="positive">{c.toastPositive}</Toast>
+            <Toast tone="warning">{c.toastWarning}</Toast>
+            <Toast tone="danger">{c.toastDanger}</Toast>
+          </div>
+        </div>;
         return <div className="tcrn-doc-row"><Toast>{c.toastNeutral}</Toast></div>;
       },
+    },
+    ToastRegion: {
+      summary: {
+        "zh-CN": "页面里放一次的通知区，显示 useToastQueue 队列里的 Toast：右下角，最多同时 3 条（danger 不计），新的在最下；neutral、positive 6 秒、warning 10 秒后消失，danger 常驻，最短 5 秒；指针或焦点在区内、页面切到后台时暂停。F8 跳到最新一条，读屏逐条播报一次。",
+        en: "The notification area, put in the page once, that shows the toasts of a useToastQueue queue: in the bottom-end corner, up to 3 at once (danger not counted), the newest nearest the corner. neutral and positive close after 6 s, warning after 10 s, danger stays, and none before 5 s; time pauses while the pointer or focus is in the region or the page is hidden. F8 reaches the newest toast, and each is announced once.",
+        ja: "ページに一度だけ置く通知領域で、useToastQueue のキューのトーストを表示します。右下の隅に同時に最大3件（danger は数えない）、最新が隅に最も近く並びます。neutral と positive は6秒、warning は10秒で閉じ、danger は残り、5秒より早くは閉じません。ポインターやフォーカスが領域内にある間とページが非表示の間は止まります。F8 で最新のトーストへ移動し、各トーストは一度だけ読み上げられます。",
+        ko: "페이지에 한 번 두는 알림 영역으로 useToastQueue 대기열의 토스트를 보여 줍니다. 오른쪽 아래 모서리에 한 번에 최대 3개(danger는 세지 않음)를 두고 최신 것이 모서리에 가장 가깝습니다. neutral과 positive는 6초, warning은 10초 뒤 닫히고 danger는 남으며, 5초 전에는 닫히지 않습니다. 포인터나 포커스가 영역 안에 있거나 페이지가 숨겨지면 멈춥니다. F8로 최신 토스트에 가고, 각 토스트는 한 번 읽힙니다.",
+        fr: "Zone de notifications, placée une fois dans la page, qui affiche les messages d’une file useToastQueue : dans le coin inférieur final, 3 à la fois au plus (danger n’est pas compté), le plus récent au plus près du coin. neutral et positive se ferment après 6 s, warning après 10 s, danger reste, et aucun avant 5 s ; le temps s’arrête tant que le pointeur ou le focus est dans la zone ou que la page est masquée. F8 mène au message le plus récent, et chacun est annoncé une fois.",
+      },
+      props: ["queue (from useToastQueue)", "label", "dismissLabel", "className", "useToastQueue({ max = 3 }): show({ id?, tone?, message, duration? }) → id, dismiss(id), clear()"],
+      guidance: {
+        purpose: "Show the short, transient notices of a page in one place: queue them, close them on time, and let keyboard and screen-reader users reach and hear them.",
+        use: [
+          "Results of actions and background events the user does not need to answer: saved, synced, export failed.",
+          "One ToastRegion per page, usually after the ProductShell content, fed by one useToastQueue queue; call show from event handlers or effects.",
+          "A repeated failure: show it with the same id, so it updates in place instead of piling up.",
+        ],
+        avoid: [
+          "Messages that need an action or must stay readable: use InlineAlert, with its actions, in the page.",
+          "Errors inside a Dialog or a drawer: put an InlineAlert in it.",
+          "A second ToastRegion on the page: both would answer F8 and stack in the same corner.",
+          "A field's error: use that field's own error state.",
+        ],
+        behavior: [
+          "Durations: neutral and positive 6 s, warning 10 s; duration sets another, and anything under 5 s counts as 5 s. danger ignores duration and stays until dismissed. Time runs only while a toast is shown.",
+          "Up to max (default 3) neutral, positive and warning toasts are shown; the rest wait in the order they came and appear as others close. danger is shown at once and is not counted.",
+          "show returns the id; showing an id that is shown or waiting updates its tone and message in place, restarts its time and announces it again.",
+          "Every timer pauses while the pointer is over a toast, while focus is in the region and while the page is hidden, and goes on with the time left.",
+          "F8 moves focus to the newest toast's dismiss button (while it holds toasts the region is named \"<label> (F8)\"); Tab and Shift+Tab move between the toasts; Escape dismisses the focused one. Focus then moves to the next toast, else the one before, else back to where it was before F8.",
+          "Each toast is announced once when it is shown, through two visually hidden live regions that the region keeps: danger assertively, the rest politely. The text is written 100 ms after the toast appears and cleared a second later; closing is not announced. The toasts themselves are not live regions.",
+          "The region is portaled into document.body and carries data-tcrn-toast-region and the DS root and theme of its place; it sits above Dialog and the drawers (z-index 202) in the bottom-end corner, 16px from both edges.",
+          "Toasts appear and leave with a 120 ms opacity fade, none under prefers-reduced-motion. A closing toast is hidden from assistive technology and leaves the Tab order at once.",
+          "Toasts in the region take no actions: dismissLabel names every dismiss button and the message describes it.",
+        ],
+      },
+      layout: { sizing: "fixed", constraint: "Fixed to the viewport's bottom-end corner, 16px from both edges, 440px wide or the viewport width minus 32px; the toasts stack 8px apart at the region's width, the newest at the bottom. The page reserves no space for it.", implementation: "feedback.css.ts" },
+      usage: {
+        imports: ["Button", "useToastQueue"],
+        setup: ["const toasts = useToastQueue();"],
+        element: '<Button onClick={() => toasts.show({ tone: "positive", message: "Contract saved." })}>Save</Button>',
+        after: ['<ToastRegion queue={toasts} label="Notifications" dismissLabel="Dismiss notification" />'],
+        alignStart: true,
+      },
+      states: ["default", "sequence", "long-message"],
+      render: ({ state, locale }) => <ToastRegionDemo state={state} locale={locale} />,
     },
   },
 } as const satisfies ComponentFamily;

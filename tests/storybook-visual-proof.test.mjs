@@ -2891,7 +2891,7 @@ import { build as bundleFeedbackFixture } from 'esbuild';
 const feedbackFixtureSource = `
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Avatar, Button, InlineAlert, Skeleton, tcrnComponentCss } from "./packages/ui-react/dist/approved.js";
+import { Avatar, Button, Dialog, InlineAlert, Skeleton, Text, ToastRegion, tcrnComponentCss, useToastQueue } from "./packages/ui-react/dist/approved.js";
 import { tcrnTokenCss } from "./packages/ui-tokens/dist/index.js";
 
 const { scene, theme } = window.__fixture;
@@ -2965,7 +2965,29 @@ function AlertScene() {
   );
 }
 
-const Scene = { skeleton: SkeletonScene, alert: AlertScene }[scene];
+// A page of text under the corner, one ToastRegion and a Dialog; the test drives the queue.
+function ToastScene() {
+  const toasts = useToastQueue();
+  const [dialog, setDialog] = useState(false);
+  control.queue = toasts;
+  control.openDialog = () => setDialog(true);
+  return (
+    <div data-tcrn-root="" data-tcrn-theme={theme} data-scene-ready="" style={{ padding: 16, display: "grid", gap: 16 }}>
+      <Probe name="panel" color="panel" />
+      <Probe name="ok-bg" color="ok-bg" />
+      <Probe name="warn-bg" color="warn-bg" />
+      <Probe name="bad-bg" color="bad-bg" />
+      <div><Button data-case="before">Before</Button></div>
+      {Array.from({ length: 12 }, (_, index) => <Text key={index}>{LONG_BODY} {MESSAGE}</Text>)}
+      <Dialog title="Broadcast policy" open={dialog} onOpenChange={setDialog} closeLabel="Close">
+        <div className="tcrn-dialog__body"><Text>Changes reach every stream at once.</Text><Button data-case="in-dialog">Apply</Button></div>
+      </Dialog>
+      <ToastRegion queue={toasts} label="Notifications" dismissLabel="Dismiss notification" />
+    </div>
+  );
+}
+
+const Scene = { skeleton: SkeletonScene, alert: AlertScene, toast: ToastScene }[scene];
 createRoot(document.getElementById("root")).render(<Scene />);
 `;
 
@@ -3483,4 +3505,260 @@ test('V195-3: the open drawer has no axe violations (TCRN-DS-STORY-195)', async 
       assert.deepEqual(violations, [], 'axe reports no violations on the open drawer');
     } finally { await page.context().close(); }
   } finally { await browser.close(); }
+});
+
+const TOAST = {
+  A: 'Customer details saved.', B: '12 records synced.', C: '10% of the quota is left; renew before the end of the month.',
+  D: 'The November statement is ready.', E: 'Export failed: the network dropped. Try again.',
+};
+const feedbackToastState = () => {
+  const region = document.querySelector('[data-tcrn-toast-region]');
+  const texts = selector => [...document.querySelectorAll(selector)].map(item => item.querySelector('.tcrn-toast__message').textContent);
+  const active = document.activeElement;
+  return {
+    shown: texts('[data-toast-id]:not([data-toast-leaving])'), leaving: texts('[data-toast-leaving="true"]'),
+    polite: document.querySelector('[data-toast-announcer="polite"]').textContent, assertive: document.querySelector('[data-toast-announcer="assertive"]').textContent,
+    label: region.getAttribute('aria-label'),
+    focus: active?.closest('[data-toast-id]')?.querySelector('.tcrn-toast__message').textContent ?? active?.getAttribute('data-case') ?? active?.tagName ?? null,
+  };
+};
+
+test('STORY-198: ToastRegion plays the design draft\'s timeline: three shown and D waiting, danger at once, a hover pause, D in A\'s place, F8, Shift+Tab, Enter and Escape moving focus on and back, one announcement each (TCRN-DS-STORY-198)', async t => {
+  const browser = await chromium.launch();
+  const frames = {};
+  try {
+    const page = await feedbackPage(browser, { scene: 'toast', theme: 'light' }, { viewport: { width: 1440, height: 900 }, clock: true });
+    try {
+      await page.locator('[data-tcrn-toast-region]').waitFor({ state: 'attached' });
+      await page.locator('[data-case="before"]').focus();
+      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+      // Two MessageChannel hops (not faked by the clock): React's commit and its passive effects, which
+      // schedule the announcements, have run before the clock moves on.
+      const settle = () => page.evaluate(() => new Promise(resolve => {
+        const first = new MessageChannel();
+        first.port1.onmessage = () => { const second = new MessageChannel(); second.port1.onmessage = () => resolve(); second.port2.postMessage(null); };
+        first.port2.postMessage(null);
+      }));
+      const show = async options => { await page.evaluate(options => window.__control.queue.show(options), options); await settle(); };
+      const at = async (name, ms = 0) => { if (ms) { await page.clock.runFor(ms); await settle(); } frames[name] = await page.evaluate(feedbackToastState); return frames[name]; };
+      const press = async key => { await page.keyboard.press(key); await settle(); };
+      await show({ tone: 'positive', message: TOAST.A });
+      await at('0.0 A shown');
+      await at('0.1 A announced', 100);
+      await at('1.1 announcement cleared', 1000);
+      await page.clock.runFor(400);
+      await show({ tone: 'neutral', message: TOAST.B });
+      await page.clock.runFor(1500);
+      await show({ tone: 'warning', message: TOAST.C });
+      await page.clock.runFor(500);
+      await show({ tone: 'neutral', message: TOAST.D });
+      await at('3.5 D waits');
+      await page.clock.runFor(500);
+      await show({ id: 'export', tone: 'danger', message: TOAST.E });
+      await at('4.1 E at once, announced assertively', 100);
+      await feedbackShot(page, 'toast-sequence-3-light-1440');
+      await page.clock.runFor(400);
+      // 4.5 s: the pointer rests on A until 7.0 s; every timer pauses.
+      const a = await page.locator('[data-toast-id]', { hasText: TOAST.A }).locator('.tcrn-toast__message').boundingBox();
+      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+      await settle();
+      await at('7.0 hover held every toast', 2500);
+      await feedbackShot(page, 'toast-sequence-4-hover-light-1440');
+      await page.mouse.move(8, 8);
+      await settle();
+      await at('8.499 A still shown', 1499);
+      await at('8.5 A closes, D appears', 1);
+      await at('8.6 D announced', 100);
+      await page.clock.runFor(140);
+      await at('8.74 A removed');
+      await feedbackShot(page, 'toast-sequence-5-light-1440');
+      await at('9.999 B still shown', 1259);
+      await at('10.0 B closes (6 s of shown time)', 1);
+      await page.clock.runFor(1000);
+      // 11.0 s: F8 from the Before button, then Shift+Tab, Enter and Escape.
+      await press('F8');
+      await at('11.0 F8');
+      await feedbackShot(page, 'toast-sequence-6-f8-light-1440');
+      frames.aria = await page.locator('[data-tcrn-toast-region]').ariaSnapshot();
+      await press('Shift+Tab');
+      await at('11.0 Shift+Tab');
+      await press('Enter');
+      await at('11.2 Enter closes E', 200);
+      await feedbackShot(page, 'toast-sequence-7-enter-light-1440');
+      await at('21.2 focus in the region holds the timers', 10000);
+      await press('Escape');
+      await at('21.2 Escape closes D');
+      await press('Escape');
+      await at('21.2 Escape closes C');
+      await at('21.44 all removed', 240);
+      // A hidden page pauses the timers; an update of an id is announced again.
+      await show({ id: 'sync', message: 'Syncing 1 of 3' });
+      await page.clock.runFor(2000);
+      await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); });
+      await at('hidden 60 s', 60000);
+      await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); document.dispatchEvent(new Event('visibilitychange')); });
+      await show({ id: 'sync', message: 'Syncing 2 of 3' });
+      await at('updated in place, announced again', 100);
+      await at('5.999 s after the update', 5899);
+      await at('6.0 s after the update', 1);
+    } finally { await page.context().close(); }
+  } finally { await browser.close(); }
+  await feedbackRecord('toast-sequence', frames);
+  t.diagnostic(JSON.stringify(frames));
+  const f = name => frames[name];
+  assert.deepEqual(f('0.0 A shown'), { shown: [TOAST.A], leaving: [], polite: '', assertive: '', label: 'Notifications (F8)', focus: 'before' });
+  assert.equal(f('0.1 A announced').polite, TOAST.A, 'written 100 ms after A is shown');
+  assert.equal(f('1.1 announcement cleared').polite, '', 'cleared a second later');
+  assert.deepEqual(f('3.5 D waits').shown, [TOAST.A, TOAST.B, TOAST.C], 'D waits behind three');
+  assert.deepEqual(f('4.1 E at once, announced assertively').shown, [TOAST.A, TOAST.B, TOAST.C, TOAST.E], 'danger is not counted');
+  assert.equal(f('4.1 E at once, announced assertively').assertive, TOAST.E);
+  assert.deepEqual(f('7.0 hover held every toast').shown, [TOAST.A, TOAST.B, TOAST.C, TOAST.E], 'A did not close at 6.0 s');
+  assert.deepEqual(f('8.499 A still shown').shown, [TOAST.A, TOAST.B, TOAST.C, TOAST.E], '1.5 s of A were left at 4.5 s');
+  assert.deepEqual(f('8.5 A closes, D appears'), { ...f('8.5 A closes, D appears'), shown: [TOAST.B, TOAST.C, TOAST.E, TOAST.D], leaving: [TOAST.A] });
+  assert.equal(f('8.6 D announced').polite, TOAST.D, 'D is announced when it is shown');
+  assert.deepEqual(f('8.74 A removed').leaving, []);
+  assert.deepEqual(f('9.999 B still shown').shown, [TOAST.B, TOAST.C, TOAST.E, TOAST.D]);
+  assert.deepEqual(f('10.0 B closes (6 s of shown time)').leaving, [TOAST.B]);
+  assert.equal(f('11.0 F8').focus, TOAST.D, 'F8: the newest toast');
+  assert.match(frames.aria, /^- region "Notifications \(F8\)":\n  - list:\n/, 'the named region holds the list');
+  assert.match(frames.aria, /button "Dismiss notification"/);
+  assert.equal(f('11.0 Shift+Tab').focus, TOAST.E, 'Shift+Tab: the toast before');
+  assert.deepEqual([f('11.2 Enter closes E').leaving, f('11.2 Enter closes E').focus], [[TOAST.E], TOAST.D], 'Enter closes E and focus moves to D');
+  assert.deepEqual(f('21.2 focus in the region holds the timers').shown, [TOAST.C, TOAST.D], 'C (warning) and D wait while focus is in the region');
+  assert.equal(f('21.2 Escape closes D').focus, TOAST.C, 'Escape closes D; focus moves to the one before');
+  assert.equal(f('21.2 Escape closes C').focus, 'before', 'with none left, back to where it was before F8');
+  assert.deepEqual([f('21.44 all removed').shown, f('21.44 all removed').leaving, f('21.44 all removed').label], [[], [], null], 'an empty region is no named landmark');
+  assert.deepEqual(f('hidden 60 s').shown, ['Syncing 1 of 3'], 'a hidden page pauses');
+  assert.deepEqual([f('updated in place, announced again').shown, f('updated in place, announced again').polite], [['Syncing 2 of 3'], 'Syncing 2 of 3']);
+  assert.deepEqual(f('5.999 s after the update').shown, ['Syncing 2 of 3'], 'the update restarted its 6 s');
+  assert.deepEqual(f('6.0 s after the update').leaving, ['Syncing 2 of 3']);
+});
+
+const feedbackToastGeometry = () => {
+  const region = document.querySelector('[data-tcrn-toast-region]');
+  const box = element => (({ left, top, right, bottom, width, height }) => ({ left, top, right, bottom, width, height }))(element.getBoundingClientRect());
+  const probe = name => getComputedStyle(document.querySelector(`[data-probe="${name}"]`)).backgroundColor;
+  const items = [...region.querySelectorAll('[data-toast-id]')].map(item => {
+    const toast = item.querySelector('.tcrn-toast'), style = getComputedStyle(toast), button = toast.querySelector('.tcrn-toast__dismiss'), message = toast.querySelector('.tcrn-toast__message');
+    return {
+      tone: toast.getAttribute('data-toast-tone'), box: box(toast), background: style.backgroundColor, image: style.backgroundImage, color: style.color,
+      role: toast.getAttribute('role'), live: toast.getAttribute('aria-live'), button: box(button), buttonName: button.getAttribute('aria-label'),
+      describedBy: button.getAttribute('aria-describedby') === message.id && message.id !== '', message: box(message),
+      transition: getComputedStyle(item).transitionDuration,
+    };
+  });
+  const style = getComputedStyle(region);
+  return {
+    // The fixed region's containing block: the viewport without a scrollbar.
+    viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }, region: box(region), parent: region.parentElement.tagName, zIndex: style.zIndex, position: style.position,
+    background: style.backgroundColor, pointerEvents: style.pointerEvents, theme: region.getAttribute('data-tcrn-theme'), root: region.getAttribute('data-tcrn-root'),
+    probes: { panel: probe('panel'), positive: probe('ok-bg'), warning: probe('warn-bg'), danger: probe('bad-bg') }, items,
+  };
+};
+
+test('STORY-198: ToastRegion stacks solid toasts in the bottom-end corner at 1440 and 390 in both themes, above an open Dialog, fades only without reduced motion, and passes axe (TCRN-DS-STORY-198)', async t => {
+  const browser = await chromium.launch();
+  const readings = {};
+  const showAll = page => page.evaluate(({ C, D, E }) => {
+    const queue = window.__control.queue;
+    queue.show({ tone: 'neutral', message: D });
+    queue.show({ tone: 'positive', message: 'Contract saved.' });
+    queue.show({ tone: 'warning', message: C });
+    queue.show({ id: 'export', tone: 'danger', message: E });
+  }, TOAST);
+  try {
+    for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {
+      const page = await feedbackPage(browser, { scene: 'toast', theme }, { viewport: { width, height: 900 } });
+      try {
+        const key = `${theme}-${width}`;
+        await showAll(page);
+        await page.locator('[data-toast-id]').nth(3).waitFor();
+        await page.waitForTimeout(300);
+        readings[key] = { ...await page.evaluate(feedbackToastGeometry), axe: await feedbackAxe(page, '[data-tcrn-toast-region]') };
+        await feedbackShot(page, `toast-region-${key}`);
+        if (width === 390) {
+          // The three places are taken: clear them, then show a long warning beside a danger toast.
+          await page.evaluate(() => window.__control.queue.clear());
+          await page.waitForTimeout(400);
+          await page.evaluate(({ message, E }) => {
+            window.__control.queue.show({ tone: 'warning', message });
+            window.__control.queue.show({ id: 'export', tone: 'danger', message: E });
+          }, { message: '3 customers are missing billing details for the November statement, so the other 125 statements were generated first; once the details are complete, regenerate theirs on the Statements page.', E: TOAST.E });
+          await page.locator('[data-toast-id]').nth(1).waitFor();
+          await page.waitForTimeout(300);
+          readings[`${key}-long`] = await page.evaluate(feedbackToastGeometry);
+          await feedbackShot(page, `toast-region-long-${key}`);
+        }
+        t.diagnostic(JSON.stringify({ key, axe: readings[key].axe, region: readings[key].region }));
+      } finally { await page.context().close(); }
+    }
+    // Above an open Dialog: the toast is the element at its own centre and its dismiss button works.
+    const modal = await feedbackPage(browser, { scene: 'toast', theme: 'light' });
+    try {
+      await modal.locator('[data-case="before"]').focus();
+      await modal.evaluate(() => window.__control.openDialog());
+      await modal.locator('[role="dialog"]').waitFor();
+      await showAll(modal);
+      await modal.locator('[data-toast-id]').nth(3).waitFor();
+      await modal.waitForTimeout(300);
+      readings.dialog = await modal.evaluate(() => {
+        const toast = document.querySelector('[data-toast-id] .tcrn-toast'), rect = toast.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        const backdrop = document.querySelector('.tcrn-dialog-backdrop');
+        return { hitInToast: toast.contains(hit), backdropZ: getComputedStyle(backdrop).zIndex, regionZ: getComputedStyle(document.querySelector('[data-tcrn-toast-region]')).zIndex, dialogOpen: !!document.querySelector('[role="dialog"]') };
+      });
+      await feedbackShot(modal, 'toast-region-over-dialog-light-1440');
+      await modal.keyboard.press('F8');
+      readings.dialogF8 = await modal.evaluate(() => document.activeElement?.closest('[data-toast-id]')?.querySelector('.tcrn-toast__message').textContent ?? null);
+      await modal.keyboard.press('Shift+Tab');
+      readings.dialogShiftTab = await modal.evaluate(() => document.activeElement?.closest('[data-toast-id]')?.querySelector('.tcrn-toast__message').textContent ?? null);
+      await modal.keyboard.press('Escape');
+      await modal.waitForTimeout(300);
+      readings.dialogEscape = await modal.evaluate(() => ({ dialogOpen: !!document.querySelector('[role="dialog"]'), toasts: document.querySelectorAll('[data-toast-id]').length, focusInRegion: !!document.activeElement?.closest('[data-tcrn-toast-region]') }));
+      const first = modal.locator('[data-toast-id]').first().locator('.tcrn-toast__dismiss');
+      await first.click();
+      await modal.waitForTimeout(300);
+      readings.dialogClick = await modal.evaluate(() => ({ toasts: document.querySelectorAll('[data-toast-id]').length, dialogOpen: !!document.querySelector('[role="dialog"]') }));
+    } finally { await modal.context().close(); }
+    const still = await feedbackPage(browser, { scene: 'toast', theme: 'light' }, { reducedMotion: 'reduce' });
+    try {
+      await showAll(still);
+      await still.locator('[data-toast-id]').nth(3).waitFor();
+      readings.reduced = await still.evaluate(() => [...document.querySelectorAll('.tcrn-toast-region__item')].map(item => getComputedStyle(item).transitionDuration));
+    } finally { await still.context().close(); }
+  } finally { await browser.close(); }
+  await feedbackRecord('toast-region', readings);
+  for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {
+    const key = `${theme}-${width}`, r = readings[key];
+    assert.deepEqual(r.axe, [], `${key}: axe`);
+    assert.deepEqual([r.parent, r.position, r.zIndex, r.pointerEvents, r.background], ['BODY', 'fixed', '202', 'none', 'rgba(0, 0, 0, 0)'], `${key}: a fixed layer in body above the dialog layers, painting nothing`);
+    assert.deepEqual([r.root, r.theme], ['', theme], `${key}: the region takes its place's root and theme`);
+    assert.equal(r.region.width, Math.min(440, r.viewport.width - 32), `${key}: 440 or the viewport less two insets`);
+    assert.ok(Math.abs(r.viewport.width - 16 - r.region.right) < 0.5 && Math.abs(r.viewport.height - 16 - r.region.bottom) < 0.5, `${key}: 16px from the bottom-end corner`);
+    assert.deepEqual(r.items.map(item => item.tone), ['neutral', 'positive', 'warning', 'danger'], `${key}: oldest first`);
+    assert.ok(Math.abs(r.items[3].box.bottom - r.region.bottom) < 0.5, `${key}: the newest sits nearest the corner`);
+    for (let index = 0; index < r.items.length; index++) {
+      const item = r.items[index];
+      assert.equal(item.box.width, r.region.width, `${key}: ${item.tone} takes the region's width`);
+      if (index) assert.ok(Math.abs(item.box.top - r.items[index - 1].box.bottom - 8) < 0.5, `${key}: 8px apart`);
+      assert.equal(item.background, r.probes.panel, `${key}: ${item.tone} lies on the opaque panel`);
+      assert.match(r.probes.panel, /^rgb\(/, `${key}: the panel is opaque`);
+      if (item.tone !== 'neutral') assert.equal(item.image, `linear-gradient(${r.probes[item.tone]}, ${r.probes[item.tone]})`, `${key}: ${item.tone} fill over the panel`);
+      assert.deepEqual([item.role, item.live], [null, null], `${key}: no live region of its own`);
+      assert.equal(item.buttonName, 'Dismiss notification');
+      assert.equal(item.describedBy, true, `${key}: the message describes the dismiss button`);
+      assert.deepEqual([item.button.width, item.button.height], [28, 28]);
+      assert.ok(Math.abs(item.box.right - 12 - item.button.right) < 0.5, `${key}: the dismiss button at the end`);
+      assert.match(item.transition, /^0\.12s/, `${key}: a 120 ms fade`);
+    }
+  }
+  const long = readings['light-390-long'].items.find(item => item.tone === 'warning' && item.message.height > 40);
+  assert.ok(long, 'the long message wraps');
+  assert.ok(Math.abs(long.box.right - 12 - long.button.right) < 0.5, 'its dismiss button stays at the end');
+  assert.deepEqual(readings.dialog, { hitInToast: true, backdropZ: '200', regionZ: '202', dialogOpen: true }, 'above an open Dialog');
+  assert.equal(readings.dialogF8, 'Export failed: the network dropped. Try again.', 'F8 reaches the newest toast with a Dialog open');
+  assert.equal(readings.dialogShiftTab, TOAST.C, 'Tab stays among the toasts with a Dialog open');
+  assert.deepEqual(readings.dialogEscape, { dialogOpen: true, toasts: 3, focusInRegion: true }, 'Escape closes the toast, not the Dialog');
+  assert.deepEqual(readings.dialogClick, { toasts: 2, dialogOpen: true }, 'a toast is dismissed by pointer while the Dialog is open');
+  assert.ok(readings.reduced.every(duration => duration === '0s'), `reduced motion: no fade ${JSON.stringify(readings.reduced)}`);
 });

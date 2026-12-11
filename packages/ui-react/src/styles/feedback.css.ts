@@ -357,10 +357,14 @@ export const feedbackCss = `
   }
 }
 
+/* A toast floats over content, so every tone lies on an opaque panel: the tone fill is laid over
+   the panel colour, and text underneath no longer shows through the 8% tints (TCRN-DS-STORY-198).
+   The focus ring's gap takes the panel colour, as in Dialog and Menu. */
 .tcrn-toast {
   --tcrn-pair-fill: var(--tcrn-color-panel);
   --tcrn-pair-ink: var(--tcrn-color-ink);
   --tcrn-pair-edge: var(--tcrn-elevation-s2);
+  --tcrn-color-surface: var(--tcrn-color-panel);
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -370,7 +374,8 @@ export const feedbackCss = `
   max-inline-size: min(440px, calc(100vw - 2 * var(--tcrn-space-4)));
   padding: var(--tcrn-space-2) var(--tcrn-space-3);
   border-radius: var(--tcrn-radius-panel);
-  background-color: var(--tcrn-pair-fill);
+  background-color: var(--tcrn-color-panel);
+  background-image: linear-gradient(var(--tcrn-pair-fill), var(--tcrn-pair-fill));
   color: var(--tcrn-pair-ink);
   box-shadow: var(--tcrn-pair-edge);
   font-family: var(--tcrn-type-family-ui);
@@ -405,6 +410,7 @@ export const feedbackCss = `
 .tcrn-toast__message {
   min-inline-size: 0;
   flex: 1 1 auto;
+  overflow-wrap: anywhere;
 }
 
 .tcrn-toast__dismiss {
@@ -429,5 +435,77 @@ export const feedbackCss = `
 .tcrn-toast__dismiss:focus-visible {
   outline: none;
   box-shadow: var(--tcrn-focus-ring);
+}
+
+.tcrn-toast__dismiss:where([data-tcrn-preview-state="hover"]) {
+  background-color: var(--tcrn-color-hover);
+}
+
+.tcrn-toast__dismiss:where([data-tcrn-preview-state="focus"]) {
+  outline: none;
+  box-shadow: var(--tcrn-focus-ring);
+}
+
+/* ToastRegion (TCRN-DS-STORY-198): the bottom-end corner, one space-4 from both edges, 440 wide or
+   the viewport less two insets, above Dialog and the drawers (200 / 201) so a message raised while a
+   modal is open is still seen. It paints nothing itself, not even the page background that
+   data-tcrn-root gives, and only its toasts take the pointer. */
+.tcrn-toast-region {
+  position: fixed;
+  inset-block-end: var(--tcrn-space-4);
+  inset-inline-end: var(--tcrn-space-4);
+  z-index: 202;
+  box-sizing: border-box;
+  inline-size: min(440px, calc(100% - 2 * var(--tcrn-space-4)));
+  margin: 0;
+  padding: 0;
+  background: none;
+  pointer-events: none;
+}
+
+/* Oldest first in the DOM and anchored at the bottom, so the newest sits nearest the corner and a
+   toast leaving from the top moves nothing. */
+.tcrn-toast-region__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tcrn-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tcrn-toast-region__item {
+  display: flex;
+  min-inline-size: 0;
+  pointer-events: auto;
+}
+
+/* Every toast in the region is as wide as the region. */
+.tcrn-toast-region .tcrn-toast {
+  display: flex;
+  inline-size: 100%;
+  max-inline-size: none;
+}
+
+/* A closing toast stays in place, hidden, until it is removed. */
+.tcrn-toast-region__item[data-toast-leaving="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Appearing and leaving change opacity only, over the fill duration; reduced motion shows and hides
+   them at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .tcrn-toast-region__item {
+    transition:
+      opacity var(--tcrn-motion-duration-fill) var(--tcrn-motion-ease),
+      visibility 0s linear var(--tcrn-motion-duration-fill);
+  }
+  @starting-style {
+    .tcrn-toast-region__item {
+      opacity: 0;
+    }
+  }
 }
 `;
