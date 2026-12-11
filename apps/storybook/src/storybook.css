@@ -1668,6 +1668,8 @@
 
 /* Component-loop primitives: each rule stays package-owned and token-led so the
    exported CSS can be consumed without importing the React implementation. */
+/* The switch root lays out the track, the label element and the description; the label and the
+   track take the pointer, the description does not toggle. */
 .tcrn-switch {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -1675,7 +1677,6 @@
   align-items: center;
   min-width: 0;
   color: var(--tcrn-color-ink);
-  cursor: pointer;
 }
 /* Switch: a 34 by 20 track (fill and edge of the pair) with a 16px knob (knob and
    knob-edge) that travels 14px. Checked, the knob takes on-acc, a dark knob at night. */
@@ -1725,6 +1726,7 @@
 .tcrn-switch__label {
   min-width: 0;
   font-weight: var(--tcrn-type-weight-medium);
+  cursor: pointer;
 }
 .tcrn-switch__description {
   grid-column: 2;
@@ -1733,7 +1735,8 @@
   font-size: var(--tcrn-type-size-meta);
   line-height: var(--tcrn-type-line-caption);
 }
-.tcrn-switch--disabled {
+.tcrn-switch--disabled,
+.tcrn-switch--disabled .tcrn-switch__label {
   color: var(--tcrn-color-ink-3);
   cursor: not-allowed;
 }
@@ -1853,15 +1856,55 @@
 
 
 .tcrn-radio-group { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--tcrn-space-2); }
-.tcrn-radio-group__legend { padding: 0; font-weight: 600; }
+/* The question takes the 06 fieldset.rg>legend type, 12.5/16 at 500 in ink, inside a Field and
+   outside one. A legend is not a flex item, so it keeps its distance to the options as a margin. */
+.tcrn-radio-group__legend {
+  padding: 0;
+  margin: 0 0 var(--tcrn-space-2);
+  color: var(--tcrn-color-ink);
+  font: var(--tcrn-type-weight-medium) 12.5px/16px var(--tcrn-type-family-ui);
+}
 .tcrn-radio-group__option {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: var(--tcrn-space-2);
 }
+/* The option's label element holds its name; the description sits beside it, outside the label. */
+.tcrn-radio-group__label { min-inline-size: 0; overflow-wrap: anywhere; cursor: pointer; }
+.tcrn-radio-group__option[data-option-disabled="true"] > .tcrn-radio-group__label,
+.tcrn-radio-group:disabled .tcrn-radio-group__label { cursor: not-allowed; }
 .tcrn-radio-group__description { grid-column: 2; font-size: var(--tcrn-type-size-caption); color: var(--tcrn-color-ink-2); }
 .tcrn-radio-group__option[data-option-disabled="true"] { color: var(--tcrn-color-ink-3); }
+/* A group with nothing chosen leaves every radio :indeterminate, and the generated 06 pair table
+   draws :indeterminate as checked, a rule written for the checkbox's mixed state that reaches the
+   radio too. An unset radio takes the unchecked pairs: default, then hover, focus, error and
+   disabled in the generated order, so these rules come after it. */
+.tcrn-radio-group__control:where(:indeterminate) {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-d);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-d);
+  --tcrn-pair-mark: var(--tcrn-pair-mark-d);
+}
+.tcrn-radio-group__control:where(:indeterminate:hover, :indeterminate[data-tcrn-preview-state="hover"]) {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-h);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-h);
+  --tcrn-pair-mark: var(--tcrn-pair-mark-h);
+}
+.tcrn-radio-group__control:where(:indeterminate:focus-visible, :indeterminate[data-tcrn-preview-state="focus"]) {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-f);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-f);
+  --tcrn-pair-mark: var(--tcrn-pair-mark-f);
+}
+.tcrn-radio-group__control:where(:indeterminate[aria-invalid="true"]) {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-e);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-e);
+  --tcrn-pair-mark: var(--tcrn-pair-mark-e);
+}
+.tcrn-radio-group__control:where(:indeterminate:disabled) {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-x);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-x);
+  --tcrn-pair-mark: var(--tcrn-pair-mark-x);
+}
 
 
 /* DatePicker is a .tcrn-input and shares the text pair table. The native picker
@@ -1953,6 +1996,362 @@
 
 .tcrn-input.tcrn-number-input{inline-size:100%;min-inline-size:12ch;font-variant-numeric:tabular-nums;text-overflow:clip;-moz-appearance:textfield;appearance:textfield}
 .tcrn-number-input::-webkit-inner-spin-button,.tcrn-number-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+.tcrn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tcrn-field__label {
+  display: block;
+  padding: 0;
+  color: var(--tcrn-color-ink);
+  font: var(--tcrn-type-weight-medium) 12.5px/16px var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-field__required {
+  margin-inline-start: var(--tcrn-space-1h);
+  color: var(--tcrn-color-ink-3);
+  font-weight: var(--tcrn-type-weight-regular);
+}
+.tcrn-field__hint {
+  min-inline-size: 0;
+  color: var(--tcrn-color-ink-3);
+  font: var(--tcrn-type-weight-regular) 11.5px/16px var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  min-inline-size: 0;
+  color: var(--tcrn-color-bad);
+  font: var(--tcrn-type-weight-regular) 11.5px/16px var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-field__error > .tcrn-icon {
+  flex: none;
+  margin-block-start: 1px;
+}
+.tcrn-field__error-text {
+  min-inline-size: 0;
+}
+/* A disabled control's label steps down to ink-3; the reason stays with the control. */
+.tcrn-field--disabled > .tcrn-field__label,
+.tcrn-field--disabled .tcrn-radio-group__legend {
+  color: var(--tcrn-color-ink-3);
+}
+/* A group: the fieldset's legend is the label. A legend is not a flex item, so it keeps its
+   distance to the controls as a margin. */
+.tcrn-field--group {
+  gap: var(--tcrn-space-2);
+}
+.tcrn-field--group > .tcrn-field__label {
+  margin-block-end: var(--tcrn-space-2);
+}
+.tcrn-field--radio {
+  gap: var(--tcrn-space-2);
+}
+/* A checkable control comes first and its label after it; help and error line up with the
+   label text, past the 16px box and its 8px gap, or past the 34px switch track and its 10px. */
+.tcrn-field--inline {
+  gap: var(--tcrn-space-1);
+}
+.tcrn-field__choice {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: var(--tcrn-space-2);
+  align-items: start;
+  min-inline-size: 0;
+}
+.tcrn-field__choice > .tcrn-checkbox {
+  margin-block-start: 2px;
+}
+.tcrn-field__choice-label {
+  min-inline-size: 0;
+  color: var(--tcrn-color-ink);
+  font-size: var(--tcrn-type-size-ui);
+  line-height: var(--tcrn-type-line-ui);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.tcrn-field--described .tcrn-field__choice-label {
+  font-weight: var(--tcrn-type-weight-medium);
+}
+.tcrn-field--inline > .tcrn-field__hint,
+.tcrn-field--inline > .tcrn-field__error {
+  padding-inline-start: calc(16px + var(--tcrn-space-2));
+}
+.tcrn-field--switch > .tcrn-field__hint,
+.tcrn-field--switch > .tcrn-field__error {
+  padding-inline-start: calc(34px + var(--tcrn-space-2h));
+}
+.tcrn-field--disabled .tcrn-field__choice-label {
+  color: var(--tcrn-color-ink-3);
+  cursor: not-allowed;
+}
+
+/* The default form column: it fills its parent up to --tcrn-form-column-max-w and stacks its
+   fields with space-4. It has no breakpoint; in a narrow parent it is the parent's full width.
+   The action row keeps its buttons at their content width, from the start, wrapping when tight. */
+.tcrn-form-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tcrn-space-4);
+  inline-size: 100%;
+  max-inline-size: var(--tcrn-form-column-max-w);
+  min-inline-size: 0;
+}
+.tcrn-form-column__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--tcrn-space-2);
+  min-inline-size: 0;
+  padding-block-start: var(--tcrn-space-1);
+}
+
+.tcrn-file-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tcrn-space-3);
+  min-inline-size: 0;
+}
+.tcrn-file-upload__zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tcrn-space-2);
+  min-inline-size: 0;
+  padding: var(--tcrn-space-4) var(--tcrn-space-3);
+  border: 1px solid var(--tcrn-color-line-ctl);
+  border-radius: var(--tcrn-radius-control);
+  background-color: var(--tcrn-color-panel);
+  color: var(--tcrn-color-ink-2);
+  text-align: center;
+  transition:
+    background-color var(--tcrn-motion-duration-fill) var(--tcrn-motion-ease),
+    border-color var(--tcrn-motion-duration-fill) var(--tcrn-motion-ease);
+}
+.tcrn-file-upload__zone:where(:not([data-disabled="true"]):hover,[data-tcrn-preview-state="hover"]),
+.tcrn-file-upload[data-tcrn-preview-state="hover"] .tcrn-file-upload__zone {
+  border-color: var(--tcrn-color-ink-2);
+}
+.tcrn-file-upload__zone:where([data-drag-over="true"]) {
+  border-color: var(--tcrn-color-acc);
+  background-color: var(--tcrn-color-acc-bg);
+}
+.tcrn-file-upload__zone:where([data-invalid="true"]) {
+  border-color: var(--tcrn-color-bad);
+}
+.tcrn-file-upload__zone:where([data-disabled="true"]) {
+  border-color: var(--tcrn-color-line-2);
+  color: var(--tcrn-color-ink-3);
+}
+.tcrn-file-upload__zone:where([data-disabled="true"]) .tcrn-file-upload__drop-note {
+  color: var(--tcrn-color-ink-3);
+}
+.tcrn-file-upload__zone-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tcrn-space-1h);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  text-align: center;
+}
+.tcrn-file-upload__drop-note {
+  color: var(--tcrn-color-ink-2);
+  font: var(--tcrn-type-weight-regular) var(--tcrn-type-size-ui)/var(--tcrn-type-line-ui) var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-file-upload__drop-note--active {
+  color: var(--tcrn-color-acc);
+}
+.tcrn-file-upload__constraints {
+  color: var(--tcrn-color-ink-3);
+  font: var(--tcrn-type-weight-regular) var(--tcrn-type-size-meta)/var(--tcrn-type-line-caption) var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-file-upload__button {
+  flex: none;
+}
+.tcrn-file-upload__button:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--tcrn-focus-ring);
+}
+.tcrn-file-upload[data-tcrn-preview-state="focus"] .tcrn-file-upload__button {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--tcrn-focus-ring);
+}
+.tcrn-file-upload__native {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tcrn-file-upload__list {
+  display: grid;
+  gap: var(--tcrn-space-1h);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tcrn-file-upload__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--tcrn-space-2);
+  row-gap: var(--tcrn-space-1h);
+  min-inline-size: 0;
+  padding: var(--tcrn-space-1h) var(--tcrn-space-1) var(--tcrn-space-1h) var(--tcrn-space-2h);
+  border: 1px solid var(--tcrn-color-line);
+  border-radius: var(--tcrn-radius-control);
+  background-color: var(--tcrn-color-panel);
+}
+.tcrn-file-upload__item[data-upload-state="rejected"],
+.tcrn-file-upload__item[data-upload-state="failed"] {
+  border-color: var(--tcrn-color-line);
+  background-color: var(--tcrn-color-bad-bg);
+}
+.tcrn-file-upload__item-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tcrn-space-1h);
+  min-inline-size: 0;
+}
+.tcrn-file-upload__name {
+  display: flex;
+  min-inline-size: 0;
+  color: var(--tcrn-color-ink);
+  font: var(--tcrn-type-weight-medium) var(--tcrn-type-size-ui)/var(--tcrn-type-line-ui) var(--tcrn-type-family-ui);
+}
+.tcrn-file-upload__name-base {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tcrn-file-upload__name-extension {
+  flex: none;
+  white-space: nowrap;
+}
+.tcrn-file-upload__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tcrn-space-0h) var(--tcrn-space-1h);
+  min-inline-size: 0;
+  color: var(--tcrn-color-ink-2);
+  font: var(--tcrn-type-weight-regular) var(--tcrn-type-size-meta)/var(--tcrn-type-line-caption) var(--tcrn-type-family-ui);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.tcrn-file-upload__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tcrn-space-1);
+  overflow-wrap: anywhere;
+}
+.tcrn-file-upload__status--done {
+  color: var(--tcrn-color-ok);
+}
+.tcrn-file-upload__status--error {
+  color: var(--tcrn-color-bad);
+}
+.tcrn-file-upload__status--busy {
+  color: var(--tcrn-color-ink-2);
+}
+.tcrn-file-upload__item[data-upload-state="rejected"] .tcrn-file-upload__meta,
+.tcrn-file-upload__item[data-upload-state="failed"] .tcrn-file-upload__meta {
+  color: var(--tcrn-color-ink-2);
+}
+.tcrn-file-upload__item[data-upload-state="rejected"] .tcrn-file-upload__status--error,
+.tcrn-file-upload__item[data-upload-state="failed"] .tcrn-file-upload__status--error {
+  color: var(--tcrn-color-bad);
+}
+.tcrn-file-upload__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tcrn-space-1);
+}
+.tcrn-file-upload__actions > .tcrn-button:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--tcrn-focus-ring);
+}
+.tcrn-file-upload__progress {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+}
+@media (hover: none) and (pointer: coarse) {
+  .tcrn-file-upload__drop-note {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .tcrn-file-upload__zone,
+  .tcrn-file-upload__item {
+    border: 1px solid;
+  }
+  .tcrn-file-upload__zone[data-drag-over="true"] {
+    border-color: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcrn-file-upload__zone {
+    transition: none;
+  }
+}
+
+
+.tcrn-date-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tcrn-space-2);
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  container-type: inline-size;
+}
+.tcrn-date-range__field {
+  display: grid;
+  gap: var(--tcrn-space-1);
+  min-inline-size: 0;
+}
+.tcrn-date-range__label {
+  min-inline-size: 0;
+  color: var(--tcrn-color-ink-2);
+  font: var(--tcrn-type-weight-medium) var(--tcrn-type-size-meta)/var(--tcrn-type-line-caption) var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-date-range__input { inline-size: 100%; }
+.tcrn-date-range__error {
+  grid-column: 1 / -1;
+  color: var(--tcrn-color-bad);
+  font: var(--tcrn-type-weight-regular) var(--tcrn-type-size-meta)/var(--tcrn-type-line-caption) var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-time-input { min-inline-size: 0; }
+@container (max-width: 24rem) {
+  .tcrn-date-range { grid-template-columns: minmax(0, 1fr); }
+  .tcrn-date-range__error { grid-column: 1; }
+}
+
 
 .tcrn-input--sm,.tcrn-select--sm{block-size:var(--tcrn-control-height-sm);font-size:var(--tcrn-type-size-control-sm);padding:0 8px}
 .tcrn-input--lg,.tcrn-select--lg{block-size:var(--tcrn-control-height-lg);font-size:var(--tcrn-type-size-control-lg);padding:0 12px}
