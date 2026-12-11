@@ -196,6 +196,18 @@ export async function readDocsSourceUi(surface, locale) {
  });
 }
 
+export function watchResourceFailures(page) {
+ const failures=[];
+ page.on('requestfailed',request=>{
+  const error=request.failure()?.errorText;
+  if(error!=='net::ERR_ABORTED')failures.push({url:request.url(),error});
+ });
+ page.on('response',response=>{
+  if(response.status()>=400)failures.push({url:response.url(),status:response.status()});
+ });
+ return failures;
+}
+
 async function readRetiredSourceMenu(menu, locale) {
  const links = await menu.locator(retiredSourceLinks).count();
  const groups = await menu.locator('[data-shell-row][aria-controls$="-col-references"]').count();
@@ -954,10 +966,11 @@ export async function exerciseManagerNarrowSheet(page,{base,locale,formal,negati
  return {issues,observations};
 }
 
-export async function proveDocsRoutes({root=ROOT,entry='static'}={}){return withPublishedBrowser(async({browser,base,source})=>{
- const issues=[],observations=[],page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],requests=[],failures=[],formal=formalApiContracts(source);
+export async function proveDocsRoutes({root=ROOT,entry='static',injectFont404=false}={}){return withPublishedBrowser(async({browser,base,source})=>{
+ const issues=[],observations=[],page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],requests=[],failures=watchResourceFailures(page),formal=formalApiContracts(source);
  const {apiReaderDetails}=await compiled(root,'apps/storybook/dist/approved-api.js');
- page.on('pageerror',error=>errors.push(error.message));page.on('request',r=>requests.push(r.url()));page.on('requestfailed',r=>failures.push({url:r.url(),error:r.failure()?.errorText}));page.on('response',r=>{if(r.status()>=400)failures.push({url:r.url(),status:r.status()});});
+ page.on('pageerror',error=>errors.push(error.message));page.on('request',r=>requests.push(r.url()));
+ if(injectFont404){let injected=false;await page.route('**/fonts/*.woff2',async route=>{if(!injected){injected=true;await route.fulfill({status:404,contentType:'font/woff2',body:''});}else await route.continue();});}
  try{
   if(entry==='manager'){
    issues.push(...checkManagerOutput(root).issues);
