@@ -2,6 +2,7 @@ import type { ChangeEvent as ReactChangeEvent, HTMLAttributes, InputHTMLAttribut
 import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState } from "react";
 import type { TcrnLocale } from "@tcrn/ui-copy-state";
 import { Icon } from "../Icon/index.js";
+import { FileUpload } from "./FileUpload.js";
 import { mountStaticMultiSelect, type StaticMultiSelectHandle } from "./multi-select-dropdown.js";
 import { childPropsOf, cx, mergeIds, requiredText, resolveDocumentLocale, useInheritedLocale } from "../../utils.js";
 
@@ -33,7 +34,7 @@ export interface FieldProps {
   /**
    * Overrides the arrangement Field picks from its control: `stack` puts the label above the
    * control, `inline` puts a checkable control before its label, `group` wraps controls in a
-   * fieldset and legend. RadioGroup and Switch always keep their own arrangement.
+   * fieldset and legend. RadioGroup, Switch and FileUpload keep their own arrangement.
    */
   layout?: FieldLayout;
   /** The same as `layout="group"`. */
@@ -53,6 +54,7 @@ type FieldArrangement = "stack" | "composite" | "group" | "radio" | "switch" | "
 function fieldArrangement(control: ReactElement<Record<string, unknown>> | undefined, layout: FieldLayout | undefined): FieldArrangement {
   if (control?.type === RadioGroup) return "radio";
   if (control?.type === Switch) return "switch";
+  if (control?.type === FileUpload) return "composite";
   const composite = control?.type === MultiSelect && (control.props.presentation === "dropdown" || control.props.presentation === "checkboxes");
   if (layout === "group") return "group";
   if (layout === "inline") return "inline";
@@ -170,13 +172,29 @@ export function Field({ label, hint, error, required, requiredLabel, locale, lay
     );
   }
   const composite = arrangement === "composite";
+  const compositeProps = control.type === FileUpload
+    ? {
+      id: controlId,
+      "aria-labelledby": mergeIds(labelId, own["aria-labelledby"] as string | undefined),
+      "aria-describedby": undefined,
+      fieldLabelledBy: labelId,
+      fieldErrorId: error ? errorId : undefined,
+      fieldHintId: hint ? hintId : undefined,
+      fieldExternalDescriptionId: own["aria-describedby"] as string | undefined,
+      fieldInvalid: error ? true : own["aria-invalid"] === true || own["aria-invalid"] === "true",
+      fieldRequired: isRequired,
+    }
+    : {
+      id: controlId,
+      "aria-labelledby": mergeIds(labelId, own["aria-labelledby"] as string | undefined),
+    };
   return (
     <div {...rootProps} className={cx("tcrn-field", disabled && "tcrn-field--disabled")}>
       {composite
         ? <span id={labelId} className="tcrn-field__label">{labelContent}</span>
         : <label id={labelId} className="tcrn-field__label" htmlFor={controlId}>{labelContent}</label>}
       {cloneElement(control, controlProps(composite
-        ? { id: controlId, "aria-labelledby": mergeIds(labelId, own["aria-labelledby"] as string | undefined) }
+        ? compositeProps
         : { id: controlId }))}
       {others}
       {hintElement}

@@ -23,6 +23,7 @@ export {
   Switch,
   Field,
   FormColumn,
+  FileUpload,
   mountStaticMultiSelect
 } from "./components/Form/index.js";
 export type {
@@ -41,7 +42,10 @@ export type {
   SwitchProps,
   FieldProps,
   FieldLayout,
-  FormColumnProps
+  FormColumnProps,
+  FileUploadProps,
+  FileUploadItem,
+  FileUploadStatus
 } from "./components/Form/index.js";
 export {
   Badge,

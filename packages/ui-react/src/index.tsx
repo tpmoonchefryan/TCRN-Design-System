@@ -8,6 +8,7 @@ export const componentLibraryPublicComponentNames = [
   "ClipboardCopyButton",
   "Field",
   "FormColumn",
+  "FileUpload",
   "Input",
   "NumberInput",
   "Textarea",
