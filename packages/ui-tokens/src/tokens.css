@@ -214,6 +214,7 @@
   --tcrn-card-radius: 15px;
   --tcrn-pack-w: 240px;
   --tcrn-pack-h: 346px;
+  --tcrn-form-column-max-w: 28rem;
 }
 @media (pointer: coarse) {
   :root {

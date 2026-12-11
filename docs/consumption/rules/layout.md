@@ -67,25 +67,32 @@ frame/member enclosure. Preserve the raw measurements and process exit. These
 measurements do not establish keyboard behavior, production identity, publication,
 Owner visual acceptance or future model compliance.
 
-## Fill fields require the host product’s form column
+## Fill fields sit in a form column
 
 Input, Textarea, SearchInput, SuggestInput, Select, MultiSelect, NumberInput and
 DatePicker fill their assigned **form column**, not the viewport. Before generating
-any of these fields, inspect the target project's existing form-column token,
-layout rule or container component and reuse that actual rule. Record the source
-file and the class used by the column in the consumer declaration's `fieldColumns`.
-If the host has no applicable rule, surface `HOST_FORM_COLUMN_DECISION_REQUIRED`
-and stop dependent layout generation for that host decision. Do not invent a DS
-width token, substitute a generic numeric product rule or treat an unconstrained
-viewport root as a valid default.
+any of these fields, inspect the target project:
 
-The generated field usage module requires `formColumnClassName` and has no default.
-Bind it to the inspected host class; for the literal static path, replace the
-parameterized class with that actual literal class in the final consumer module.
-A host container component may own the same rule; inspect its implementation and
-verify its actual rendered column. Dynamic classes, grid tracks and indirect
-container components remain outside the literal static proof and need the host's
-browser verification. A declaration is a trace to source, not proof of host approval.
+1. **The project has a form-column rule** (a token, a layout rule or a container
+   component): keep using it. Put the fields in that column and record the class
+   it uses and the source file in the consumer declaration's `fieldColumns`.
+2. **The project has none**: put the fields in `FormColumn` from
+   `@tcrn/ui-react/approved` (`component/FormColumn`). It fills its parent up to
+   `--tcrn-form-column-max-w` (28rem), stacks the fields with `space-4` and takes
+   the form's actions in its `actions` slot. It needs no `fieldColumns` entry.
+
+Neither case waits for a decision. Do not invent another width, substitute a
+generic numeric product rule, redefine `--tcrn-form-column-max-w` or treat an
+unconstrained viewport root as a column. Give each field its visible label, help
+and error with `Field` (`component/Field`), which associates them for screen readers.
+
+The generated field usage module renders its field in `FormColumn`. For a project
+column, replace `FormColumn` with an element carrying that column's literal class
+in the final consumer module. A host container component may own the same rule;
+inspect its implementation and verify its actual rendered column. Dynamic classes,
+grid tracks and indirect container components remain outside the literal static
+proof and need the host's browser verification. A declaration is a trace to source,
+not proof of host approval.
 
 The normal checker reads a binding such as this (names are illustrative and must
 come from the actual target project):
@@ -97,16 +104,19 @@ come from the actual target project):
 The bound source must be in `sourceRoots`. The supported static path finds that
 literal class with a bounded `max-inline-size` or `max-width` rule in the selected
 host CSS, and requires the field to be inside it. That rule may use the host's own
-token. Static matching does not resolve its value or the cascade; `--layout-url`
-measures both desktop and narrow layouts with the real checker. It verifies
-control = control-wrapper = assigned column, a resolved column bound, and no
-parent/viewport overflow. Preserve raw geometry, including the canvas width.
+token. A field inside an explicit `FormColumn` element imported from
+`@tcrn/ui-react/approved` passes the same static check. A field in neither reports
+`HOST_FIELD_COLUMN_MISSING`, whose text names both ways. Static matching does not
+resolve values or the cascade; `--layout-url` measures both desktop and narrow
+layouts with the real checker. It verifies control = control-wrapper = assigned
+column, a resolved column bound, and no parent/viewport overflow. Preserve raw
+geometry, including the canvas width.
 
-Storybook supplies a fluid column capped at **28rem solely as documentation
-context**, labelled beside each field example. This cap is not a published token
-or a product rule. Never copy it into a consumer in place of inspecting the host.
-The source metadata, generated usage/host requirements and real static/browser
-checkers are hashed in the same AI dependency closure.
+Storybook places its formal field examples in a documentation column of the same
+28rem, labelled beside each example. That column is the documentation's own class,
+not one to copy: a consumer uses the project's column or `FormColumn`. The source
+metadata, generated usage/host requirements and real static/browser checkers are
+hashed in the same AI dependency closure.
 
 ## Multi-page structure and collection pagination
 

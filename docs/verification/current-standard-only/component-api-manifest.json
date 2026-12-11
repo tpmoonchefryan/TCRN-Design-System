@@ -3,9 +3,9 @@
   "route": "route_tcrn_design_system_component_api_machine_manifest",
   "generatedFrom": "packages/ui-react/src/index.tsx",
   "typescriptVersion": "5.8.3",
-  "componentCount": 147,
+  "componentCount": 148,
   "coverage": {
-    "registryComponentCount": 147,
+    "registryComponentCount": 148,
     "publicComponentNames": [
       "ActionDrawer",
       "ActivityFeed",
@@ -47,6 +47,7 @@
       "FilterBar",
       "FilterChip",
       "FoilPack",
+      "FormColumn",
       "Heading",
       "Highlight",
       "Icon",
@@ -196,6 +197,7 @@
       "FilterBar",
       "FilterChip",
       "FoilPack",
+      "FormColumn",
       "Heading",
       "Highlight",
       "Icon",
@@ -1170,14 +1172,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 501
+        "line": 655
       },
       "propsType": "CheckboxProps",
       "typeDefinitions": [
         {
           "name": "CheckboxProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 497,
+          "line": 651,
           "declaration": "export interface CheckboxProps extends InputHTMLAttributes<HTMLInputElement> {\n  disabledReason?: string;\n}"
         }
       ]
@@ -1755,14 +1757,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 941
+        "line": 1107
       },
       "propsType": "DatePickerProps",
       "typeDefinitions": [
         {
           "name": "DatePickerProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 924,
+          "line": 1090,
           "declaration": "export interface DatePickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  /** ISO `YYYY-MM-DD`. The displayed format is the reader's, not this one. */\n  value?: string;\n  /** Earliest selectable date, ISO. */\n  min?: string;\n  /** Latest selectable date, ISO. */\n  max?: string;\n}"
         }
       ]
@@ -2748,23 +2750,60 @@
           "name": "label",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "layout",
+          "type": "FieldLayout",
+          "required": false,
+          "enumValues": [
+            "stack",
+            "group",
+            "inline"
+          ]
+        },
+        {
+          "name": "locale",
+          "type": "TcrnLocale | string",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "requiredLabel",
+          "type": "string",
+          "required": false
         }
       ],
-      "variants": {},
+      "variants": {
+        "layout": [
+          "stack",
+          "group",
+          "inline"
+        ]
+      },
       "slots": [
         "children"
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 16
+        "line": 70
       },
       "propsType": "FieldProps",
       "typeDefinitions": [
         {
+          "name": "FieldLayout",
+          "path": "packages/ui-react/src/components/Form/Form.tsx",
+          "line": 18,
+          "declaration": "export type FieldLayout = \"stack\" | \"group\" | \"inline\";"
+        },
+        {
           "name": "FieldProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 7,
-          "declaration": "export interface FieldProps {\n  label: string;\n  hint?: string;\n  error?: string;\n  /** Use a fieldset and legend when the field contains a group of controls. */\n  group?: boolean;\n  children: ReactNode;\n}"
+          "line": 20,
+          "declaration": "export interface FieldProps {\n  /** The visible label. It is the control's whole accessible name. */\n  label: string;\n  /** Standing help, shown below the control. */\n  hint?: string;\n  /** The current error, shown below the help. A screen reader reads it before the help. */\n  error?: string;\n  /** Shows the required marker and sets `required` on the control, which is what a screen reader announces. */\n  required?: boolean;\n  /** Replaces the built-in required marker text (必填, Required, 必須, 필수, Obligatoire). */\n  requiredLabel?: string;\n  /** The language of the built-in required marker; without it, the ProductShell's, then the document's. */\n  locale?: TcrnLocale | string;\n  /**\n   * Overrides the arrangement Field picks from its control: `stack` puts the label above the\n   * control, `inline` puts a checkable control before its label, `group` wraps controls in a\n   * fieldset and legend. RadioGroup and Switch always keep their own arrangement.\n   */\n  layout?: FieldLayout;\n  /** The same as `layout=\"group\"`. */\n  group?: boolean;\n  children: ReactNode;\n}"
         }
       ]
     },
@@ -2805,14 +2844,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1030
+        "line": 1196
       },
       "propsType": "FieldProvenanceProps",
       "typeDefinitions": [
         {
           "name": "FieldProvenanceProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1023,
+          "line": 1189,
           "declaration": "export interface FieldProvenanceProps extends HTMLAttributes<HTMLDivElement> {\n  value: ReactNode;\n  source: ReactNode;\n  action?: ReactNode;\n  overridden?: boolean;\n}"
         }
       ]
@@ -3128,6 +3167,42 @@
           "path": "packages/ui-react/src/components/Collectibles/types.ts",
           "line": 2,
           "declaration": "export type CollectibleRarity = (typeof tcrnCollectibleRarities)[number];"
+        }
+      ]
+    },
+    "FormColumn": {
+      "name": "FormColumn",
+      "kind": "function",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "slot": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "slot": true
+        }
+      ],
+      "variants": {},
+      "slots": [
+        "actions",
+        "children"
+      ],
+      "source": {
+        "path": "packages/ui-react/src/components/Form/Form.tsx",
+        "line": 201
+      },
+      "propsType": "FormColumnProps",
+      "typeDefinitions": [
+        {
+          "name": "FormColumnProps",
+          "path": "packages/ui-react/src/components/Form/Form.tsx",
+          "line": 188,
+          "declaration": "export interface FormColumnProps extends HTMLAttributes<HTMLDivElement> {\n  /** The form's actions, such as Save and Cancel, after the fields at their content width. */\n  actions?: ReactNode;\n  children: ReactNode;\n}"
         }
       ]
     },
@@ -3825,14 +3900,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 64
+        "line": 214
       },
       "propsType": "InputProps",
       "typeDefinitions": [
         {
           "name": "InputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 60,
+          "line": 210,
           "declaration": "export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {\n  disabledReason?: string;\n}"
         }
       ]
@@ -4050,20 +4125,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1057
+        "line": 1223
       },
       "propsType": "LineNumberedEditorProps",
       "typeDefinitions": [
         {
           "name": "LineNumberedEditorFinding",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1044,
+          "line": 1210,
           "declaration": "export interface LineNumberedEditorFinding {\n  line: number;\n  label: ReactNode;\n  tone?: \"warning\" | \"danger\" | \"neutral\";\n}"
         },
         {
           "name": "LineNumberedEditorProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1050,
+          "line": 1216,
           "declaration": "export interface LineNumberedEditorProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, \"value\"> {\n  value?: string;\n  lines?: string[];\n  findings?: LineNumberedEditorFinding[];\n  showLineNumbers?: boolean;\n}"
         }
       ]
@@ -4166,14 +4241,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 1126
+        "line": 1292
       },
       "propsType": "LockHintProps",
       "typeDefinitions": [
         {
           "name": "LockHintProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 1121,
+          "line": 1287,
           "declaration": "export interface LockHintProps extends HTMLAttributes<HTMLSpanElement> {\n  children?: ReactNode;\n  icon?: ReactNode;\n}"
         }
       ]
@@ -4748,20 +4823,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 238
+        "line": 388
       },
       "propsType": "MultiSelectProps",
       "typeDefinitions": [
         {
           "name": "SelectOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 143,
+          "line": 293,
           "declaration": "export interface SelectOption {\n  value: string;\n  label: string;\n  disabled?: boolean;\n}"
         },
         {
           "name": "MultiSelectProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 219,
+          "line": 369,
           "declaration": "export interface MultiSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, \"multiple\" | \"value\" | \"defaultValue\" | \"onChange\"> {\n  options: SelectOption[];\n  value?: string[];\n  defaultValue?: string[];\n  onChange?: (values: string[]) => void;\n  /** Use dropdown for ordinary collection choices. Native remains the compatibility default. */\n  presentation?: \"native\" | \"dropdown\" | \"checkboxes\";\n  /** Localized collapsed text when a dropdown has no selected values. */\n  emptySelectionLabel?: string;\n  /** Required when using the checkbox presentation; describes its clear action. */\n  clearSelectionLabel?: string;\n  disabledReason?: string;\n}"
         }
       ]
@@ -5023,14 +5098,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 96
+        "line": 246
       },
       "propsType": "NumberInputProps",
       "typeDefinitions": [
         {
           "name": "NumberInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 83,
+          "line": 233,
           "declaration": "export interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  disabledReason?: string;\n}"
         }
       ]
@@ -6321,7 +6396,7 @@
         {
           "name": "SearchInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 521,
+          "line": 675,
           "declaration": "export interface SearchInputProps extends InputHTMLAttributes<HTMLInputElement> {\n  shortcut?: \"auto\" | string | false;\n  disabledReason?: string;\n  /**\n   * Let the control take its container's full inline size.\n   *\n   * The wrapper span owns the width, and `className` reaches the inner input, so\n   * before this a consumer that needed a full-width search had no prop to say it\n   * with — the first one solved it by styling `.tcrn-search-input` from outside,\n   * which is a consumer reaching into this component's class names.\n   */\n  fill?: boolean;\n}"
         },
         {
@@ -6693,6 +6768,11 @@
           "required": true
         },
         {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "value",
           "type": "string",
           "required": false
@@ -6704,21 +6784,21 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 630
+        "line": 791
       },
       "propsType": "RadioGroupProps",
       "typeDefinitions": [
         {
           "name": "RadioOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 610,
+          "line": 769,
           "declaration": "export interface RadioOption {\n  value: string;\n  label: ReactNode;\n  description?: ReactNode;\n  disabled?: boolean;\n  minInlineSize?: number;\n}"
         },
         {
           "name": "RadioGroupProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 618,
-          "declaration": "export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLFieldSetElement>, \"onChange\"> {\n  /** The question. Rendered as the group's legend. */\n  legend: ReactNode;\n  /** Shared form name. Required: two groups sharing one name are one group. */\n  name: string;\n  options: RadioOption[];\n  value?: string;\n  defaultValue?: string;\n  onChange?: (value: string) => void;\n  disabled?: boolean;\n}"
+          "line": 777,
+          "declaration": "export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLFieldSetElement>, \"onChange\"> {\n  /** The question. Rendered as the group's legend. */\n  legend: ReactNode;\n  /** Shared form name. Required: two groups sharing one name are one group. */\n  name: string;\n  options: RadioOption[];\n  value?: string;\n  defaultValue?: string;\n  onChange?: (value: string) => void;\n  disabled?: boolean;\n  /** One choice is required: every radio carries `required`, which native validation and screen readers use. */\n  required?: boolean;\n}"
         }
       ]
     },
@@ -7581,14 +7661,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 535
+        "line": 689
       },
       "propsType": "SearchInputProps",
       "typeDefinitions": [
         {
           "name": "SearchInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 521,
+          "line": 675,
           "declaration": "export interface SearchInputProps extends InputHTMLAttributes<HTMLInputElement> {\n  shortcut?: \"auto\" | string | false;\n  disabledReason?: string;\n  /**\n   * Let the control take its container's full inline size.\n   *\n   * The wrapper span owns the width, and `className` reaches the inner input, so\n   * before this a consumer that needed a full-width search had no prop to say it\n   * with — the first one solved it by styling `.tcrn-search-input` from outside,\n   * which is a consumer reaching into this component's class names.\n   */\n  fill?: boolean;\n}"
         }
       ]
@@ -7895,20 +7975,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 154
+        "line": 304
       },
       "propsType": "SelectProps",
       "typeDefinitions": [
         {
           "name": "SelectOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 143,
+          "line": 293,
           "declaration": "export interface SelectOption {\n  value: string;\n  label: string;\n  disabled?: boolean;\n}"
         },
         {
           "name": "SelectProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 149,
+          "line": 299,
           "declaration": "export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {\n  options: SelectOption[];\n  disabledReason?: string;\n}"
         }
       ]
@@ -7980,20 +8060,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 805
+        "line": 971
       },
       "propsType": "SettingChoiceProps",
       "typeDefinitions": [
         {
           "name": "SettingChoiceOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 679,
+          "line": 845,
           "declaration": "export interface SettingChoiceOption {\n  value: string;\n  label: string;\n  description?: ReactNode;\n  disabled?: boolean;\n  /** Minimum inline size needed for this option's label and control. */\n  minInlineSize?: number;\n}"
         },
         {
           "name": "SettingChoiceProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 786,
+          "line": 952,
           "declaration": "export interface SettingChoiceProps extends Omit<HTMLAttributes<HTMLDivElement>, \"children\" | \"onChange\"> {\n  label: ReactNode;\n  name: string;\n  options: SettingChoiceOption[];\n  value?: string;\n  defaultValue?: string;\n  availableInlineSize?: number;\n  hint?: ReactNode;\n  error?: ReactNode;\n  disabled?: boolean;\n  onChange?: (value: string) => void;\n}"
         }
       ]
@@ -8053,14 +8133,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 973
+        "line": 1139
       },
       "propsType": "SettingRowProps",
       "typeDefinitions": [
         {
           "name": "SettingRowProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 950,
+          "line": 1116,
           "declaration": "export interface SettingRowProps extends HTMLAttributes<HTMLDivElement> {\n  label: ReactNode;\n  description?: ReactNode;\n  control: ReactNode;\n  settingKey?: ReactNode;\n  modified?: boolean;\n  resetLabel?: string;\n  onReset?: () => void;\n}"
         }
       ]
@@ -8082,14 +8162,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 965
+        "line": 1131
       },
       "propsType": "SettingRowListProps",
       "typeDefinitions": [
         {
           "name": "SettingRowListProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 960,
+          "line": 1126,
           "declaration": "export interface SettingRowListProps extends HTMLAttributes<HTMLDivElement> {\n  children: ReactNode;\n}"
         }
       ]
@@ -8160,26 +8240,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 901
+        "line": 1067
       },
       "propsType": "SettingsHostSwitcherProps",
       "typeDefinitions": [
         {
           "name": "SettingChoiceOption",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 679,
+          "line": 845,
           "declaration": "export interface SettingChoiceOption {\n  value: string;\n  label: string;\n  description?: ReactNode;\n  disabled?: boolean;\n  /** Minimum inline size needed for this option's label and control. */\n  minInlineSize?: number;\n}"
         },
         {
           "name": "SettingChoiceProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 786,
+          "line": 952,
           "declaration": "export interface SettingChoiceProps extends Omit<HTMLAttributes<HTMLDivElement>, \"children\" | \"onChange\"> {\n  label: ReactNode;\n  name: string;\n  options: SettingChoiceOption[];\n  value?: string;\n  defaultValue?: string;\n  availableInlineSize?: number;\n  hint?: ReactNode;\n  error?: ReactNode;\n  disabled?: boolean;\n  onChange?: (value: string) => void;\n}"
         },
         {
           "name": "SettingsHostSwitcherProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 896,
+          "line": 1062,
           "declaration": "export interface SettingsHostSwitcherProps extends Omit<SettingChoiceProps, \"options\"> {\n  hosts: SettingChoiceOption[];\n}"
         }
       ]
@@ -10201,20 +10281,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 477
+        "line": 631
       },
       "propsType": "SuggestInputProps",
       "typeDefinitions": [
         {
           "name": "InputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 60,
+          "line": 210,
           "declaration": "export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {\n  disabledReason?: string;\n}"
         },
         {
           "name": "SuggestInputProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 472,
+          "line": 626,
           "declaration": "export interface SuggestInputProps extends Omit<InputProps, \"type\"> {\n  suggestions?: string[];\n}"
         }
       ]
@@ -10284,14 +10364,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 578
+        "line": 732
       },
       "propsType": "SwitchProps",
       "typeDefinitions": [
         {
           "name": "SwitchProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 572,
+          "line": 726,
           "declaration": "export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, \"type\"> {\n  label: ReactNode;\n  description?: ReactNode;\n  controlClassName?: string;\n}"
         }
       ]
@@ -11048,14 +11128,14 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Form/Form.tsx",
-        "line": 124
+        "line": 274
       },
       "propsType": "TextareaProps",
       "typeDefinitions": [
         {
           "name": "TextareaProps",
           "path": "packages/ui-react/src/components/Form/Form.tsx",
-          "line": 120,
+          "line": 270,
           "declaration": "export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {\n  disabledReason?: string;\n}"
         }
       ]

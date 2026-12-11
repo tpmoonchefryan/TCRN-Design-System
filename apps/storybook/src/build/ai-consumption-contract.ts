@@ -39,6 +39,13 @@ export function createAiConsumptionContract(candidate: AiCandidate, fontFiles: u
     implementationFidelity: {
       formShortcut: { board: "06-inputs", selector: ".sw>kbd", role: "ink-2" },
       shellShortcut: { boards: ["07a-shell-upper", "07b-shell-lower"], selector: ".ts-srch kbd", role: "ink-2" },
+      // The one revision of board 06 the Owner adopted with the Field drafts (TCRN-DS-STORY-184).
+      fieldText: {
+        board: "06-inputs", selector: ".fld>label, .fld>.hint, .fld>.err", component: "Field",
+        revision: "Label, help and error wrap outside the control instead of ending in a single-line ellipsis; type, colours and the 5px gaps stay as drawn.",
+        adoptedUnder: "minutes:335068597a3de2efd84b29ba#D1",
+        pinnedSource: "The pinned v2 bytes are unchanged; the author source carries the revision when it is next published. The documentation's own .tcrn-doc-hint and .tcrn-doc-error keep the single line.",
+      },
       validation: "pending original batch-end checks",
     },
     publishedStandardConflicts: [],

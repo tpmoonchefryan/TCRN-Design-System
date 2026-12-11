@@ -173,12 +173,19 @@ export const tcrnAdoptedCollectiblesTokens = [
   { key: "pack-h", cssVar: "--tcrn-pack-h", group: "container", value: "346px", source: "Adopted Collectibles extension · pack height" }
 ] as const;
 
+// The default form column's width, for products without a form-column rule of their own
+// (TCRN-DS-STORY-184). In rem, so the column grows with the reader's font size: 448px at 16px.
+export const tcrnAdoptedFormTokens = [
+  { key: "form-column-max-w", cssVar: "--tcrn-form-column-max-w", group: "container", value: "28rem", source: "Adopted form column extension · default form column width" }
+] as const;
+
 const gplusThemedEntries:TokenEntry[]=tcrnGplusThemedTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.light,group:tokenGroup(t.cssVar),description:t.source??"Published 01 token table"},dark:t.dark}));
 const adoptedThemedEntries:TokenEntry[]=tcrnAdoptedThemedTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.light,group:tokenGroup(t.cssVar),description:t.source},dark:t.dark}));
 const gplusFixedEntries:TokenEntry[]=[...tcrnGplusFixedTokens,...tcrnGplusBrandTokens,...tcrnGplusTypeTokens].map((t:TcrnGplusBrandToken)=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:tokenGroup(t.cssVar),description:t.source??"Published board value"},dark:t.dark}));
 const adoptedBrandEntries:TokenEntry[]=tcrnAdoptedBrandTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:t.group,description:t.source},dark:t.dark}));
 const adoptedCollectiblesEntries:TokenEntry[]=tcrnAdoptedCollectiblesTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:t.group,description:t.source}}));
-const allEntries:TokenEntry[]=[...gplusThemedEntries,...adoptedThemedEntries,...gplusFixedEntries,...adoptedBrandEntries,...adoptedCollectiblesEntries];
+const adoptedFormEntries:TokenEntry[]=tcrnAdoptedFormTokens.map(t=>({token:{name:t.key,variable:asVariable(t.cssVar),value:t.value,group:t.group,description:t.source}}));
+const allEntries:TokenEntry[]=[...gplusThemedEntries,...adoptedThemedEntries,...gplusFixedEntries,...adoptedBrandEntries,...adoptedCollectiblesEntries,...adoptedFormEntries];
 function referencedVariables(value: string): string[] {
   return [...value.matchAll(/var\(\s*(--[a-z0-9-]+)/g)].map((match) => match[1]);
 }

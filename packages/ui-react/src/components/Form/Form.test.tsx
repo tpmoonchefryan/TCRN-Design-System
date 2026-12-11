@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import type { ReactElement } from "react";
 import { JSDOM } from "jsdom";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -8,6 +9,7 @@ import {
   Checkbox,
   Field,
   FieldProvenance,
+  FormColumn,
   Input,
   NumberInput,
   LineNumberedEditor,
@@ -26,6 +28,7 @@ import {
   Textarea
 } from "./Form.js";
 import { tcrnComponentCss } from "../../styles/index.js";
+import { inputsCss14 } from "../../styles/inputs.css.js";
 import { inputsCheckPairsCss, inputsSwitchPairsCss, inputsTextPairsCss } from "../../styles/generated/inputs.pairs.js";
 import { Icon } from "../Icon/Icon.js";
 
@@ -232,7 +235,9 @@ test("field wires real aria description and error relationships into controls", 
     assert.match(html, new RegExp(`id="${id}"`));
   }
   assert.match(html, /aria-invalid="true"/);
-  assert.match(html, /class="tcrn-field tcrn-field--error"/);
+  // The error is the control's state and Field's error line; Field itself takes no error class
+  // (TCRN-DS-STORY-184). data-field-error names the error element.
+  assert.match(html, /data-field-error="[^"]+" class="tcrn-field"/);
   assert.match(html, /Use a synthetic fixture value/);
   assert.match(html, /Synthetic validation message/);
   assert.doesNotMatch(html, /highlightError/);
@@ -655,4 +660,251 @@ test("published 06 small Switch paints its actual before knob and SearchInput ow
   assert.match(cssRule('.tcrn-search-input .tcrn-search-input__control.tcrn-input--sm'), /--tcrn-search-input-block-size:var\(--tcrn-control-height-sm\)/);
   const html=renderToStaticMarkup(<SearchInput aria-label="Find" className="tcrn-input--sm"/>);
   assert.match(html, /class="tcrn-input tcrn-search-input__control tcrn-input--sm"/);
+});
+
+// TCRN-DS-STORY-184. A control's name is its label alone, and help and errors describe it.
+// JSDOM gives each control its associated labels (`labels`), which is where the name comes
+// from; the descriptions are read through aria-describedby in its order. The browser
+// accessibility tree is checked by the story's browser probe.
+
+/** The text a control is named by, from its associated labels, and the texts that describe it, in order. */
+function readControl(dom: JSDOM, selector: string) {
+  const control = dom.window.document.querySelector<HTMLInputElement>(selector);
+  assert.ok(control, `missing control ${selector}`);
+  const labels = [...(control.labels ?? [])].map(label => label.textContent);
+  const described = (control.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean)
+    .map(id => dom.window.document.getElementById(id)?.textContent);
+  return { control, labels, described };
+}
+
+test("STORY-184 Field names the control by its label only and reads the error before the help", () => {
+  const dom = new JSDOM(renderToStaticMarkup(
+    <Field label="邮箱" hint="用于登录和接收通知" error="邮箱格式不完整">
+      <Input name="email" defaultValue="lin.xiao@" />
+    </Field>
+  ));
+  try {
+    const { control, labels, described } = readControl(dom, "input[name=email]");
+    assert.deepEqual(labels, ["邮箱"]);
+    assert.deepEqual(described, ["邮箱格式不完整", "用于登录和接收通知"]);
+    assert.equal(control.getAttribute("aria-invalid"), "true");
+    assert.equal(dom.window.document.querySelectorAll("label label, label fieldset, label div").length, 0, "no label holds another label, a fieldset or a block");
+  } finally { dom.window.close(); }
+});
+
+test("STORY-184 a Switch's description describes it and is not part of its name", () => {
+  const dom = new JSDOM(renderToStaticMarkup(<Switch name="archive" label="自动归档" description="30 天无更新的项目自动归档" />));
+  try {
+    const { labels, described } = readControl(dom, "input[name=archive]");
+    assert.deepEqual(labels, ["自动归档"]);
+    assert.deepEqual(described, ["30 天无更新的项目自动归档"]);
+  } finally { dom.window.close(); }
+});
+
+test("STORY-184 a radio option's description describes it and is not part of its name", () => {
+  const dom = new JSDOM(renderToStaticMarkup(
+    <RadioGroup legend="可见性" name="visibility" defaultValue="public" options={[
+      { value: "public", label: "公开", description: "所有成员可见" },
+      { value: "team", label: "仅团队" }
+    ]} />
+  ));
+  try {
+    const publicOption = readControl(dom, "input[value=public]");
+    assert.deepEqual(publicOption.labels, ["公开"]);
+    assert.deepEqual(publicOption.described, ["所有成员可见"]);
+    const teamOption = readControl(dom, "input[value=team]");
+    assert.deepEqual(teamOption.labels, ["仅团队"]);
+    assert.deepEqual(teamOption.described, []);
+  } finally { dom.window.close(); }
+});
+
+test("STORY-184 a RadioGroup with no value draws every option unselected", () => {
+  // With no radio of a group checked, each one matches :indeterminate. The pair table is read
+  // from the shipped sheet: an option is drawn selected when its live pair is the c pair.
+  const markup = renderToStaticMarkup(
+    <>
+      <RadioGroup legend="可见性" name="unset" options={[{ value: "public", label: "公开" }, { value: "team", label: "仅团队" }]} />
+      <RadioGroup legend="可见性" name="set" defaultValue="team" options={[{ value: "public", label: "公开" }, { value: "team", label: "仅团队" }]} />
+    </>
+  );
+  const dom = new JSDOM(`<style>${tcrnComponentCss}</style><form>${markup}</form>`);
+  try {
+    const live = (selector: string) => {
+      const radio = dom.window.document.querySelector(selector);
+      assert.ok(radio, `missing radio ${selector}`);
+      const style = dom.window.getComputedStyle(radio);
+      return ["fill", "edge", "mark"].map(slot => style.getPropertyValue(`--tcrn-pair-${slot}`).trim());
+    };
+    for (const value of ["public", "team"]) {
+      assert.deepEqual(live(`input[name=unset][value=${value}]`), ["var(--tcrn-pair-fill-d)", "var(--tcrn-pair-edge-d)", "var(--tcrn-pair-mark-d)"], `unset/${value}`);
+    }
+    assert.deepEqual(live("input[name=set][value=team]"), ["var(--tcrn-pair-fill-c)", "var(--tcrn-pair-edge-c)", "var(--tcrn-pair-mark-c)"]);
+    assert.deepEqual(live("input[name=set][value=public]"), ["var(--tcrn-pair-fill-d)", "var(--tcrn-pair-edge-d)", "var(--tcrn-pair-mark-d)"]);
+  } finally { dom.window.close(); }
+});
+
+test("STORY-184 Field labels each of the eleven 06 controls and describes it with the error, then the help", () => {
+  const options = [{ value: "", label: "Choose", disabled: true }, { value: "a", label: "Alpha" }];
+  const controls: Array<[string, ReactElement, string]> = [
+    ["Input", <Input name="input" />, "input[name=input]"],
+    ["Textarea", <Textarea name="textarea" />, "textarea"],
+    ["SearchInput", <SearchInput name="search" />, "input[type=search]"],
+    ["SuggestInput", <SuggestInput name="suggest" suggestions={["one"]} />, "input[name=suggest]"],
+    ["Select", <Select name="select" options={options} />, "select"],
+    ["MultiSelect native", <MultiSelect name="multi" options={options.slice(1)} />, "select[multiple]"],
+    ["NumberInput", <NumberInput name="number" />, "input[type=number]"],
+    ["DatePicker", <DatePicker name="date" />, "input[type=date]"],
+    ["Checkbox", <Checkbox name="check" />, "input[type=checkbox]"]
+  ];
+  for (const [name, control, selector] of controls) {
+    const dom = new JSDOM(renderToStaticMarkup(<Field label="Label" hint="Help" error="Problem">{control}</Field>));
+    try {
+      const { control: element, labels, described } = readControl(dom, selector);
+      assert.deepEqual(labels, ["Label"], `${name} is named by its label only`);
+      assert.deepEqual(described, ["Problem", "Help"], `${name} reads the error before the help`);
+      assert.equal(element.getAttribute("aria-invalid"), "true", name);
+      assert.equal(dom.window.document.querySelectorAll("label label, label fieldset, label div, label select, label textarea").length, 0, `${name}: no nested label content`);
+    } finally { dom.window.close(); }
+  }
+  // Checkbox is the inline arrangement: the box first, its label after it.
+  const inline = new JSDOM(renderToStaticMarkup(<Field label="Agree" hint="Help"><Checkbox name="agree" /></Field>));
+  try {
+    const field = inline.window.document.querySelector(".tcrn-field");
+    assert.equal(field?.getAttribute("data-field-layout"), "inline");
+    assert.ok(field?.classList.contains("tcrn-field--described"));
+    assert.deepEqual([...inline.window.document.querySelector(".tcrn-field__choice")!.children].map(child => child.tagName), ["INPUT", "LABEL"]);
+  } finally { inline.window.close(); }
+});
+
+test("STORY-184 a MultiSelect dropdown or checklist in a Field is named through aria-labelledby, so its label opens nothing", () => {
+  const options = [{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }];
+  const dropdown = new JSDOM(renderToStaticMarkup(<Field label="Projects" hint="Help" error="Problem"><MultiSelect name="projects" presentation="dropdown" emptySelectionLabel="Choose" defaultValue={["a"]} options={options} /></Field>));
+  try {
+    const document = dropdown.window.document;
+    const trigger = document.querySelector("button.tcrn-multi-select-dropdown__trigger")!;
+    assert.equal(document.querySelectorAll("label").length, 0, "no label element for a composite widget");
+    const named = trigger.getAttribute("aria-labelledby")!.split(" ").map(id => document.getElementById(id)?.textContent);
+    assert.deepEqual(named, ["Projects", "Alpha"], "the label, then the current summary");
+    assert.deepEqual(trigger.getAttribute("aria-describedby")!.split(" ").map(id => document.getElementById(id)?.textContent), ["Problem", "Help"]);
+    assert.equal(trigger.getAttribute("aria-invalid"), "true");
+    // The listbox is named by the label alone.
+    assert.deepEqual(document.querySelector("[role=listbox]")!.getAttribute("aria-labelledby")!.split(" ").map(id => document.getElementById(id)?.textContent), ["Projects"]);
+  } finally { dropdown.window.close(); }
+  const checklist = new JSDOM(renderToStaticMarkup(<Field label="Channels" error="Problem"><MultiSelect name="channels" presentation="checkboxes" clearSelectionLabel="Clear" options={options} /></Field>));
+  try {
+    const document = checklist.window.document;
+    const group = document.querySelector("[role=group]")!;
+    assert.equal(document.getElementById(group.getAttribute("aria-labelledby")!)?.textContent, "Channels");
+    assert.equal(group.getAttribute("aria-invalid"), "true");
+    assert.equal(document.querySelector(".tcrn-field > label"), null);
+  } finally { checklist.window.close(); }
+});
+
+test("STORY-184 a RadioGroup in a Field takes the label as its legend; the group is described, never aria-invalid", () => {
+  const dom = new JSDOM(renderToStaticMarkup(
+    <Field label="Visibility" hint="Help" error="Problem" required locale="en">
+      <RadioGroup legend="Ignored" name="visibility" options={[{ value: "public", label: "Public" }, { value: "team", label: "Team" }]} />
+    </Field>
+  ));
+  try {
+    const document = dom.window.document;
+    assert.equal(document.querySelectorAll("fieldset").length, 1, "one fieldset, the group's own");
+    const fieldset = document.querySelector("fieldset.tcrn-radio-group")!;
+    assert.equal(fieldset.querySelector("legend")?.textContent, "VisibilityRequired");
+    assert.equal(fieldset.querySelector("legend .tcrn-field__required")?.getAttribute("aria-hidden"), "true");
+    assert.deepEqual(fieldset.getAttribute("aria-describedby")!.split(" ").map(id => document.getElementById(id)?.textContent), ["Problem", "Help"]);
+    assert.equal(fieldset.hasAttribute("aria-invalid"), false);
+    assert.deepEqual([...document.querySelectorAll<HTMLInputElement>("input[type=radio]")].map(radio => [radio.required, [...(radio.labels ?? [])].map(label => label.textContent)]), [[true, ["Public"]], [true, ["Team"]]]);
+    assert.equal(document.querySelector(".tcrn-field")?.getAttribute("data-field-layout"), "group");
+  } finally { dom.window.close(); }
+});
+
+test("STORY-184 a Switch in a Field takes the label, and help, error and its description stay outside the name", () => {
+  const dom = new JSDOM(renderToStaticMarkup(
+    <Field label="Archive automatically" hint="Help" error="Problem"><Switch name="archive" label="Ignored" description="Own description" /></Field>
+  ));
+  try {
+    const { control, labels, described } = readControl(dom, "input[role=switch]");
+    assert.deepEqual(labels, ["Archive automatically"]);
+    assert.deepEqual(described, ["Problem", "Help", "Own description"]);
+    assert.equal(control.getAttribute("aria-invalid"), "true");
+    assert.ok(dom.window.document.querySelector(".tcrn-field")?.classList.contains("tcrn-field--switch"));
+  } finally { dom.window.close(); }
+});
+
+test("STORY-184 the required marker speaks five languages, is hidden from screen readers and sets required", () => {
+  const expected = { "zh-CN": "必填", en: "Required", ja: "必須", ko: "필수", fr: "Obligatoire" } as const;
+  for (const [locale, text] of Object.entries(expected)) {
+    const dom = new JSDOM(renderToStaticMarkup(<Field label="Name" required locale={locale}><Input name="name" /></Field>));
+    try {
+      const marker = dom.window.document.querySelector(".tcrn-field__label > .tcrn-field__required");
+      assert.equal(marker?.textContent, text, locale);
+      assert.equal(marker?.getAttribute("aria-hidden"), "true");
+      assert.equal(dom.window.document.querySelector<HTMLInputElement>("input")?.required, true);
+    } finally { dom.window.close(); }
+  }
+  assert.match(renderToStaticMarkup(<Field label="Name" required locale="fr-CA"><Input name="name" /></Field>), />Obligatoire</, "a region tag is its language");
+  assert.match(renderToStaticMarkup(<Field label="Name" required requiredLabel="Needed"><Input name="name" /></Field>), />Needed</);
+  // A required control shows the marker without the prop; required={false} on Field wins.
+  assert.match(renderToStaticMarkup(<Field label="Name" locale="en"><Input name="name" required /></Field>), />Required</);
+  const optional = renderToStaticMarkup(<Field label="Name" required={false} locale="en"><Input name="name" required /></Field>);
+  assert.doesNotMatch(optional, /tcrn-field__required/);
+  assert.doesNotMatch(optional, /required=""/);
+});
+
+test("STORY-184 Field keeps the control's own id and descriptions, marks a disabled field and honours layout", () => {
+  const html = renderToStaticMarkup(<Field label="Billing" hint="Help"><Input id="billing" name="billing" aria-describedby="extra" disabled disabledReason="Set by an administrator" /></Field>);
+  const dom = new JSDOM(`${html}<p id="extra">Extra</p>`);
+  try {
+    const { control, labels, described } = readControl(dom, "#billing");
+    assert.deepEqual(labels, ["Billing"]);
+    assert.deepEqual(described, ["Help", "Extra", "Set by an administrator"]);
+    assert.equal(control.hasAttribute("aria-invalid"), false);
+    assert.ok(dom.window.document.querySelector(".tcrn-field")?.classList.contains("tcrn-field--disabled"));
+  } finally { dom.window.close(); }
+  const group = new JSDOM(renderToStaticMarkup(<Field label="Notify" hint="Help" layout="group"><Checkbox id="a" aria-label="Mail" /><Checkbox id="b" aria-label="SMS" /></Field>));
+  try {
+    const fieldset = group.window.document.querySelector("fieldset.tcrn-field--group")!;
+    assert.equal(fieldset.querySelector(":scope > legend")?.textContent, "Notify");
+    assert.equal(group.window.document.getElementById(fieldset.getAttribute("aria-describedby")!)?.textContent, "Help");
+    // Native controls in a group keep their own names.
+    for (const id of ["a", "b"]) assert.equal(group.window.document.getElementById(id)?.hasAttribute("aria-labelledby"), false);
+  } finally { group.window.close(); }
+  const stacked = renderToStaticMarkup(<Field label="Agree" layout="stack"><Checkbox name="agree" /></Field>);
+  assert.match(stacked, /data-field-layout="stack"/);
+  assert.match(stacked, /<label[^>]*class="tcrn-field__label"[^>]*>Agree<\/label><input/);
+});
+
+test("STORY-184 FormColumn is one marked column with an optional action row", () => {
+  const html = renderToStaticMarkup(
+    <FormColumn className="extra" aria-label="Project" actions={<button type="submit">Save</button>}>
+      <Field label="Name"><Input name="name" /></Field>
+    </FormColumn>
+  );
+  assert.match(html, /^<div aria-label="Project" class="tcrn-form-column extra" data-tcrn-field-column="">/);
+  assert.match(html, /<div class="tcrn-form-column__actions"><button type="submit">Save<\/button><\/div><\/div>$/);
+  assert.doesNotMatch(renderToStaticMarkup(<FormColumn><Input name="name" /></FormColumn>), /tcrn-form-column__actions/);
+});
+
+test("STORY-184 Field text wraps, the radio legend takes the 06 type and FormColumn reads its width token", () => {
+  for (const selector of [".tcrn-field__label", ".tcrn-field__hint", ".tcrn-field__error"]) {
+    const rule = cssRule(selector);
+    assert.match(rule, /overflow-wrap: anywhere;/, selector);
+    assert.doesNotMatch(rule, /nowrap|ellipsis|overflow: hidden/, selector);
+  }
+  assert.match(cssRule(".tcrn-field__label"), /font: var\(--tcrn-type-weight-medium\) 12\.5px\/16px var\(--tcrn-type-family-ui\);/);
+  assert.match(cssRule(".tcrn-field__hint"), /color: var\(--tcrn-color-ink-3\);[\s\S]*11\.5px\/16px/);
+  assert.match(cssRule(".tcrn-field__error"), /color: var\(--tcrn-color-bad\);[\s\S]*11\.5px\/16px/);
+  const field = cssRule(".tcrn-field");
+  assert.match(field, /gap: 5px;[\s\S]*margin: 0;/);
+  assert.doesNotMatch(field, /max-inline-size|[^-]inline-size|width/, "Field sets no width");
+  const legend = cssRule(".tcrn-radio-group__legend");
+  assert.match(legend, /font: var\(--tcrn-type-weight-medium\) 12\.5px\/16px var\(--tcrn-type-family-ui\);/);
+  assert.match(legend, /color: var\(--tcrn-color-ink\);/);
+  assert.doesNotMatch(legend, /600/);
+  const column = cssRule(".tcrn-form-column");
+  for (const declaration of ["max-inline-size: var(--tcrn-form-column-max-w);", "inline-size: 100%;", "gap: var(--tcrn-space-4);"]) assert.ok(column.includes(declaration), declaration);
+  assert.doesNotMatch(inputsCss14, /@media|@container/, "Field and FormColumn have no breakpoint");
+  // The unset-radio rules follow the generated pair table they correct.
+  assert.ok(tcrnComponentCss.indexOf(".tcrn-radio-group__control:where(:indeterminate) {") > tcrnComponentCss.indexOf(inputsCheckPairsCss.trim()));
 });

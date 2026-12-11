@@ -194,6 +194,9 @@ export function checkConsumerSources(files, declaration, closure, projectRoot) {
             let hostColumn = false;
             while (ancestor) {
               if (ts.isJsxElement(ancestor)) {
+                // The DS default column, FormColumn from @tcrn/ui-react/approved, is a form column
+                // by itself; a project's own column is a literal class recorded in fieldColumns.
+                hostColumn ||= imported(ancestor.openingElement.tagName) === "FormColumn";
                 const attribute = ancestor.openingElement.attributes.properties.find(attribute => ts.isJsxAttribute(attribute) && attribute.name.getText() === "className");
                 let value = attribute?.initializer;
                 if (value && ts.isJsxExpression(value)) value = value.expression;
@@ -203,7 +206,7 @@ export function checkConsumerSources(files, declaration, closure, projectRoot) {
               }
               ancestor = ancestor.parent;
             }
-            if (!hostColumn) report(file, "HOST_FIELD_COLUMN_MISSING: inspect and use the target project's existing bounded form-column rule; record its class/source in fieldColumns. Missing host decisions block generation; an unconstrained viewport root is not a field column.");
+            if (!hostColumn) report(file, "HOST_FIELD_COLUMN_MISSING: put the field in a form column. If the target project has a bounded form-column rule of its own, use it and record its class and CSS source in fieldColumns; otherwise put the field in FormColumn from @tcrn/ui-react/approved. An unconstrained viewport root is not a form column.");
           }
           if (component === "ProductShell") {
             shellInstances++;
@@ -364,7 +367,7 @@ export function checkConsumerContract({ projectRoot, indexPath, declarationPath 
     ok: findings.length === 0, findings, identity: closure.index.identity,
     requiredRules: [...closure.rules.keys()], files: files.map(file => path.relative(root, file)),
     usedComponents: scanned.usedComponents,
-    limits: ["Selected source roots and explicit imports/JSX only; run TypeScript for types and indirect/dynamic wiring.", "Native ShellPins markers are explicit data-pins attributes and literal className tokens, including unused JSX; computed values, spreads and runtime reachability are not resolved.", "Adapter observations are caller-supplied, not authenticated by this checker; retain raw HTTP/session evidence.", "shellPreferences \"browser-only\" is the consumer's own statement that no account backend keeps shell preferences; beside it the checker rejects the controller's account inputs and adapterEvidence, but it does not see other code that sends pins to a server.", "Local archive installations are checked against the declared release-manifest.json, which this checker does not authenticate; download it from the GitHub Release itself.", "Static field checks trace literal ancestor classes to selected host CSS max-width/max-inline-size rules; they do not prove prior host approval or resolve tokens, grids, container components or the CSS cascade. Bind indirect layouts to their actual host rule and measure them. Static pass does not measure layout. Use --layout-url for real action and fill-field geometry at desktop/narrow sizes; keyboard/focus, permissions, publication and future model behavior remain outside this check."],
+    limits: ["Selected source roots and explicit imports/JSX only; run TypeScript for types and indirect/dynamic wiring.", "Native ShellPins markers are explicit data-pins attributes and literal className tokens, including unused JSX; computed values, spreads and runtime reachability are not resolved.", "Adapter observations are caller-supplied, not authenticated by this checker; retain raw HTTP/session evidence.", "shellPreferences \"browser-only\" is the consumer's own statement that no account backend keeps shell preferences; beside it the checker rejects the controller's account inputs and adapterEvidence, but it does not see other code that sends pins to a server.", "Local archive installations are checked against the declared release-manifest.json, which this checker does not authenticate; download it from the GitHub Release itself.", "Static field checks accept an explicit FormColumn ancestor and trace literal ancestor classes to selected host CSS max-width/max-inline-size rules; they do not prove prior host approval or resolve tokens, grids, container components or the CSS cascade. Bind indirect layouts to their actual host rule and measure them. Static pass does not measure layout. Use --layout-url for real action and fill-field geometry at desktop/narrow sizes; keyboard/focus, permissions, publication and future model behavior remain outside this check."],
   };
 }
 

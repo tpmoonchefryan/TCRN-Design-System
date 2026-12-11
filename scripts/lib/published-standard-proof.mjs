@@ -125,7 +125,7 @@ export const CURRENT_STORY_SOURCE_FILES = Object.freeze([
   "families/feedback.tsx",
   "families/icons.ts",
   "families/index.ts",
-  "families/inputs.ts",
+  "families/inputs.tsx",
   "families/layout-navigation.tsx",
   "families/overlays.tsx",
   "families/public-site-collectibles.tsx",
@@ -208,9 +208,11 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.3.0/component/EmptyState.json",
   "ai/4.3.0/component/EnvironmentBanner.json",
   "ai/4.3.0/component/ErrorState.json",
+  "ai/4.3.0/component/Field.json",
   "ai/4.3.0/component/FilterBar.json",
   "ai/4.3.0/component/FilterChip.json",
   "ai/4.3.0/component/FoilPack.json",
+  "ai/4.3.0/component/FormColumn.json",
   "ai/4.3.0/component/Heading.json",
   "ai/4.3.0/component/Highlight.json",
   "ai/4.3.0/component/Icon.json",
@@ -344,6 +346,10 @@ const BATCH3_ADOPTED_TOKENS = [
   { cssVar: "--tcrn-brand-suffix-voxward", group: "brand", light: "#0b6b65", dark: "#3fc7b7", halloween: "#f58a33" },
   { cssVar: "--tcrn-brand-suffix-platform", group: "brand", light: "#0b6b65", dark: "#3fc7b7", halloween: "#f58a33" }
 ];
+// FormColumn's width (TCRN-DS-STORY-184, minutes:335068597a3de2efd84b29ba#D1 and D3): one theme-independent token.
+const FORM_ADOPTED_TOKENS = [
+  { cssVar: "--tcrn-form-column-max-w", group: "container", value: "28rem" }
+];
 const COLLECTIBLES_CONTRAST_PAIRS = [
   { role: "stage-ink", inkVar: "--tcrn-stage-ink", fillVar: "--tcrn-stage-bg", carrier: "stage-bg" },
   { role: "stage-ink", inkVar: "--tcrn-stage-ink", fillVar: "--tcrn-stage-surface", carrier: "stage-surface" },
@@ -363,7 +369,13 @@ export async function checkTokens(root=ROOT){
   const collectibles=token.tcrnAdoptedCollectiblesTokens??[];
   const light=token.createResolvedTokenMap("light"),dark=token.createResolvedTokenMap("dark"),halloween=token.createResolvedTokenMap("halloween");
   for(const row of expected.themed){if(light[row.cssVar]!==row.light||dark[row.cssVar]!==row.dark)issues.push(`Published theme value drift ${row.cssVar}`);}
-  const variables=new Set([...expected.themed,...expected.fixed,...bindings,...extractBrandSuffixTokens(source),...BATCH3_ADOPTED_TOKENS,...collectibles].map(t=>t.cssVar));
+  const variables=new Set([...expected.themed,...expected.fixed,...bindings,...extractBrandSuffixTokens(source),...BATCH3_ADOPTED_TOKENS,...collectibles,...FORM_ADOPTED_TOKENS].map(t=>t.cssVar));
+  for (const adopted of FORM_ADOPTED_TOKENS) {
+    const registered = token.tcrnTokens.find((t) => t.variable === adopted.cssVar);
+    if (!registered) issues.push(`Missing adopted form token ${adopted.cssVar}`);
+    else if (registered.group !== adopted.group || registered.scope !== "fixed") issues.push(`Adopted form token metadata drift ${adopted.cssVar}`);
+    if (light[adopted.cssVar] !== adopted.value || dark[adopted.cssVar] !== adopted.value || halloween[adopted.cssVar] !== adopted.value) issues.push(`Adopted form token value drift ${adopted.cssVar}`);
+  }
   for(const expectedRow of [...expected.fixed,...bindings,...extractBrandSuffixTokens(source)])if(token.tcrnTokens.find(t=>t.variable===expectedRow.cssVar)?.value!==expectedRow.value)issues.push(`Published fixed or bound value drift ${expectedRow.cssVar}`);
   for (const suffix of extractBrandSuffixTokens(source)) {
     if (light[suffix.cssVar] !== suffix.value || dark[suffix.cssVar] !== suffix.dark) issues.push(`Published suffix theme drift ${suffix.cssVar}`);

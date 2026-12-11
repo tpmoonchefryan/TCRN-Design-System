@@ -21,6 +21,8 @@ export {
   Checkbox,
   RadioGroup,
   Switch,
+  Field,
+  FormColumn,
   mountStaticMultiSelect
 } from "./components/Form/index.js";
 export type {
@@ -36,7 +38,10 @@ export type {
   CheckboxProps,
   RadioGroupProps,
   RadioOption,
-  SwitchProps
+  SwitchProps,
+  FieldProps,
+  FieldLayout,
+  FormColumnProps
 } from "./components/Form/index.js";
 export {
   Badge,

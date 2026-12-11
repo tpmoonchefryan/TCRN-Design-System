@@ -563,15 +563,72 @@ export function Fields() { return <div className="customer-form-column"><Select 
   assert.ok(input.run().findings.some(finding => finding.includes("HOST_FIELD_COLUMN_BOUND_UNRESOLVED")));
 });
 
+// TCRN-DS-STORY-184: FormColumn is the DS default form column. A project without a column rule of
+// its own uses it and needs no fieldColumns entry; a field outside every column still fails, with
+// the next step in the finding, and a look-alike element is not the approved FormColumn.
+test("FormColumn is the form column of the fields inside it; outside it the finding names the next step", t => {
+  const source = `import { DatePicker, Field, FormColumn, Input, Select } from "@tcrn/ui-react/approved";
+export function NewProject() { return <form><FormColumn><Field label="Name"><Input name="name" /></Field><Field label="Owner"><Select name="owner" options={[]} /></Field><Field label="Due"><DatePicker name="due" /></Field></FormColumn></form>; }`;
+  const input = fixture(t, source, ["DatePicker", "Field", "FormColumn", "Input", "Select"]);
+  input.declaration.fieldColumns = [];
+  input.write();
+  const positive = input.run();
+  assert.equal(positive.ok, true, JSON.stringify(positive.findings));
+  assert.deepEqual(positive.usedComponents, ["DatePicker", "Field", "FormColumn", "Input", "Select"]);
+  for (const id of ["component/Field", "component/FormColumn", "pattern/batch3-components-and-shell", "pattern/component-layout"]) assert.ok(positive.requiredRules.includes(id), id);
+  const variants = {
+    "outside the column": source.replace("<FormColumn>", "<div>").replace("</FormColumn>", "</div>"),
+    "a local look-alike": source.replace("FormColumn, ", "").replace("export function NewProject", "function FormColumn({ children }) { return <div>{children}</div>; }\nexport function NewProject"),
+  };
+  for (const [label, variant] of Object.entries(variants)) {
+    fs.writeFileSync(path.join(input.directory, "src/customer.tsx"), variant);
+    const missing = input.run().findings.filter(finding => finding.includes("HOST_FIELD_COLUMN_MISSING"));
+    assert.equal(missing.length, 3, label);
+    for (const finding of missing) assert.match(finding, /fieldColumns; otherwise put the field in FormColumn from @tcrn\/ui-react\/approved/, label);
+  }
+  // From the package root it is not the approved component, whatever it renders.
+  fs.writeFileSync(path.join(input.directory, "src/customer.tsx"), source.replace("import { DatePicker, Field, FormColumn, Input, Select }", 'import { FormColumn } from "@tcrn/ui-react";\nimport { DatePicker, Field, Input, Select }'));
+  assert.ok(input.run().findings.some(finding => finding.includes("UNPUBLISHED_COMPONENT_FAMILY:FormColumn")));
+});
+
+test("the shards' own Field, FormColumn and fill-field examples pass the normal checker in a project without a column rule", t => {
+  for (const name of ["Field", "FormColumn", "Input", "Select", "SearchInput", "MultiSelect"]) {
+    const rule = index.rules.find(entry => entry.id === `component/${name}`);
+    const { content } = JSON.parse(fs.readFileSync(path.join(producer, rule.path), "utf8"));
+    const usage = content.example.usage;
+    const imported = /^import \{ ([^}]+) \} from "@tcrn\/ui-react\/approved";$/m.exec(usage)[1].split(", ").filter(item => /^[A-Z]/.test(item));
+    assert.ok(imported.includes("FormColumn"), name);
+    const input = fixture(t, usage, imported);
+    input.declaration.fieldColumns = [];
+    input.write();
+    const result = input.run();
+    assert.equal(result.ok, true, `${name}: ${JSON.stringify(result.findings)}`);
+  }
+  for (const name of ["Field", "FormColumn"]) {
+    const rule = index.rules.find(entry => entry.id === `component/${name}`);
+    assert.equal(rule.kind, "adopted-component", name);
+    assert.deepEqual(rule.required, ["global", "pattern/batch3-components-and-shell"], name);
+    const { content } = JSON.parse(fs.readFileSync(path.join(producer, rule.path), "utf8"));
+    assert.equal(content.family, "inputs", name);
+    assert.deepEqual(content.template.missing, [], name);
+    assert.equal(content.layout.sizing, "fill", name);
+    assert.ok(content.stories.length >= 2 && content.stories.every(story => story.id.startsWith(`components-${name.toLowerCase()}--`)), name);
+  }
+});
+
 test("generated field usage and checker requirements share the actual AI closure", () => {
   const closure = loadRuleClosure(indexPath, { schemaVersion: "tcrn.consumer-contract.v1", identity: index.identity, components: ["Select", "DatePicker"], patterns: [] });
   assert.ok(closure.rules.has("pattern/component-layout"));
   for (const name of ["Select", "DatePicker"]) {
     const rule = closure.rules.get(`component/${name}`);
     assert.equal(rule.content.layout.parent, "host-form-column");
-    assert.equal(rule.content.example.hostLayout.owner, "target consumer project");
-    assert.match(rule.content.example.usage, /formColumnClassName: string/);
-    assert.match(rule.content.example.usage, /HOST_FORM_COLUMN_DECISION_REQUIRED/);
+    // TCRN-DS-STORY-184: the project's own column when it has one, FormColumn otherwise; no stop.
+    assert.equal(rule.content.example.hostLayout.owner, "the target project's form column, or FormColumn when the project has none");
+    assert.match(rule.content.example.hostLayout.missing, /FormColumn from @tcrn\/ui-react\/approved/);
+    assert.match(rule.content.example.usage, new RegExp(`^import \\{ ${name}, FormColumn, tcrnComponentCss \\} from "@tcrn/ui-react/approved";$`, "m"));
+    assert.match(rule.content.example.usage, new RegExp(`<FormColumn><${name}[ />]`));
+    assert.match(rule.content.example.usage, /declaration\.fieldColumns/);
+    assert.doesNotMatch(rule.content.example.usage, /HOST_FORM_COLUMN_DECISION_REQUIRED|formColumnClassName/);
     assert.doesNotMatch(rule.content.example.usage, /maxInlineSize:|maxWidth:|28rem["']/);
     for (const checker of rule.content.example.hostLayout.checks) {
       const bytes = fs.readFileSync(path.join(root, checker.path));
@@ -582,7 +639,7 @@ test("generated field usage and checker requirements share the actual AI closure
 
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
-  assert.equal(adoptedRules.length, 45);
+  assert.equal(adoptedRules.length, 47);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (

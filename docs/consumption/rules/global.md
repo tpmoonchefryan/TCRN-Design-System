@@ -25,11 +25,12 @@ its promotion awaits Owner visual review; until it has a shard, switch views wit
 rendering any of these exports as `UNPUBLISHED_COMPONENT_FAMILY`.
 
 The pinned boards quote Site v2 as published and also name components that are not
-approved exports. Instead of `Field`, label the control natively and keep it in the
-host form column; instead of the `NavItem` component (the approved `NavItem` type
-only describes `SegmentedNav` items), use `LinkButton`, `SegmentedNav` or the shell
-navigation; instead of `SettingChoice`, use `Select`, or `RadioGroup` for two values
-whose labels fit. `Stepper`, a process-position indicator, and `TocRail` have no
+approved exports. The `Field` that board 06 leaves to a later batch is approved now:
+it gives one control its label, help and error (`component/Field`), and the form
+column, `FormColumn` or the project's own, sets its width. Instead of the `NavItem`
+component (the approved `NavItem` type only describes `SegmentedNav` items), use
+`LinkButton`, `SegmentedNav` or the shell navigation; instead of `SettingChoice`,
+use `Select`, or `RadioGroup` for two values whose labels fit. `Stepper`, a process-position indicator, and `TocRail` have no
 published counterpart: numbers use `NumberInput`, and the page provides its own
 contents list. A formal shard's `normativeText` is the reader text of its board
 line that the portal shows, with these references replaced or removed; its `source`
@@ -43,7 +44,7 @@ rosters. Load package CSS and vendored fonts and retain their licenses. A CSS
 variable or class scanner cannot establish contrast, clipping, keyboard or focus
 behavior: run the applicable browser checks as well.
 
-Read the required `pattern/component-layout` rule and each component shard’s layout responsibility. Actions follow content width with token insets; fields fill their containers, while icons and unlabelled icon actions remain fixed squares. Parent grid/flex layout must preserve those differences. Before generating a fill field, inspect and reuse the target project’s existing form-column token, layout rule or container component. Read `pattern/component-layout` for the source binding and missing-host-decision contract. Do not invent a DS width token or a numeric product default. Run the normal browser layout check for the rendered action and fill-field geometry; a source/identity check is not that measurement.
+Read the required `pattern/component-layout` rule and each component shard’s layout responsibility. Actions follow content width with token insets; fields fill their containers, while icons and unlabelled icon actions remain fixed squares. Parent grid/flex layout must preserve those differences. Before generating a fill field, inspect the target project: reuse its existing form-column token, layout rule or container component and record it in `fieldColumns`; when it has none, put the fields in `FormColumn`. Read `pattern/component-layout` for the source binding. Do not invent another width or a numeric product default. Run the normal browser layout check for the rendered action and fill-field geometry; a source/identity check is not that measurement.
 
 Supply visible labels, accessible names and disabled reasons where the API requires
 them. Preserve native form values, controlled state and required/error feedback.

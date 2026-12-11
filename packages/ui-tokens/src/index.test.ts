@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { compareSeasonalThemeBlock, compareTokenThemeBlocks, createCssVariables, createResolvedTokenMap, createSeasonalThemeCssVariables, createThemeCssVariables, createTokenMap, findDeprecatedTokenUsages, parseTokenCssBlocks, tcrnAdoptedCollectiblesTokens, tcrnCoarsePointerTokens, tcrnDarkThemeTokens, tcrnDeprecatedTokenAliases, tcrnDeprecatedTokens, tcrnGplusFixedTokens, tcrnGplusThemedTokens, tcrnHalloweenThemeCss, tcrnHalloweenThemeStylesheet, tcrnHalloweenThemeTokens, tcrnTokenCss, tcrnTokenStylesheet, tcrnTokens, type DesignToken } from "./index.js";
+import { compareSeasonalThemeBlock, compareTokenThemeBlocks, createCssVariables, createResolvedTokenMap, createSeasonalThemeCssVariables, createThemeCssVariables, createTokenMap, findDeprecatedTokenUsages, parseTokenCssBlocks, tcrnAdoptedCollectiblesTokens, tcrnAdoptedFormTokens, tcrnCoarsePointerTokens, tcrnDarkThemeTokens, tcrnDeprecatedTokenAliases, tcrnDeprecatedTokens, tcrnGplusFixedTokens, tcrnGplusThemedTokens, tcrnHalloweenThemeCss, tcrnHalloweenThemeStylesheet, tcrnHalloweenThemeTokens, tcrnTokenCss, tcrnTokenStylesheet, tcrnTokens, type DesignToken } from "./index.js";
 
 // The independent input is the pinned, published CSS, not another generated registry.
 const rawCss = readFileSync(new URL("../../../docs/design/approved-site-v2/src/boards/01-tokens/board.css", import.meta.url), "utf8");
@@ -70,7 +70,7 @@ test("light subtrees rebind all theme values and dark blocks have identical name
 });
 
 test("all actual package dependencies resolve in both themes, including the source-local paper radius", () => {
-  assert.equal(tcrnTokens.length, 129 + tcrnAdoptedCollectiblesTokens.length);
+  assert.equal(tcrnTokens.length, 129 + tcrnAdoptedCollectiblesTokens.length + tcrnAdoptedFormTokens.length);
   assert.equal(tcrnAdoptedCollectiblesTokens.length, 81);
   const shellCss=readFileSync(new URL("../../../docs/design/approved-site-v2/src/boards/07b-shell-lower/board.css",import.meta.url),"utf8");
   const localRadius=/\.scr\.ts\{[^}]*--paper-r:([^;}]*)/.exec(shellCss)?.[1];
@@ -186,4 +186,17 @@ test("Collectibles extension tokens stay theme-independent and resolve identical
   assert.equal(resolvedLight["--tcrn-card-aspect"], "1 / 2");
   assert.equal(resolvedLight["--tcrn-stage-bg"], "#141411");
   assert.equal(resolvedLight["--tcrn-rarity-ur-deep"], "#6b152c");
+});
+
+// TCRN-DS-STORY-184: FormColumn's width is one theme-independent container token, in rem.
+test("the default form column width is one fixed container token of 28rem in every theme", () => {
+  const seasonal = createResolvedTokenMap("halloween");
+  assert.deepEqual(tcrnAdoptedFormTokens.map((row) => row.cssVar), ["--tcrn-form-column-max-w"]);
+  const entry = tcrnTokens.find((token) => token.variable === "--tcrn-form-column-max-w");
+  assert.ok(entry);
+  assert.equal(entry.scope, "fixed");
+  assert.equal(entry.group, "container");
+  for (const values of [resolvedLight, resolvedDark, seasonal]) assert.equal(values["--tcrn-form-column-max-w"], "28rem");
+  const declared = parseTokenCssBlocks(tcrnTokenStylesheet).flatMap((block) => block.declarations.filter(([name]) => name === "--tcrn-form-column-max-w").map(([, value]) => [block.kind, value]));
+  assert.deepEqual(declared, [["theme-independent", "28rem"]], "declared once, in the theme-independent block");
 });
