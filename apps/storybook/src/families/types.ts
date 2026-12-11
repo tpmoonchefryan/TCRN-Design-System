@@ -35,6 +35,8 @@ export interface UsageTemplate {
   element?: MemberText;
   /** First-occurrence replacements applied to the element. */
   edits?: readonly (readonly [string, string])[];
+  /** The opening and closing JSX around the element, such as the form column of a fill field. */
+  wrap?: readonly [string, string];
   /** Markup lines after the element. */
   after?: readonly string[];
 }

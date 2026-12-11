@@ -12,6 +12,7 @@ Every adopted component shard requires this pattern, and this pattern requires o
 
 Import all adopted components exclusively from `@tcrn/ui-react/approved`, and load the component styles once: `@tcrn/ui-react/styles.css`, or the `tcrnComponentCss` string where CSS imports are not processed (see `pattern/component-layout`). Each family has one data file under `apps/storybook/src/families/` that declares its members' rule dependencies and template fields. A component shard names that file as `familySource`; its `template.missing` lists the fields the family has not documented yet. Until a field is documented, use the shard's `types`, `implementationSource` and `specimenSource`.
 
+- **Inputs and selection** (`inputs`): `Field`, `FormColumn`, beside the formal input components of the same family. Give a control its visible label, help and error with `Field`; put fields in the project's own form column, or in `FormColumn` when the project has none (`pattern/component-layout`).
 - **Feedback** (`feedback`): `Badge`, `StatusBadge`, `StatusDot`, `InlineAlert`, `EnvironmentBanner`, `StateSurface`, `EmptyState`, `ErrorState`, `Skeleton`, `Toast`.
 - **Data display** (`data-display`): `Card`, `Avatar`, `StatCard`, `Progress`, `Stepper`, `FilterBar`, `FilterChip`, `TableShell`, `DataGrid`, `RecordTable`, `TableToolbar`, `KeyValueList`, `StagePipeline`, `RawPayloadBox`. Choose the data list component by what readers do with the list:
   - `DataGrid` when readers sort by a column, or read and compare values cell by cell with the arrow keys. The whole grid is one Tab stop; it scrolls sideways inside its own frame with the first column fixed.
@@ -29,7 +30,7 @@ Import all adopted components exclusively from `@tcrn/ui-react/approved`, and lo
 
 ## Geometry and Styling Rules
 
-- **Zero consumer `tcrn-*` overrides**: never author custom `.tcrn-*` selectors or inline `style` overrides on Design System components; compose layout via `Surface`, `Card`, `SettingsLayout`, `SplitView`, and host container rules.
+- **Zero consumer `tcrn-*` overrides**: never author custom `.tcrn-*` selectors or inline `style` overrides on Design System components; compose layout via `Surface`, `Card`, `SettingsLayout`, `SplitView`, `FormColumn`, and host container rules.
 - **Floating overlays (`Menu`, `Popover`)**: portal to `document.body` (`position: fixed`), causing `0px` vertical shift on following document-flow content when opened or closed, and aligning `placement="bottom-end"` right edges within `< 1px` of the trigger right edge.
 
 ## Adopted Token and Brand Additions

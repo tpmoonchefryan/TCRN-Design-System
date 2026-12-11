@@ -93,6 +93,7 @@
     "ButtonGroup",
     "ClipboardCopyButton",
     "Field",
+    "FormColumn",
     "Input",
     "NumberInput",
     "Textarea",

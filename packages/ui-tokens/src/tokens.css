@@ -224,6 +224,7 @@
   --tcrn-breakpoint-lg: 1024px;
   --tcrn-layout-sidebar-sm: 220px;
   --tcrn-layout-sidebar-md: 320px;
+  --tcrn-form-column-max-w: 28rem;
 }
 @media (pointer: coarse) {
   :root {

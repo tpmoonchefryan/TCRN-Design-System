@@ -1,59 +1,209 @@
 import type { ChangeEvent as ReactChangeEvent, HTMLAttributes, InputHTMLAttributes, ReactElement, ReactNode, RefObject, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState } from "react";
+import type { TcrnLocale } from "@tcrn/ui-copy-state";
 import { Icon } from "../Icon/index.js";
 import { mountStaticMultiSelect, type StaticMultiSelectHandle } from "./multi-select-dropdown.js";
-import { childPropsOf, cx, mergeIds, requiredText } from "../../utils.js";
+import { childPropsOf, cx, mergeIds, requiredText, resolveDocumentLocale, useInheritedLocale } from "../../utils.js";
+
+/** The built-in text of Field's required marker, in the five built-in languages. */
+const fieldRequiredLabels: Readonly<Record<TcrnLocale, string>> = {
+  "zh-CN": "必填",
+  en: "Required",
+  ja: "必須",
+  ko: "필수",
+  fr: "Obligatoire"
+};
+
+/** How a Field arranges its label, control, help and error. */
+export type FieldLayout = "stack" | "group" | "inline";
 
 export interface FieldProps {
+  /** The visible label. It is the control's whole accessible name. */
   label: string;
+  /** Standing help, shown below the control. */
   hint?: string;
+  /** The current error, shown below the help. A screen reader reads it before the help. */
   error?: string;
-  /** Use a fieldset and legend when the field contains a group of controls. */
+  /** Shows the required marker and sets `required` on the control, which is what a screen reader announces. */
+  required?: boolean;
+  /** Replaces the built-in required marker text (必填, Required, 必須, 필수, Obligatoire). */
+  requiredLabel?: string;
+  /** The language of the built-in required marker; without it, the ProductShell's, then the document's. */
+  locale?: TcrnLocale | string;
+  /**
+   * Overrides the arrangement Field picks from its control: `stack` puts the label above the
+   * control, `inline` puts a checkable control before its label, `group` wraps controls in a
+   * fieldset and legend. RadioGroup and Switch always keep their own arrangement.
+   */
+  layout?: FieldLayout;
+  /** The same as `layout="group"`. */
   group?: boolean;
   children: ReactNode;
 }
 
-export function Field({ label, hint, error, group = false, children }: FieldProps) {
-  const labelId = useId();
-  const hintId = useId();
-  const errorId = useId();
-  const describedBy = mergeIds(hint ? hintId : undefined, error ? errorId : undefined);
-  const controls = Children.map(children, (child) => {
-    if (!isValidElement(child)) {
-      return child;
-    }
-    const childElement = child as ReactElement<Record<string, unknown>>;
-    const props = childPropsOf(childElement);
-    return cloneElement(childElement, {
-      "aria-describedby": mergeIds(props["aria-describedby"] as string | undefined, describedBy),
-      "aria-labelledby": group ? mergeIds(props["aria-labelledby"] as string | undefined, labelId) : props["aria-labelledby"],
-      "aria-invalid": error ? true : props["aria-invalid"]
+type FieldArrangement = "stack" | "composite" | "group" | "radio" | "switch" | "inline";
+
+/**
+ * The arrangement for one control. A text-like control gets a label element pointing at it.
+ * A composite widget (a MultiSelect dropdown or checklist) is named through aria-labelledby
+ * instead, so that a click on the label does not open its list. RadioGroup is already a
+ * fieldset and takes the label as its legend; Switch renders its own label; a Checkbox comes
+ * before its label.
+ */
+function fieldArrangement(control: ReactElement<Record<string, unknown>> | undefined, layout: FieldLayout | undefined): FieldArrangement {
+  if (control?.type === RadioGroup) return "radio";
+  if (control?.type === Switch) return "switch";
+  const composite = control?.type === MultiSelect && (control.props.presentation === "dropdown" || control.props.presentation === "checkboxes");
+  if (layout === "group") return "group";
+  if (layout === "inline") return "inline";
+  if (composite) return "composite";
+  if (layout === "stack") return "stack";
+  return control?.type === Checkbox ? "inline" : "stack";
+}
+
+/**
+ * Gives one control its visible label, standing help and current error, associated the way a
+ * screen reader needs them: the label is the control's name, and the error and then the help
+ * are its description. Field adds no outer margin and sets no width; its container, FormColumn
+ * or the product's own form column, sizes and spaces the fields.
+ */
+export function Field({ label, hint, error, required, requiredLabel, locale, layout, group = false, children }: FieldProps) {
+  const fieldId = useId();
+  const inheritedLocale = useInheritedLocale(locale);
+  const labelId = `${fieldId}-label`;
+  const hintId = `${fieldId}-hint`;
+  const errorId = `${fieldId}-error`;
+  const items = Children.toArray(children);
+  const controlIndex = items.findIndex((item) => isValidElement(item));
+  const control = controlIndex >= 0 ? items[controlIndex] as ReactElement<Record<string, unknown>> : undefined;
+  const own = control ? childPropsOf(control) : {};
+  const arrangement = fieldArrangement(control, layout ?? (group ? "group" : undefined));
+  const controlId = typeof own.id === "string" && own.id ? own.id : `${fieldId}-control`;
+  // The error comes first: a reader hears what is wrong before the standing help.
+  const describedBy = mergeIds(error ? errorId : undefined, hint ? hintId : undefined, own["aria-describedby"] as string | undefined);
+  const isRequired = required ?? own.required === true;
+  const disabled = own.disabled === true;
+  const marker = isRequired
+    ? <span className="tcrn-field__required" aria-hidden="true">{requiredText(requiredLabel, fieldRequiredLabels[resolveDocumentLocale(inheritedLocale)])}</span>
+    : null;
+  const labelContent = <>{label}{marker}</>;
+  const hintElement = hint ? <span id={hintId} className="tcrn-field__hint">{hint}</span> : null;
+  const errorElement = error
+    ? <span id={errorId} className="tcrn-field__error"><Icon name="alert-triangle" size="sm" /><span className="tcrn-field__error-text">{error}</span></span>
+    : null;
+  // Only what Field decides is passed, so a control keeps its own value of anything else.
+  const controlProps = (extra: Record<string, unknown>) => {
+    const props: Record<string, unknown> = { "aria-describedby": describedBy, ...extra };
+    if (error) props["aria-invalid"] = true;
+    if (required !== undefined) props.required = required;
+    return props;
+  };
+  const others = items.filter((_item, index) => index !== controlIndex);
+  const rootProps = {
+    "data-field-layout": arrangement === "composite" ? "stack" : arrangement === "radio" ? "group" : arrangement === "switch" ? "inline" : arrangement,
+    "data-field-description": hint ? hintId : undefined,
+    "data-field-error": error ? errorId : undefined
+  };
+
+  if (arrangement === "group") {
+    // A fieldset names the group with its legend and carries the help and error. A composite
+    // checklist inside it is its own group, so it is named and described explicitly; native
+    // controls keep their own labels.
+    const controls = items.map((item) => {
+      if (!isValidElement(item) || item.type !== MultiSelect) return item;
+      const element = item as ReactElement<Record<string, unknown>>;
+      const props = childPropsOf(element);
+      return cloneElement(element, {
+        "aria-labelledby": mergeIds(props["aria-labelledby"] as string | undefined, labelId),
+        "aria-describedby": mergeIds(error ? errorId : undefined, hint ? hintId : undefined, props["aria-describedby"] as string | undefined),
+        "aria-invalid": error ? true : props["aria-invalid"]
+      });
     });
-  });
-  const className = cx("tcrn-field", error && "tcrn-field--error");
-  if (group) {
     return (
-      <fieldset
-        className={className}
-        aria-describedby={describedBy}
-        aria-invalid={error ? true : undefined}
-        data-field-description={hint ? hintId : undefined}
-        data-field-error={error ? errorId : undefined}
-      >
-        <legend id={labelId} className="tcrn-field__label">{label}</legend>
+      <fieldset {...rootProps} className={cx("tcrn-field", "tcrn-field--group", disabled && "tcrn-field--disabled")} aria-describedby={mergeIds(error ? errorId : undefined, hint ? hintId : undefined)}>
+        <legend id={labelId} className="tcrn-field__label">{labelContent}</legend>
         {controls}
-        {hint ? <span id={hintId} className="tcrn-field__hint">{hint}</span> : null}
-        {error ? <span id={errorId} className="tcrn-field__error">{error}</span> : null}
+        {hintElement}
+        {errorElement}
       </fieldset>
     );
   }
+  if (!control) {
+    return <div {...rootProps} className="tcrn-field"><span id={labelId} className="tcrn-field__label">{labelContent}</span>{items}{hintElement}{errorElement}</div>;
+  }
+  if (arrangement === "radio") {
+    // The group's own fieldset takes the label as its legend; a group role takes no aria-invalid,
+    // so the error reaches a reader through the description.
+    const props: Record<string, unknown> = { legend: labelContent, "aria-describedby": describedBy };
+    if (required !== undefined) props.required = required;
+    return (
+      <div {...rootProps} className={cx("tcrn-field", "tcrn-field--radio", disabled && "tcrn-field--disabled")}>
+        {cloneElement(control, props)}
+        {others}
+        {hintElement}
+        {errorElement}
+      </div>
+    );
+  }
+  if (arrangement === "switch") {
+    // The switch keeps its own label element, holding the name alone; help and error describe it.
+    return (
+      <div {...rootProps} className={cx("tcrn-field", "tcrn-field--inline", "tcrn-field--switch", disabled && "tcrn-field--disabled")}>
+        {cloneElement(control, controlProps({ id: controlId, label: labelContent }))}
+        {others}
+        {hintElement}
+        {errorElement}
+      </div>
+    );
+  }
+  if (arrangement === "inline") {
+    return (
+      <div {...rootProps} className={cx("tcrn-field", "tcrn-field--inline", hint && "tcrn-field--described", disabled && "tcrn-field--disabled")}>
+        <span className="tcrn-field__choice">
+          {cloneElement(control, controlProps({ id: controlId }))}
+          <label className="tcrn-field__choice-label" htmlFor={controlId}>{labelContent}</label>
+        </span>
+        {others}
+        {hintElement}
+        {errorElement}
+      </div>
+    );
+  }
+  const composite = arrangement === "composite";
   return (
-    <label className={className} data-field-description={hint ? hintId : undefined} data-field-error={error ? errorId : undefined}>
-      <span className="tcrn-field__label">{label}</span>
-      {controls}
-      {hint ? <span id={hintId} className="tcrn-field__hint">{hint}</span> : null}
-      {error ? <span id={errorId} className="tcrn-field__error">{error}</span> : null}
-    </label>
+    <div {...rootProps} className={cx("tcrn-field", disabled && "tcrn-field--disabled")}>
+      {composite
+        ? <span id={labelId} className="tcrn-field__label">{labelContent}</span>
+        : <label id={labelId} className="tcrn-field__label" htmlFor={controlId}>{labelContent}</label>}
+      {cloneElement(control, controlProps(composite
+        ? { id: controlId, "aria-labelledby": mergeIds(labelId, own["aria-labelledby"] as string | undefined) }
+        : { id: controlId }))}
+      {others}
+      {hintElement}
+      {errorElement}
+    </div>
+  );
+}
+
+export interface FormColumnProps extends HTMLAttributes<HTMLDivElement> {
+  /** The form's actions, such as Save and Cancel, after the fields at their content width. */
+  actions?: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * The default form column, for a project that has no form-column rule of its own: one column
+ * of fields that fills its parent up to --tcrn-form-column-max-w (28rem), with space-4 between
+ * fields and an optional row of actions after them. It has no breakpoint: in a narrow parent
+ * it is the parent's full width, and the page or shell owns the page margins. A project that
+ * already has a form-column rule keeps using its own.
+ */
+export function FormColumn({ actions, children, className, ...props }: FormColumnProps) {
+  return (
+    <div {...props} className={cx("tcrn-form-column", className)} data-tcrn-field-column="">
+      {children}
+      {actions !== undefined && actions !== null ? <div className="tcrn-form-column__actions">{actions}</div> : null}
+    </div>
   );
 }
 
@@ -310,6 +460,10 @@ export function MultiSelect({ options, value, defaultValue, onChange, presentati
   if (presentation === "dropdown") {
     const placeholder = requiredText(emptySelectionLabel, "MultiSelect dropdown requires emptySelectionLabel");
     const listId = `${props.id ?? dropdownId}-listbox`;
+    // aria-labelledby replaces the trigger's content as its name, and that content is the current
+    // selection. A trigger named by a label element also reads its summary, so a reader hears
+    // the label and what is chosen (TCRN-DS-STORY-184).
+    const summaryId = props["aria-labelledby"] ? `${props.id ?? dropdownId}-summary` : undefined;
     const uniqueOptions = [...new Map(options.map((option) => [option.value, option])).values()];
     // The summary is cut to one line, so it carries its full text as a title. A disabled
     // trigger keeps its reason as the only title.
@@ -317,9 +471,9 @@ export function MultiSelect({ options, value, defaultValue, onChange, presentati
     return (
       <div ref={dropdownRef} className={cx("tcrn-multi-select-dropdown", className)} data-choice-cardinality="collection" data-choice-value-mode="closed" data-choice-presentation="dropdown" data-choice-option-count={uniqueOptions.length} data-empty-selection-label={placeholder}>
         <button type="button" id={props.id} disabled={disabled} autoFocus={props.autoFocus} tabIndex={props.tabIndex} title={normalizedReason ?? title}
-          aria-label={props["aria-label"]} aria-labelledby={props["aria-labelledby"]} aria-describedby={ariaDescribedBy} aria-invalid={props["aria-invalid"]} aria-required={props.required || undefined}
+          aria-label={props["aria-label"]} aria-labelledby={mergeIds(props["aria-labelledby"], summaryId)} aria-describedby={ariaDescribedBy} aria-invalid={props["aria-invalid"]} aria-required={props.required || undefined}
           aria-haspopup="listbox" aria-expanded="false" aria-controls={listId} className="tcrn-select tcrn-multi-select-dropdown__trigger">
-          <span data-multi-select-summary title={disabled ? undefined : summaryText}>{summaryText}</span><Icon name="chevron-down" size="sm" aria-hidden className="tcrn-multi-select-dropdown__caret" />
+          <span data-multi-select-summary title={disabled ? undefined : summaryText} id={summaryId}>{summaryText}</span><Icon name="chevron-down" size="sm" aria-hidden className="tcrn-multi-select-dropdown__caret" />
         </button>
         <select ref={selectRef} multiple name={props.name} form={props.form} disabled={disabled} tabIndex={-1} aria-hidden="true"
           value={isControlled ? selectedValue : undefined} defaultValue={isControlled ? undefined : defaultSelectedValue} onChange={handleChange} className="tcrn-sr-only tcrn-multi-select-dropdown__value">
@@ -575,23 +729,28 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   controlClassName?: string;
 }
 
-export function Switch({ label, description, className, controlClassName, disabled, ...props }: SwitchProps) {
-  const descriptionId = useId();
+export function Switch({ label, description, className, controlClassName, disabled, id, ...props }: SwitchProps) {
+  const switchId = useId();
+  const controlId = id ?? `${switchId}-control`;
+  const descriptionId = `${switchId}-description`;
   const describedBy = mergeIds(props["aria-describedby"], description ? descriptionId : undefined);
   const selected = props.checked ?? props.defaultChecked ?? false;
+  // The label element holds the name alone. The description sits outside it and describes the
+  // switch, so a screen reader does not read it as part of the name (TCRN-DS-STORY-184).
   return (
-    <label className={cx("tcrn-switch", disabled && "tcrn-switch--disabled", className)} data-switch-state={selected ? "on" : "off"}>
+    <span className={cx("tcrn-switch", disabled && "tcrn-switch--disabled", className)} data-switch-state={selected ? "on" : "off"}>
       <input
         {...props}
+        id={controlId}
         type="checkbox"
         role="switch"
         disabled={disabled}
         aria-describedby={describedBy}
         className={cx("tcrn-switch__control", controlClassName)}
       />
-      <span className="tcrn-switch__label">{label}</span>
+      <label className="tcrn-switch__label" htmlFor={controlId}>{label}</label>
       {description ? <span id={descriptionId} className="tcrn-switch__description">{description}</span> : null}
-    </label>
+    </span>
   );
 }
 
@@ -625,9 +784,11 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLFieldSetElement
   defaultValue?: string;
   onChange?: (value: string) => void;
   disabled?: boolean;
+  /** One choice is required: every radio carries `required`, which native validation and screen readers use. */
+  required?: boolean;
 }
 
-export function RadioGroup({ legend, name, options, value, defaultValue, onChange, disabled, className, ...props }: RadioGroupProps) {
+export function RadioGroup({ legend, name, options, value, defaultValue, onChange, disabled, required, className, ...props }: RadioGroupProps) {
   const groupId = useId();
   const groupRef = useRef<HTMLFieldSetElement>(null);
   const isControlled = value !== undefined;
@@ -646,10 +807,13 @@ export function RadioGroup({ legend, name, options, value, defaultValue, onChang
   return (
     <fieldset {...props} ref={groupRef} className={cx("tcrn-radio-group", className)} data-radio-group="true" data-choice-cardinality="single" data-choice-value-mode="closed" disabled={disabled}>
       <legend className="tcrn-radio-group__legend">{legend}</legend>
-      {options.map((option) => {
-        const descriptionId = `${groupId}-${option.value}`;
+      {options.map((option, index) => {
+        // The label element holds the option's name alone; its description sits outside it and
+        // describes the radio, so it is not read as part of the name (TCRN-DS-STORY-184).
+        const optionId = `${groupId}-${index}`;
+        const descriptionId = `${optionId}-description`;
         return (
-          <label key={option.value}
+          <div key={option.value}
             className="tcrn-radio-group__option"
             data-option-disabled={option.disabled ? "true" : undefined}
             style={option.minInlineSize ? { minInlineSize: `${option.minInlineSize}px` } : undefined}
@@ -658,16 +822,18 @@ export function RadioGroup({ legend, name, options, value, defaultValue, onChang
               ref={(input) => {
                 if (input) input.defaultChecked = (isControlled ? value : defaultValue) === option.value;
               }}
+              id={optionId}
               name={name}
               value={option.value}
               disabled={option.disabled}
+              required={required}
               aria-describedby={option.description ? descriptionId : undefined}
               checked={selectedValue === option.value}
               onChange={() => handleChange(option.value)}
             />
-            <span className="tcrn-radio-group__label">{option.label}</span>
+            <label className="tcrn-radio-group__label" htmlFor={optionId}>{option.label}</label>
             {option.description ? <span id={descriptionId} className="tcrn-radio-group__description">{option.description}</span> : null}
-          </label>
+          </div>
         );
       })}
     </fieldset>

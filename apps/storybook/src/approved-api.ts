@@ -84,8 +84,8 @@ const readerDetailEdits: Readonly<Record<string, readonly (readonly [string, str
   ],
   Button: [[" size 的 lg 为本批新增值。", ""], ["（C8）", ""], ["导航（用 NavItem / Tabs）", "导航（用 LinkButton 或 SegmentedNav）"]],
   ButtonGroup: [["ButtonGroup 新增 ·", "ButtonGroup ·"]],
-  Input: [["Field（第五批）或表单网格定宽", "产品的表单列或表单网格定宽"]],
-  Textarea: [["Field（第五批）或表单网格定宽", "产品的表单列或表单网格定宽"]],
+  Input: [["Field（第五批）或表单网格定宽", "Field 所在的表单列（产品已有的列，没有时用 FormColumn）或表单网格定宽"]],
+  Textarea: [["Field（第五批）或表单网格定宽", "Field 所在的表单列（产品已有的列，没有时用 FormColumn）或表单网格定宽"]],
   Select: [["超过两项或二值放不下时由 SettingChoice 落到它。", "设置值超过两项、或两项放不下时用它。"]],
   ProductShell: [
     ["三版都出自 Logos 板：标（A 段）、侧栏尺度（E 段侧栏）、锁定块（E 段）", "使用产品标、侧栏尺度首行与完整锁定块"],
@@ -193,10 +193,10 @@ const shellRows = {
 const shellDetails = (rows: (row: (typeof shellRows)[ReaderLocale]) => string[]) =>
   ({ en: lines(...rows(shellRows.en)), ja: lines(...rows(shellRows.ja)), ko: lines(...rows(shellRows.ko)), fr: lines(...rows(shellRows.fr)) });
 const inputDetails = {
-  en: "Input · Textarea native attributes · disabledReason In short: single-line and multi-line text, one cell on a sheet of paper; when disabled, the reason must be stated. Supply: a label (for/id on the same page, or aria-label); disabledReason when disabled; on error, aria-invalid plus aria-describedby pointing to the error text. Container: the product's form column or the form grid sets the width; the control itself is width 100%. Do not use for: search (use SearchInput); numbers (use NumberInput); closed sets (use Select).",
-  ja: "Input · Textarea ネイティブ属性 · disabledReason 要点：1 行と複数行のテキストで、1 枚の紙面の 1 マスです。無効にするときは理由を必ず示します。 指定するもの：label（同じページの for/id、または aria-label）。disabled のときは disabledReason。エラーのときは aria-invalid と、エラー文を指す aria-describedby。 コンテナ：幅は製品のフォーム列またはフォームのグリッドが決めます。コントロール自体は width 100%。 使わない場面：検索（SearchInput を使う）、数値（NumberInput を使う）、閉じた集合（Select を使う）。",
-  ko: "Input · Textarea 기본 속성 · disabledReason 요약: 한 줄과 여러 줄 텍스트이며 한 장의 종이 위 한 칸입니다. 비활성화할 때는 이유를 반드시 밝힙니다. 제공할 것: label(같은 페이지의 for/id 또는 aria-label), disabled일 때 disabledReason, 오류일 때 aria-invalid와 오류 문구를 가리키는 aria-describedby. 컨테이너: 너비는 제품의 폼 열 또는 폼 그리드가 정합니다. 컨트롤 자체는 width 100%. 사용하지 않음: 검색(SearchInput 사용), 숫자(NumberInput 사용), 닫힌 집합(Select 사용).",
-  fr: "Input · Textarea attributs natifs · disabledReason En bref : texte sur une ligne ou sur plusieurs lignes, une case sur une feuille de papier ; désactivé, il doit en donner la raison. À fournir : un label (for/id sur la même page, ou aria-label) ; disabledReason quand il est disabled ; en cas d’erreur, aria-invalid et un aria-describedby qui pointe vers le texte d’erreur. Conteneur : la colonne de formulaire du produit ou la grille du formulaire fixe la largeur ; le contrôle lui-même est en width 100%. Ne pas utiliser pour : la recherche (utiliser SearchInput) ; les nombres (utiliser NumberInput) ; les ensembles fermés (utiliser Select).",
+  en: "Input · Textarea native attributes · disabledReason In short: single-line and multi-line text, one cell on a sheet of paper; when disabled, the reason must be stated. Supply: a label (for/id on the same page, or aria-label); disabledReason when disabled; on error, aria-invalid plus aria-describedby pointing to the error text. Container: the form column the Field sits in (the product's existing column, or FormColumn when there is none) or the form grid sets the width; the control itself is width 100%. Do not use for: search (use SearchInput); numbers (use NumberInput); closed sets (use Select).",
+  ja: "Input · Textarea ネイティブ属性 · disabledReason 要点：1 行と複数行のテキストで、1 枚の紙面の 1 マスです。無効にするときは理由を必ず示します。 指定するもの：label（同じページの for/id、または aria-label）。disabled のときは disabledReason。エラーのときは aria-invalid と、エラー文を指す aria-describedby。 コンテナ：幅は Field を置くフォーム列（製品の既存の列、なければ FormColumn）またはフォームのグリッドが決めます。コントロール自体は width 100%。 使わない場面：検索（SearchInput を使う）、数値（NumberInput を使う）、閉じた集合（Select を使う）。",
+  ko: "Input · Textarea 기본 속성 · disabledReason 요약: 한 줄과 여러 줄 텍스트이며 한 장의 종이 위 한 칸입니다. 비활성화할 때는 이유를 반드시 밝힙니다. 제공할 것: label(같은 페이지의 for/id 또는 aria-label), disabled일 때 disabledReason, 오류일 때 aria-invalid와 오류 문구를 가리키는 aria-describedby. 컨테이너: 너비는 Field가 놓인 폼 열(제품의 기존 열, 없으면 FormColumn) 또는 폼 그리드가 정합니다. 컨트롤 자체는 width 100%. 사용하지 않음: 검색(SearchInput 사용), 숫자(NumberInput 사용), 닫힌 집합(Select 사용).",
+  fr: "Input · Textarea attributs natifs · disabledReason En bref : texte sur une ligne ou sur plusieurs lignes, une case sur une feuille de papier ; désactivé, il doit en donner la raison. À fournir : un label (for/id sur la même page, ou aria-label) ; disabledReason quand il est disabled ; en cas d’erreur, aria-invalid et un aria-describedby qui pointe vers le texte d’erreur. Conteneur : la colonne de formulaire où se trouve le Field (la colonne existante du produit, ou FormColumn s’il n’y en a pas) ou la grille du formulaire fixe la largeur ; le contrôle lui-même est en width 100%. Ne pas utiliser pour : la recherche (utiliser SearchInput) ; les nombres (utiliser NumberInput) ; les ensembles fermés (utiliser Select).",
 };
 
 // The details in the four other languages. Each translates the whole zh-CN reader text of its component, keeping

@@ -21,7 +21,8 @@ export function familyUsage(name: string, family: ComponentFamily, member: Compo
   const last = <T>(pick: (part: UsageTemplate) => T | undefined) => parts.reduce<T | undefined>((value, part) => pick(part) ?? value, undefined);
   const element = resolve(last(part => part.element), name) ?? approvedApi.find(api => api.name === name)?.example;
   if (!element) return null;
-  const content = parts.flatMap(part => part.edits ?? []).reduce((jsx, [from, to]) => jsx.replace(from, to), element);
+  const [open, close] = last(part => part.wrap) ?? ["", ""];
+  const content = open + parts.flatMap(part => part.edits ?? []).reduce((jsx, [from, to]) => jsx.replace(from, to), element) + close;
   const declarations = [
     ...lines(part => part.typeImports),
     `import { ${[name, ...lines(part => part.imports), "tcrnComponentCss"].join(", ")} } from "@tcrn/ui-react/approved";`,

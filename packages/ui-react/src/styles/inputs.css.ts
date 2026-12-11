@@ -1,4 +1,5 @@
-// Published 06 Inputs controls and the limited label/hint role. No unapproved field extensions.
+// Published 06 Inputs controls, and Field and FormColumn from the Owner-adopted STORY-184 drafts.
+// The segments join in the order of their export names, so a new segment's name sets its place.
 import { inputsCheckPairsCss, inputsSwitchPairsCss, inputsTextPairsCss } from "./generated/inputs.pairs.js";
 export const inputsCss02 = `
 /* SearchInput is a quiet tool, the same in a form and in a top bar: a wash fill with no
@@ -144,6 +145,8 @@ export const inputsCss06 = `
 
 /* Component-loop primitives: each rule stays package-owned and token-led so the
    exported CSS can be consumed without importing the React implementation. */
+/* The switch root lays out the track, the label element and the description; the label and the
+   track take the pointer, the description does not toggle. */
 .tcrn-switch {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -151,7 +154,6 @@ export const inputsCss06 = `
   align-items: center;
   min-width: 0;
   color: var(--tcrn-color-ink);
-  cursor: pointer;
 }
 /* Switch: a 34 by 20 track (fill and edge of the pair) with a 16px knob (knob and
    knob-edge) that travels 14px. Checked, the knob takes on-acc, a dark knob at night. */
@@ -201,6 +203,7 @@ export const inputsCss06 = `
 .tcrn-switch__label {
   min-width: 0;
   font-weight: var(--tcrn-type-weight-medium);
+  cursor: pointer;
 }
 .tcrn-switch__description {
   grid-column: 2;
@@ -209,7 +212,8 @@ export const inputsCss06 = `
   font-size: var(--tcrn-type-size-meta);
   line-height: var(--tcrn-type-line-caption);
 }
-.tcrn-switch--disabled {
+.tcrn-switch--disabled,
+.tcrn-switch--disabled .tcrn-switch__label {
   color: var(--tcrn-color-ink-3);
   cursor: not-allowed;
 }
@@ -317,15 +321,55 @@ export const inputsCss08 = `
 export const inputsCss09 = `
 
 .tcrn-radio-group { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--tcrn-space-2); }
-.tcrn-radio-group__legend { padding: 0; font-weight: 600; }
+/* The question takes the 06 fieldset.rg>legend type, 12.5/16 at 500 in ink, inside a Field and
+   outside one. A legend is not a flex item, so it keeps its distance to the options as a margin. */
+.tcrn-radio-group__legend {
+  padding: 0;
+  margin: 0 0 var(--tcrn-space-2);
+  color: var(--tcrn-color-ink);
+  font: var(--tcrn-type-weight-medium) 12.5px/16px var(--tcrn-type-family-ui);
+}
 .tcrn-radio-group__option {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: var(--tcrn-space-2);
 }
+/* The option's label element holds its name; the description sits beside it, outside the label. */
+.tcrn-radio-group__label { min-inline-size: 0; overflow-wrap: anywhere; cursor: pointer; }
+.tcrn-radio-group__option[data-option-disabled="true"] > .tcrn-radio-group__label,
+.tcrn-radio-group:disabled .tcrn-radio-group__label { cursor: not-allowed; }
 .tcrn-radio-group__description { grid-column: 2; font-size: var(--tcrn-type-size-caption); color: var(--tcrn-color-ink-2); }
-.tcrn-radio-group__option[data-option-disabled="true"] { color: var(--tcrn-color-ink-3); }`;
+.tcrn-radio-group__option[data-option-disabled="true"] { color: var(--tcrn-color-ink-3); }
+/* A group with nothing chosen leaves every radio :indeterminate, and the generated 06 pair table
+   draws :indeterminate as checked, a rule written for the checkbox's mixed state that reaches the
+   radio too. An unset radio takes the unchecked pairs: default, then hover, focus, error and
+   disabled in the generated order, so these rules come after it. */
+.tcrn-radio-group__control:where(:indeterminate) {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-d);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-d);
+  --tcrn-pair-mark: var(--tcrn-pair-mark-d);
+}
+.tcrn-radio-group__control:where(:indeterminate:hover, :indeterminate[data-tcrn-preview-state="hover"]) {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-h);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-h);
+  --tcrn-pair-mark: var(--tcrn-pair-mark-h);
+}
+.tcrn-radio-group__control:where(:indeterminate:focus-visible, :indeterminate[data-tcrn-preview-state="focus"]) {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-f);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-f);
+  --tcrn-pair-mark: var(--tcrn-pair-mark-f);
+}
+.tcrn-radio-group__control:where(:indeterminate[aria-invalid="true"]) {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-e);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-e);
+  --tcrn-pair-mark: var(--tcrn-pair-mark-e);
+}
+.tcrn-radio-group__control:where(:indeterminate:disabled) {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-x);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-x);
+  --tcrn-pair-mark: var(--tcrn-pair-mark-x);
+}`;
 
 export const inputsCss10 = `
 
@@ -420,6 +464,132 @@ export const inputsCss11 = `
 export const inputsCss13 = `
 .tcrn-input.tcrn-number-input{inline-size:100%;min-inline-size:12ch;font-variant-numeric:tabular-nums;text-overflow:clip;-moz-appearance:textfield;appearance:textfield}
 .tcrn-number-input::-webkit-inner-spin-button,.tcrn-number-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}`;
+
+// Field and FormColumn (TCRN-DS-STORY-184). Field takes the 06 .fld roles: the label 12.5/16 at
+// 500 in ink with a regular ink-3 required marker 6px after it, the help 11.5/16 in ink-3, the
+// error 11.5/16 in bad after an sm alert-triangle, 5px between the rows. Under the Owner-adopted
+// revision of that board, label, help and error wrap outside the control instead of ending in an
+// ellipsis, so an error never loses its reason. Field has no outer margin and sets no width; the
+// column sizes and spaces the fields. Focus and error stay on the control: Field is not washed.
+export const inputsCss14 = `
+.tcrn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tcrn-field__label {
+  display: block;
+  padding: 0;
+  color: var(--tcrn-color-ink);
+  font: var(--tcrn-type-weight-medium) 12.5px/16px var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-field__required {
+  margin-inline-start: var(--tcrn-space-1h);
+  color: var(--tcrn-color-ink-3);
+  font-weight: var(--tcrn-type-weight-regular);
+}
+.tcrn-field__hint {
+  min-inline-size: 0;
+  color: var(--tcrn-color-ink-3);
+  font: var(--tcrn-type-weight-regular) 11.5px/16px var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  min-inline-size: 0;
+  color: var(--tcrn-color-bad);
+  font: var(--tcrn-type-weight-regular) 11.5px/16px var(--tcrn-type-family-ui);
+  overflow-wrap: anywhere;
+}
+.tcrn-field__error > .tcrn-icon {
+  flex: none;
+  margin-block-start: 1px;
+}
+.tcrn-field__error-text {
+  min-inline-size: 0;
+}
+/* A disabled control's label steps down to ink-3; the reason stays with the control. */
+.tcrn-field--disabled > .tcrn-field__label,
+.tcrn-field--disabled .tcrn-radio-group__legend {
+  color: var(--tcrn-color-ink-3);
+}
+/* A group: the fieldset's legend is the label. A legend is not a flex item, so it keeps its
+   distance to the controls as a margin. */
+.tcrn-field--group {
+  gap: var(--tcrn-space-2);
+}
+.tcrn-field--group > .tcrn-field__label {
+  margin-block-end: var(--tcrn-space-2);
+}
+.tcrn-field--radio {
+  gap: var(--tcrn-space-2);
+}
+/* A checkable control comes first and its label after it; help and error line up with the
+   label text, past the 16px box and its 8px gap, or past the 34px switch track and its 10px. */
+.tcrn-field--inline {
+  gap: var(--tcrn-space-1);
+}
+.tcrn-field__choice {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: var(--tcrn-space-2);
+  align-items: start;
+  min-inline-size: 0;
+}
+.tcrn-field__choice > .tcrn-checkbox {
+  margin-block-start: 2px;
+}
+.tcrn-field__choice-label {
+  min-inline-size: 0;
+  color: var(--tcrn-color-ink);
+  font-size: var(--tcrn-type-size-ui);
+  line-height: var(--tcrn-type-line-ui);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.tcrn-field--described .tcrn-field__choice-label {
+  font-weight: var(--tcrn-type-weight-medium);
+}
+.tcrn-field--inline > .tcrn-field__hint,
+.tcrn-field--inline > .tcrn-field__error {
+  padding-inline-start: calc(16px + var(--tcrn-space-2));
+}
+.tcrn-field--switch > .tcrn-field__hint,
+.tcrn-field--switch > .tcrn-field__error {
+  padding-inline-start: calc(34px + var(--tcrn-space-2h));
+}
+.tcrn-field--disabled .tcrn-field__choice-label {
+  color: var(--tcrn-color-ink-3);
+  cursor: not-allowed;
+}
+
+/* The default form column: it fills its parent up to --tcrn-form-column-max-w and stacks its
+   fields with space-4. It has no breakpoint; in a narrow parent it is the parent's full width.
+   The action row keeps its buttons at their content width, from the start, wrapping when tight. */
+.tcrn-form-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tcrn-space-4);
+  inline-size: 100%;
+  max-inline-size: var(--tcrn-form-column-max-w);
+  min-inline-size: 0;
+}
+.tcrn-form-column__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--tcrn-space-2);
+  min-inline-size: 0;
+  padding-block-start: var(--tcrn-space-1);
+}`;
 
 export const inputsSizesCss = `
 .tcrn-input--sm,.tcrn-select--sm{block-size:var(--tcrn-control-height-sm);font-size:var(--tcrn-type-size-control-sm);padding:0 8px}
