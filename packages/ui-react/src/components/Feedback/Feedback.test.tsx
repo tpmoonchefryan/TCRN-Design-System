@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Badge, EmptyState, EnvironmentBanner, ErrorState, InlineAlert, OperationFeedback, presentOperationFeedbackPhase, Skeleton, StateSurface, StatusBadge, StatusDot, StateView, StatusSummaryPanel, Toast } from "./Feedback.js";
+import { Badge, EmptyState, EnvironmentBanner, ErrorState, InlineAlert, OperationFeedback, presentOperationFeedbackPhase, Skeleton, StateSurface, StatusBadge, StatusDot, StateView, StatusSummaryPanel, Toast, ToastRegion, useToastQueue } from "./Feedback.js";
+import { Icon } from "../Icon/index.js";
 import { feedbackCss } from "../../styles/feedback.css.js";
 import { presentCopyState } from "@tcrn/ui-copy-state";
 
@@ -156,6 +157,46 @@ test("skeleton remains decorative and supports bounded variants", () => {
   assert.match(lines, /class="tcrn-skeleton-group"/);
   assert.match(lines, /data-skeleton-lines="3"/);
   assert.equal((lines.match(/class="tcrn-skeleton tcrn-skeleton--rectangular"/g) ?? []).length, 3);
+});
+
+// TCRN-DS-STORY-198: a Toast on its own keeps its live region and markup; ToastRegion renders only its
+// place on the server and takes only a useToastQueue queue; every tone lies on the opaque panel.
+test("STORY-198 a Toast on its own keeps its live region and markup", () => {
+  assert.equal(renderToStaticMarkup(<Toast tone="positive" dismissLabel="Dismiss" onDismiss={() => {}}>Saved</Toast>),
+    '<div class="tcrn-toast tcrn-toast--positive" data-toast="true" data-toast-tone="positive" role="status" aria-live="polite">'
+    + '<span class="tcrn-toast__message">Saved</span><button type="button" class="tcrn-toast__dismiss" aria-label="Dismiss">'
+    + renderToStaticMarkup(<Icon name="x" />) + "</button></div>");
+});
+
+test("STORY-198 ToastRegion renders only its place on the server and takes only the queue of useToastQueue", () => {
+  function Page() {
+    const toasts = useToastQueue();
+    return <main><ToastRegion queue={toasts} label="Notifications" dismissLabel="Dismiss notification" /></main>;
+  }
+  assert.equal(renderToStaticMarkup(<Page />), '<main><template data-toast-region-place=""></template></main>');
+  const foreign = { show: () => "x", dismiss: () => undefined, clear: () => undefined };
+  assert.throws(() => renderToStaticMarkup(<ToastRegion queue={foreign} label="Notifications" dismissLabel="Dismiss" />), /ToastRegion takes the queue that useToastQueue returns/);
+});
+
+test("STORY-198 every toast lies on the opaque panel and the region sits above Dialog in the bottom-end corner", () => {
+  const block = (selector: string) => {
+    const start = feedbackCss.indexOf(`\n${selector} {`);
+    assert.ok(start >= 0, `${selector} rule`);
+    return feedbackCss.slice(start, feedbackCss.indexOf("}", start));
+  };
+  assert.match(block(".tcrn-toast"), /--tcrn-color-surface: var\(--tcrn-color-panel\);/);
+  assert.match(block(".tcrn-toast"), /background-color: var\(--tcrn-color-panel\);\n  background-image: linear-gradient\(var\(--tcrn-pair-fill\), var\(--tcrn-pair-fill\)\);/);
+  assert.doesNotMatch(block(".tcrn-toast"), /background-color: var\(--tcrn-pair-fill\)/);
+  const region = block(".tcrn-toast-region");
+  for (const declaration of ["position: fixed;", "inset-block-end: var(--tcrn-space-4);", "inset-inline-end: var(--tcrn-space-4);", "z-index: 202;", "inline-size: min(440px, calc(100% - 2 * var(--tcrn-space-4)));", "background: none;", "pointer-events: none;"]) {
+    assert.ok(region.includes(declaration), declaration);
+  }
+  assert.match(block(".tcrn-toast-region__item"), /pointer-events: auto;/);
+  assert.match(block('.tcrn-toast-region__item[data-toast-leaving="true"]'), /opacity: 0;\n  visibility: hidden;\n  pointer-events: none;/);
+  const motion = feedbackCss.slice(feedbackCss.indexOf("@media (prefers-reduced-motion: no-preference) {\n  .tcrn-toast-region__item"));
+  assert.match(motion, /transition:\n      opacity var\(--tcrn-motion-duration-fill\) var\(--tcrn-motion-ease\),\n      visibility 0s linear var\(--tcrn-motion-duration-fill\);/);
+  assert.match(motion, /@starting-style \{\n    \.tcrn-toast-region__item \{\n      opacity: 0;/);
+  assert.doesNotMatch(feedbackCss.slice(0, feedbackCss.indexOf("@media (prefers-reduced-motion: no-preference) {\n  .tcrn-toast-region__item")), /\.tcrn-toast-region__item \{[^}]*transition/, "no transition outside the no-preference query");
 });
 
 // TCRN-DS-STORY-197: title and actions give InlineAlert a content column and an actions group in its

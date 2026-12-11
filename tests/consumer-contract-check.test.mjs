@@ -582,8 +582,8 @@ test("generated field usage and checker requirements share the actual AI closure
 
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
-  // 45 through 4.3.0's first candidate; Skeleton (TCRN-DS-STORY-196) adds one.
-  assert.equal(adoptedRules.length, 46);
+  // 45 through 4.3.0's first candidate; Skeleton (TCRN-DS-STORY-196) and ToastRegion (TCRN-DS-STORY-198) add two.
+  assert.equal(adoptedRules.length, 47);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (
@@ -663,6 +663,38 @@ export function QuotaNotice({ onUpgrade }: { onUpgrade: () => void }) {
   assert.match(engineering.run().findings.join("\n"), /UNPUBLISHED_COMPONENT_FAMILY:InlineAlert/);
   const unselected = fixture(t, source, ["InlineAlert"]).run();
   assert.ok(unselected.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:Button")), JSON.stringify(unselected.findings));
+});
+
+// TCRN-DS-STORY-198: ToastRegion and its queue hook are published from the approved entry; the checker
+// accepts the pair with the ToastRegion rule selected and rejects the root entry or an unselected rule.
+test("ToastRegion with useToastQueue passes from @tcrn/ui-react/approved and fails from the root entry or unselected", t => {
+  const source = `import { Button, ToastRegion, useToastQueue } from "@tcrn/ui-react/approved";
+export function CustomerSave({ save }: { save: () => Promise<void> }) {
+  const toasts = useToastQueue({ max: 3 });
+  const onSave = () => save().then(
+    () => toasts.show({ tone: "positive", message: "Customer details saved." }),
+    () => toasts.show({ id: "save", tone: "danger", message: "The customer could not be saved." }),
+  );
+  return <>
+    <Button onClick={onSave}>Save</Button>
+    <ToastRegion queue={toasts} label="Notifications" dismissLabel="Dismiss notification" />
+  </>;
+}`;
+  const input = fixture(t, source, ["Button", "ToastRegion"]);
+  const result = input.run();
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.deepEqual(result.usedComponents, ["Button", "ToastRegion"]);
+  const shard = loadRuleClosure(indexPath, input.declaration).rules.get("component/ToastRegion");
+  assert.equal(shard.kind, "adopted-component");
+  assert.deepEqual(shard.content.template.missing, []);
+  assert.deepEqual(shard.content.stories.map(story => story.id), ["default", "sequence", "long-message"].map(state => `components-toastregion--${state}`));
+  assert.deepEqual(shard.content.types.props.map(prop => prop.name).sort(), ["className", "dismissLabel", "label", "queue"]);
+  assert.ok(shard.content.example.usage.includes("useToastQueue()") && shard.content.example.usage.includes("<ToastRegion queue={toasts}"), "the usage example shows the pair");
+
+  const engineering = fixture(t, source.replace("@tcrn/ui-react/approved", "@tcrn/ui-react"), ["Button", "ToastRegion"]);
+  assert.match(engineering.run().findings.join("\n"), /UNPUBLISHED_COMPONENT_FAMILY:ToastRegion/);
+  const unselected = fixture(t, source, ["Button"]).run();
+  assert.ok(unselected.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:ToastRegion")), JSON.stringify(unselected.findings));
 });
 
 test("required closures stay slim: global reads no board or font file list, and Badge or Divider read no shell, brand or icon board", t => {

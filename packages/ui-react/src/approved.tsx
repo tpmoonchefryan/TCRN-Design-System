@@ -48,7 +48,9 @@ export {
   ErrorState,
   StateSurface,
   Skeleton,
-  Toast
+  Toast,
+  ToastRegion,
+  useToastQueue
 } from "./components/Feedback/index.js";
 export type {
   Tone,
@@ -63,7 +65,11 @@ export type {
   SkeletonProps,
   SkeletonSize,
   ToastTone,
-  ToastProps
+  ToastProps,
+  ToastOptions,
+  ToastQueue,
+  ToastRegionProps,
+  UseToastQueueOptions
 } from "./components/Feedback/index.js";
 export {
   Card,

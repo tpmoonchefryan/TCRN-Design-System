@@ -3,9 +3,9 @@
   "route": "route_tcrn_design_system_component_api_machine_manifest",
   "generatedFrom": "packages/ui-react/src/index.tsx",
   "typescriptVersion": "5.8.3",
-  "componentCount": 147,
+  "componentCount": 148,
   "coverage": {
-    "registryComponentCount": 147,
+    "registryComponentCount": 148,
     "publicComponentNames": [
       "ActionDrawer",
       "ActivityFeed",
@@ -147,6 +147,7 @@
       "Text",
       "Textarea",
       "Toast",
+      "ToastRegion",
       "TocRail",
       "Tooltip",
       "TopBar",
@@ -296,6 +297,7 @@
       "Text",
       "Textarea",
       "Toast",
+      "ToastRegion",
       "TocRail",
       "Tooltip",
       "TopBar",
@@ -634,20 +636,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 30
+        "line": 46
       },
       "propsType": "BadgeProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "BadgeProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 17,
+          "line": 33,
           "declaration": "export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {\n  tone?: Tone;\n}"
         }
       ]
@@ -2521,32 +2523,32 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 548
+        "line": 1108
       },
       "propsType": "EmptyStateProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "StateSurfaceTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 511,
+          "line": 1071,
           "declaration": "type StateSurfaceTone = Tone;"
         },
         {
           "name": "StateSurfaceProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 513,
+          "line": 1073,
           "declaration": "export interface StateSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  icon?: ReactNode;\n  action?: ReactNode;\n  tone?: StateSurfaceTone;\n  headingLevel?: 2 | 3 | 4;\n}"
         },
         {
           "name": "EmptyStateProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 544,
+          "line": 1104,
           "declaration": "export type EmptyStateProps = Omit<StateSurfaceProps, \"tone\"> & {\n  tone?: Tone;\n};"
         }
       ]
@@ -2596,20 +2598,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 472
+        "line": 1032
       },
       "propsType": "EnvironmentBannerProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "EnvironmentBannerProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 465,
+          "line": 1025,
           "declaration": "export interface EnvironmentBannerProps extends HTMLAttributes<HTMLDivElement> {\n  label: string;\n  state?: CopyStateInput;\n  locale?: TcrnLocale | string;\n  tone?: Tone;\n}"
         }
       ]
@@ -2688,32 +2690,32 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 556
+        "line": 1116
       },
       "propsType": "ErrorStateProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "StateSurfaceTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 511,
+          "line": 1071,
           "declaration": "type StateSurfaceTone = Tone;"
         },
         {
           "name": "StateSurfaceProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 513,
+          "line": 1073,
           "declaration": "export interface StateSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  icon?: ReactNode;\n  action?: ReactNode;\n  tone?: StateSurfaceTone;\n  headingLevel?: 2 | 3 | 4;\n}"
         },
         {
           "name": "ErrorStateProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 552,
+          "line": 1112,
           "declaration": "export type ErrorStateProps = Omit<StateSurfaceProps, \"tone\"> & {\n  tone?: Tone;\n};"
         }
       ]
@@ -3598,20 +3600,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 325
+        "line": 341
       },
       "propsType": "InlineAlertProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "InlineAlertProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 309,
+          "line": 325,
           "declaration": "export interface InlineAlertProps extends Omit<HTMLAttributes<HTMLDivElement>, \"title\"> {\n  tone?: Tone;\n  /** A short visible title above the message, in the alert's tone. Inline content: it renders in a p. */\n  title?: ReactNode;\n  /** One or two actions about this message, such as Button size=\"sm\" or LinkButton. */\n  actions?: ReactNode;\n}"
         }
       ]
@@ -4151,7 +4153,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 349
+        "line": 365
       },
       "propsType": "HTMLAttributes<HTMLDivElement>",
       "typeDefinitions": []
@@ -5129,38 +5131,38 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 198
+        "line": 214
       },
       "propsType": "OperationFeedbackProps",
       "typeDefinitions": [
         {
           "name": "OperationFeedbackPhase",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 124,
+          "line": 140,
           "declaration": "export type OperationFeedbackPhase = \"idle\" | \"loading\" | \"success\" | \"error\";"
         },
         {
           "name": "OperationIdentity",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 162,
+          "line": 178,
           "declaration": "export interface OperationIdentity {\n  operation: string;\n  operationId?: string;\n  actor: string;\n  actorId?: string;\n  occurredAt?: string;\n}"
         },
         {
           "name": "OperationFeedbackLabels",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 170,
+          "line": 186,
           "declaration": "export interface OperationFeedbackLabels {\n  operation: ReactNode;\n  operationId?: ReactNode;\n  actor: ReactNode;\n  actorId?: ReactNode;\n  occurredAt?: ReactNode;\n}"
         },
         {
           "name": "OperationFeedbackStateInput",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 178,
+          "line": 194,
           "declaration": "export type OperationFeedbackStateInput = OperationFeedbackPhase | { phase: OperationFeedbackPhase };"
         },
         {
           "name": "OperationFeedbackProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 185,
+          "line": 201,
           "declaration": "export interface OperationFeedbackProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  phase: OperationFeedbackPhase;\n  state?: OperationFeedbackStateInput;\n  identity: OperationIdentity;\n  identityLabels: OperationFeedbackLabels;\n  detailTitle: ReactNode;\n  detailsLabel: ReactNode;\n  details: ReactNode;\n  expanded?: boolean;\n  onExpandedChange?: (expanded: boolean) => void;\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -6897,7 +6899,7 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 502
+        "line": 1062
       },
       "propsType": "{ title: string; children: ReactNode }",
       "typeDefinitions": []
@@ -9558,20 +9560,20 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 429
+        "line": 989
       },
       "propsType": "SkeletonProps",
       "typeDefinitions": [
         {
           "name": "SkeletonSize",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 396,
+          "line": 956,
           "declaration": "export type SkeletonSize = \"sm\" | \"md\" | \"lg\";"
         },
         {
           "name": "SkeletonProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 398,
+          "line": 958,
           "declaration": "export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {\n  /** \"rectangular\" (default) fills its parent, \"text\" is one body line, \"circular\" stands in for an Avatar. */\n  variant?: \"text\" | \"rectangular\" | \"circular\";\n  lines?: number;\n  /** Circular only: the Avatar size it stands in for (default md). */\n  size?: SkeletonSize;\n  /** What is loading, announced once and politely after mount. Give one label per loading region. */\n  label?: string;\n}"
         }
       ]
@@ -9777,20 +9779,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 64
+        "line": 80
       },
       "propsType": "StampProps",
       "typeDefinitions": [
         {
           "name": "StampMoment",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 49,
+          "line": 65,
           "declaration": "export type StampMoment = \"gate-close\" | \"ruling\" | \"release\";"
         },
         {
           "name": "StampProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 51,
+          "line": 67,
           "declaration": "export interface StampProps extends Omit<HTMLAttributes<HTMLSpanElement>, \"children\"> {\n  /** Which identity moment this stamp marks. */\n  moment: StampMoment;\n  /** The impression text, e.g. the gate name or the ruling id. */\n  children: ReactNode;\n}"
         }
       ]
@@ -9803,7 +9805,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 69
+        "line": 85
       },
       "propsType": "HTMLAttributes<HTMLHRElement>",
       "typeDefinitions": []
@@ -9953,26 +9955,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 522
+        "line": 1082
       },
       "propsType": "StateSurfaceProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "StateSurfaceTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 511,
+          "line": 1071,
           "declaration": "type StateSurfaceTone = Tone;"
         },
         {
           "name": "StateSurfaceProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 513,
+          "line": 1073,
           "declaration": "export interface StateSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, \"title\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  icon?: ReactNode;\n  action?: ReactNode;\n  tone?: StateSurfaceTone;\n  headingLevel?: 2 | 3 | 4;\n}"
         }
       ]
@@ -10009,14 +10011,14 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 297
+        "line": 313
       },
       "propsType": "StateViewProps",
       "typeDefinitions": [
         {
           "name": "StateViewProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 290,
+          "line": 306,
           "declaration": "export interface StateViewProps {\n  state: CopyStateInput;\n  title?: string;\n  action?: ReactNode;\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -10040,26 +10042,26 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 78
+        "line": 94
       },
       "propsType": "StatusBadgeProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "BadgeProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 17,
+          "line": 33,
           "declaration": "export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {\n  tone?: Tone;\n}"
         },
         {
           "name": "StatusBadgeProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 73,
+          "line": 89,
           "declaration": "export interface StatusBadgeProps extends Omit<BadgeProps, \"tone\"> {\n  state: CopyStateInput;\n  locale?: TcrnLocale | string;\n}"
         }
       ]
@@ -10102,20 +10104,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 98
+        "line": 114
       },
       "propsType": "StatusDotProps",
       "typeDefinitions": [
         {
           "name": "Tone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 15,
+          "line": 31,
           "declaration": "export type Tone = \"neutral\" | \"positive\" | \"warning\" | \"danger\" | \"accent\";"
         },
         {
           "name": "StatusDotProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 93,
+          "line": 109,
           "declaration": "export interface StatusDotProps extends Omit<HTMLAttributes<HTMLSpanElement>, \"children\"> {\n  tone?: Tone;\n  label?: ReactNode;\n}"
         }
       ]
@@ -10134,7 +10136,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 489
+        "line": 1049
       },
       "propsType": "{ state: CopyStatePresentation }",
       "typeDefinitions": []
@@ -11140,21 +11142,80 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-        "line": 374
+        "line": 396
       },
       "propsType": "ToastProps",
       "typeDefinitions": [
         {
           "name": "ToastTone",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 365,
+          "line": 383,
           "declaration": "export type ToastTone = \"neutral\" | \"positive\" | \"warning\" | \"danger\";"
         },
         {
           "name": "ToastProps",
           "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
-          "line": 367,
+          "line": 385,
           "declaration": "export interface ToastProps extends HTMLAttributes<HTMLDivElement> {\n  tone?: ToastTone;\n  /** Rendered as the dismiss control's accessible name. Omit for a toast that stays. */\n  dismissLabel?: string;\n  onDismiss?: () => void;\n}"
+        }
+      ]
+    },
+    "ToastRegion": {
+      "name": "ToastRegion",
+      "kind": "function",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "queue",
+          "type": "ToastQueue",
+          "required": true
+        }
+      ],
+      "variants": {},
+      "slots": [],
+      "source": {
+        "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+        "line": 787
+      },
+      "propsType": "ToastRegionProps",
+      "typeDefinitions": [
+        {
+          "name": "ToastTone",
+          "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+          "line": 383,
+          "declaration": "export type ToastTone = \"neutral\" | \"positive\" | \"warning\" | \"danger\";"
+        },
+        {
+          "name": "ToastOptions",
+          "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+          "line": 419,
+          "declaration": "export interface ToastOptions {\n  /** Showing an id that is already shown or waiting updates that toast in place and restarts its time. */\n  id?: string;\n  tone?: ToastTone;\n  /** One short message. */\n  message: string;\n  /** Milliseconds a neutral, positive or warning toast stays: 6000, 6000 and 10000 by default, at least 5000. danger stays until dismissed. */\n  duration?: number;\n}"
+        },
+        {
+          "name": "ToastQueue",
+          "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+          "line": 430,
+          "declaration": "export interface ToastQueue {\n  /** Shows a toast, or queues it while `max` others are shown; returns its id. */\n  show(options: ToastOptions): string;\n  /** Closes a shown toast, or drops a waiting one. */\n  dismiss(id: string): void;\n  /** Closes every toast and drops the waiting ones. */\n  clear(): void;\n}"
+        },
+        {
+          "name": "ToastRegionProps",
+          "path": "packages/ui-react/src/components/Feedback/Feedback.tsx",
+          "line": 685,
+          "declaration": "export interface ToastRegionProps {\n  /** The queue that useToastQueue returns. */\n  queue: ToastQueue;\n  /** Names the region; the region adds its shortcut, as in \"Notifications (F8)\". */\n  label: string;\n  /** The accessible name of every toast's dismiss button. */\n  dismissLabel: string;\n  className?: string;\n}"
         }
       ]
     },

@@ -260,6 +260,7 @@ export const AI_OUTPUT_FILES = Object.freeze([
   "ai/4.3.0/component/Text.json",
   "ai/4.3.0/component/Textarea.json",
   "ai/4.3.0/component/Toast.json",
+  "ai/4.3.0/component/ToastRegion.json",
   "ai/4.3.0/component/Tooltip.json",
   "ai/4.3.0/global.json",
   "ai/4.3.0/index.json",
