@@ -9,6 +9,8 @@ export const componentLibraryPublicComponentNames = [
   "Field",
   "FormColumn",
   "FileUpload",
+  "DateRangePicker",
+  "TimeInput",
   "Input",
   "NumberInput",
   "Textarea",
