@@ -1,3 +1,4 @@
+import { resolveTcrnLocale, type TcrnLocale } from "@tcrn/ui-copy-state";
 import type { CollectibleRarity } from "./types.js";
 
 export type CollectibleEmblemKind =
@@ -221,6 +222,60 @@ export const tcrnCollectibleCardBackSpecs: readonly CollectibleCardBackSpec[] = 
   { id: 14, slug: "edition_gift", nameZh: "礼封火漆星缄背", nameEn: "Wax-Seal Gift", groupZh: "特殊纪念", groupEn: "Commemorative", bg: "#183340", mid: "#569ca1", hi: "#f5e3b0", crest: "compass", demoTier: "ssr" }
 ]);
 
+interface CollectibleTierDefaults {
+  packName: string;
+  demoTags: readonly [string, string][];
+}
+
+/**
+ * What a tier prints when the caller gives no pack name or trait tags, in each built-in locale
+ * (TCRN-DS-STORY-191): the foil pack's tier pill and the card's demo trait tags. zh-CN repeats the
+ * spec's packName and demoTags, en its packNameEn. A card prints the first five characters of a tag
+ * name, so every name here has five or fewer.
+ */
+const collectibleTierDefaults: Readonly<Record<TcrnLocale, Readonly<Record<CollectibleRarity, CollectibleTierDefaults>>>> = {
+  "zh-CN": {
+    n: { packName: "基础包", demoTags: [["N", "标准印版"]] },
+    r: { packName: "高级包", demoTags: [["R", "钴蓝精印"], ["N", "黄铜铆边"]] },
+    sr: { packName: "稀有包", demoTags: [["SR", "紫晶银叶"], ["R", "切角雕扣"]] },
+    ssr: { packName: "精选包", demoTags: [["SSR", "鎏金日冕"], ["SSR", "星徽浮雕"]] },
+    ur: { packName: "特别包", demoTags: [["UR", "蛋白石虹彩"], ["UR", "星冕秘印"]] }
+  },
+  en: {
+    n: { packName: "Basic Pack", demoTags: [["N", "Plate"]] },
+    r: { packName: "Advanced Pack", demoTags: [["R", "Print"], ["N", "Brass"]] },
+    sr: { packName: "Rare Pack", demoTags: [["SR", "Leaf"], ["R", "Clasp"]] },
+    ssr: { packName: "Premier Pack", demoTags: [["SSR", "Gilt"], ["SSR", "Crest"]] },
+    ur: { packName: "Special Pack", demoTags: [["UR", "Opal"], ["UR", "Crown"]] }
+  },
+  ja: {
+    n: { packName: "ベーシックパック", demoTags: [["N", "標準版"]] },
+    r: { packName: "アドバンスパック", demoTags: [["R", "藍刷り"], ["N", "真鍮縁"]] },
+    sr: { packName: "レアパック", demoTags: [["SR", "紫水晶"], ["R", "角留め"]] },
+    ssr: { packName: "プレミアムパック", demoTags: [["SSR", "金冠"], ["SSR", "星章"]] },
+    ur: { packName: "スペシャルパック", demoTags: [["UR", "オパール"], ["UR", "星冠印"]] }
+  },
+  ko: {
+    n: { packName: "베이직 팩", demoTags: [["N", "표준판"]] },
+    r: { packName: "어드밴스 팩", demoTags: [["R", "코발트"], ["N", "황동"]] },
+    sr: { packName: "레어 팩", demoTags: [["SR", "자수정"], ["R", "모서리"]] },
+    ssr: { packName: "프리미엄 팩", demoTags: [["SSR", "금관"], ["SSR", "별문장"]] },
+    ur: { packName: "스페셜 팩", demoTags: [["UR", "오팔"], ["UR", "별왕관"]] }
+  },
+  fr: {
+    n: { packName: "Pack de base", demoTags: [["N", "Base"]] },
+    r: { packName: "Pack avancé", demoTags: [["R", "Encre"], ["N", "Rivet"]] },
+    sr: { packName: "Pack rare", demoTags: [["SR", "Mauve"], ["R", "Coin"]] },
+    ssr: { packName: "Pack premium", demoTags: [["SSR", "Doré"], ["SSR", "Écu"]] },
+    ur: { packName: "Pack spécial", demoTags: [["UR", "Opale"], ["UR", "Sceau"]] }
+  }
+};
+
+/** A tier's built-in pack name and demo tags: in a built-in locale, or a tag that resolves to one; the Chinese ones without it. */
+function tierDefaultsFor(rarity: CollectibleRarity, locale: TcrnLocale | string | undefined): CollectibleTierDefaults {
+  return collectibleTierDefaults[locale === undefined ? "zh-CN" : resolveTcrnLocale(locale)][rarity];
+}
+
 function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);
 }
@@ -407,6 +462,11 @@ export interface RenderPackSvgOptions {
   countLabel?: string;
   /** Suppress the perforated tear line and notches when rendering a split tear-strip layer. */
   splitTearStrip?: boolean;
+  /**
+   * The language of the tier's built-in pack name, printed when tierPillLabel is not given: a built-in
+   * locale or a tag that resolves to one. Without it the name is the Chinese one (TCRN-DS-STORY-191).
+   */
+  locale?: TcrnLocale | string;
 }
 
 const CJK_SANS_STACK = "Hanken Grotesk, Noto Sans SC, Noto Sans JP, Noto Sans KR, sans-serif";
@@ -426,13 +486,14 @@ export function renderCollectiblePackSvg({
   subtitle = "",
   tierPillLabel,
   countLabel = "1 CARD",
-  splitTearStrip = false
+  splitTearStrip = false,
+  locale
 }: RenderPackSvgOptions): string {
   const t = tcrnCollectibleTierSpecs[rarity];
   const isUR = rarity === "ur";
   const isSSR = rarity === "ssr";
   const isSR = rarity === "sr";
-  const pillText = tierPillLabel ?? t.packName;
+  const pillText = tierPillLabel ?? tierDefaultsFor(rarity, locale).packName;
   const pillW = Math.max(68, Math.min(134, Math.round(estVisualUnits(pillText) * 11 + 24)));
   const pillX = (120 - pillW / 2).toFixed(1);
   const titleUnits = estVisualUnits(title);
@@ -757,6 +818,11 @@ export interface RenderCardFrameSvgOptions {
   tags?: readonly [string, string][];
   /** Trailing dark counter pill label (e.g. "更多 4"). Omit or pass "" to hide the pill (e.g. when count is 0). */
   moreLabel?: string;
+  /**
+   * The language of the tier's demo trait tags, printed when tags is not given: a built-in locale or a
+   * tag that resolves to one. Without it the tags are the Chinese ones (TCRN-DS-STORY-191).
+   */
+  locale?: TcrnLocale | string;
 }
 
 /** Renders an architecturally distinct 323x646 (strict 1:2) collectible card frame with cotton paper tooth. */
@@ -783,11 +849,12 @@ export function renderCollectibleCardFrameSvg({
   stats,
   tagLabel = "TRAITS",
   tags,
-  moreLabel
+  moreLabel,
+  locale
 }: RenderCardFrameSvgOptions): string {
   const t = tcrnCollectibleTierSpecs[rarity];
   const finalStats = stats ?? t.demoStats;
-  const finalTags = tags ?? t.demoTags;
+  const finalTags = tags ?? tierDefaultsFor(rarity, locale).demoTags;
   const resolvedMoreLabel = moreLabel !== undefined ? moreLabel : t.demoMore > 0 ? `+${t.demoMore}` : "";
   const isUR = rarity === "ur";
   const isSSR = rarity === "ssr";

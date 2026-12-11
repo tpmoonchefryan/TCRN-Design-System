@@ -2226,6 +2226,164 @@ test("paper Tabs keyboard selection moves focus and skips disabled choices",asyn
  finally{await harness.cleanup();}
 });
 
+/**
+ * TCRN-DS-STORY-191: the strip sits in its own scroll box, a tab may carry a badge, a disabled tab says
+ * why in its title and accessible description, and a selection that names no enabled tab still leaves
+ * one Tab stop, the first enabled tab.
+ */
+test("STORY-191 Tabs wrap the strip in its own scroll box, render badges, describe a disabled tab's reason and keep one Tab stop (TCRN-DS-STORY-191)", () => {
+  const items = [
+    { id: "all", label: "All", badge: "24" },
+    { id: "signed", label: "Signed", badge: 0 },
+    { id: "trial", label: "Trial", badge: "" },
+    { id: "pending", label: "Invited", badge: "3", disabled: true, disabledReason: "  Invitations are not enabled  " },
+    { id: "blocked", label: "Blocked", disabled: true }
+  ];
+  const document = new JSDOM(renderToStaticMarkup(<Tabs label="Roster" items={items} selectedId="all" onSelect={() => {}}>Table</Tabs>)).window.document;
+  const root = document.querySelector(".tcrn-tabs.tcrn-tabs--panel");
+  assert.ok(root);
+  const scroller = root.querySelector(":scope > .tcrn-tabs__scroller");
+  assert.ok(scroller, "the strip is in a scroll box");
+  const list = scroller.querySelector(':scope > .tcrn-tabs__list[role="tablist"]');
+  assert.equal(list?.getAttribute("aria-label"), "Roster");
+  // The tablist owns only tabs.
+  assert.deepEqual([...(list?.children ?? [])].map((child) => child.getAttribute("role")), ["tab", "tab", "tab", "tab", "tab"]);
+  const tab = (id: string) => document.querySelector(`[role="tab"][data-tab-id="${id}"]`) as HTMLButtonElement;
+  // A badge renders after the label, 0 included; an empty one is left out.
+  assert.deepEqual([...tab("all").children].map((child) => [child.className, child.textContent]), [["tcrn-tabs__label", "All"], ["tcrn-tabs__badge", "24"]]);
+  assert.equal(tab("signed").querySelector(".tcrn-tabs__badge")?.textContent, "0");
+  assert.equal(tab("trial").querySelector(".tcrn-tabs__badge"), null);
+  // A disabled tab's reason follows the label in the title and is its description, from an element
+  // outside the tablist that is hidden; without a reason there is neither.
+  const pending = tab("pending");
+  assert.equal(pending.disabled, true);
+  assert.equal(pending.title, "Invited — Invitations are not enabled");
+  const reason = document.getElementById(pending.getAttribute("aria-describedby") ?? "");
+  assert.ok(reason, "the description exists");
+  assert.equal(reason.textContent, "Invitations are not enabled");
+  assert.equal(reason.hidden, true);
+  assert.equal(reason.closest('[role="tablist"]'), null);
+  assert.equal(tab("blocked").getAttribute("aria-describedby"), null);
+  assert.equal(tab("blocked").title, "Blocked");
+  assert.equal(tab("all").getAttribute("aria-describedby"), null, "an enabled tab has no reason");
+  // The selected tab is the one Tab stop and names the panel.
+  assert.deepEqual([...document.querySelectorAll('[role="tab"]')].map((element) => element.getAttribute("tabindex")), ["0", "-1", "-1", "-1", "-1"]);
+  const panel = document.querySelector('[role="tabpanel"]');
+  assert.equal(panel?.getAttribute("aria-labelledby"), tab("all").id);
+  // A selection on a disabled tab, or on no tab, leaves the Tab stop on the first enabled tab and the
+  // selection as given; a panel whose tab does not exist names no tab.
+  for (const selectedId of ["pending", "missing"]) {
+    const other = new JSDOM(renderToStaticMarkup(<Tabs label="Roster" items={items} selectedId={selectedId} onSelect={() => {}}>Table</Tabs>)).window.document;
+    const stops = [...other.querySelectorAll('[role="tab"]')].filter((element) => element.getAttribute("tabindex") === "0");
+    assert.deepEqual(stops.map((element) => element.getAttribute("data-tab-id")), ["all"], selectedId);
+    assert.deepEqual([...other.querySelectorAll('[role="tab"][aria-selected="true"]')].map((element) => element.getAttribute("data-tab-id")), selectedId === "missing" ? [] : ["pending"], selectedId);
+    const otherPanel = other.querySelector('[role="tabpanel"]');
+    assert.equal(otherPanel?.getAttribute("aria-labelledby"), selectedId === "missing" ? null : other.querySelector('[data-tab-id="pending"]')?.id, selectedId);
+  }
+  // The styles: hover, focus ring, disabled cursor and the scroll box (formal-layout.css.ts).
+  assert.match(tcrnComponentCss, /\.tcrn-tabs__scroller\{min-width:0;margin:calc\(var\(--tcrn-space-1\) \* -1\);padding:var\(--tcrn-space-1\);overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scrollbar-width:none\}/);
+  assert.match(tcrnComponentCss, /\.tcrn-tabs__scroller>\.tcrn-tabs__list\{width:max-content;min-width:100%\}/);
+  assert.match(tcrnComponentCss, /\.tcrn-tabs--panel \.tcrn-tabs__tab:where\(:not\(:disabled,\[aria-selected="true"\]\)\):hover\{color:var\(--tcrn-color-ink-2\)\}/);
+  assert.match(tcrnComponentCss, /\.tcrn-tabs--panel \.tcrn-tabs__tab:focus-visible,\.tcrn-tabs--panel>\.tcrn-tabs__panel:focus-visible\{outline:2px solid transparent;outline-offset:2px;border-radius:var\(--tcrn-radius-sm\);box-shadow:var\(--tcrn-focus-ring\)\}/);
+  assert.match(tcrnComponentCss, /\.tcrn-tabs--panel \.tcrn-tabs__tab:disabled\{cursor:not-allowed\}/);
+});
+
+test("STORY-191 Tabs keyboard: arrows wrap, Home and End reach the enabled ends, and a selection on no enabled tab starts from the first (TCRN-DS-STORY-191)", async () => {
+  const harness = createDomInteractionHarness();
+  const selections: string[] = [];
+  function Fixture({ initial }: { initial: string }) {
+    const [selected, setSelected] = useState(initial);
+    return <Tabs label="Roster" selectedId={selected} onSelect={(id) => { selections.push(id); setSelected(id); }}
+      items={[{ id: "blocked-first", label: "Blocked", disabled: true }, { id: "all", label: "All" }, { id: "signed", label: "Signed" }, { id: "trial", label: "Trial" }, { id: "blocked-last", label: "Blocked too", disabled: true }]}>Panel</Tabs>;
+  }
+  const press = async (key: string) => {
+    const target = harness.document.activeElement as HTMLElement;
+    await act(async () => { target.dispatchEvent(new harness.window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); });
+    return (harness.document.activeElement as HTMLElement).getAttribute("data-tab-id");
+  };
+  try {
+    await harness.render(<Fixture initial="missing" />);
+    const stop = harness.document.querySelector('[role="tab"][tabindex="0"]') as HTMLButtonElement;
+    assert.equal(stop.getAttribute("data-tab-id"), "all", "the first enabled tab is the stop");
+    await act(async () => { stop.focus(); });
+    assert.equal(await press("ArrowRight"), "signed");
+    assert.equal(await press("End"), "trial");
+    assert.equal(await press("ArrowRight"), "all", "ArrowRight wraps past the disabled end");
+    assert.equal(await press("ArrowLeft"), "trial", "ArrowLeft wraps the other way");
+    assert.equal(await press("Home"), "all");
+    assert.equal(await press("ArrowDown"), "signed");
+    assert.equal(await press("ArrowUp"), "all");
+    assert.deepEqual(selections, ["signed", "trial", "all", "trial", "all", "signed", "all"]);
+    // Each move selects the focused tab and makes it the one Tab stop.
+    assert.deepEqual([...harness.document.querySelectorAll('[role="tab"]')].map((element) => [element.getAttribute("data-tab-id"), element.getAttribute("aria-selected"), element.getAttribute("tabindex")]), [
+      ["blocked-first", "false", "-1"], ["all", "true", "0"], ["signed", "false", "-1"], ["trial", "false", "-1"], ["blocked-last", "false", "-1"]
+    ]);
+    const panel = harness.document.querySelector('[role="tabpanel"]');
+    assert.equal(panel?.getAttribute("aria-labelledby"), harness.document.querySelector('[data-tab-id="all"]')?.id);
+    assert.equal(panel?.getAttribute("tabindex"), "0");
+  } finally {
+    await harness.cleanup();
+  }
+});
+
+/**
+ * TCRN-DS-STORY-191 (TCRN-DS-MIN-20261206-INIT018-STORY193 D2): a shell whose content is a region inside
+ * a page with its own main lands its skip link on that region, so the built-in text says it goes to the
+ * shell's content, in every built-in language. The main shell keeps "main content"; skipLinkLabel wins
+ * over both, and a product copy without skipToShellContent uses its skipToContent.
+ */
+test("STORY-191 a region shell's skip link says it goes to the shell's content, in every built-in language (TCRN-DS-STORY-191)", () => {
+  const expected: Record<string, [main: string, region: string]> = {
+    "zh-CN": ["跳到主要内容", "跳到外壳内容"],
+    en: ["Skip to main content", "Skip to shell content"],
+    ja: ["本文へスキップ", "シェルの本文へスキップ"],
+    ko: ["본문으로 이동", "셸 본문으로 이동"],
+    fr: ["Aller au contenu principal", "Aller au contenu de la coque"]
+  };
+  assert.deepEqual(Object.keys(expected).sort(), [...tcrnSupportedLocales].sort());
+  const shell = (locale: string, extra: Partial<ProductShellProps> = {}) => new JSDOM(renderToStaticMarkup(
+    <main id="page-main">
+      <ProductShell productName="TCRN TMS" moduleName="Talent" brandProductId="tms" currentRouteLabel="Customers"
+        pageHeader={{ title: "Customers" }} currentLocale={locale} locales={[{ locale, nativeName: locale }]}
+        navGroups={[{ id: "talent", label: "Talent", items: [{ id: "customers", label: "Customers", href: "/customers", selected: true }] }]}
+        menuShortcut={false} contentRole="region" {...extra}>
+        <p>Content</p>
+      </ProductShell>
+    </main>
+  )).window.document;
+  for (const locale of tcrnSupportedLocales) {
+    const [main, region] = expected[locale];
+    assert.equal(productShellCopyFor(locale).chrome.skipToShellContent, region, locale);
+    assert.equal(productShellCopyFor(locale).chrome.skipToContent, main, locale);
+    const document = shell(locale);
+    const skip = document.querySelector("a.tcrn-skip-link");
+    assert.equal(skip?.textContent, region, locale);
+    const target = document.querySelector(skip?.getAttribute("href") ?? "");
+    assert.equal(target?.localName, "section", `${locale}: it lands on the shell's region`);
+    assert.equal(target?.getAttribute("aria-label") !== null || target?.getAttribute("aria-labelledby") !== null, true, `${locale}: the region is named`);
+    assert.equal(document.querySelectorAll("main").length, 1, `${locale}: the page keeps its one main`);
+    // The default role keeps the main content text.
+    const mainShell = new JSDOM(renderToStaticMarkup(
+      <ProductShell productName="TCRN TMS" moduleName="Talent" brandProductId="tms" currentRouteLabel="Customers"
+        pageHeader={{ title: "Customers" }} currentLocale={locale} locales={[{ locale, nativeName: locale }]}
+        navGroups={[{ id: "talent", label: "Talent", items: [{ id: "customers", label: "Customers", href: "/customers", selected: true }] }]}
+        menuShortcut={false}><p>Content</p></ProductShell>
+    )).window.document;
+    assert.equal(mainShell.querySelector("a.tcrn-skip-link")?.textContent, main, locale);
+  }
+  // An explicit label wins.
+  assert.equal(shell("en", { skipLinkLabel: "Skip to the example" }).querySelector("a.tcrn-skip-link")?.textContent, "Skip to the example");
+  // A product copy: its own skipToShellContent, or else its skipToContent, never another language.
+  const english = productShellCopyFor("en");
+  const { skipToShellContent: _omitted, ...chromeWithout } = english.chrome;
+  const withOwn = { ...english, chrome: { ...english.chrome, skipToContent: "Skip to the page", skipToShellContent: "Skip to this workspace" } };
+  const without = { ...english, chrome: { ...chromeWithout, skipToContent: "Skip to the page" } };
+  for (const [copy, text] of [[withOwn, "Skip to this workspace"], [without, "Skip to the page"]] as const) {
+    const document = shell("en_PRODUCT", { localeDefinition: { locale: "en_PRODUCT", lang: "en", copy }, locales: [{ locale: "en_PRODUCT", nativeName: "English" }] });
+    assert.equal(document.querySelector("a.tcrn-skip-link")?.textContent, text);
+  }
+});
+
 test("STORY-156 voxward Option C Acoustic Gate mark, renditions, five-locale taglines and ProductShell registration", () => {
   assert.ok(tcrnProductMarkIds.includes("voxward"));
   const voxward = tcrnAdoptedProductMarks.find((mark) => mark.productId === "voxward");

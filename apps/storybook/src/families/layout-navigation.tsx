@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import {
   BottomTabBar, Button, CollapsibleRegion, Divider, FilterBar, FilterChip, Heading, Icon, NumberedPagination, Pagination, SegmentedNav,
-  Select, SettingsLayout, SplitView, Surface, Switch, Text,
+  Select, SettingsLayout, SplitView, Surface, Switch, Tabs, Text,
 } from "@tcrn/ui-react/approved";
 import { Badge, Grid, Inline, KeyValueList, SearchInput, SidebarLayout, Stack } from "@tcrn/ui-react/approved";
 import type { DocsLocale } from "../approved-source.js";
@@ -362,7 +362,7 @@ export const layoutNavigation = {
         ],
         avoid: [
           "Choosing a value in a form or a filter: use RadioGroup, Select or a ButtonGroup with aria-pressed. SegmentedNav reports the current view, not a value.",
-          "Swapping panels with the ARIA tab pattern (a tablist with arrow-key movement): SegmentedNav is navigation and has neither.",
+          "Switching panels within one page: use Tabs, the ARIA tab pattern with a tablist and arrow-key movement. SegmentedNav is navigation and has neither.",
           "Actions: use Button or ButtonGroup.",
           "Navigation across the product: use ProductShell, or BottomTabBar on a phone.",
         ],
@@ -385,6 +385,48 @@ export const layoutNavigation = {
       },
       states: ["default", "icons-badges", "long-labels"],
       render: ({ state, locale }) => <SegmentedNavExample state={state} locale={locale} />,
+    },
+    Tabs: {
+      summary: {
+        "zh-CN": "在同一页里切换几块平级内容：一条标签和一个面板，方向键移动并选中。选中项由你通过 selectedId 与 onSelect 维护；切换不改变页面，不用于页面跳转。",
+        en: "Switches between a few peer panels on one page: a strip of tabs over one panel, with arrow keys moving the selection. You keep the selection through selectedId and onSelect; switching does not change the page and is not page navigation.",
+        ja: "同じページの中で並列のパネルを切り替えます。タブの列と 1 つのパネルからなり、矢印キーで選択を移します。選択は selectedId と onSelect で自分で管理します。切り替えてもページは変わらず、ページ間の移動には使いません。",
+        ko: "같은 페이지 안에서 대등한 패널 몇 개를 전환합니다. 탭 한 줄과 패널 하나로 이루어지며 방향 키로 선택을 옮깁니다. 선택은 selectedId와 onSelect로 직접 관리합니다. 전환해도 페이지는 바뀌지 않으며 페이지 이동에는 쓰지 않습니다.",
+        fr: "Bascule entre quelques panneaux parallèles d’une même page : une rangée d’onglets au-dessus d’un panneau, les flèches déplaçant la sélection. Vous gérez la sélection avec selectedId et onSelect ; basculer ne change pas de page et n’est pas une navigation entre pages.",
+      },
+      props: ["items[{id,label,badge,disabled,disabledReason}]", "selectedId", "onSelect(id)", "label", "children (the selected panel)"],
+      guidance: {
+        purpose: "Switch between a few peer panels of the same page or record, such as a contract's terms, change history and attachments, without leaving the page.",
+        use: [
+          "Two to about seven peer blocks of content of which the reader looks at one at a time.",
+          "Panels whose choice may also be kept in a URL parameter by the product: switching still does not change the page.",
+        ],
+        avoid: [
+          "Navigating between pages or top-level views: use links, ProductShell navigation, SegmentedNav or BottomTabBar. SegmentedNav is a nav of buttons with aria-current and one Tab stop per view; Tabs is a tablist with one Tab stop and arrow keys, over a tabpanel.",
+          "Choosing a value in a form or a filter: use Select, RadioGroup or a ButtonGroup with aria-pressed.",
+          "A sequence the reader goes through in order, such as a sign-up flow: show the position with Stepper; tabs are peers in any order.",
+          "Disabling a tab as the usual way to say its content is unavailable: keep the tab and say why in its panel.",
+        ],
+        behavior: [
+          "It keeps no selection. Pass the selected tab's id as selectedId and update it from onSelect; children render in the one panel, so render the selected panel's content there.",
+          "The strip is a tablist named by label. Each tab is a button with role=\"tab\", aria-selected and aria-controls naming the panel; the panel is a tabpanel named by the selected tab (aria-labelledby). Ids come from useId, so several Tabs on one page do not clash.",
+          "Only one tab is in the Tab order. ArrowRight and ArrowDown move to the next enabled tab and select it, ArrowLeft and ArrowUp to the previous one, wrapping at the ends; Home and End go to the first and last enabled tab; disabled tabs are skipped. Tab then moves into the panel, which takes focus (tabIndex 0) even when it holds no control.",
+          "When selectedId names no enabled tab, an unknown id or a disabled tab, the first enabled tab takes the Tab stop and the selection stays as given.",
+          "A disabled tab keeps the ink of the other unselected tabs, shows a not-allowed cursor and does not react to hover. disabledReason follows the label in its title and is its accessible description: give it whenever you disable a tab.",
+          "badge renders after the label as a small wash tag, only when it is not empty. It is part of the tab's name, so keep it to a count or a short word.",
+          "Unselected tabs are ink-3 and turn ink-2 on hover; the selected tab is ink at weight 600 over a 1px rule-ink underline. A tab and the panel draw the focus ring on keyboard focus, inside or outside a ProductShell.",
+          "The strip never wraps or shrinks its tabs. Wider than its parent, it scrolls sideways inside its own box with no visible scrollbar, and the selected or focused tab scrolls into view there; the page does not widen. Tabs has no built-in text: labels, badges and reasons are yours.",
+        ],
+      },
+      layout: { sizing: "fill", constraint: "The strip and the panel fill the parent's width. Tabs keep their content width and never wrap: a strip wider than its parent scrolls sideways inside its own box, keeping the focus ring and the underline in view. The panel's height follows its content.", implementation: "formal-layout.css.ts" },
+      usage: {
+        typeImports: ['import { useState } from "react";'],
+        imports: ["Text"],
+        setup: ['const [tab, setTab] = useState("terms");'],
+        element: '<Tabs label="Contract" selectedId={tab} onSelect={setTab} items={[{ id: "terms", label: "Terms" }, { id: "history", label: "Change history", badge: "3" }, { id: "files", label: "Attachments" }]}>\n        <Text>{tab === "terms" ? "Valid from 2026-01-01 to 2027-12-31." : tab === "history" ? "Three changes since signing." : "Two attachments."}</Text>\n      </Tabs>',
+      },
+      states: ["default", "disabled", "overflow"],
+      render: ({ state, locale }) => <TabsExample state={state} locale={locale} />,
     },
     Pagination: {
       summary: {
@@ -535,6 +577,13 @@ interface ExampleWords {
   searchTab: string;
   alerts: string;
   stickyCaption: string;
+  tabsPanel: (label: string, count: string) => string;
+  invitesOff: string;
+  tabsDisabled: string;
+  ended: string;
+  archivedTab: string;
+  paused: string;
+  tabsOverflow: string;
 }
 
 // Example text the documentation copy does not carry, in the five documentation locales.
@@ -549,6 +598,8 @@ const words: Record<DocsLocale, ExampleWords> = {
     longApproval: "等待版主批准", longEscalated: "已转给值班负责人", longArchived: "本周已归档", longCaption: "父级只有 260px 时，各段收窄并以省略号结尾，完整标签保留在 title 中。",
     pagesLabel: "发票分页", complete: "不渲染：已显示数已达到总数，上一页链接也一并消失。", missingCount: "不渲染：缺少 total；缺少的计数不按零处理。",
     mainSections: "主要分区", home: "首页", searchTab: "搜索", alerts: "提醒", stickyCaption: "sticky 让标签栏停在这个滚动框的底部。",
+    tabsPanel: (label, count) => `「${label}」共 ${count} 位艺人。`, invitesOff: "邀请功能未开通", tabsDisabled: "不可用的标签与其他未选中标签同为墨色，光标显示为不可用，原因写在提示和读屏描述里。",
+    ended: "已解约", archivedTab: "已归档", paused: "暂停", tabsOverflow: "在 390px 宽的容器里，七个标签在条内横向滚动，页面不会变宽；选中或获得焦点的标签会滚入可见区域。",
   },
   en: {
     notifications: "Notifications", reminderBody: "Owners are reminded 30 days before a contract expires.", environment: "Environment", production: "Production", staging: "Staging",
@@ -560,6 +611,8 @@ const words: Record<DocsLocale, ExampleWords> = {
     longApproval: "Waiting for moderator approval", longEscalated: "Escalated to the shift lead", longArchived: "Archived this week", longCaption: "In a 260px parent the segments shrink and end in an ellipsis; each keeps its full label as its title.",
     pagesLabel: "Invoice pages", complete: "Nothing is rendered: shown has reached total, so the previous link goes too.", missingCount: "Nothing is rendered: total is missing, and a missing count is not zero.",
     mainSections: "Main sections", home: "Home", searchTab: "Search", alerts: "Alerts", stickyCaption: "sticky keeps the bar at the bottom of this scrolling frame.",
+    tabsPanel: (label, count) => `${count} talents in ${label}.`, invitesOff: "Invitations are not enabled", tabsDisabled: "A disabled tab keeps the ink of the other unselected tabs and a not-allowed cursor; its reason is in its title and its accessible description.",
+    ended: "Ended", archivedTab: "Archived", paused: "Paused", tabsOverflow: "In a 390px container the seven tabs scroll sideways inside the strip and the page does not widen; the selected or focused tab scrolls into view.",
   },
   ja: {
     notifications: "通知", reminderBody: "契約満了の30日前に担当者へ通知します。", environment: "環境", production: "本番", staging: "ステージング",
@@ -571,6 +624,8 @@ const words: Record<DocsLocale, ExampleWords> = {
     longApproval: "モデレーターの承認待ち", longEscalated: "当番リーダーに回し済み", longArchived: "今週アーカイブ済み", longCaption: "親が 260px のとき、各セグメントは縮んで省略記号で終わり、完全なラベルは title に残ります。",
     pagesLabel: "請求書のページ", complete: "何も描画しません。表示件数が総数に達したため、前へのリンクも出ません。", missingCount: "何も描画しません。total がなく、件数がないことは 0 とは扱いません。",
     mainSections: "主なセクション", home: "ホーム", searchTab: "検索", alerts: "お知らせ", stickyCaption: "sticky でバーはこのスクロール枠の下端に留まります。",
+    tabsPanel: (label, count) => `「${label}」は ${count} 名です。`, invitesOff: "招待機能は有効になっていません", tabsDisabled: "使えないタブは他の未選択のタブと同じインク色で、カーソルは使用不可の形になります。理由は title と読み上げの説明に入ります。",
+    ended: "契約終了", archivedTab: "アーカイブ済み", paused: "休止中", tabsOverflow: "幅 390px のコンテナーでは、7 つのタブが列の中で横にスクロールし、ページは広がりません。選択中またはフォーカスのあるタブは見える位置までスクロールします。",
   },
   ko: {
     notifications: "알림", reminderBody: "계약 만료 30일 전에 담당자에게 알립니다.", environment: "환경", production: "운영", staging: "스테이징",
@@ -582,6 +637,8 @@ const words: Record<DocsLocale, ExampleWords> = {
     longApproval: "진행자 승인 대기 중", longEscalated: "당번 책임자에게 넘김", longArchived: "이번 주 보관됨", longCaption: "부모가 260px이면 각 구간이 줄어 말줄임표로 끝나며, 전체 레이블은 title에 남습니다.",
     pagesLabel: "청구서 페이지", complete: "아무것도 렌더링하지 않습니다. 표시 수가 전체 수에 도달해 이전 링크도 사라집니다.", missingCount: "아무것도 렌더링하지 않습니다. total이 없으며, 없는 개수는 0으로 보지 않습니다.",
     mainSections: "주요 구역", home: "홈", searchTab: "검색", alerts: "알림", stickyCaption: "sticky로 탭 바가 이 스크롤 영역의 아래쪽에 머뭅니다.",
+    tabsPanel: (label, count) => `'${label}'에 ${count}명이 있습니다.`, invitesOff: "초대 기능이 켜져 있지 않습니다", tabsDisabled: "사용할 수 없는 탭은 다른 선택되지 않은 탭과 같은 잉크 색이고 커서는 사용 불가 모양입니다. 이유는 title과 화면 낭독기 설명에 들어갑니다.",
+    ended: "계약 종료", archivedTab: "보관됨", paused: "일시 중지", tabsOverflow: "너비 390px 컨테이너에서는 일곱 개의 탭이 탭 줄 안에서 가로로 스크롤되며 페이지는 넓어지지 않습니다. 선택되었거나 포커스를 받은 탭은 보이는 곳으로 스크롤됩니다.",
   },
   fr: {
     notifications: "Notifications", reminderBody: "Les responsables sont prévenus 30 jours avant la fin d’un contrat.", environment: "Environnement", production: "Production", staging: "Préproduction",
@@ -593,6 +650,8 @@ const words: Record<DocsLocale, ExampleWords> = {
     longApproval: "En attente d’un modérateur", longEscalated: "Transmis au responsable d’équipe", longArchived: "Archivés cette semaine", longCaption: "Dans un parent de 260px, les segments rétrécissent et finissent par des points de suspension ; chacun garde son libellé complet en title.",
     pagesLabel: "Pages des factures", complete: "Rien n’est rendu : l’affiché a atteint le total, le lien précédent disparaît aussi.", missingCount: "Rien n’est rendu : total manque, et un compte absent ne vaut pas zéro.",
     mainSections: "Sections principales", home: "Accueil", searchTab: "Recherche", alerts: "Alertes", stickyCaption: "sticky garde la barre en bas de ce cadre défilant.",
+    tabsPanel: (label, count) => `${count} talents dans « ${label} ».`, invitesOff: "Les invitations ne sont pas activées", tabsDisabled: "Un onglet désactivé garde l’encre des autres onglets non choisis et un curseur d’interdiction ; sa raison figure dans son title et sa description accessible.",
+    ended: "Terminés", archivedTab: "Archivés", paused: "En pause", tabsOverflow: "Dans un conteneur de 390px, les sept onglets défilent latéralement dans leur rangée sans élargir la page ; l’onglet choisi ou qui reçoit le focus revient dans la zone visible.",
   },
 };
 
@@ -889,6 +948,31 @@ function SegmentedNavExample({ state, locale }: ExampleProps) {
   return <div style={column}>
     {state === "long-labels" ? <div style={{ inlineSize: "100%", maxInlineSize: "260px" }}>{nav}</div> : <div>{nav}</div>}
     <Text size="meta">{state === "long-labels" ? w.longCaption : w.viewing(shown)}</Text>
+  </div>;
+}
+
+function TabsExample({ state, locale }: ExampleProps) {
+  const c = docsCopy(locale), w = words[locale];
+  const [tab, setTab] = useState("all");
+  const items = [
+    { id: "all", label: c.all, badge: "24" },
+    { id: "signed", label: c.signed, badge: "18" },
+    { id: "trial", label: c.trial, badge: "4" },
+    { id: "pending", label: c.pending, badge: "3", ...(state === "disabled" ? { disabled: true, disabledReason: w.invitesOff } : {}) },
+    ...(state === "overflow" ? [
+      { id: "ended", label: w.ended, badge: "12" },
+      { id: "archived", label: w.archivedTab, badge: "40" },
+      { id: "paused", label: w.paused, badge: "2" },
+    ] : []),
+  ];
+  const current = items.find(item => item.id === tab) ?? items[0];
+  const tabs = <Tabs label={c.roster} selectedId={tab} onSelect={setTab} items={items}>
+    <Text>{w.tabsPanel(current.label, current.badge)}</Text>
+  </Tabs>;
+  if (state === "default") return tabs;
+  return <div style={column}>
+    {state === "overflow" ? <div style={phoneFrame}>{tabs}</div> : tabs}
+    <Text size="meta">{state === "overflow" ? w.tabsOverflow : w.tabsDisabled}</Text>
   </div>;
 }
 

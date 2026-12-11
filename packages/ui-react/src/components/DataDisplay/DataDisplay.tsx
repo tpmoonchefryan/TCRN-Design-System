@@ -346,6 +346,11 @@ export function Progress({ value, max = 100, label, className, ...props }: Progr
  * user nothing about where they are in it. Completed steps are marked in data
  * rather than by position, because a product that lets a reader jump back needs
  * "done" and "before the current one" to be different facts.
+ *
+ * It only shows a position and is not a landmark: the steps are an ordered list
+ * named by `label`, and a completed or an upcoming step says so in hidden text
+ * after its label (TCRN-DS-STORY-192). A product whose steps link back wraps it in
+ * its own `nav`.
  */
 export interface StepperStep {
   id: string;
@@ -360,28 +365,48 @@ export interface StepperProps extends HTMLAttributes<HTMLElement> {
   currentId: string;
   /** Accessible name for the sequence. */
   label: string;
+  /** Which language the built-in step states are said in: the surrounding ProductShell's, else the page's. */
+  locale?: TcrnLocale | string;
 }
 
-export function Stepper({ steps, currentId, label, className, ...props }: StepperProps) {
+/** The words a screen reader hears after a step's label: what is done and what is still ahead. */
+const stepperStateLabels: Record<TcrnLocale, { complete: string; upcoming: string }> = {
+  "zh-CN": { complete: "，已完成", upcoming: "，未开始" },
+  en: { complete: ", completed", upcoming: ", not started" },
+  ja: { complete: "、完了", upcoming: "、未着手" },
+  ko: { complete: ", 완료", upcoming: ", 시작 전" },
+  fr: { complete: ", terminée", upcoming: ", non commencée" }
+};
+
+export function Stepper({ steps, currentId, label, locale, className, ...props }: StepperProps) {
+  const states = stepperStateLabels[resolveDocumentLocale(useInheritedLocale(locale))];
   return (
-    <nav {...props} className={cx("tcrn-stepper", className)} data-stepper="true" aria-label={label}>
-      <ol className="tcrn-stepper__list">
+    <div {...props} className={cx("tcrn-stepper", className)} data-stepper="true">
+      <ol className="tcrn-stepper__list" aria-label={label}>
         {steps.map((step, index) => {
           const current = step.id === currentId;
+          // The current step reads as current even when it was completed before: a reader who
+          // went back is on it again.
+          const state = current ? "current" : step.complete ? "complete" : "upcoming";
           return (
             <li key={step.id}
               className={cx("tcrn-stepper__step", current && "tcrn-stepper__step--current", step.complete && "tcrn-stepper__step--complete")}
-              data-step-state={current ? "current" : step.complete ? "complete" : "upcoming"}
+              data-step-state={state}
               aria-current={current ? "step" : undefined}
             >
-              <span className="tcrn-stepper__marker" aria-hidden="true">{index + 1}</span>
-              <span className="tcrn-stepper__label">{step.label}</span>
+              <span className="tcrn-stepper__marker" aria-hidden="true">
+                {state === "complete" ? <Icon name="check" size="sm" /> : index + 1}
+              </span>
+              <span className="tcrn-stepper__label">
+                {step.label}
+                {state === "current" ? null : <span className="tcrn-sr-only">{states[state]}</span>}
+              </span>
               {step.description ? <span className="tcrn-stepper__description">{step.description}</span> : null}
             </li>
           );
         })}
       </ol>
-    </nav>
+    </div>
   );
 }
 

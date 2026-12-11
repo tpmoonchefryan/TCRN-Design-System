@@ -23,9 +23,7 @@ exports have no shard of their own. `PageHeader`, `ProductShellSearch`,
 `SkipLink` and `TcrnBrandMark` are parts that published components render: use
 them through `ProductShell` (`pageHeader`, `searchProvider`, its locale and theme
 controls and `skipLinkLabel`), `ShellMenu`, `ShellDropdown`, `PublicSiteHeader`,
-`ProductLogo` and `ProductLockup`. `Tabs` stays exported for compatibility while
-its promotion awaits Owner visual review; until it has a shard, switch views with
-`SegmentedNav` or separate routes. The normal checker reports importing or
+`ProductLogo` and `ProductLockup`. The normal checker reports importing or
 rendering any of these exports as `UNPUBLISHED_COMPONENT_FAMILY`.
 
 The pinned boards quote Site v2 as published and also name components that are not
@@ -33,9 +31,10 @@ approved exports. Instead of `Field`, label the control natively and keep it in 
 host form column; instead of the `NavItem` component (the approved `NavItem` type
 only describes `SegmentedNav` items), use `LinkButton`, `SegmentedNav` or the shell
 navigation; instead of `SettingChoice`, use `Select`, or `RadioGroup` for two values
-whose labels fit. `Stepper`, a process-position indicator, and `TocRail` have no
-published counterpart: numbers use `NumberInput`, and the page provides its own
-contents list. A formal shard's `normativeText` is the reader text of its board
+whose labels fit. `TocRail` has no published counterpart: the page provides its own
+contents list. `Stepper`, which the inputs board names as the process-position
+indicator, is published: it shows a position in a linear process, and numbers use
+`NumberInput`. A formal shard's `normativeText` is the reader text of its board
 line that the portal shows, with these references replaced or removed; its `source`
 gives the exact pinned line.
 
@@ -71,7 +70,9 @@ server render and the hydrating client.
 Separate distinct top-level functional modules into dedicated pages or switched views
 rather than stacking unrelated domains onto a single monolithic page. Navigate
 between pages or top-level views with published DS navigation primitives
-(`ProductShell`, `PublicSiteHeader`, `SegmentedNav`, or `BottomTabBar`).
+(`ProductShell`, `PublicSiteHeader`, `SegmentedNav`, or `BottomTabBar`), and switch
+panels within one page with `Tabs`: it does not change the page and is not for
+navigating between pages; its shard sets out how it differs from `SegmentedNav`.
 Paginate long tables, galleries, catalogs, rosters, and feeds with bounded page
 sizes. A list whose total is known uses `NumberedPagination`: page numbers,
 previous/next and the page-size choice, where a new page size returns to page 1.

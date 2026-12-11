@@ -56,13 +56,6 @@ const readerSummaries: Readonly<Record<string, ApprovedApi["summary"]>> = {
     ko: "productId와 locale로 등록 문구와 태그라인을 선택합니다. 전체·레일·첫 줄은 같은 마크를 사용합니다. TCRN 워드마크의 접미부에는 해당 제품의 짙은 색을 사용합니다.",
     fr: "Fournir productId et locale pour les textes et slogans enregistrés. Les blocs complet, rail et première ligne partagent le symbole. Les suffixes TCRN utilisent la couleur foncée de leur produit.",
   },
-  NumberInput: {
-    "zh-CN": "提供标签与单位，以 min/max 约束范围。原生 number 保留键盘、粘贴、校验并隐藏 spin。",
-    en: "Supply label and unit, min/max for limits. Native number preserves typing, paste and validation; spin buttons are hidden.",
-    ja: "ラベルと単位、範囲の min/max を指定します。number の入力・貼付・検証を保ち、スピンは隠します。",
-    ko: "레이블·단위와 min/max를 제공합니다. number의 입력·붙여넣기·검증을 유지하고 스핀은 숨깁니다.",
-    fr: "Fournir libellé, unité et min/max. Le nombre natif garde saisie, collage et validation ; masquer les flèches.",
-  },
 };
 
 const readerProps: Readonly<Record<string, string>> = {
@@ -90,11 +83,10 @@ const readerDetailEdits: Readonly<Record<string, readonly (readonly [string, str
     ["（Owner 2026-10-11）", ""],
   ],
   Button: [[" size 的 lg 为本批新增值。", ""], ["（C8）", ""], ["导航（用 NavItem / Tabs）", "导航（用 LinkButton 或 SegmentedNav）"]],
-  ButtonGroup: [["ButtonGroup 新增 ·", "ButtonGroup ·"], ["（用 Tabs / SegmentedNav）", "（用 SegmentedNav）"]],
+  ButtonGroup: [["ButtonGroup 新增 ·", "ButtonGroup ·"]],
   Input: [["Field（第五批）或表单网格定宽", "产品的表单列或表单网格定宽"]],
   Textarea: [["Field（第五批）或表单网格定宽", "产品的表单列或表单网格定宽"]],
   Select: [["超过两项或二值放不下时由 SettingChoice 落到它。", "设置值超过两项、或两项放不下时用它。"]],
-  NumberInput: [["；Stepper 只表达流程位置。", "。"]],
   ProductShell: [
     ["三版都出自 Logos 板：标（A 段）、侧栏尺度（E 段侧栏）、锁定块（E 段）", "使用产品标、侧栏尺度首行与完整锁定块"],
     ["（TocRail、书签栏）", ""],
@@ -301,10 +293,10 @@ const readerDetailTranslations: Readonly<Record<FormalComponentName, Readonly<Re
     fr: "ClipboardCopyButton text · ariaLabel · locale · surcharges *Label · resetDelayMs · onCopyStateChange En bref : copie un texte, annonce chacun de ses cinq états dans le texte du bouton et revient à idle après 2 secondes. À fournir : text et ariaLabel ; les valeurs sensibles passent par la version React (jamais écrites dans le DOM) ; les pages statiques utilisent mountStaticClipboardCopyButton. Apparence : secondary sm par défaut ; quiet sm possible dans une ligne de texte ; idle porte l’icône copy, copied utilise check et failed alert-triangle. Ne pas utiliser : comme bouton principal ; pour copier tout un bloc de plusieurs lignes sans texte de retour.",
   },
   ButtonGroup: {
-    en: "ButtonGroup · ariaLabel · size · variant secondary|quiet · children Button / IconButton In short: joins two to five actions of the same kind into one strip with a shared outline and dividers; single choice uses aria-pressed on the children, and the group handles only geometry and accessibility. Supply: ariaLabel (the name of the role=group); each child's own label or ariaLabel. Container: toolbars, page headers; inside the group, the focus ring is raised to the top layer. Do not use for: view tabs and navigation (use SegmentedNav); more than five items (use Select or Menu); mixing in primary buttons.",
-    ja: "ButtonGroup · ariaLabel · size · variant secondary|quiet · children Button / IconButton 要点：同じ種類の操作 2〜5 個を 1 本につなぎ、輪郭と区切りを共有します。単一選択は子の aria-pressed で表し、グループは形状とアクセシビリティだけを受け持ちます。 指定するもの：ariaLabel（role=group の名前）。子それぞれの label または ariaLabel。 コンテナ：ツールバー、ページヘッダー。グループ内のフォーカスリングは最前面に出ます。 使わない場面：表示切り替えのタブとナビゲーション（SegmentedNav を使う）、5 項目を超える場合（Select または Menu を使う）、主ボタンを混ぜること。",
-    ko: "ButtonGroup · ariaLabel · size · variant secondary|quiet · children Button / IconButton 요약: 같은 종류의 동작 2~5개를 한 줄로 이어 윤곽과 구분선을 함께 씁니다. 단일 선택은 자식의 aria-pressed로 나타내며, 그룹은 형태와 접근성만 맡습니다. 제공할 것: ariaLabel(role=group의 이름), 자식 각각의 label 또는 ariaLabel. 컨테이너: 도구 모음, 페이지 헤더. 그룹 안의 포커스 링은 맨 위 레이어로 올라옵니다. 사용하지 않음: 보기 탭과 탐색(SegmentedNav 사용), 다섯 개 초과(Select 또는 Menu 사용), 주 버튼 섞기.",
-    fr: "ButtonGroup · ariaLabel · size · variant secondary|quiet · children Button / IconButton En bref : réunit deux à cinq actions de même nature en une seule bande au contour et aux séparateurs partagés ; le choix unique passe par aria-pressed sur les enfants, et le groupe ne gère que la géométrie et l’accessibilité. À fournir : ariaLabel (le nom du role=group) ; le label ou l’ariaLabel de chaque enfant. Conteneur : barres d’outils, en-têtes de page ; dans le groupe, l’anneau de focus passe au premier plan. Ne pas utiliser pour : onglets de vue et navigation (utiliser SegmentedNav) ; plus de cinq éléments (utiliser Select ou Menu) ; mélanger des boutons principaux.",
+    en: "ButtonGroup · ariaLabel · size · variant secondary|quiet · children Button / IconButton In short: joins two to five actions of the same kind into one strip with a shared outline and dividers; single choice uses aria-pressed on the children, and the group handles only geometry and accessibility. Supply: ariaLabel (the name of the role=group); each child's own label or ariaLabel. Container: toolbars, page headers; inside the group, the focus ring is raised to the top layer. Do not use for: view tabs and navigation (use Tabs or SegmentedNav); more than five items (use Select or Menu); mixing in primary buttons.",
+    ja: "ButtonGroup · ariaLabel · size · variant secondary|quiet · children Button / IconButton 要点：同じ種類の操作 2〜5 個を 1 本につなぎ、輪郭と区切りを共有します。単一選択は子の aria-pressed で表し、グループは形状とアクセシビリティだけを受け持ちます。 指定するもの：ariaLabel（role=group の名前）。子それぞれの label または ariaLabel。 コンテナ：ツールバー、ページヘッダー。グループ内のフォーカスリングは最前面に出ます。 使わない場面：表示切り替えのタブとナビゲーション（Tabs または SegmentedNav を使う）、5 項目を超える場合（Select または Menu を使う）、主ボタンを混ぜること。",
+    ko: "ButtonGroup · ariaLabel · size · variant secondary|quiet · children Button / IconButton 요약: 같은 종류의 동작 2~5개를 한 줄로 이어 윤곽과 구분선을 함께 씁니다. 단일 선택은 자식의 aria-pressed로 나타내며, 그룹은 형태와 접근성만 맡습니다. 제공할 것: ariaLabel(role=group의 이름), 자식 각각의 label 또는 ariaLabel. 컨테이너: 도구 모음, 페이지 헤더. 그룹 안의 포커스 링은 맨 위 레이어로 올라옵니다. 사용하지 않음: 보기 탭과 탐색(Tabs 또는 SegmentedNav 사용), 다섯 개 초과(Select 또는 Menu 사용), 주 버튼 섞기.",
+    fr: "ButtonGroup · ariaLabel · size · variant secondary|quiet · children Button / IconButton En bref : réunit deux à cinq actions de même nature en une seule bande au contour et aux séparateurs partagés ; le choix unique passe par aria-pressed sur les enfants, et le groupe ne gère que la géométrie et l’accessibilité. À fournir : ariaLabel (le nom du role=group) ; le label ou l’ariaLabel de chaque enfant. Conteneur : barres d’outils, en-têtes de page ; dans le groupe, l’anneau de focus passe au premier plan. Ne pas utiliser pour : onglets de vue et navigation (utiliser Tabs ou SegmentedNav) ; plus de cinq éléments (utiliser Select ou Menu) ; mélanger des boutons principaux.",
   },
   Input: inputDetails,
   Textarea: inputDetails,
@@ -333,10 +325,10 @@ const readerDetailTranslations: Readonly<Record<FormalComponentName, Readonly<Re
     fr: "MultiSelect options · value/defaultValue · onChange · presentation native|dropdown|checkboxes · emptySelectionLabel · clearSelectionLabel En bref : choix multiple dans un ensemble fermé ; dropdown est la présentation habituelle : fermé, il résume les éléments choisis ; ouvert, c’est une listbox bornée par body. À fournir : options ; emptySelectionLabel pour dropdown ; clearSelectionLabel pour checkboxes ; dans une liste obligatoire, au moins une option activable est choisie. Pages statiques : mountStaticMultiSelect. Ne pas utiliser pour : les ensembles ouverts (resolveFieldValueControl les classe comme unsupported).",
   },
   NumberInput: {
-    en: "NumberInput min · max · step · inputMode · disabledReason In short: numbers use the number control: a native number input that keeps the keyboard, pasting and range validation. Supply: label and unit (the unit goes in the label or the hint); the range with min/max. Appearance: the native spin buttons are hidden, min-width 12ch, tabular figures.",
-    ja: "NumberInput min · max · step · inputMode · disabledReason 要点：数値には数値のコントロールを使います。ネイティブの number で、キーボード、貼り付け、範囲の検証をすべて保ちます。 指定するもの：label と単位（単位は label または hint に書く）。範囲は min/max。 外観：ネイティブの spin ボタンを隠し、min-width 12ch、tabular 数字。",
-    ko: "NumberInput min · max · step · inputMode · disabledReason 요약: 숫자에는 숫자 컨트롤을 씁니다. 기본 number이며 키보드, 붙여넣기, 범위 검증을 모두 유지합니다. 제공할 것: label과 단위(단위는 label 또는 hint에 씀), 범위는 min/max. 모양: 기본 spin 버튼을 숨기고 min-width 12ch, tabular 숫자.",
-    fr: "NumberInput min · max · step · inputMode · disabledReason En bref : les nombres passent par le contrôle de nombre : un number natif qui conserve le clavier, le collage et la validation de plage. À fournir : label et unité (l’unité va dans le label ou le hint) ; la plage avec min/max. Apparence : boutons spin natifs masqués, min-width 12ch, chiffres tabulaires (tabular).",
+    en: "NumberInput min · max · step · inputMode · disabledReason In short: numbers use the number control: a native number input that keeps the keyboard, pasting and range validation; Stepper only shows a position in a process. Supply: label and unit (the unit goes in the label or the hint); the range with min/max. Appearance: the native spin buttons are hidden, min-width 12ch, tabular figures.",
+    ja: "NumberInput min · max · step · inputMode · disabledReason 要点：数値には数値のコントロールを使います。ネイティブの number で、キーボード、貼り付け、範囲の検証をすべて保ちます。Stepper は手続きの中の位置を示すだけです。 指定するもの：label と単位（単位は label または hint に書く）。範囲は min/max。 外観：ネイティブの spin ボタンを隠し、min-width 12ch、tabular 数字。",
+    ko: "NumberInput min · max · step · inputMode · disabledReason 요약: 숫자에는 숫자 컨트롤을 씁니다. 기본 number이며 키보드, 붙여넣기, 범위 검증을 모두 유지합니다. Stepper는 절차 안의 위치만 나타냅니다. 제공할 것: label과 단위(단위는 label 또는 hint에 씀), 범위는 min/max. 모양: 기본 spin 버튼을 숨기고 min-width 12ch, tabular 숫자.",
+    fr: "NumberInput min · max · step · inputMode · disabledReason En bref : les nombres passent par le contrôle de nombre : un number natif qui conserve le clavier, le collage et la validation de plage ; Stepper indique seulement une position dans un parcours. À fournir : label et unité (l’unité va dans le label ou le hint) ; la plage avec min/max. Apparence : boutons spin natifs masqués, min-width 12ch, chiffres tabulaires (tabular).",
   },
   DatePicker: {
     en: "DatePicker value ISO · min · max In short: a native date input; the value is always YYYY-MM-DD, and the display format follows the reader's system. Supply: label; the range with min/max. Appearance: a calendar icon on the right, 14, in tertiary ink; the native indicator covers the same 30px area transparently, and a click opens the system calendar.",

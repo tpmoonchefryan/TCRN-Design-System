@@ -673,10 +673,61 @@ test("generated field usage and checker requirements share the actual AI closure
   }
 });
 
+// TCRN-DS-STORY-191: Tabs has its own shard. Declared and used, the page passes; used without being
+// declared, it is only a task rule the declaration did not select, no longer an unpublished family.
+test("Tabs is a published adopted component: declared it passes, undeclared it is only TASK_RULE_NOT_SELECTED", t => {
+  const shard = index.rules.find(rule => rule.id === "component/Tabs");
+  assert.ok(shard, "component/Tabs is in the index");
+  assert.equal(shard.kind, "adopted-component");
+  assert.ok(shard.required.includes("pattern/batch3-components-and-shell"));
+  const source = `import { useState } from "react";
+import { Tabs, Text } from "@tcrn/ui-react/approved";
+export function ContractPanels() {
+  const [tab, setTab] = useState("terms");
+  return <Tabs label="Contract" selectedId={tab} onSelect={setTab} items={[{ id: "terms", label: "Terms" }, { id: "history", label: "Change history", badge: "3" }]}><Text>Terms</Text></Tabs>;
+}`;
+  const input = fixture(t, source, ["Tabs", "Text"]);
+  input.declaration.patterns = ["batch3-components-and-shell"];
+  input.write();
+  const declared = input.run();
+  assert.equal(declared.ok, true, JSON.stringify(declared.findings));
+  assert.ok(declared.requiredRules.includes("component/Tabs"));
+  assert.deepEqual(declared.usedComponents, ["Tabs", "Text"]);
+  input.declaration.components = ["Text"];
+  input.write();
+  const undeclared = input.run();
+  assert.equal(undeclared.ok, false);
+  assert.deepEqual(undeclared.findings.map(finding => finding.replace(/^.*: /, "")), ["TASK_RULE_NOT_SELECTED:Tabs"]);
+});
+
+// TCRN-DS-STORY-192: Stepper has its own shard, as Tabs does.
+test("Stepper is a published adopted component: declared it passes, undeclared it is only TASK_RULE_NOT_SELECTED", t => {
+  const shard = index.rules.find(rule => rule.id === "component/Stepper");
+  assert.ok(shard, "component/Stepper is in the index");
+  assert.equal(shard.kind, "adopted-component");
+  assert.ok(shard.required.includes("pattern/batch3-components-and-shell"));
+  const source = `import { Stepper, Text } from "@tcrn/ui-react/approved";
+export function SetupProgress() {
+  return <><Stepper label="Account setup" currentId="documents" locale="en" steps={[{ id: "details", label: "Fill in details", complete: true }, { id: "documents", label: "Upload documents" }]} /><Text>Upload both sides of the ID card.</Text></>;
+}`;
+  const input = fixture(t, source, ["Stepper", "Text"]);
+  input.declaration.patterns = ["batch3-components-and-shell"];
+  input.write();
+  const declared = input.run();
+  assert.equal(declared.ok, true, JSON.stringify(declared.findings));
+  assert.ok(declared.requiredRules.includes("component/Stepper"));
+  assert.deepEqual(declared.usedComponents, ["Stepper", "Text"]);
+  input.declaration.components = ["Text"];
+  input.write();
+  const undeclared = input.run();
+  assert.equal(undeclared.ok, false);
+  assert.deepEqual(undeclared.findings.map(finding => finding.replace(/^.*: /, "")), ["TASK_RULE_NOT_SELECTED:Stepper"]);
+});
+
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
-  // Existing adopted components, the four layout primitives, DataGrid and NumberedPagination.
-  assert.equal(adoptedRules.length, 51);
+  // Existing adopted components, the four layout primitives, DataGrid, NumberedPagination, Tabs and Stepper.
+  assert.equal(adoptedRules.length, 53);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (

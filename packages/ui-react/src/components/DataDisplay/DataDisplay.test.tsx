@@ -22,7 +22,8 @@ import {
 } from "./DataDisplay.js";
 import { dataDisplayCss } from "../../styles/data-display.css.js";
 import { EmptyState, EnvironmentBanner, ErrorState, StateSurface } from "../Feedback/index.js";
-import { TopBar } from "../Navigation/index.js";
+import { ProductShell, TopBar } from "../Navigation/index.js";
+import { JSDOM } from "jsdom";
 
 test("standalone FilterBar preserves its named section and supplied controls", () => {
   const html = renderToStaticMarkup(<FilterBar label="Project filters"><button type="button" aria-pressed="true">Active</button><span>3 selected</span></FilterBar>);
@@ -368,6 +369,73 @@ test("STORY-092 the current step is announced, and completion is a separate fact
     <Stepper label="Setup" currentId="one" steps={[{ id: "one", label: "A" }, { id: "two", label: "B", complete: true }]} />
   );
   assert.match(jumped, /data-step-state="complete"/);
+});
+
+/**
+ * TCRN-DS-STORY-192: the promoted Stepper is no landmark: an ordered list named by its label, whose
+ * completed and upcoming steps say so in hidden text, in the five built-in languages, the shell's when it
+ * sits in one; a completed step shows a check, the current and the upcoming steps their number.
+ */
+test("STORY-192 Stepper is a named ordered list with hidden step states in five languages and a check on completed steps (TCRN-DS-STORY-192)", () => {
+  const steps = [
+    { id: "details", label: "Details", description: "Contact information", complete: true },
+    { id: "documents", label: "Documents" },
+    { id: "contract", label: "Contract" },
+    { id: "account", label: "Account" }
+  ];
+  const document = new JSDOM(renderToStaticMarkup(<Stepper label="Account setup" currentId="documents" steps={steps} locale="en" data-testid="setup" />)).window.document;
+  const root = document.querySelector(".tcrn-stepper");
+  assert.ok(root);
+  assert.equal(root.localName, "div", "the root is no nav landmark");
+  assert.equal(root.getAttribute("data-testid"), "setup", "other attributes reach the root");
+  assert.equal(root.getAttribute("aria-label"), null);
+  assert.equal(document.querySelector("nav"), null);
+  const list = root.querySelector(":scope > ol.tcrn-stepper__list");
+  assert.equal(list?.getAttribute("aria-label"), "Account setup", "the list carries the name");
+  const items = [...document.querySelectorAll("li.tcrn-stepper__step")];
+  assert.deepEqual(items.map((item) => item.getAttribute("data-step-state")), ["complete", "current", "upcoming", "upcoming"]);
+  assert.deepEqual(items.map((item) => item.getAttribute("aria-current")), [null, "step", null, null]);
+  // Hidden words after the label; the current step has none, aria-current says it.
+  assert.deepEqual(items.map((item) => item.querySelector(".tcrn-stepper__label .tcrn-sr-only")?.textContent ?? null), [", completed", null, ", not started", ", not started"]);
+  assert.deepEqual(items.map((item) => item.querySelector(".tcrn-stepper__label")?.textContent), ["Details, completed", "Documents", "Contract, not started", "Account, not started"]);
+  // The marker is decorative: a check on a completed step, the number elsewhere.
+  for (const item of items) assert.equal(item.querySelector(".tcrn-stepper__marker")?.getAttribute("aria-hidden"), "true");
+  assert.equal(items[0].querySelector(".tcrn-stepper__marker svg")?.getAttribute("data-icon-name"), "check");
+  assert.deepEqual(items.slice(1).map((item) => item.querySelector(".tcrn-stepper__marker")?.textContent), ["2", "3", "4"]);
+  assert.equal(items[0].querySelector(".tcrn-stepper__description")?.textContent, "Contact information");
+  // A reader who went back is on a completed step again: it is drawn and announced as current.
+  const revisit = new JSDOM(renderToStaticMarkup(<Stepper label="Setup" currentId="details" steps={[...steps.slice(0, 1), { ...steps[1], complete: true }, ...steps.slice(2)]} locale="en" />)).window.document;
+  const revisited = [...revisit.querySelectorAll("li")];
+  assert.deepEqual(revisited.map((item) => item.getAttribute("data-step-state")), ["current", "complete", "upcoming", "upcoming"]);
+  assert.equal(revisited[0].querySelector(".tcrn-sr-only"), null);
+  assert.equal(revisited[0].querySelector(".tcrn-stepper__marker")?.textContent, "1");
+  assert.ok(revisited[0].classList.contains("tcrn-stepper__step--current") && revisited[0].classList.contains("tcrn-stepper__step--complete"));
+  // Five languages, from locale or from the shell the stepper sits in.
+  const words: Record<string, [string, string]> = {
+    "zh-CN": ["，已完成", "，未开始"], en: [", completed", ", not started"], ja: ["、完了", "、未着手"], ko: [", 완료", ", 시작 전"], fr: [", terminée", ", non commencée"]
+  };
+  const stateWords = (html: string) => [...new JSDOM(html).window.document.querySelectorAll(".tcrn-stepper .tcrn-sr-only")].map((node) => node.textContent);
+  for (const [locale, [complete, upcoming]] of Object.entries(words)) {
+    assert.deepEqual(stateWords(renderToStaticMarkup(<Stepper label="Setup" currentId="documents" steps={steps} locale={locale} />)), [complete, upcoming, upcoming], locale);
+    const shell = renderToStaticMarkup(
+      <ProductShell productName="Onboarding" moduleName="Setup" brandProductId="tms" currentRouteLabel="Setup" pageHeader={{ title: "Setup" }}
+        currentLocale={locale} locales={[{ locale, nativeName: locale }]} navGroups={[{ id: "setup", label: "Setup", items: [{ id: "steps", label: "Steps", href: "/steps", selected: true }] }]} menuShortcut={false}>
+        <Stepper label="Setup" currentId="documents" steps={steps} />
+      </ProductShell>
+    );
+    assert.deepEqual(stateWords(shell), [complete, upcoming, upcoming], `${locale} shell`);
+  }
+  // The styles: ink markers, connectors and the stacked arrangement at 720px of its own width.
+  for (const rule of [
+    /\.tcrn-stepper \{\n  container: tcrn-stepper \/ inline-size;/,
+    /\.tcrn-stepper__list \{\n  display: grid;\n  grid-auto-flow: column;\n  grid-auto-columns: minmax\(0, 1fr\);\n  margin: 0;\n  padding: 0;\n  list-style: none;/,
+    /\.tcrn-stepper__step--complete \.tcrn-stepper__marker \{\n  background: var\(--tcrn-color-wash\);\n  box-shadow: none;\n  color: var\(--tcrn-color-ink-2\);/,
+    /\.tcrn-stepper__step--current \.tcrn-stepper__marker \{\n  background: var\(--tcrn-color-rule\);\n  box-shadow: none;\n  color: var\(--tcrn-color-panel\);/,
+    /\.tcrn-stepper__step--complete:not\(:last-child\)::after \{\n  background: var\(--tcrn-color-rule\);/,
+    /@container tcrn-stepper \(max-width: 720px\) \{\n  \.tcrn-stepper__list \{\n    grid-auto-flow: row;/
+  ]) assert.match(dataDisplayCss, rule);
+  // The current rules follow the completed ones, so a revisited step is drawn as current.
+  assert.ok(dataDisplayCss.indexOf(".tcrn-stepper__step--current .tcrn-stepper__marker") > dataDisplayCss.indexOf(".tcrn-stepper__step--complete .tcrn-stepper__marker"));
 });
 
 
