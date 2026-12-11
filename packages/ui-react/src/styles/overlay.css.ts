@@ -224,7 +224,20 @@ export const overlayCss = `
   display: grid;
   place-items: center;
   padding: var(--tcrn-space-4);
-  background-color: color-mix(in srgb, var(--tcrn-color-ink) 32%, transparent);
+  background-color: color-mix(in srgb, var(--tcrn-stage-bg) 32%, transparent);
+}
+/* A Menu, Popover, Tooltip or MultiSelect list opened inside a Dialog or drawer is portaled into
+ * that modal's backdrop (data-overlay-layer-host), so it sits above the panel instead of below it
+ * and stays out of the inert page behind the modal. The panel is 201, these are 202. */
+.tcrn-dialog-backdrop > .tcrn-menu,
+.tcrn-dialog-backdrop > .tcrn-popover,
+.tcrn-dialog-backdrop > .tcrn-tooltip__content,
+.tcrn-dialog-backdrop > .tcrn-multi-select-dropdown__list,
+.tcrn-drawer-backdrop > .tcrn-menu,
+.tcrn-drawer-backdrop > .tcrn-popover,
+.tcrn-drawer-backdrop > .tcrn-tooltip__content,
+.tcrn-drawer-backdrop > .tcrn-multi-select-dropdown__list {
+  z-index: 202;
 }
 .tcrn-dialog-backdrop--stage {
   background-color: rgba(10, 10, 8, 0.78);
@@ -342,23 +355,137 @@ export const overlayCss = `
 .tcrn-confirm-dialog {
   inline-size: min(440px, calc(100vw - 2 * var(--tcrn-space-4)));
 }
-.tcrn-detail-drawer,
-.tcrn-action-drawer {
+/* DetailDrawer and ActionDrawer: a modal panel on the inline-end edge over a dark scrim, the same
+ * stage-bg 32% as Dialog. The backdrop is the size container, so the narrow form follows the
+ * viewport without a media query. */
+.tcrn-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: color-mix(in srgb, var(--tcrn-stage-bg) 32%, transparent);
+}
+.tcrn-drawer {
   --tcrn-color-surface: var(--tcrn-color-panel);
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 201;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--tcrn-space-3h);
-  min-inline-size: 0;
-  padding: var(--tcrn-space-4);
-  border-radius: var(--tcrn-radius-panel);
+  inline-size: min(480px, 100%);
+  max-block-size: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-start-start-radius: var(--tcrn-radius-paper);
+  border-end-start-radius: var(--tcrn-radius-paper);
   background-color: var(--tcrn-color-panel);
   color: var(--tcrn-color-ink);
-  box-shadow: var(--tcrn-elevation-s2);
+  box-shadow: var(--tcrn-elevation-s3);
 }
-.tcrn-detail-drawer[aria-hidden="true"],
-.tcrn-action-drawer[aria-hidden="true"] {
-  display: none;
+.tcrn-drawer--lg {
+  inline-size: min(680px, 100%);
+}
+.tcrn-drawer__header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tcrn-space-3);
+  padding: var(--tcrn-space-4) var(--tcrn-space-4) var(--tcrn-space-3);
+  border-block-end: 1px solid var(--tcrn-color-line);
+}
+.tcrn-drawer__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tcrn-space-0h);
+  min-inline-size: 0;
+}
+.tcrn-drawer__title {
+  margin: 0;
+}
+.tcrn-drawer__subtitle {
+  margin: 0;
+  color: var(--tcrn-color-ink-2);
+  font-family: var(--tcrn-type-family-ui);
+  font-size: var(--tcrn-type-size-meta);
+  line-height: var(--tcrn-type-line-caption);
+}
+.tcrn-drawer__close {
+  flex: none;
+}
+/* The body is the scroll container; DetailDrawer keeps it in the Tab order (as TableShell does with
+ * its scroller) and draws its ring inside, because the panel clips at its edges. */
+.tcrn-drawer__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--tcrn-space-3h);
+  min-block-size: 0;
+  padding: var(--tcrn-space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tcrn-drawer__body:focus {
+  outline: none;
+}
+.tcrn-drawer__body:where(:focus-visible, [data-tcrn-preview-state="focus"]) {
+  outline: 2px solid transparent;
+  box-shadow: inset 0 0 0 2px var(--tcrn-color-acc);
+}
+.tcrn-drawer__footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tcrn-space-2);
+  padding: var(--tcrn-space-3) var(--tcrn-space-4);
+  border-block-start: 1px solid var(--tcrn-color-line);
+}
+.tcrn-drawer__footer-start {
+  margin-inline-end: auto;
+}
+/* ActionDrawer close request with unsaved input: the footer holds the confirmation bar full-width. */
+.tcrn-drawer__footer > .tcrn-inline-confirm-bar {
+  flex: 1 1 100%;
+}
+/* Narrow form: below 720px it rises from the bottom edge like the ShellMenu Sheet, full width, at
+ * most 84% high and never above the top band, paper radius on the top corners. The backdrop is
+ * fixed to the viewport, so a viewport media query matches its width (TCRN-DS-STORY-195 design draft). */
+@media (max-width: 720px) {
+  .tcrn-drawer,
+  .tcrn-drawer--lg {
+    inset-block-start: auto;
+    inset-inline: 0;
+    inline-size: 100%;
+    max-block-size: min(84%, calc(100% - var(--tcrn-shell-strip-h)));
+    border-radius: var(--tcrn-radius-paper) var(--tcrn-radius-paper) 0 0;
+  }
+  .tcrn-drawer__footer {
+    padding-block-end: max(var(--tcrn-space-3), env(safe-area-inset-bottom));
+  }
+}
+/* Motion: the scrim fades over the fill duration; the panel fades and travels one space-4 from its
+ * edge over the move duration. Under reduced motion nothing animates. */
+@media (prefers-reduced-motion: no-preference) {
+  .tcrn-drawer-backdrop {
+    transition: opacity var(--tcrn-motion-duration-fill) var(--tcrn-motion-ease);
+  }
+  .tcrn-drawer {
+    transition:
+      opacity var(--tcrn-motion-duration-move) var(--tcrn-motion-ease),
+      transform var(--tcrn-motion-duration-move) var(--tcrn-motion-ease);
+  }
+  @starting-style {
+    .tcrn-drawer-backdrop {
+      opacity: 0;
+    }
+    .tcrn-drawer {
+      opacity: 0;
+      transform: translateX(var(--tcrn-space-4));
+    }
+  }
 }
 /* InlineConfirmBar: two-stage in-flow confirmation bar */
 .tcrn-inline-confirm-bar {

@@ -232,6 +232,8 @@ export {
   Tooltip,
   Dialog,
   ConfirmActionDialog,
+  DetailDrawer,
+  ActionDrawer,
   InlineConfirmBar,
   computeFloatingPosition,
   mountStaticOverlayBoundary
@@ -249,6 +251,9 @@ export type {
   DialogSurface,
   DialogSize,
   DialogProps,
+  DrawerSize,
+  DrawerVariant,
+  DrawerProps,
   ConfirmTone,
   ConfirmActionDialogProps,
   InlineConfirmBarProps

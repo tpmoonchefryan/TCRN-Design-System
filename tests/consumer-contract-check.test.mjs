@@ -726,8 +726,8 @@ export function SetupProgress() {
 
 test("Batch 3 adopted components and pattern/batch3-components-and-shell resolve cleanly from @tcrn/ui-react/approved", t => {
   const adoptedRules = index.rules.filter(rule => rule.kind === "adopted-component");
-  // Existing adopted components, four layout primitives, DataGrid, NumberedPagination, Tabs, Stepper and Skeleton.
-  assert.equal(adoptedRules.length, 54);
+  // Existing adopted components, four layout primitives, DataGrid, NumberedPagination, Tabs, Stepper, Skeleton, DetailDrawer and ActionDrawer.
+  assert.equal(adoptedRules.length, 56);
   const source = `import { Badge, Card, InlineConfirmBar, TableShell } from "@tcrn/ui-react/approved";
 export function ModerationPanel() {
   return (
@@ -876,6 +876,41 @@ export function QuotaNotice({ onUpgrade }: { onUpgrade: () => void }) {
   assert.match(engineering.run().findings.join("\n"), /UNPUBLISHED_COMPONENT_FAMILY:InlineAlert/);
   const unselected = fixture(t, source, ["InlineAlert"]).run();
   assert.ok(unselected.findings.some(item => item.includes("TASK_RULE_NOT_SELECTED:Button")), JSON.stringify(unselected.findings));
+});
+
+test("DetailDrawer and ActionDrawer resolve from @tcrn/ui-react/approved and are rejected from the package root (TCRN-DS-STORY-195)", t => {
+  const good = `import { DetailDrawer, ActionDrawer, Button, KeyValueList } from "@tcrn/ui-react/approved";
+export function CustomerPanel({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
+  return (
+    <>
+      <DetailDrawer open={open} onOpenChange={setOpen} title="Customer" closeLabel="Close"
+        actions={<Button onClick={() => setOpen(false)}>Close</Button>}>
+        <KeyValueList items={[{ key: "owner", label: "Owner", value: "Lin Wei" }]} />
+      </DetailDrawer>
+      <ActionDrawer open={open} onOpenChange={setOpen} title="Edit customer" closeLabel="Close"
+        actions={<Button onClick={() => setOpen(false)}>Save</Button>}>
+        <input aria-label="Name" />
+      </ActionDrawer>
+    </>
+  );
+}`;
+  const input = fixture(t, good, ["DetailDrawer", "ActionDrawer", "Button", "KeyValueList"]);
+  input.declaration.patterns = ["batch3-components-and-shell"];
+  input.write();
+  const result = input.run();
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.deepEqual(result.usedComponents, ["ActionDrawer", "Button", "DetailDrawer", "KeyValueList"]);
+  assert.ok(result.requiredRules.includes("component/DetailDrawer") && result.requiredRules.includes("component/ActionDrawer"));
+
+  // From the package root (not /approved) the drawers are an unpublished family.
+  const bad = `import { DetailDrawer } from "@tcrn/ui-react";
+export const X = () => <DetailDrawer open title="x" closeLabel="x" onOpenChange={() => undefined}>body</DetailDrawer>;`;
+  const rootImport = fixture(t, bad, ["DetailDrawer"]);
+  rootImport.declaration.patterns = ["batch3-components-and-shell"];
+  rootImport.write();
+  const rejected = rootImport.run();
+  assert.equal(rejected.ok, false);
+  assert.ok(rejected.findings.some(item => item.includes("UNPUBLISHED_COMPONENT_FAMILY:DetailDrawer")));
 });
 
 test("required closures stay slim: global reads no board or font file list, and Badge or Divider read no shell, brand or icon board", t => {

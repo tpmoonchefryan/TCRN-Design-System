@@ -3,35 +3,9 @@ import { createPortal } from "react-dom";
 import { cloneElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { tcrnAllThemeModes } from "@tcrn/ui-tokens";
 import { Heading, Text } from "../Typography/index.js";
-import { Button } from "../Button/index.js";
+import { Button, IconButton } from "../Button/index.js";
 import { Icon } from "../Icon/index.js";
 import { childPropsOf, cx, mergeIds, requiredText } from "../../utils.js";
-
-export interface DrawerProps {
-  title: string;
-  open: boolean;
-  children: ReactNode;
-}
-
-export function DetailDrawer({ title, open, children }: DrawerProps) {
-  const titleId = useId();
-  return (
-    <aside className="tcrn-detail-drawer" aria-hidden={!open} aria-labelledby={titleId} data-modal-scope="structural-drawer" role="complementary" tabIndex={open ? -1 : undefined}>
-      <Heading id={titleId} level={3}>{title}</Heading>
-      {children}
-    </aside>
-  );
-}
-
-export function ActionDrawer({ title, open, children }: DrawerProps) {
-  const titleId = useId();
-  return (
-    <aside className="tcrn-action-drawer" aria-hidden={!open} aria-labelledby={titleId} data-modal-scope="structural-drawer" role="complementary" tabIndex={open ? -1 : undefined}>
-      <Heading id={titleId} level={3}>{title}</Heading>
-      {children}
-    </aside>
-  );
-}
 
 export type PopoverPlacement = "bottom-start" | "bottom-end" | "top-start" | "top-end";
 export type TooltipPlacement = "top" | "right" | "bottom" | "left";
@@ -174,6 +148,24 @@ function usePortalScope(placeRef: RefObject<Element | null> | undefined, portalR
 
 function portalScopeAttributes(scope: OverlayScope) {
   return { "data-tcrn-root": scope.root ? "" : undefined, "data-tcrn-theme": scope.theme ?? undefined };
+}
+
+/*
+ * The layer host of a modal (TCRN-DS-STORY-195). The backdrop of an open Dialog or drawer carries
+ * data-overlay-layer-host. A Menu, Popover, Tooltip or static boundary layer (the MultiSelect list)
+ * whose trigger sits inside it is portaled into that backdrop rather than into document.body: it
+ * stays out of the inert page behind the modal, and the modal's stylesheet places it above the panel.
+ * Everywhere else document.body stays the portal target.
+ */
+const layerHostSelector = "[data-overlay-layer-host]";
+
+function layerHostOf(place: Element | null | undefined): HTMLElement | null {
+  return typeof place?.closest === "function" ? place.closest<HTMLElement>(layerHostSelector) : null;
+}
+
+/** The data-overlay-boundary of a layer portaled into `portalRoot`. */
+function portalBoundary(portalRoot: Element) {
+  return portalRoot.matches(layerHostSelector) ? "modal-layer" : "document-body";
 }
 
 export type StaticOverlayKind = "tooltip" | "popover" | "menu";
@@ -329,8 +321,10 @@ export function mountStaticOverlayBoundary({ trigger, layer, kind, placement, ga
     }
   };
 
-  document.body.append(layer);
-  layer.setAttribute("data-overlay-boundary", "document-body");
+  // Inside an open Dialog or drawer the layer goes into the modal's backdrop, else into document.body.
+  const portalRoot = layerHostOf(trigger) ?? document.body;
+  portalRoot.append(layer);
+  layer.setAttribute("data-overlay-boundary", portalBoundary(portalRoot));
   layer.setAttribute("data-overlay-positioning", "static-fixed");
   layer.style.position = "fixed";
   // In document.body the layer takes the DS root and theme of its trigger's place, as a portaled
@@ -408,9 +402,13 @@ function useFloatingLayer({ enabled, placement, triggerRef, layerRef }: { enable
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
   const [position, setPosition] = useState<FloatingPosition | null>(null);
 
+  // The portal target is read from the trigger's place once it is mounted, and again when the
+  // layer is enabled: the backdrop of the modal around the trigger, or document.body.
   useEffect(() => {
-    if (typeof document !== "undefined") setPortalRoot(document.body);
-  }, []);
+    if (typeof document === "undefined") return;
+    const root = layerHostOf(triggerRef?.current) ?? document.body;
+    setPortalRoot((current) => (current === root ? current : root));
+  }, [enabled, triggerRef]);
 
   const shouldPortal = Boolean(enabled && portalRoot && triggerRef?.current);
   useEffect(() => {
@@ -444,7 +442,8 @@ function useFloatingLayer({ enabled, placement, triggerRef, layerRef }: { enable
     };
   }, [enabled, layerRef, placement, shouldPortal, triggerRef]);
 
-  return { portalRoot, position, shouldPortal };
+  const boundary = shouldPortal && portalRoot ? portalBoundary(portalRoot) : "inline-static";
+  return { portalRoot, position, shouldPortal, boundary };
 }
 
 export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children" | "content"> {
@@ -528,7 +527,7 @@ export function Tooltip({ content, children, placement = "top", staticPreview = 
       data-tooltip-interactive-content="forbidden"
       data-placement={placement}
       data-tooltip-open={open ? "true" : undefined}
-      data-overlay-boundary={floating.shouldPortal ? "document-body" : "inline-static"}
+      data-overlay-boundary={floating.boundary}
     >
       {cloneElement(children, trigger)}
       {floating.shouldPortal && floating.portalRoot ? createPortal(tooltipContent, floating.portalRoot) : tooltipContent}
@@ -609,7 +608,7 @@ export function Popover({ title, open, children, className, placement = "bottom-
       data-tab-containment="not-implemented"
       data-escape-close={supportsEscapeClose ? "implemented" : "requires-on-open-change"}
       data-focus-return={supportsFocusReturn ? "implemented" : "requires-trigger-ref"}
-      data-overlay-boundary={floating.shouldPortal ? "document-body" : "inline-static"}
+      data-overlay-boundary={floating.boundary}
       data-overlay-positioning={floating.shouldPortal ? "portal-fixed" : "inline-static"}
       data-overlay-placement-resolved={floating.position?.placement ?? placement}
       {...portalScopeAttributes(scope)}
@@ -634,6 +633,177 @@ export function Popover({ title, open, children, className, placement = "bottom-
  */
 const FOCUSABLE_SELECTOR =
   'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+// An open Menu, Popover or MultiSelect list inside a modal carries data-overlay-open; an open
+// Tooltip carries data-tooltip-open. A modal defers Escape and a backdrop press to such a layer.
+const OPEN_INNER_LAYER_SELECTOR = '[data-overlay-open="true"], [data-tooltip-open="true"]';
+
+/*
+ * Background inertness and scroll lock for a modal (Dialog and the drawers, TCRN-DS-STORY-195).
+ * Both are ref-counted on the element so stacked modals compose and the first opened is the last
+ * released. The counts live on the element (inert) and on the document (scroll), keyed by a symbol
+ * so a page's own inert or overflow is never cleared.
+ */
+const INERT_COUNT = Symbol("tcrn-inert-count");
+const SCROLL_LOCK = Symbol("tcrn-scroll-lock");
+type InertElement = HTMLElement & { [INERT_COUNT]?: number };
+type ScrollDoc = Document & { [SCROLL_LOCK]?: { count: number; overflow: string; gutter: string } };
+
+/**
+ * Makes every element outside `keep` inert, so the background does not take focus or the pointer
+ * while the modal is open. The ancestors of `keep` and of every `[data-tcrn-toast-region]` stay
+ * live (the toast region must keep working above the modal, TCRN-DS-STORY-198); only their other
+ * children go inert. Returns the release. A node already inert for its own reason is left as it was.
+ */
+function applyBackgroundInert(keep: HTMLElement): () => void {
+  const doc = keep.ownerDocument;
+  const view = doc.defaultView;
+  if (!view) return () => undefined;
+  // The modal panel (everything inside keep) and the toast regions stay fully live; only the
+  // ancestors on the path to each stay live so the walk can reach past them. A live subtree root is
+  // skipped, so the walk never descends into it.
+  const liveRoots = new Set<Element>([keep, ...doc.querySelectorAll("[data-tcrn-toast-region]")]);
+  const ancestors = new Set<Element>();
+  for (const root of liveRoots)
+    for (let node = root.parentElement; node; node = node.parentElement) ancestors.add(node);
+  const incremented: InertElement[] = [];
+  const walk = (parent: Element) => {
+    for (const child of Array.from(parent.children)) {
+      if (!(child instanceof view.HTMLElement)) continue;
+      if (liveRoots.has(child)) continue; // the whole subtree stays live
+      if (ancestors.has(child)) { walk(child); continue; } // on the path to a live subtree
+      const element = child as InertElement;
+      const count = element[INERT_COUNT] ?? 0;
+      if (count === 0) element.inert = true;
+      element[INERT_COUNT] = count + 1;
+      incremented.push(element);
+    }
+  };
+  walk(doc.body);
+  return () => {
+    for (const element of incremented) {
+      const count = (element[INERT_COUNT] ?? 1) - 1;
+      if (count <= 0) { delete element[INERT_COUNT]; element.inert = false; }
+      else element[INERT_COUNT] = count;
+    }
+  };
+}
+
+/** Locks document scroll while at least one modal is open, keeping the scrollbar gutter stable. */
+function lockDocumentScroll(doc: Document): () => void {
+  const scrollDoc = doc as ScrollDoc;
+  const root = doc.documentElement;
+  const state = scrollDoc[SCROLL_LOCK];
+  if (!state) {
+    const hadScrollbar = (doc.defaultView?.innerWidth ?? root.clientWidth) > root.clientWidth;
+    scrollDoc[SCROLL_LOCK] = { count: 1, overflow: root.style.overflow, gutter: root.style.scrollbarGutter };
+    root.style.overflow = "hidden";
+    if (hadScrollbar) root.style.scrollbarGutter = "stable";
+  } else {
+    state.count += 1;
+  }
+  return () => {
+    const current = scrollDoc[SCROLL_LOCK];
+    if (!current) return;
+    current.count -= 1;
+    if (current.count <= 0) {
+      root.style.overflow = current.overflow;
+      root.style.scrollbarGutter = current.gutter;
+      delete scrollDoc[SCROLL_LOCK];
+    }
+  };
+}
+
+interface ModalLayerOptions {
+  open: boolean;
+  panelRef: RefObject<HTMLElement | null>;
+  backdropRef: RefObject<HTMLElement | null>;
+  triggerRef?: RefObject<HTMLElement | null>;
+  initialFocusRef?: RefObject<HTMLElement | null>;
+  /** Overrides where focus enters on open; defaults to initialFocusRef then the panel. */
+  getFocusTarget?: () => HTMLElement | null;
+  onOpenChange?: (open: boolean) => void;
+}
+
+/**
+ * The shared modal behaviour of Dialog, DetailDrawer and ActionDrawer: focus entry, Tab
+ * containment within the panel, Escape to close, focus return to the trigger, and, while open,
+ * background inertness and a document scroll lock. An open Menu, Popover, Tooltip or MultiSelect
+ * list inside the panel takes Escape before the modal does; a nested dialog keeps its own keys.
+ */
+function useModalLayer({ open, panelRef, backdropRef, triggerRef, initialFocusRef, getFocusTarget, onOpenChange }: ModalLayerOptions) {
+  const wasOpenRef = useRef(false);
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
+  const getFocusTargetRef = useRef(getFocusTarget);
+  getFocusTargetRef.current = getFocusTarget;
+
+  useEffect(() => {
+    if (!open) return;
+    wasOpenRef.current = true;
+    const panel = panelRef.current;
+    const backdrop = backdropRef.current;
+    (getFocusTargetRef.current?.() ?? initialFocusRef?.current ?? panel)?.focus();
+    const releaseInert = backdrop ? applyBackgroundInert(backdrop) : () => undefined;
+    const releaseScroll = backdrop ? lockDocumentScroll(backdrop.ownerDocument) : () => undefined;
+    const doc = (backdrop ?? panel)?.ownerDocument ?? document;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      const target = event.target as Element | null;
+      const owner = typeof target?.closest === "function" ? target.closest('[role="dialog"]') : null;
+      if (owner && owner !== panel) return;
+      if (event.key === "Escape") {
+        if (backdrop?.querySelector(OPEN_INNER_LAYER_SELECTOR)) return;
+        if (onOpenChangeRef.current) { event.preventDefault(); onOpenChangeRef.current(false); }
+        return;
+      }
+      if (event.key !== "Tab" || !panel) return;
+      const focusable = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)]
+        .filter((node) => node.tabIndex >= 0 && !node.matches(":disabled, input[type=hidden]") && !node.closest('[hidden], [inert], [aria-hidden="true"]'));
+      if (focusable.length === 0) { event.preventDefault(); panel.focus(); return; }
+      const first = focusable[0] as HTMLElement;
+      const last = focusable[focusable.length - 1] as HTMLElement;
+      const active = doc.activeElement;
+      if (event.shiftKey && (active === first || active === panel)) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
+      else if (!panel.contains(active)) { event.preventDefault(); first.focus(); }
+    };
+    doc.addEventListener("keydown", onKeyDown);
+    return () => {
+      doc.removeEventListener("keydown", onKeyDown);
+      releaseInert();
+      releaseScroll();
+    };
+  }, [open, panelRef, backdropRef, initialFocusRef]);
+
+  useEffect(() => {
+    if (open || !wasOpenRef.current) return;
+    wasOpenRef.current = false;
+    triggerRef?.current?.focus();
+  }, [open, triggerRef]);
+}
+
+/**
+ * Backdrop press handlers for a modal. A press counts as a close request only when it both starts
+ * and ends on the backdrop itself and no interactive layer inside the modal was open at the press;
+ * that layer takes the press (it closes on an outside pointer) and the modal stays open.
+ */
+function useModalBackdropPress(onOpenChange: ((open: boolean) => void) | undefined, closeOnBackdropClick: boolean) {
+  const suppressed = useRef(false);
+  return {
+    onPointerDown(event: ReactMouseEvent<HTMLElement>) {
+      const backdrop = event.currentTarget;
+      suppressed.current = event.target !== backdrop || Boolean(backdrop.querySelector(OPEN_INNER_LAYER_SELECTOR));
+    },
+    onClick(event: ReactMouseEvent<HTMLElement>) {
+      const skip = suppressed.current;
+      suppressed.current = false;
+      if (skip) return;
+      if (closeOnBackdropClick && onOpenChange && event.target === event.currentTarget) onOpenChange(false);
+    },
+  };
+}
 
 export type DialogSurface = "panel" | "stage";
 export type DialogSize = "sm" | "md" | "lg";
@@ -674,77 +844,17 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   // The dialog's place in the page while its backdrop is in document.body: the backdrop takes
   // the DS root and theme from there.
   const placeRef = useRef<HTMLTemplateElement>(null);
   const portalRoot = open && typeof document !== "undefined" ? document.body : null;
   const scope = usePortalScope(placeRef, portalRoot, portalRoot !== null);
-  const wasOpenRef = useRef(false);
   const supportsEscapeClose = Boolean(onOpenChange);
   const supportsFocusReturn = Boolean(triggerRef);
-  const onOpenChangeRef = useRef(onOpenChange);
-  onOpenChangeRef.current = onOpenChange;
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    wasOpenRef.current = true;
-    const focusTarget = initialFocusRef?.current ?? dialogRef.current;
-    focusTarget?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return;
-      const target = event.target as Element | null;
-      const owner = typeof target?.closest === "function" ? target.closest('[role="dialog"]') : null;
-      if (owner && owner !== dialogRef.current) return;
-      if (event.key === "Escape") {
-        if (onOpenChangeRef.current) {
-          event.preventDefault();
-          onOpenChangeRef.current(false);
-        }
-        return;
-      }
-      // Tab containment. aria-modal tells assistive technology the rest of the page
-      // is inert; it does not stop the browser moving focus there. Without this a
-      // keyboard user tabs out of the dialog into a page the screen reader has already
-      // been told to ignore, and has no way to know where they went.
-      if (event.key !== "Tab") return;
-      const root = dialogRef.current;
-      if (!root) return;
-      const focusable = [...root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)]
-        .filter((node) => node.tabIndex >= 0 && !node.matches(":disabled, input[type=hidden]") && !node.closest('[hidden], [inert], [aria-hidden="true"]'));
-      if (focusable.length === 0) {
-        event.preventDefault();
-        root.focus();
-        return;
-      }
-      const first = focusable[0] as HTMLElement;
-      const last = focusable[focusable.length - 1] as HTMLElement;
-      const active = document.activeElement;
-      // Focus on the dialog itself counts as before the first element, so the very
-      // first Tab lands inside rather than outside.
-      if (event.shiftKey && (active === first || active === root)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && active === last) {
-        event.preventDefault();
-        first.focus();
-      } else if (!root.contains(active)) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [initialFocusRef, open, triggerRef]);
-
-  useEffect(() => {
-    if (open || !wasOpenRef.current) {
-      return;
-    }
-    wasOpenRef.current = false;
-    triggerRef?.current?.focus();
-  }, [open, triggerRef]);
+  useModalLayer({ open, panelRef: dialogRef, backdropRef, triggerRef, initialFocusRef, onOpenChange });
+  const backdropPress = useModalBackdropPress(onOpenChange, closeOnBackdropClick);
 
   if (!open) {
     return null;
@@ -802,14 +912,13 @@ export function Dialog({
           <template ref={placeRef} data-dialog-place="" />
           {createPortal(
             <div
+              ref={backdropRef}
               className={cx("tcrn-dialog-backdrop", surface === "stage" && "tcrn-dialog-backdrop--stage")}
               data-dialog-backdrop=""
+              data-overlay-layer-host=""
               {...portalScopeAttributes(scope)}
-              onClick={(event) => {
-                if (closeOnBackdropClick && onOpenChange && event.target === event.currentTarget) {
-                  onOpenChange(false);
-                }
-              }}
+              onPointerDown={backdropPress.onPointerDown}
+              onClick={backdropPress.onClick}
             >
               {dialogContent}
             </div>,
@@ -818,6 +927,153 @@ export function Dialog({
         </>
       )
     : dialogContent;
+}
+
+export type DrawerSize = "md" | "lg";
+export type DrawerVariant = "detail" | "action";
+
+export interface DrawerProps {
+  /** Heading that names the drawer; read first by a screen reader. */
+  title: string;
+  open: boolean;
+  children: ReactNode;
+  /** A line beneath the title, such as a record id and the last change. */
+  subtitle?: ReactNode;
+  /** Width preset: "md" (480px, default) or "lg" (680px); below 720px it rises from the bottom. */
+  size?: DrawerSize;
+  /** Accessible name of the close button; required, there is no close button without it. */
+  closeLabel: string;
+  /** Escape, a backdrop press and the close button call onOpenChange(false); the consumer decides. */
+  onOpenChange: (open: boolean) => void;
+  /** Focus returns here when the drawer closes. */
+  triggerRef?: RefObject<HTMLElement | null>;
+  /** Where focus enters on open; ActionDrawer should point it at the first field. */
+  initialFocusRef?: RefObject<HTMLElement | null>;
+  /** A backdrop press is a close request (default true), as in Dialog. */
+  closeOnBackdropClick?: boolean;
+  /** The body is loading; it is marked aria-busy and a Skeleton belongs inside it. */
+  busy?: boolean;
+  className?: string;
+  /** Footer content: optional for DetailDrawer, required for ActionDrawer. */
+  actions?: ReactNode;
+}
+
+type DrawerInternalProps = DrawerProps & { variant: DrawerVariant };
+
+/**
+ * The shared modal drawer of DetailDrawer and ActionDrawer: a panel on the inline-end edge of the
+ * viewport (a bottom sheet below 720px) over a backdrop, with Dialog's modal behaviour. DetailDrawer
+ * keeps its scrolling body in the Tab order; ActionDrawer sends focus to its first field instead.
+ */
+function Drawer({
+  title,
+  open,
+  children,
+  subtitle,
+  size = "md",
+  closeLabel,
+  onOpenChange,
+  triggerRef,
+  initialFocusRef,
+  closeOnBackdropClick = true,
+  busy,
+  className,
+  actions,
+  variant
+}: DrawerInternalProps) {
+  const titleId = useId();
+  const panelRef = useRef<HTMLElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const placeRef = useRef<HTMLTemplateElement>(null);
+  const portalRoot = open && typeof document !== "undefined" ? document.body : null;
+  const scope = usePortalScope(placeRef, portalRoot, portalRoot !== null);
+  // Focus entry: initialFocusRef always wins. Without it, DetailDrawer reads, so focus enters its
+  // scrolling body (kept in the Tab order) and the arrow keys scroll it at once; ActionDrawer edits,
+  // so focus enters the first focusable field in the body, then the body, then the panel.
+  const getFocusTarget = () => {
+    if (initialFocusRef?.current) return initialFocusRef.current;
+    if (variant === "detail") return bodyRef.current;
+    return bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? bodyRef.current;
+  };
+
+  useModalLayer({ open, panelRef, backdropRef, triggerRef, initialFocusRef, getFocusTarget, onOpenChange });
+  const backdropPress = useModalBackdropPress(onOpenChange, closeOnBackdropClick);
+
+  if (!open) {
+    return null;
+  }
+
+  const panel = (
+    <section
+      ref={panelRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className={cx("tcrn-drawer", `tcrn-drawer--${variant}`, size === "lg" && "tcrn-drawer--lg", className)}
+      data-drawer-variant={variant}
+      data-focus-entry="implemented"
+      data-tab-containment="implemented"
+      data-escape-close="implemented"
+      data-focus-return={triggerRef ? "implemented" : "requires-trigger-ref"}
+      tabIndex={-1}
+    >
+      <header className="tcrn-drawer__header">
+        <div className="tcrn-drawer__heading">
+          <Heading id={titleId} level={3} className="tcrn-drawer__title">{title}</Heading>
+          {subtitle ? <p className="tcrn-drawer__subtitle">{subtitle}</p> : null}
+        </div>
+        <IconButton ariaLabel={closeLabel} iconName="x" variant="quiet" size="sm" className="tcrn-drawer__close" onClick={() => onOpenChange(false)} />
+      </header>
+      <div
+        ref={bodyRef}
+        className="tcrn-drawer__body"
+        tabIndex={variant === "detail" ? 0 : -1}
+        aria-busy={busy || undefined}
+      >
+        {children}
+      </div>
+      {actions ? <footer className="tcrn-drawer__footer">{actions}</footer> : null}
+    </section>
+  );
+
+  return typeof document !== "undefined"
+    ? (
+        <>
+          <template ref={placeRef} data-drawer-place="" />
+          {createPortal(
+            <div
+              ref={backdropRef}
+              className="tcrn-drawer-backdrop"
+              data-drawer-backdrop=""
+              data-overlay-layer-host=""
+              {...portalScopeAttributes(scope)}
+              onPointerDown={backdropPress.onPointerDown}
+              onClick={backdropPress.onClick}
+            >
+              {panel}
+            </div>,
+            document.body
+          )}
+        </>
+      )
+    : panel;
+}
+
+/**
+ * A modal panel on the right that keeps the page behind it visible, for viewing one record in a
+ * list or table. The body scrolls and stays in the Tab order; the footer is optional.
+ */
+export function DetailDrawer(props: DrawerProps) {
+  return <Drawer {...props} variant="detail" />;
+}
+
+/**
+ * A modal panel on the right for a multi-field create or edit without leaving the page. Focus
+ * enters the first field (initialFocusRef) and the footer actions are required.
+ */
+export function ActionDrawer(props: DrawerProps) {
+  return <Drawer {...props} variant="action" />;
 }
 
 export type MenuItemTone = "neutral" | "danger";
@@ -919,7 +1175,7 @@ export function Menu({ items, open, label, className, placement = "bottom-start"
       data-placement={placement}
       data-escape-close={supportsEscapeClose ? "implemented" : "requires-on-open-change"}
       data-focus-return={supportsFocusReturn ? "implemented" : "requires-trigger-ref"}
-      data-overlay-boundary={floating.shouldPortal ? "document-body" : "inline-static"}
+      data-overlay-boundary={floating.boundary}
       data-overlay-positioning={floating.shouldPortal ? "portal-fixed" : "inline-static"}
       data-overlay-placement-resolved={floating.position?.placement ?? placement}
       {...portalScopeAttributes(scope)}

@@ -4,6 +4,7 @@ import { act, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   DetailDrawer,
+  ActionDrawer,
   Popover,
   Dialog,
   ConfirmActionDialog,
@@ -17,12 +18,15 @@ import { overlayCss } from "../../styles/overlay.css.js";
 import { MultiSelect } from "../Form/index.js";
 import { createDomInteractionHarness } from "../../test/dom-harness.js";
 
-test("overlay primitives separate structural drawers from scoped dialog capabilities", () => {
+test("the drawers are modal dialogs and a static popover keeps its scoped, non-modal capabilities (TCRN-DS-STORY-195)", () => {
   const html = renderToStaticMarkup(
     <>
-      <DetailDrawer title="Synthetic drawer" open>
+      <DetailDrawer title="Synthetic detail" open closeLabel="Close" onOpenChange={() => undefined}>
         Drawer body
       </DetailDrawer>
+      <ActionDrawer title="Synthetic action" open closeLabel="Close" onOpenChange={() => undefined} actions={<button type="button">Save</button>}>
+        Drawer body
+      </ActionDrawer>
       <Popover title="Synthetic popover" open>
         Popover body
       </Popover>
@@ -38,13 +42,17 @@ test("overlay primitives separate structural drawers from scoped dialog capabili
       />
     </>
   );
-  assert.match(html, /role="complementary"/);
-  assert.match(html, /data-modal-scope="structural-drawer"/);
+  // The drawers are now modal dialogs, not structural asides.
+  assert.doesNotMatch(html, /role="complementary"/);
+  assert.doesNotMatch(html, /data-modal-scope="structural-drawer"/);
+  assert.match(html, /data-drawer-variant="detail"/);
+  assert.match(html, /data-drawer-variant="action"/);
+  assert.equal((html.match(/aria-modal="true"/g) ?? []).length, 4, "both drawers, the dialog and the confirm dialog are aria-modal");
+  assert.match(html, /class="tcrn-drawer tcrn-drawer--detail"[^>]*data-focus-entry="implemented"[^>]*data-tab-containment="implemented"[^>]*data-escape-close="implemented"/);
+  // The static popover is still a non-modal, scoped overlay with its capability gates.
   assert.match(html, /data-overlay-scope="popover"/);
   assert.match(html, /aria-modal="false"/);
-  assert.match(html, /role="dialog"/);
   assert.doesNotMatch(html, /data-focus-trap="implemented"/);
-  assert.match(html, /data-focus-entry="implemented"/);
   assert.match(html, /data-tab-containment="not-implemented"/);
   assert.match(html, /data-escape-close="requires-on-open-change"/);
   assert.match(html, /data-focus-return="requires-trigger-ref"/);
