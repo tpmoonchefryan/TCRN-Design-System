@@ -9,6 +9,7 @@ import {
   SectionTabs,
   SegmentedNav,
   Pagination,
+  NumberedPagination,
   Breadcrumb,
   ProductLauncher,
   ProductSwitcher,
@@ -100,6 +101,117 @@ test("pagination only renders a truthful cursor range", () => {
 
   const noNext = renderToStaticMarkup(<Pagination label="Pagination" shown={1} total={2} />);
   assert.doesNotMatch(noNext, /tcrn-pagination__next/);
+});
+
+// TCRN-DS-STORY-190: the page numbers a bar shows, with an asterisk on the current one.
+const numberedPages = (html: string) => [...html.matchAll(/<li( class="tcrn-numbered-pagination__gap" aria-hidden="true")?>(.*?)<\/li>/g)]
+  .map(([, gap, inner]) => gap ? "…" : `${/<span class="tcrn-button__label">([^<]+)</.exec(inner)?.[1]}${/aria-current="page"/.test(inner) ? "*" : ""}`).join(" ");
+const numbered = (props: Partial<Parameters<typeof NumberedPagination>[0]> = {}) =>
+  renderToStaticMarkup(<NumberedPagination label="结算单分页" page={4} total={137} pageSize={20} onChange={() => {}} {...props} />);
+
+test("STORY-190 NumberedPagination shows the range, the page-size choice and button page numbers with the current one marked", () => {
+  const html = numbered({ pageSizeOptions: [10, 20, 50, 100], locale: "zh-CN" });
+  assert.match(html, /^<nav class="tcrn-numbered-pagination" aria-label="结算单分页" data-page-count="7">/);
+  assert.match(html, /<span class="tcrn-numbered-pagination__range">第 <b>61–80<\/b> 条，共 <b>137<\/b> 条<\/span>/);
+  assert.match(html, /<label for="([^"]+)">每页<\/label><span class="tcrn-select-wrap"><select id="\1"[^>]*class="tcrn-select tcrn-select--sm">/);
+  assert.deepEqual([...html.matchAll(/<option value="(\d+)"( selected="")?>([^<]+)<\/option>/g)].map(([, value, selected, text]) => `${value}${selected ? "*" : ""}:${text}`),
+    ["10:10 条", "20*:20 条", "50:50 条", "100:100 条"]);
+  assert.equal(numberedPages(html), "1 2 3 4* 5 6 7");
+  assert.match(html, /<button type="button" aria-label="第 4 页" title="第 4 页" aria-current="page" class="tcrn-button tcrn-button--quiet tcrn-button--sm tcrn-numbered-pagination__page"><span class="tcrn-button__label">4<\/span><\/button>/);
+  // Previous and next are buttons with their arrows; neither is disabled on a middle page.
+  assert.match(html, /<button type="button" data-numbered-pagination-step="previous" title="上一页" class="[^"]*tcrn-numbered-pagination__step"><svg[^>]*data-icon-name="chevron-left"[^>]*>.*?<\/svg><span class="tcrn-button__label">上一页<\/span><\/button>/);
+  assert.match(html, /data-numbered-pagination-step="next" title="下一页" class="[^"]*"><span class="tcrn-button__label">下一页<\/span><svg[^>]*data-icon-name="chevron-right"/);
+  assert.doesNotMatch(html, /disabled|aria-busy|aria-disabled/);
+  assert.match(html, /<span class="tcrn-live-region" role="status"><\/span><\/nav>$/);
+  // Without pageSizeOptions there is no choice.
+  assert.doesNotMatch(numbered(), /<select|<label/);
+});
+
+test("STORY-190 NumberedPagination keeps the first and last page and one on each side, and an ellipsis only for two or more pages", () => {
+  const many = (page: number) => numbered({ page, total: 1286, pageSize: 20, locale: "zh-CN" });
+  assert.equal(numberedPages(many(1)), "1* 2 3 4 5 … 65");
+  assert.equal(numberedPages(many(33)), "1 … 32 33* 34 … 65");
+  assert.equal(numberedPages(many(65)), "1 … 61 62 63 64 65*");
+  assert.match(many(33), /第 <b>641–660<\/b> 条，共 <b>1,286<\/b> 条/);
+  assert.match(many(65), /第 <b>1,281–1,286<\/b> 条/);
+  assert.equal(numberedPages(numbered({ page: 5, total: 160 })), "1 … 4 5* 6 7 8");
+  assert.equal(numberedPages(numbered({ page: 4, total: 160 })), "1 2 3 4* 5 … 8");
+  assert.equal(numberedPages(numbered({ page: 2, total: 50 })), "1 2* 3");
+  // The ellipsis is not announced.
+  assert.match(many(33), /<li class="tcrn-numbered-pagination__gap" aria-hidden="true">…<\/li>/);
+});
+
+test("STORY-190 at the first and last page previous and next stay, disabled with their reason; one page shows only the count; none renders nothing", () => {
+  const first = numbered({ page: 1, locale: "zh-CN" });
+  assert.match(first, /<button type="button" data-numbered-pagination-step="previous" disabled="" title="上一页 — 已经是第一页" aria-describedby="([^"]+)" data-disabled-reason="已经是第一页"[^>]*>.*?<span id="\1" class="tcrn-sr-only">已经是第一页<\/span><\/button>/);
+  assert.doesNotMatch(first, /data-numbered-pagination-step="next" disabled/);
+  assert.match(first, /第 <b>1–20<\/b> 条/);
+  const last = numbered({ page: 7, locale: "zh-CN" });
+  assert.match(last, /data-numbered-pagination-step="next" disabled="" title="下一页 — 已经是最后一页"/);
+  assert.match(last, /第 <b>121–137<\/b> 条，共 <b>137<\/b> 条/);
+  // A page past the end is shown as the last page.
+  assert.equal(numberedPages(numbered({ page: 12 })), "1 2 3 4 5 6 7*");
+
+  const single = numbered({ page: 1, total: 8, pageSizeOptions: [20, 50], locale: "zh-CN" });
+  assert.match(single, /data-page-count="1"/);
+  assert.match(single, /<span class="tcrn-numbered-pagination__range">共 <b>8<\/b> 条<\/span>/);
+  assert.match(single, /<select/);
+  assert.doesNotMatch(single, /tcrn-numbered-pagination__controls|<button/);
+  assert.equal(numbered({ total: 0 }), "");
+  assert.equal(numbered({ total: Number.NaN }), "");
+});
+
+test("STORY-190 getPageHref renders the numbers, previous and next as links, and loading makes them wait without leaving the Tab order", () => {
+  const links = numbered({ getPageHref: (page, size) => `?page=${page}&pageSize=${size}`, locale: "en" });
+  assert.match(links, /<a href="\?page=4&amp;pageSize=20" aria-label="Page 4" aria-current="page" title="Page 4" class="tcrn-link-button tcrn-link-button--quiet tcrn-link-button--sm tcrn-numbered-pagination__page">/);
+  assert.match(links, /<a data-numbered-pagination-step="previous" href="\?page=3&amp;pageSize=20"/);
+  assert.match(links, /<a data-numbered-pagination-step="next" href="\?page=5&amp;pageSize=20"/);
+  assert.doesNotMatch(links, /<button/);
+  // At an end the disabled step stays a button: a link cannot be disabled.
+  assert.match(numbered({ page: 7, getPageHref: (page) => `?page=${page}` }), /<button type="button" data-numbered-pagination-step="next" disabled=""/);
+
+  const loading = numbered({ loading: true, pageSizeOptions: [20, 50], getPageHref: (page) => `?page=${page}`, locale: "en" });
+  assert.match(loading, /^<nav class="tcrn-numbered-pagination" aria-label="结算单分页" aria-busy="true" data-page-count="7">/);
+  const reason = /<span id="([^"]+)" class="tcrn-sr-only">Loading<\/span>/.exec(loading)?.[1];
+  assert.ok(reason, "one hidden reason for the waiting controls");
+  assert.doesNotMatch(loading, /<a /, "while loading the controls are buttons");
+  assert.equal((loading.match(new RegExp(`aria-disabled="true" aria-describedby="${reason}"`, "g")) ?? []).length, 9, "previous, seven numbers and next wait");
+  assert.doesNotMatch(loading, / disabled=""/, "nothing leaves the Tab order");
+  assert.match(loading, /aria-label="Page 4" title="Page 4 — Loading" aria-current="page"/);
+  assert.match(loading, /<select[^>]*>/);
+  assert.doesNotMatch(/<select[^>]*>/.exec(loading)?.[0] ?? "", /disabled/);
+});
+
+test("STORY-190 NumberedPagination speaks the five built-in languages and groups counts for each", () => {
+  const read = (locale: string) => {
+    const html = numbered({ page: 33, total: 1286, pageSize: 20, pageSizeOptions: [20], locale });
+    return {
+      range: /<span class="tcrn-numbered-pagination__range">(.*?)<\/span><span/.exec(html)?.[1]?.replace(/<\/?b>/g, ""),
+      perPage: /<label[^>]*>([^<]+)<\/label>/.exec(html)?.[1],
+      option: /<option[^>]*>([^<]+)<\/option>/.exec(html)?.[1],
+      page: /aria-label="([^"]+)" title="[^"]+" aria-current="page"/.exec(html)?.[1],
+      steps: [...html.matchAll(/data-numbered-pagination-step="\w+" title="([^"]+)"/g)].map((match) => match[1]),
+    };
+  };
+  assert.deepEqual(read("zh-CN"), { range: "第 641–660 条，共 1,286 条", perPage: "每页", option: "20 条", page: "第 33 页", steps: ["上一页", "下一页"] });
+  assert.deepEqual(read("en"), { range: "641–660 of 1,286", perPage: "Per page", option: "20", page: "Page 33", steps: ["Previous", "Next"] });
+  assert.deepEqual(read("ja"), { range: "1,286 件中 641–660 件", perPage: "表示件数", option: "20 件", page: "33 ページ", steps: ["前へ", "次へ"] });
+  assert.deepEqual(read("ko"), { range: "전체 1,286개 중 641–660번째", perPage: "페이지당", option: "20개", page: "33페이지", steps: ["이전", "다음"] });
+  assert.deepEqual(read("fr"), { range: "641–660 sur 1\u202f286", perPage: "Par page", option: "20", page: "Page 33", steps: ["Précédent", "Suivant"] });
+  assert.match(numbered({ page: 1, total: 8, locale: "en" }), /<b>8<\/b> in total/);
+  assert.match(numbered({ page: 1, total: 1, locale: "fr" }), /<b>1<\/b> au total/);
+});
+
+test("STORY-190 the numbered pagination stylesheet stacks the bar at 720px and marks the current page with the button's own selected pair", () => {
+  const start = tcrnComponentCss.indexOf(".tcrn-numbered-pagination {");
+  assert.ok(start > 0);
+  const css = tcrnComponentCss.slice(start, tcrnComponentCss.indexOf("@container tcrn-numbered-pagination", start) + 700);
+  assert.match(css, /container: tcrn-numbered-pagination \/ inline-size;/);
+  assert.match(css, /\.tcrn-numbered-pagination__page\[aria-current="page"\] \{\s*--tcrn-pair-fill: var\(--tcrn-pair-fill-s\);\s*--tcrn-pair-ink: var\(--tcrn-pair-ink-s\);\s*--tcrn-pair-edge: var\(--tcrn-pair-edge-s\);\s*--tcrn-pair-weight: 600;/);
+  assert.match(css, /\.tcrn-numbered-pagination__page\[aria-current="page"\]:where\(:focus-visible, \[data-tcrn-preview-state="focus"\]\) \{\s*--tcrn-pair-edge: var\(--tcrn-pair-edge-f\);/);
+  assert.match(css, /@container tcrn-numbered-pagination \(max-width: 720px\) \{\s*\.tcrn-numbered-pagination__bar \{\s*flex-direction: column;/);
+  assert.match(css, /\.tcrn-numbered-pagination__step \.tcrn-button__label \{\s*position: absolute;/);
+  assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(/i);
 });
 
 // The href is the whole capability, and until this test existed it was unasserted:

@@ -70,6 +70,7 @@ export {
   Progress,
   FilterBar,
   TableShell,
+  DataGrid,
   TableToolbar,
   KeyValueList,
   RawPayloadBox
@@ -85,6 +86,9 @@ export type {
   FilterBarProps,
   TableColumn,
   TableShellProps,
+  DataGridColumn,
+  DataGridProps,
+  DataGridSortDirection,
   TableToolbarFilterOption,
   TableToolbarProps,
   KeyValueItem,
@@ -167,6 +171,7 @@ export {
   Tabs,
   SegmentedNav,
   Pagination,
+  NumberedPagination,
   parseAcceptLanguageHeader,
   resolveBrowserTcrnLocale,
   readPreferenceCookieValues,
@@ -202,7 +207,8 @@ export type {
   TabsVariant,
   SelectableNavProps,
   NavItem,
-  PaginationProps
+  PaginationProps,
+  NumberedPaginationProps
 } from "./components/Navigation/Navigation.js";
 export { ShellBrandButton } from "./components/Navigation/ShellBrandButton.js";
 export type { ShellBrandButtonProps, ShellBrandButtonVersion } from "./components/Navigation/ShellBrandButton.js";

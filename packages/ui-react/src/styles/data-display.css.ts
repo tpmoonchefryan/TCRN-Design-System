@@ -1,4 +1,4 @@
-// DataDisplay segments of tcrnComponentCss: Card, Avatar, StatCard, TableShell,
+// DataDisplay segments of tcrnComponentCss: Card, Avatar, StatCard, TableShell, DataGrid,
 // TableToolbar, FilterBar, RecordTable, RecordRow, KeyValueList, StagePipeline, and RawPayloadBox.
 // Surface (.tcrn-surface*) and Divider (.tcrn-divider*) are owned by Layout.
 // Never use backticks inside the CSS template literal.
@@ -247,6 +247,175 @@ export const dataDisplayCss = `
   padding: var(--tcrn-space-4);
   color: var(--tcrn-color-ink-3);
   text-align: center;
+}
+
+/* DataGrid: the TableShell frame, header and row lines around a native table with role grid.
+   The frame is a border, not an inset shadow, so the fixed first column and the row fills
+   never paint over its edge. Every cell has the panel fill, so a fixed cell covers what
+   scrolls beneath it. */
+.tcrn-data-grid {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--tcrn-color-line-2);
+  border-radius: var(--tcrn-radius-panel);
+  background: var(--tcrn-color-panel);
+}
+
+.tcrn-data-grid__table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--tcrn-type-family-ui);
+  font-size: var(--tcrn-type-size-ui);
+  line-height: var(--tcrn-type-line-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--tcrn-color-ink-2);
+}
+
+.tcrn-data-grid__table :is(th, td) {
+  padding: var(--tcrn-space-2) var(--tcrn-space-3);
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+  background-color: var(--tcrn-color-panel);
+}
+
+.tcrn-data-grid__table th {
+  border-bottom: 1px solid var(--tcrn-color-line-2);
+  color: var(--tcrn-color-ink-3);
+  font-size: var(--tcrn-type-size-caption);
+  font-weight: var(--tcrn-type-weight-medium);
+  line-height: var(--tcrn-type-line-caption);
+  letter-spacing: var(--tcrn-type-tracking-caps);
+  text-transform: uppercase;
+}
+
+.tcrn-data-grid__table td {
+  border-bottom: 1px solid var(--tcrn-color-line);
+}
+
+.tcrn-data-grid__table tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+.tcrn-data-grid__table [data-align="end"] {
+  text-align: end;
+}
+
+.tcrn-data-grid__table [data-align="center"] {
+  text-align: center;
+}
+
+/* A sortable header is one button over the label: at rest it reads as the other headers,
+   on hover it takes the hover fill and the ink; the negative margins widen the fill past
+   the text without changing the column width. */
+.tcrn-data-grid__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tcrn-space-1);
+  margin: calc(var(--tcrn-space-1) * -1) calc(var(--tcrn-space-1h) * -1);
+  padding: var(--tcrn-space-1) var(--tcrn-space-1h);
+  border: 0;
+  border-radius: var(--tcrn-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+/* In an end-aligned column the arrow comes before the label, so the label ends where the
+   values below it end. */
+.tcrn-data-grid__table th[data-align="end"] > .tcrn-data-grid__sort {
+  flex-direction: row-reverse;
+}
+
+.tcrn-data-grid__sort:hover {
+  background: var(--tcrn-color-hover);
+  color: var(--tcrn-color-ink);
+}
+
+.tcrn-data-grid__sort:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--tcrn-focus-ring);
+  color: var(--tcrn-color-ink);
+}
+
+/* The label gives the button its baseline, so a header with an arrow sits on the same text line as a
+   plain header, also when an end-aligned column puts the arrow first. */
+.tcrn-data-grid__header-label {
+  align-self: baseline;
+  min-inline-size: 0;
+}
+
+/* The sorted column: ink, the strong weight and its direction arrow. */
+.tcrn-data-grid__table th:where([aria-sort="ascending"], [aria-sort="descending"]) {
+  color: var(--tcrn-color-ink);
+  font-weight: var(--tcrn-type-weight-strong);
+}
+
+.tcrn-data-grid__sort-icon {
+  flex: none;
+  inline-size: var(--tcrn-icon-size-sm);
+  block-size: var(--tcrn-icon-size-sm);
+}
+
+/* A sortable column that is not sorted keeps the arrow's place, so the width never jumps,
+   and shows it only on hover or focus, in ink-3, as the ascending order a press gives. */
+.tcrn-data-grid__table th[aria-sort="none"] .tcrn-data-grid__sort-icon {
+  visibility: hidden;
+  color: var(--tcrn-color-ink-3);
+}
+
+.tcrn-data-grid__table th[aria-sort="none"] .tcrn-data-grid__sort:where(:hover, :focus-visible) .tcrn-data-grid__sort-icon {
+  visibility: visible;
+}
+
+/* The arrow keys' landing cell: a 2px accent ring inside the cell, which the scrolling frame
+   cannot clip, over the hover fill of its row. */
+.tcrn-data-grid__table :is(td, th)[tabindex]:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 var(--tcrn-space-0h) var(--tcrn-color-acc);
+}
+
+.tcrn-data-grid__table tbody tr:focus-within > td {
+  background-image: linear-gradient(var(--tcrn-color-hover), var(--tcrn-color-hover));
+}
+
+/* No rows: one cell across every column holds the empty state. Its content stays at the
+   start of the visible width while the frame scrolls sideways; the component writes that
+   width once it measures the frame. */
+.tcrn-data-grid__empty-row > .tcrn-data-grid__empty {
+  padding: var(--tcrn-space-3);
+  white-space: normal;
+}
+
+.tcrn-data-grid__empty-content {
+  position: sticky;
+  inset-inline-start: var(--tcrn-space-3);
+  max-inline-size: calc(var(--tcrn-data-grid-visible-inline-size) - var(--tcrn-space-3) * 2);
+}
+
+/* Wider than its frame: the frame scrolls, the first column stays in place with a line on
+   its far side. The component sets data-scrollable from a ResizeObserver, so a server
+   render scrolls without the fixed column, and a table that fits draws no extra line. */
+.tcrn-data-grid[data-scrollable="true"] .tcrn-data-grid__table :is(th, td):first-child:not(.tcrn-data-grid__empty) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  box-shadow: inset -1px 0 0 var(--tcrn-color-line-2);
+}
+
+.tcrn-data-grid[data-scrollable="true"] .tcrn-data-grid__table :is(td, th):first-child[tabindex]:focus-visible {
+  box-shadow: inset 0 0 0 var(--tcrn-space-0h) var(--tcrn-color-acc), inset -1px 0 0 var(--tcrn-color-line-2);
 }
 
 .tcrn-table-toolbar {
@@ -700,5 +869,125 @@ export const dataDisplayCss = `
 .tcrn-pagination__prev:hover,
 .tcrn-pagination__next:hover {
   background-color: var(--tcrn-color-hover);
+}
+
+/* NumberedPagination: the count and the page-size choice at the start, previous, the page numbers
+   and next at the end, from the Button, LinkButton and Select of the package. It measures its own
+   width: at 720px or less it stacks in two rows and previous and next keep only their arrows. */
+.tcrn-numbered-pagination {
+  container: tcrn-numbered-pagination / inline-size;
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--tcrn-type-family-ui);
+  font-size: var(--tcrn-type-size-meta);
+  line-height: var(--tcrn-type-line-ui);
+  color: var(--tcrn-color-ink-2);
+}
+
+.tcrn-numbered-pagination__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tcrn-space-2) var(--tcrn-space-4);
+  min-inline-size: 0;
+}
+
+.tcrn-numbered-pagination__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tcrn-space-2) var(--tcrn-space-3);
+  min-inline-size: 0;
+}
+
+/* The count keeps the ink-2 of the cursor Pagination's range, with tabular figures. */
+.tcrn-numbered-pagination__range {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tcrn-numbered-pagination__range b {
+  font-weight: var(--tcrn-type-weight-strong);
+}
+
+.tcrn-numbered-pagination__size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tcrn-space-1h);
+  white-space: nowrap;
+}
+
+.tcrn-numbered-pagination__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--tcrn-space-2);
+  min-inline-size: 0;
+}
+
+.tcrn-numbered-pagination__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--tcrn-space-0h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tcrn-numbered-pagination__pages > li {
+  display: flex;
+}
+
+/* A page number is a quiet small button at least as wide as it is tall. */
+.tcrn-numbered-pagination__page {
+  min-inline-size: var(--tcrn-control-height-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The current page switches to the button's own selected pair (wash, ink, 600), the answer the
+   button gives to aria-pressed; only the pair variables change. Focus keeps its ring. */
+.tcrn-numbered-pagination__page[aria-current="page"] {
+  --tcrn-pair-fill: var(--tcrn-pair-fill-s);
+  --tcrn-pair-ink: var(--tcrn-pair-ink-s);
+  --tcrn-pair-edge: var(--tcrn-pair-edge-s);
+  --tcrn-pair-weight: 600;
+}
+
+.tcrn-numbered-pagination__page[aria-current="page"]:where(:focus-visible, [data-tcrn-preview-state="focus"]) {
+  --tcrn-pair-edge: var(--tcrn-pair-edge-f);
+}
+
+.tcrn-numbered-pagination__gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--tcrn-space-4);
+  color: var(--tcrn-color-ink-3);
+}
+
+@container tcrn-numbered-pagination (max-width: 720px) {
+  .tcrn-numbered-pagination__bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tcrn-numbered-pagination__controls {
+    justify-content: space-between;
+  }
+
+  .tcrn-numbered-pagination__step {
+    inline-size: var(--tcrn-control-height-sm);
+    padding: 0;
+  }
+
+  /* The words stay the button's accessible name. */
+  .tcrn-numbered-pagination__step .tcrn-button__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 `;

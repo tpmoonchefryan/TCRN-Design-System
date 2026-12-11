@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import {
-  BottomTabBar, Button, CollapsibleRegion, Divider, Heading, Icon, Pagination, SegmentedNav,
+  BottomTabBar, Button, CollapsibleRegion, Divider, FilterBar, FilterChip, Heading, Icon, NumberedPagination, Pagination, SegmentedNav,
   Select, SettingsLayout, SplitView, Surface, Switch, Text,
 } from "@tcrn/ui-react/approved";
 import { Badge, Grid, Inline, KeyValueList, SearchInput, SidebarLayout, Stack } from "@tcrn/ui-react/approved";
@@ -402,7 +402,7 @@ export const layoutNavigation = {
           "The foot of a table, card list or feed, below the rows it pages.",
         ],
         avoid: [
-          "Numbered pages, a page-size choice or jumping to a page: Pagination has none of these; compose Button and Select with a visible page status as pattern/customer-list-boundary describes.",
+          "A list whose total is known, with page numbers, a page-size choice or a jump to a page: use NumberedPagination.",
           "Loading more rows in place: Pagination renders links only, with no click callback.",
         ],
         behavior: [
@@ -419,6 +419,46 @@ export const layoutNavigation = {
       },
       states: ["default", "previous-and-next", "complete", "missing-count"],
       render: ({ state, locale }) => <PaginationExample state={state} locale={locale} />,
+    },
+    NumberedPagination: {
+      summary: {
+        "zh-CN": "知道总条数时的页码分页：读数、每页条数、上一页、页码和下一页在同一条。页码和每页条数由使用方掌握，onChange 给出下一组；改每页条数时回到第 1 页；首页、末页时上一页、下一页保留但禁用。游标分页用 Pagination。",
+        en: "Page numbers for a list whose total is known: the count, a page-size choice, previous, the numbers and next in one bar. You keep the page and the page size and onChange gives the next pair; a new page size returns to page 1; at the ends previous and next stay, disabled. For cursor paging use Pagination.",
+        ja: "総件数が分かる一覧のページ番号付きページ送りです。件数表示、表示件数、前へ、ページ番号、次へを 1 本に並べます。ページと表示件数は利用側が持ち、onChange が次の組を渡します。表示件数を変えると 1 ページ目に戻り、最初と最後のページでは前へ・次へが無効のまま残ります。カーソル方式には Pagination を使います。",
+        ko: "전체 개수를 아는 목록의 페이지 번호식 페이지 이동입니다. 개수 표시, 페이지당 개수, 이전, 페이지 번호, 다음을 한 줄에 둡니다. 페이지와 페이지당 개수는 사용하는 쪽이 가지며 onChange가 다음 값을 줍니다. 페이지당 개수를 바꾸면 1페이지로 돌아가고, 처음과 마지막 페이지에서는 이전·다음이 비활성 상태로 남습니다. 커서 방식에는 Pagination을 씁니다.",
+        fr: "Une pagination numérotée pour une liste dont le total est connu : le compte, le choix du nombre par page, précédent, les numéros et suivant sur une barre. Vous gardez la page et la taille de page, onChange donne la paire suivante ; une nouvelle taille revient à la page 1 ; aux extrémités, précédent et suivant restent, désactivés. Pour une pagination par curseur, utilisez Pagination.",
+      },
+      props: ["label", "page", "total", "pageSize", "pageSizeOptions", "onChange({page, pageSize})", "getPageHref(page, pageSize)", "loading", "locale"],
+      guidance: {
+        purpose: "Page through a list whose total is known: where the reader is, page numbers, previous and next, and an optional page-size choice.",
+        use: [
+          "Back-office tables, rosters and catalogues paged by offset, where the data layer returns the total and takes a page and a page size.",
+          "Lists whose page and page size live in the URL: pass getPageHref, and the numbers, previous and next become links that open in a new tab and render on the server.",
+        ],
+        avoid: [
+          "Cursor-paged lists and feeds without page numbers: use Pagination, which links to the previous and next cursor and says how far the reader has come.",
+          "Loading more rows in place, such as a gallery's Load more: use a Button; neither paging component does this.",
+          "Jumping to a page by typing its number: there is no page field.",
+        ],
+        behavior: [
+          "It keeps no page of its own: pass page (from 1), pageSize and total, and onChange({ page, pageSize }) gives the next pair. Choosing a page size always gives page 1. A new search or filter is your state: set page 1 in the same update that applies it. A page past the end is shown as the last page.",
+          "total 0 renders nothing, landmark included: the list's own empty state says why. With one page it shows only the count (8 in total) and the page-size choice.",
+          "The numbers are the first and last page and one page on each side of the current one, at most seven places; a gap of one page shows that page, a longer gap an ellipsis that screen readers skip. Each number is named Page 4; the current one carries aria-current=\"page\" and the button's selected fill.",
+          "At the first and last page, previous and next stay in place, disabled, with the reason (This is the first page) in their title and description. When a press on previous or next reaches an end and disables it, focus moves to the current page number.",
+          "loading puts aria-busy on the landmark; previous, next and the numbers wait (aria-disabled, with the reason Loading) and keep focus, the page-size choice stays available, and the count shows the current page until you pass the next one.",
+          "getPageHref(page, pageSize) renders the numbers, previous and next as links, and onChange then comes only from the page-size choice. A disabled previous or next, and every control while loading, stays a button.",
+          "After the page or the page count changes, a polite status message says Page 5 of 7; the first render says nothing. Counts are grouped for the language (1,286; 1 286 in French).",
+          "Pass locale. Without it the built-in text follows the surrounding ProductShell, otherwise the page's language, which a server render takes as zh-CN. label names the nav landmark; give each pagination on a page its own label.",
+        ],
+      },
+      layout: { sizing: "fill", constraint: "A full-width bar: the count and the page-size choice at the start, previous, the numbers and next at the end, wrapping when they do not fit. At a component width of 720px or less it stacks in two rows and previous and next show only their arrows. It measures its own width, so it needs a parent of definite inline size; a shrink-to-fit parent leaves it at zero width.", implementation: "data-display.css.ts" },
+      usage: {
+        typeImports: ['import { useState } from "react";'],
+        setup: ["const [paging, setPaging] = useState({ page: 1, pageSize: 20 });"],
+        element: '<NumberedPagination\n        label="Invoice pages"\n        locale="en"\n        page={paging.page}\n        pageSize={paging.pageSize}\n        pageSizeOptions={[10, 20, 50]}\n        total={137}\n        onChange={setPaging}\n      />',
+      },
+      states: ["default", "first-and-last", "single-page", "many-pages", "page-size", "filter-reset", "loading", "links", "narrow"],
+      render: ({ state, locale }) => <NumberedPaginationExample state={state} locale={locale} />,
     },
     BottomTabBar: {
       summary: {
@@ -867,6 +907,115 @@ function PaginationExample({ state, locale }: ExampleProps) {
   return state === "previous-and-next"
     ? <Pagination label={w.pagesLabel} shown={100} total={137} prevHref="?before=inv_51" nextHref="?after=inv_100" locale={locale} />
     : <Pagination label={w.pagesLabel} shown={50} total={137} nextHref="?after=inv_50" locale={locale} />;
+}
+
+// Example text of the NumberedPagination states, in the five documentation locales.
+interface PagingWords {
+  label: string;
+  firstLast: string;
+  single: string;
+  none: string;
+  many: string;
+  pageSize: string;
+  filterGroup: string;
+  filters: readonly [string, string, string];
+  filterReset: string;
+  loading: string;
+  links: string;
+  narrow: string;
+}
+
+const pagingWords: Record<DocsLocale, PagingWords> = {
+  "zh-CN": {
+    label: "结算单分页", firstLast: "首页和末页：上一页、下一页保留但禁用，原因写在 title 和读屏描述里。", single: "只有一页：只显示条数和每页条数。",
+    none: "total 为 0：整条不渲染，由列表自己的空状态说明。", many: "1,286 条、每页 20 条，共 65 页：第 1、33、65 页。",
+    pageSize: "选另一个每页条数时，组件给出第 1 页。", filterGroup: "结算状态", filters: ["全部", "待复核", "已付款"],
+    filterReset: "筛选是使用方的状态：切换筛选时在同一次更新里把 page 设回 1。", loading: "加载中：上一页、下一页和页码暂不可用并保留焦点，每页条数仍可用。",
+    links: "传了 getPageHref：页码、上一页和下一页是链接，可以新开页。", narrow: "在 390px 宽的框里分两行，上一页和下一页只显示图标。",
+  },
+  en: {
+    label: "Settlement pages", firstLast: "First and last page: previous and next stay, disabled, with the reason in their title and description.", single: "One page: only the count and the page-size choice.",
+    none: "total 0: nothing is rendered; the list's own empty state says why.", many: "1,286 records, 20 a page, 65 pages: pages 1, 33 and 65.",
+    pageSize: "Choosing another page size gives page 1.", filterGroup: "Settlement status", filters: ["All", "In review", "Paid"],
+    filterReset: "Filters are your state: set page 1 in the same update that changes them.", loading: "Loading: previous, next and the numbers wait and keep focus; the page size stays available.",
+    links: "With getPageHref the numbers, previous and next are links that open in a new tab.", narrow: "In a 390px frame the bar takes two rows and previous and next show only their arrows.",
+  },
+  ja: {
+    label: "精算書のページ", firstLast: "最初と最後のページ：前へ・次へは無効のまま残り、理由を title と読み上げの説明に示します。", single: "1 ページだけ：件数と表示件数だけを表示します。",
+    none: "total が 0：何も描画せず、一覧自身の空の状態で説明します。", many: "1,286 件、1 ページ 20 件で 65 ページ：1、33、65 ページ目。",
+    pageSize: "表示件数を変えると 1 ページ目になります。", filterGroup: "精算の状態", filters: ["すべて", "確認待ち", "支払済み"],
+    filterReset: "絞り込みは利用側の状態です。切り替えるのと同じ更新で page を 1 に戻します。", loading: "読み込み中：前へ・次へとページ番号は待機してフォーカスを保ち、表示件数は使えます。",
+    links: "getPageHref を渡すと、ページ番号と前へ・次へはリンクになり、新しいタブで開けます。", narrow: "幅 390px の枠では 2 行になり、前へ・次へは矢印だけになります。",
+  },
+  ko: {
+    label: "정산서 페이지", firstLast: "처음과 마지막 페이지: 이전·다음은 비활성 상태로 남고 이유는 title과 화면 낭독 설명에 있습니다.", single: "한 페이지: 개수와 페이지당 개수만 보여 줍니다.",
+    none: "total이 0이면 아무것도 렌더링하지 않으며, 목록의 빈 상태가 이유를 알립니다.", many: "1,286개, 페이지당 20개로 65페이지: 1, 33, 65페이지.",
+    pageSize: "페이지당 개수를 바꾸면 1페이지가 됩니다.", filterGroup: "정산 상태", filters: ["전체", "검토 대기", "결제 완료"],
+    filterReset: "필터는 사용하는 쪽의 상태입니다. 필터를 바꾸는 같은 업데이트에서 page를 1로 돌립니다.", loading: "불러오는 중: 이전·다음과 페이지 번호는 기다리며 포커스를 유지하고, 페이지당 개수는 쓸 수 있습니다.",
+    links: "getPageHref를 주면 페이지 번호와 이전·다음이 링크가 되어 새 탭에서 열 수 있습니다.", narrow: "너비 390px 틀에서는 두 줄이 되고 이전·다음은 화살표만 보입니다.",
+  },
+  fr: {
+    label: "Pages des relevés", firstLast: "Première et dernière page : précédent et suivant restent, désactivés, avec la raison dans leur title et leur description.", single: "Une seule page : seulement le compte et le choix du nombre par page.",
+    none: "total à 0 : rien n’est rendu ; l’état vide de la liste en dit la raison.", many: "1\u202f286 relevés, 20 par page, 65 pages : pages 1, 33 et 65.",
+    pageSize: "Choisir un autre nombre par page donne la page 1.", filterGroup: "État des relevés", filters: ["Tous", "À vérifier", "Payés"],
+    filterReset: "Les filtres sont votre état : remettez page à 1 dans la même mise à jour.", loading: "Chargement : précédent, suivant et les numéros attendent et gardent le focus ; le nombre par page reste disponible.",
+    links: "Avec getPageHref, les numéros, précédent et suivant sont des liens qui s’ouvrent dans un nouvel onglet.", narrow: "Dans un cadre de 390px, la barre passe sur deux lignes et précédent et suivant ne gardent que leur flèche.",
+  },
+};
+
+const pageSizes = [10, 20, 50, 100] as const;
+
+function PagingDemo({ locale, total = 137, initial = { page: 4, pageSize: 20 }, loading = false, links = false }: {
+  locale: DocsLocale; total?: number; initial?: { page: number; pageSize: number }; loading?: boolean; links?: boolean;
+}) {
+  const [paging, setPaging] = useState(initial);
+  return <NumberedPagination label={pagingWords[locale].label} locale={locale} total={total} page={paging.page} pageSize={paging.pageSize}
+    pageSizeOptions={pageSizes} onChange={setPaging} loading={loading}
+    getPageHref={links ? (page, size) => `#settlements-page-${page}-size-${size}` : undefined} />;
+}
+
+function FilterResetDemo({ locale }: { locale: DocsLocale }) {
+  const w = pagingWords[locale];
+  const totals = [137, 31, 64] as const;
+  const [filter, setFilter] = useState(0);
+  const [paging, setPaging] = useState({ page: 4, pageSize: 20 });
+  return <>
+    <FilterBar label={w.filterGroup}>
+      {w.filters.map((name, index) => <FilterChip key={name} selected={filter === index}
+        onClick={() => { setFilter(index); setPaging(current => ({ ...current, page: 1 })); }}>{name}</FilterChip>)}
+    </FilterBar>
+    <NumberedPagination label={w.label} locale={locale} total={totals[filter] ?? totals[0]} page={paging.page} pageSize={paging.pageSize}
+      pageSizeOptions={pageSizes} onChange={setPaging} />
+    <Text size="meta">{w.filterReset}</Text>
+  </>;
+}
+
+function NumberedPaginationExample({ state, locale }: ExampleProps) {
+  const w = pagingWords[locale];
+  if (state === "first-and-last") return <div style={column}>
+    <PagingDemo locale={locale} initial={{ page: 1, pageSize: 20 }} />
+    <PagingDemo locale={locale} initial={{ page: 7, pageSize: 20 }} />
+    <Text size="meta">{w.firstLast}</Text>
+  </div>;
+  if (state === "single-page") return <div style={column}>
+    <PagingDemo locale={locale} total={8} initial={{ page: 1, pageSize: 20 }} />
+    <Text size="meta">{w.single}</Text>
+    <PagingDemo locale={locale} total={0} initial={{ page: 1, pageSize: 20 }} />
+    <Text size="meta">{w.none}</Text>
+  </div>;
+  if (state === "many-pages") return <div style={column}>
+    {[1, 33, 65].map(page => <PagingDemo key={page} locale={locale} total={1286} initial={{ page, pageSize: 20 }} />)}
+    <Text size="meta">{w.many}</Text>
+  </div>;
+  if (state === "page-size") return <div style={column}><PagingDemo locale={locale} /><Text size="meta">{w.pageSize}</Text></div>;
+  if (state === "filter-reset") return <div style={column}><FilterResetDemo locale={locale} /></div>;
+  if (state === "loading") return <div style={column}><PagingDemo locale={locale} loading /><Text size="meta">{w.loading}</Text></div>;
+  if (state === "links") return <div style={column}><PagingDemo locale={locale} links /><Text size="meta">{w.links}</Text></div>;
+  if (state === "narrow") return <div style={column}>
+    <Text size="meta">{w.narrow}</Text>
+    <div style={phoneFrame}><PagingDemo locale={locale} /></div>
+  </div>;
+  return <PagingDemo locale={locale} />;
 }
 
 function BottomTabBarExample({ state, locale }: ExampleProps) {

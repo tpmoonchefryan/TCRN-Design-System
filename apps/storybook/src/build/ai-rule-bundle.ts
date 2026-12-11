@@ -59,7 +59,9 @@ export function createAiRuleBundle(input: {
       required: ["tokens/shell", "assets/brand", "standard/07a-shell-upper", "pattern/product-locales"], optional: [],
     },
     { id: "product-locales", file: "docs/consumption/patterns/product-shell-locales.md", required: [], optional: [] },
-    { id: "customer-list-boundary", file: "docs/consumption/patterns/customer-list-support.md", required: ["pattern/product-locales"], optional: [] },
+    // The ledger's table is a TableShell and its paging a NumberedPagination, so reading the pattern reads
+    // those components' rules (TCRN-DS-STORY-189, TCRN-DS-STORY-190).
+    { id: "customer-list-boundary", file: "docs/consumption/patterns/customer-list-support.md", required: ["pattern/product-locales", "component/TableShell", "component/NumberedPagination"], optional: [] },
     { id: "seasonal-halloween-theme", file: "docs/consumption/patterns/seasonal-halloween-theme.md", required: ["tokens/core", "tokens/shell", "standard/01-tokens"], optional: [] },
     {
       id: "batch3-components-and-shell",

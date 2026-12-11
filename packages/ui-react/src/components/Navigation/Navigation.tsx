@@ -11,11 +11,11 @@ import type {
   SVGAttributes
 } from "react";
 import { isValidElement, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { IconButton, type IconButtonProps } from "../Button/index.js";
+import { Button, IconButton, LinkButton, type IconButtonProps } from "../Button/index.js";
 // PageHeader is the paper's first row (TCRN-DS-SUB-129). DomainDisplay imports Breadcrumb from here for
 // that header's trail (TCRN-DS-SUB-124); both sides use the other only inside function bodies.
 import { PageHeader, type PageHeaderBreadcrumb, type PageHeaderProps } from "../DataDisplay/DomainDisplay.js";
-import { SearchInput, type SearchInputProps } from "../Form/index.js";
+import { SearchInput, Select, type SearchInputProps } from "../Form/index.js";
 import { Icon, type IconName } from "../Icon/index.js";
 import {
   parseAcceptLanguageHeader,
@@ -3198,6 +3198,280 @@ export function Pagination({ label, shown, total, nextHref, prevHref, locale }: 
       <span className="tcrn-pagination__range">{copy.range(shown, total)}</span>
       {prevHref ? <a className="tcrn-link tcrn-pagination__prev" href={prevHref}>{copy.previous}</a> : null}
       {nextHref ? <a className="tcrn-link tcrn-pagination__next" href={nextHref}>{copy.next}</a> : null}
+    </nav>
+  );
+}
+
+/**
+ * Paging with page numbers and a page-size choice, for a list whose total is known.
+ *
+ * Pagination above is a cursor: it says how far the reader has come and links on, and it cannot
+ * know page numbers (TCRN-DS-STORY-096). This is the other model, offset paging (TCRN-DS-STORY-190):
+ * the product knows the total and the page size, so the bar can say where the reader is, jump to a
+ * page and change how many rows a page holds. It keeps no page of its own: page and pageSize come in
+ * and onChange gives the next pair. A new page size always starts again at page 1; a new search or
+ * filter is the product's state, so the product sets page 1 in the same update.
+ *
+ * At the ends previous and next stay in place, disabled with their reason, so the bar does not move
+ * under a reader who presses repeatedly; when such a press disables the control, focus moves to the
+ * current page number. The numbers are the first and last page and one page on each side of the
+ * current one; a gap of one page shows that page, a longer one an ellipsis.
+ */
+interface NumberedPaginationLabels {
+  range: (start: string, end: string, total: string) => ReactNode;
+  single: (total: string) => ReactNode;
+  perPage: string;
+  option: (size: string) => string;
+  previous: string;
+  next: string;
+  page: (page: string) => string;
+  status: (page: string, count: string) => string;
+  firstReason: string;
+  lastReason: string;
+  loadingReason: string;
+}
+
+const numberedPaginationLabels: Record<TcrnLocale, NumberedPaginationLabels> = {
+  "zh-CN": {
+    range: (start, end, total) => <>第 <b>{start}–{end}</b> 条，共 <b>{total}</b> 条</>,
+    single: (total) => <>共 <b>{total}</b> 条</>,
+    perPage: "每页",
+    option: (size) => `${size} 条`,
+    previous: "上一页",
+    next: "下一页",
+    page: (page) => `第 ${page} 页`,
+    status: (page, count) => `第 ${page} 页，共 ${count} 页`,
+    firstReason: "已经是第一页",
+    lastReason: "已经是最后一页",
+    loadingReason: "正在加载",
+  },
+  en: {
+    range: (start, end, total) => <><b>{start}–{end}</b> of <b>{total}</b></>,
+    single: (total) => <><b>{total}</b> in total</>,
+    perPage: "Per page",
+    option: (size) => size,
+    previous: "Previous",
+    next: "Next",
+    page: (page) => `Page ${page}`,
+    status: (page, count) => `Page ${page} of ${count}`,
+    firstReason: "This is the first page",
+    lastReason: "This is the last page",
+    loadingReason: "Loading",
+  },
+  ja: {
+    range: (start, end, total) => <><b>{total}</b> 件中 <b>{start}–{end}</b> 件</>,
+    single: (total) => <>全 <b>{total}</b> 件</>,
+    perPage: "表示件数",
+    option: (size) => `${size} 件`,
+    previous: "前へ",
+    next: "次へ",
+    page: (page) => `${page} ページ`,
+    status: (page, count) => `${count} ページ中 ${page} ページ目`,
+    firstReason: "最初のページです",
+    lastReason: "最後のページです",
+    loadingReason: "読み込み中です",
+  },
+  ko: {
+    range: (start, end, total) => <>전체 <b>{total}</b>개 중 <b>{start}–{end}</b>번째</>,
+    single: (total) => <>전체 <b>{total}</b>개</>,
+    perPage: "페이지당",
+    option: (size) => `${size}개`,
+    previous: "이전",
+    next: "다음",
+    page: (page) => `${page}페이지`,
+    status: (page, count) => `${count}페이지 중 ${page}페이지`,
+    firstReason: "첫 페이지입니다",
+    lastReason: "마지막 페이지입니다",
+    loadingReason: "불러오는 중입니다",
+  },
+  fr: {
+    range: (start, end, total) => <><b>{start}–{end}</b> sur <b>{total}</b></>,
+    single: (total) => <><b>{total}</b> au total</>,
+    perPage: "Par page",
+    option: (size) => size,
+    previous: "Précédent",
+    next: "Suivant",
+    page: (page) => `Page ${page}`,
+    status: (page, count) => `Page ${page} sur ${count}`,
+    firstReason: "C’est la première page",
+    lastReason: "C’est la dernière page",
+    loadingReason: "Chargement en cours",
+  },
+};
+
+// Written out rather than through Intl, so a server render and the browser group a count the same way.
+function groupedCount(value: number, locale: TcrnLocale): string {
+  return String(Math.trunc(Math.abs(value))).replace(/\B(?=(\d{3})+(?!\d))/g, locale === "fr" ? "\u202f" : ",");
+}
+
+type NumberedPaginationItem = number | "gap-start" | "gap-end";
+
+/**
+ * The page positions: the first and the last page, the current page and one on each side, at most
+ * seven. A gap of one page shows that page; a longer gap is an ellipsis.
+ */
+function numberedPaginationItems(page: number, count: number): NumberedPaginationItem[] {
+  const range = (start: number, end: number) => Array.from({ length: Math.max(end - start + 1, 0) }, (_, index) => start + index);
+  const endPages = range(Math.max(count, 2), count);
+  // Three middle positions, shifted inward near either end so the bar keeps its seven places.
+  const middleStart = Math.max(Math.min(page - 1, count - 4), 3);
+  const middleEnd = Math.min(Math.max(page + 1, 5), endPages.length > 0 ? endPages[0]! - 2 : count - 1);
+  return [
+    1,
+    ...(middleStart > 3 ? ["gap-start" as const] : 2 < count - 1 ? [2] : []),
+    ...range(middleStart, middleEnd),
+    ...(middleEnd < count - 2 ? ["gap-end" as const] : count - 1 > 1 ? [count - 1] : []),
+    ...endPages,
+  ];
+}
+
+export interface NumberedPaginationProps {
+  /** Names the navigation landmark, for example "Invoice pages". */
+  label: string;
+  /** The current page, from 1. */
+  page: number;
+  /** The number of records in the whole list. With 0 nothing is rendered. */
+  total: number;
+  pageSize: number;
+  /** The page sizes to offer. Without it there is no page-size choice. */
+  pageSizeOptions?: readonly number[];
+  /** Gives the next page and page size. A new page size always comes with page 1. */
+  onChange: (next: { page: number; pageSize: number }) => void;
+  /** Renders the page numbers, previous and next as links to these addresses instead of buttons. */
+  getPageHref?: (page: number, pageSize: number) => string;
+  /** The next page is loading: previous, next and the numbers wait; the page-size choice stays. */
+  loading?: boolean;
+  locale?: TcrnLocale | string;
+}
+
+export function NumberedPagination({ label, page, total, pageSize, pageSizeOptions, onChange, getPageHref, loading = false, locale }: NumberedPaginationProps) {
+  // Before the early return, so that every render calls the same hooks.
+  const resolvedLocale = resolveDocumentLocale(useInheritedLocale(locale));
+  const copy = numberedPaginationLabels[resolvedLocale];
+  const sizeId = useId();
+  const reasonId = useId();
+  const navRef = useRef<HTMLElement>(null);
+  const pendingStep = useRef<{ direction: "previous" | "next"; from: number } | null>(null);
+  const announced = useRef<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const size = Number.isFinite(pageSize) && pageSize >= 1 ? Math.trunc(pageSize) : 1;
+  const count = Number.isFinite(total) && total > 0 ? Math.ceil(total / size) : 0;
+  // A page past the end is shown as the last page; the product resets it when its filters change.
+  const current = Math.min(Math.max(Number.isFinite(page) ? Math.trunc(page) : 1, 1), Math.max(count, 1));
+  const text = (value: number) => groupedCount(value, resolvedLocale);
+
+  // The new page is said once it is shown; the first render says nothing.
+  useEffect(() => {
+    const shown = count > 1 ? `${current}/${count}` : "";
+    if (announced.current === null || announced.current === shown) {
+      announced.current = shown;
+      return;
+    }
+    announced.current = shown;
+    setAnnouncement(shown ? copy.status(groupedCount(current, resolvedLocale), groupedCount(count, resolvedLocale)) : "");
+  }, [current, count, copy, resolvedLocale]);
+
+  // A press on previous or next that reaches the first or last page disables that control; focus
+  // then moves to the current page number instead of falling back to the document.
+  useEffect(() => {
+    const step = pendingStep.current;
+    if (!step || step.from === current) return;
+    pendingStep.current = null;
+    const nav = navRef.current;
+    const control = nav?.querySelector<HTMLButtonElement>(`[data-numbered-pagination-step="${step.direction}"]`);
+    if (!nav || !control?.disabled) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== control) return;
+    nav.querySelector<HTMLElement>('.tcrn-numbered-pagination__page[aria-current="page"]')?.focus();
+  });
+
+  if (count === 0) return null;
+
+  const asLinks = Boolean(getPageHref) && !loading;
+  const options = pageSizeOptions && pageSizeOptions.length > 0
+    ? (pageSizeOptions.includes(size) ? [...pageSizeOptions] : [...pageSizeOptions, size])
+    : null;
+  const go = (target: number) => {
+    if (!loading && target !== current) onChange({ page: target, pageSize: size });
+  };
+  const waiting = loading ? { "aria-disabled": true, "aria-describedby": reasonId } : {};
+
+  const step = (direction: "previous" | "next") => {
+    const target = direction === "previous" ? current - 1 : current + 1;
+    const atEnd = direction === "previous" ? current <= 1 : current >= count;
+    const name = direction === "previous" ? copy.previous : copy.next;
+    const icon = <Icon name={direction === "previous" ? "chevron-left" : "chevron-right"} size="sm" />;
+    const shared = { variant: "secondary" as const, size: "sm" as const, className: "tcrn-numbered-pagination__step", "data-numbered-pagination-step": direction };
+    // A pagination inside a form never submits it.
+    const button = { type: "button" as const, ...shared };
+    if (atEnd) {
+      return direction === "previous"
+        ? <Button {...button} disabled disabledReason={copy.firstReason}>{icon}{name}</Button>
+        : <Button {...button} disabled disabledReason={copy.lastReason}>{name}{icon}</Button>;
+    }
+    if (asLinks) {
+      const href = getPageHref!(target, size);
+      return direction === "previous"
+        ? <LinkButton {...shared} href={href}>{icon}{name}</LinkButton>
+        : <LinkButton {...shared} href={href}>{name}{icon}</LinkButton>;
+    }
+    const press = () => {
+      if (loading) return;
+      pendingStep.current = { direction, from: current };
+      go(target);
+    };
+    const title = loading ? `${name} — ${copy.loadingReason}` : undefined;
+    return direction === "previous"
+      ? <Button {...button} {...waiting} title={title} onClick={press}>{icon}{name}</Button>
+      : <Button {...button} {...waiting} title={title} onClick={press}>{name}{icon}</Button>;
+  };
+
+  const pages = numberedPaginationItems(current, count).map((item) => {
+    if (typeof item === "string") return <li key={item} className="tcrn-numbered-pagination__gap" aria-hidden="true">…</li>;
+    const name = copy.page(text(item));
+    const marked = item === current ? "page" : undefined;
+    return (
+      <li key={item}>
+        {asLinks ? (
+          <LinkButton variant="quiet" size="sm" className="tcrn-numbered-pagination__page" href={getPageHref!(item, size)}
+            aria-label={name} title={name} aria-current={marked}
+          >{text(item)}</LinkButton>
+        ) : (
+          <Button type="button" variant="quiet" size="sm" className="tcrn-numbered-pagination__page" {...waiting}
+            aria-label={name} title={loading ? `${name} — ${copy.loadingReason}` : name} aria-current={marked} onClick={() => go(item)}
+          >{text(item)}</Button>
+        )}
+      </li>
+    );
+  });
+
+  return (
+    <nav ref={navRef} className="tcrn-numbered-pagination" aria-label={label} aria-busy={loading || undefined} data-page-count={count}>
+      <div className="tcrn-numbered-pagination__bar">
+        <div className="tcrn-numbered-pagination__summary">
+          <span className="tcrn-numbered-pagination__range">
+            {count === 1 ? copy.single(text(total)) : copy.range(text((current - 1) * size + 1), text(Math.min(current * size, total)), text(total))}
+          </span>
+          {options ? (
+            <span className="tcrn-numbered-pagination__size">
+              <label htmlFor={sizeId}>{copy.perPage}</label>
+              <Select id={sizeId} className="tcrn-select--sm" value={String(size)}
+                options={options.map((value) => ({ value: String(value), label: copy.option(text(value)) }))}
+                onChange={(event) => onChange({ page: 1, pageSize: Number(event.target.value) })}
+              />
+            </span>
+          ) : null}
+        </div>
+        {count > 1 ? (
+          <div className="tcrn-numbered-pagination__controls">
+            {step("previous")}
+            <ul className="tcrn-numbered-pagination__pages">{pages}</ul>
+            {step("next")}
+          </div>
+        ) : null}
+      </div>
+      {loading ? <span id={reasonId} className="tcrn-sr-only">{copy.loadingReason}</span> : null}
+      <span className="tcrn-live-region" role="status">{announcement}</span>
     </nav>
   );
 }

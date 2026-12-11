@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react";
 import {
-  Avatar, Button, Card, FilterBar, FilterChip, Heading, KeyValueList, Progress, RawPayloadBox,
-  RecordTable, StagePipeline, StatCard, TableShell, TableToolbar, Text,
+  Avatar, Button, Card, DataGrid, EmptyState, FilterBar, FilterChip, Heading, KeyValueList, Progress, RawPayloadBox,
+  RecordTable, StagePipeline, StatCard, StatusDot, TableShell, TableToolbar, Text,
+  type DataGridColumn, type DataGridSortDirection,
 } from "@tcrn/ui-react/approved";
 import type { DocsLocale } from "../approved-source.js";
 import type { ComponentFamily } from "./types.js";
@@ -348,6 +349,128 @@ const importLog = [
 // Content-width members sit in a wrapping row so the example cell does not stretch them.
 const DemoRow = ({ children }: { children: ReactNode }) => <div className="tcrn-doc-row">{children}</div>;
 
+/** Sample copy of the DataGrid examples, in the five documentation locales. */
+interface GridCopy {
+  label: string;
+  columns: Readonly<Record<"settlement" | "customer" | "period" | "status" | "amount" | "updated", string>>;
+  statuses: Readonly<Record<"paid" | "confirmed" | "review" | "returned", string>>;
+  emptyTitle: string;
+  emptyBody: string;
+  clear: string;
+  keyboard: string;
+  narrow: string;
+  builtIn: string;
+}
+
+const gridCopy: Readonly<Record<DocsLocale, GridCopy>> = {
+  "zh-CN": {
+    label: "结算单",
+    columns: { settlement: "结算单号", customer: "客户", period: "结算期", status: "状态", amount: "金额", updated: "更新日期" },
+    statuses: { paid: "已付款", confirmed: "已确认", review: "待复核", returned: "已退回" },
+    emptyTitle: "没有符合条件的结算单",
+    emptyBody: "调整筛选条件，或清除筛选后再试。",
+    clear: "清除筛选",
+    keyboard: "按 Tab 进入表格，方向键逐格移动；Home、End 到本行首尾，Ctrl+Home、Ctrl+End 到表格首尾。结算单号是链接，焦点直接落在链接上。",
+    narrow: "在 390px 宽的框里，表格在框内横向滚动，首列固定。",
+    builtIn: "不传 emptyState 时显示内置文字。",
+  },
+  en: {
+    label: "Settlements",
+    columns: { settlement: "Settlement", customer: "Customer", period: "Period", status: "Status", amount: "Amount", updated: "Updated" },
+    statuses: { paid: "Paid", confirmed: "Confirmed", review: "In review", returned: "Returned" },
+    emptyTitle: "No settlements match these filters",
+    emptyBody: "Change the filters, or clear them and try again.",
+    clear: "Clear filters",
+    keyboard: "Tab moves into the grid and the arrow keys move cell by cell; Home and End go to the ends of the row, Ctrl+Home and Ctrl+End to the ends of the grid. Each settlement number is a link, and focus lands on it.",
+    narrow: "In a 390px frame the grid scrolls sideways inside its frame and the first column stays in place.",
+    builtIn: "Without emptyState the built-in text shows.",
+  },
+  ja: {
+    label: "精算書",
+    columns: { settlement: "精算番号", customer: "顧客", period: "精算期間", status: "状態", amount: "金額", updated: "更新日" },
+    statuses: { paid: "支払済み", confirmed: "確定", review: "確認待ち", returned: "差し戻し" },
+    emptyTitle: "条件に一致する精算書はありません",
+    emptyBody: "絞り込み条件を変えるか、解除してからもう一度お試しください。",
+    clear: "絞り込みを解除",
+    keyboard: "Tab で表に入り、方向キーでセルを移動します。Home と End で行の端へ、Ctrl+Home と Ctrl+End で表の端へ移動します。精算番号はリンクで、フォーカスはリンクに直接移ります。",
+    narrow: "幅 390px の枠では、表は枠の中で横にスクロールし、先頭の列は固定されます。",
+    builtIn: "emptyState を渡さないときは組み込みの文言を表示します。",
+  },
+  ko: {
+    label: "정산서",
+    columns: { settlement: "정산 번호", customer: "고객", period: "정산 기간", status: "상태", amount: "금액", updated: "업데이트" },
+    statuses: { paid: "결제 완료", confirmed: "확정", review: "검토 대기", returned: "반려" },
+    emptyTitle: "조건에 맞는 정산서가 없습니다",
+    emptyBody: "필터를 바꾸거나 지운 뒤 다시 시도하세요.",
+    clear: "필터 지우기",
+    keyboard: "Tab으로 표에 들어가 방향키로 셀을 하나씩 이동합니다. Home과 End는 행의 처음과 끝으로, Ctrl+Home과 Ctrl+End는 표의 처음과 끝으로 이동합니다. 정산 번호는 링크이며 포커스가 링크에 바로 놓입니다.",
+    narrow: "너비 390px 틀에서는 표가 틀 안에서 가로로 스크롤되고 첫 열은 고정됩니다.",
+    builtIn: "emptyState를 주지 않으면 기본 문구를 보여 줍니다.",
+  },
+  fr: {
+    label: "Relevés",
+    columns: { settlement: "Relevé", customer: "Client", period: "Période", status: "État", amount: "Montant", updated: "Mis à jour" },
+    statuses: { paid: "Payé", confirmed: "Confirmé", review: "À vérifier", returned: "Renvoyé" },
+    emptyTitle: "Aucun relevé ne correspond à ces filtres",
+    emptyBody: "Modifiez les filtres, ou effacez-les et réessayez.",
+    clear: "Effacer les filtres",
+    keyboard: "Tab entre dans la grille et les flèches passent d’une cellule à l’autre ; Début et Fin vont aux extrémités de la ligne, Ctrl+Début et Ctrl+Fin à celles de la grille. Chaque numéro de relevé est un lien, qui reçoit le focus.",
+    narrow: "Dans un cadre de 390px, la grille défile horizontalement dans son cadre et la première colonne reste en place.",
+    builtIn: "Sans emptyState, le texte intégré s’affiche.",
+  },
+};
+
+const settlements = [
+  { id: "ST-2611-0412", customer: "Harbor Books", period: "2026-11", status: "confirmed", amount: 128400, updated: "2026-12-05" },
+  { id: "ST-2611-0409", customer: "Blue Pine Café", period: "2026-11", status: "review", amount: 86250, updated: "2026-12-04" },
+  { id: "ST-2611-0405", customer: "Kestrel Labs", period: "2026-11", status: "confirmed", amount: 42900, updated: "2026-12-03" },
+  { id: "ST-2610-0398", customer: "Northwind Studio", period: "2026-10", status: "paid", amount: 215000, updated: "2026-11-28" },
+  { id: "ST-2610-0391", customer: "Juniper & Co.", period: "2026-10", status: "returned", amount: 9800, updated: "2026-11-26" },
+] as const;
+type Settlement = (typeof settlements)[number];
+type GridSort = { id: string; direction: DataGridSortDirection } | undefined;
+const statusTones = { paid: "positive", confirmed: "neutral", review: "warning", returned: "danger" } as const;
+// Written out rather than through Intl, so the server render and the browser agree to the character.
+const grouped = (value: number, separator: string) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+const money = (value: number, locale: DocsLocale) => locale === "fr" ? `${grouped(value, "\u202f")},00\u00a0€` : `€${grouped(value, ",")}.00`;
+const gridColumns = (g: GridCopy): DataGridColumn[] => [
+  { id: "settlement", header: g.columns.settlement, sortable: true },
+  { id: "customer", header: g.columns.customer, sortable: true },
+  { id: "period", header: g.columns.period, sortable: true },
+  { id: "status", header: g.columns.status },
+  { id: "amount", header: g.columns.amount, sortable: true, align: "end" },
+  { id: "updated", header: g.columns.updated, sortable: true, align: "end" },
+];
+const sortValue = (row: Settlement, id: string): string | number =>
+  id === "amount" ? row.amount : id === "customer" ? row.customer : id === "period" ? row.period : id === "updated" ? row.updated : row.id;
+const sortSettlements = (sort: GridSort): Settlement[] => sort ? [...settlements].sort((a, b) => {
+  const [x, y] = [sortValue(a, sort.id), sortValue(b, sort.id)];
+  const order = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
+  return sort.direction === "ascending" ? order : -order;
+}) : [...settlements];
+
+function SettlementGrid({ locale, initial, links = false }: { locale: DocsLocale; initial?: GridSort; links?: boolean }) {
+  const g = gridCopy[locale];
+  const [sort, setSort] = useState<GridSort>(initial);
+  return <DataGrid label={g.label} locale={locale} columns={gridColumns(g)} sortColumnId={sort?.id} sortDirection={sort?.direction}
+    onSort={(id, direction) => setSort({ id, direction })}
+    rows={sortSettlements(sort).map(row => ({ id: row.id, cells: [
+      links ? <a className="tcrn-link" href={`#settlement-${row.id}`}>{row.id}</a> : row.id,
+      row.customer, row.period, <StatusDot tone={statusTones[row.status]} label={g.statuses[row.status]} />, money(row.amount, locale), row.updated,
+    ] }))} />;
+}
+
+function EmptyGridDemo({ locale }: { locale: DocsLocale }) {
+  const g = gridCopy[locale];
+  return <>
+    <DataGrid label={g.label} locale={locale} columns={gridColumns(g)} rows={[]} onSort={() => undefined}
+      emptyState={<EmptyState headingLevel={4} title={g.emptyTitle} description={g.emptyBody}
+        action={<Button variant="secondary" size="sm">{g.clear}</Button>} />} />
+    <Text size="meta">{g.builtIn}</Text>
+    <DataGrid label={g.label} locale={locale} columns={gridColumns(g)} rows={[]} />
+  </>;
+}
+
 function InteractiveCardDemo({ c }: { c: DemoCopy }) {
   const [opened, setOpened] = useState(0);
   const open = () => setOpened(count => count + 1);
@@ -660,13 +783,14 @@ export const dataDisplay = {
       guidance: {
         purpose: "Show a data list as a table: the columns you define and one row per item, with optional row selection.",
         use: [
-          "Any data list, such as orders, customers, members or messages.",
+          "Read-only data lists, such as orders, customers, members or messages, including a desktop table shown beside your own cards on narrow screens.",
           "Lists where people select rows for a bulk action, with selectableRows and a TableToolbar above.",
         ],
         avoid: [
+          "Data that readers sort by a column, or read and compare cell by cell with the arrow keys: use DataGrid.",
           "Governance records with a readiness state and an owner: RecordTable renders their id, state badge and owner.",
           "The properties of one record: use KeyValueList.",
-          "Sorting, paging or resizing columns: TableShell has none. Sort and page the rows yourself and build the page controls from Button and Select.",
+          "Paging or resizing columns: TableShell has none. Page the rows yourself and put NumberedPagination below the table, or Pagination for a cursor-paged list.",
         ],
         behavior: [
           "It is an ARIA table built from div elements (table, row, columnheader and cell roles), not a native table element. The shell is focusable (tabIndex 0) so keyboard users can scroll it.",
@@ -696,6 +820,63 @@ export const dataDisplay = {
         return <TableShell label={c.orders} columns={orderColumns(c)} rows={orderRows(c)} />;
       },
     },
+    DataGrid: {
+      summary: {
+        "zh-CN": "可按列排序、可用方向键逐格浏览的数据表：整张表一个 Tab 停靠点，传了 onSort 的可排序列在表头出排序按钮。排序状态和行顺序由使用方掌握；没有数据时保留表头并显示空状态；比容器宽时在框内横向滚动，首列固定。",
+        en: "A data table readers sort by a column and move through cell by cell with the arrow keys: one Tab stop, and a sort button in each sortable header when you pass onSort. You keep the sort state and the row order; with no rows the headers stay above an empty state; wider than its frame, it scrolls inside it with the first column fixed.",
+        ja: "列で並べ替え、方向キーでセルを移動して読むデータ表です。表全体で Tab の停止位置は 1 つで、onSort を渡すと並べ替えできる列の見出しにボタンが付きます。並べ替えの状態と行の順序は利用側が持ちます。行がないときは見出しを残して空の状態を表示し、枠より広いときは枠の中で横にスクロールし、先頭の列は固定されます。",
+        ko: "열로 정렬하고 방향키로 셀을 하나씩 오가며 읽는 데이터 표입니다. 표 전체가 하나의 Tab 정지점이며, onSort를 주면 정렬할 수 있는 열의 머리글에 정렬 버튼이 생깁니다. 정렬 상태와 행 순서는 사용하는 쪽이 가집니다. 행이 없으면 머리글을 남기고 빈 상태를 보여 주며, 틀보다 넓으면 틀 안에서 가로로 스크롤되고 첫 열은 고정됩니다.",
+        fr: "Un tableau de données que l’on trie par colonne et parcourt cellule par cellule avec les flèches : un seul arrêt de tabulation, et un bouton de tri dans l’en-tête de chaque colonne triable quand onSort est fourni. Vous gardez l’état du tri et l’ordre des lignes ; sans lignes, les en-têtes restent au-dessus d’un état vide ; plus large que son cadre, il défile à l’intérieur avec la première colonne fixe.",
+      },
+      props: ["columns[{id,header,sortable,align}]", "rows[{id,cells}]", "label", "sortColumnId / sortDirection", "onSort(columnId, direction)", "emptyState", "locale", "table attributes (className…)"],
+      guidance: {
+        purpose: "Show data that readers sort by a column, or read and compare cell by cell with the arrow keys.",
+        use: [
+          "Settlements, schedules, reconciliations and quotas: many columns and numbers that readers sort by one column or compare across a row.",
+          "A list whose order is the product's state, for example kept in the URL: keep sortColumnId and sortDirection yourself and sort the rows in onSort.",
+        ],
+        avoid: [
+          "A read-only record list, or rows that people select for a bulk action: use TableShell.",
+          "Records with a governance readiness state and an owner: use RecordTable.",
+          "A list that must turn into cards on a narrow screen: DataGrid scrolls inside its frame instead. Render a TableShell table and your own cards, as pattern/customer-list-boundary does for the customer ledger.",
+          "Editing several fields per row: a form field in a cell keeps its own Tab stop and its own keys, so the grid is no longer one Tab stop.",
+        ],
+        behavior: [
+          "It renders a native table with role grid in a scrolling frame. className and the other table attributes go on the table, not on the frame. label is the grid's accessible name; aria-rowcount and aria-colcount count the rows and columns in the DOM, header row included, not your total: state the total with your paging.",
+          "A column with sortable gets a sort button in its header only when you pass onSort, and only those headers carry aria-sort (ascending, descending or none). onSort(columnId, direction) gives the next direction: ascending for a column that is not sorted, then descending, then ascending again. The grid keeps no sort state and never reorders rows: pass sortColumnId and sortDirection and sort the rows yourself.",
+          "The sorted header is in ink and the strong weight with chevron-up or chevron-down; a sortable header that is not sorted keeps the arrow's place and shows it, in ink-3, only on hover or focus.",
+          "After sortColumnId or sortDirection changes, a polite status message says the new order, for example Sorted by Amount, descending, in the grid's language. The first render says nothing.",
+          "The grid is one Tab stop, which comes back to the cell focused last: at first the first body cell, or the first header when there are no rows. Arrow keys move one cell and stop at the edges, and Up from the first row reaches the header row. Home and End go to the first and last cell of the row, Ctrl+Home and Ctrl+End to the first and last cell of the grid. Enter or Space on a sortable header sorts.",
+          "A cell whose only control is one link or button hands its focus to that control, which leaves the Tab order and handles Enter itself. Any other control in a cell, such as a form field, keeps its own Tab stop and keys. The empty row is one cell; its empty state's action stays in the Tab order.",
+          "With no rows the headers stay and one row across every column shows emptyState, or the built-in No data in the grid's language as an EmptyState whose title is a level 4 heading.",
+          "When the table is wider than its frame, the frame scrolls sideways and, once the page runs in the browser, the first column stays in place with a line on its far side; a cell that focus moves under it scrolls out. It never turns into cards. Before hydration a server-rendered grid scrolls without the fixed column.",
+          "Pass locale. Without it the built-in text follows the surrounding ProductShell, otherwise the page's language, which a server render takes as zh-CN.",
+        ],
+      },
+      layout: { sizing: "fill", constraint: "Fills its parent's width in its own frame: the panel fill, a 1px line-2 border and the panel radius. Cells keep their text on one line; when the columns need more room than the parent gives, the frame scrolls sideways and the page does not widen. A grid or flex item that wraps the grid needs min-inline-size 0, or the item takes the table's full width. align end sets a column's header and cells to the end.", implementation: "data-display.css.ts" },
+      usage: {
+        typeImports: ['import { useState } from "react";', 'import type { DataGridSortDirection } from "@tcrn/ui-react/approved";'],
+        setup: [
+          'const [sort, setSort] = useState<{ id: string; direction: DataGridSortDirection }>({ id: "amount", direction: "descending" });',
+          'const invoices = [{ id: "1001", customer: "Harbor Books", amount: 1240 }, { id: "1002", customer: "Blue Pine Café", amount: 380 }];',
+          'const sorted = [...invoices].sort((a, b) => (sort.id === "amount" ? a.amount - b.amount : a.id.localeCompare(b.id)) * (sort.direction === "ascending" ? 1 : -1));',
+        ],
+        element: '<DataGrid\n        label="Invoices"\n        locale="en"\n        columns={[{ id: "invoice", header: "Invoice", sortable: true }, { id: "customer", header: "Customer" }, { id: "amount", header: "Amount", sortable: true, align: "end" }]}\n        rows={sorted.map(row => ({ id: row.id, cells: [row.id, row.customer, row.amount.toFixed(2)] }))}\n        sortColumnId={sort.id}\n        sortDirection={sort.direction}\n        onSort={(id, direction) => setSort({ id, direction })}\n      />',
+      },
+      states: ["default", "ascending", "descending", "keyboard", "empty", "narrow"],
+      render: ({ state, locale }) => {
+        const g = gridCopy[locale];
+        if (state === "ascending") return <SettlementGrid locale={locale} initial={{ id: "amount", direction: "ascending" }} />;
+        if (state === "descending") return <SettlementGrid locale={locale} initial={{ id: "amount", direction: "descending" }} />;
+        if (state === "keyboard") return <><Text size="meta">{g.keyboard}</Text><SettlementGrid locale={locale} links /></>;
+        if (state === "empty") return <EmptyGridDemo locale={locale} />;
+        if (state === "narrow") return <>
+          <Text size="meta">{g.narrow}</Text>
+          <div style={{ inlineSize: "100%", maxInlineSize: "390px", minInlineSize: 0 }}><SettlementGrid locale={locale} initial={{ id: "amount", direction: "descending" }} links /></div>
+        </>;
+        return <SettlementGrid locale={locale} />;
+      },
+    },
     RecordTable: {
       summary: {
         "zh-CN": "治理记录的行列表，每行有编号、标题、就绪状态和负责人。只用于就绪状态名册里的状态，其他状态一律显示为“未知”。其他数据列表用 TableShell。",
@@ -712,7 +893,7 @@ export const dataDisplay = {
           "Review queues and indexes where each row shows its id, title, state and owner, a few fields, and may link to the record (href).",
         ],
         avoid: [
-          "Any other data list, such as orders, customers or messages: use TableShell.",
+          "Any other data list, such as orders, customers or messages: use TableShell, or DataGrid when readers sort it by a column.",
           "Business or API states outside the roster, such as paid, shipped or active: they render as Unknown. Show them as text in a TableShell cell.",
           "Data that needs column headers or aligned columns: RecordTable rows have no columns; use TableShell.",
         ],

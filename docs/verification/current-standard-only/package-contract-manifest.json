@@ -178,6 +178,7 @@
     "SectionTabs",
     "SegmentedNav",
     "Pagination",
+    "NumberedPagination",
     "TopBar",
     "SideNav",
     "NavGroup",

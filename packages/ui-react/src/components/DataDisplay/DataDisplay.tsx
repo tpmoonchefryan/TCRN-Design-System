@@ -1,5 +1,5 @@
-import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
-import { Children, Fragment, isValidElement, useState } from "react";
+import type { CSSProperties, FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import { Children, Fragment, isValidElement, useEffect, useRef, useState } from "react";
 import { resolveTcrnLocale, type CopyStateInput, type TcrnLocale } from "@tcrn/ui-copy-state";
 import { Button } from "../Button/index.js";
 import { Icon } from "../Icon/index.js";
@@ -517,21 +517,31 @@ export function Tree({ nodes, label, expandedIds = [], selectedId, onToggle, onS
 }
 
 /**
- * A table whose cells the reader can move through.
+ * A table readers sort by a column, or move through cell by cell.
  *
- * `TableShell` already renders tabular data and is the right thing for most of
- * it. This is the other case: a grid the reader navigates cell by cell, which
- * needs `role="grid"` and `aria-rowcount`/`aria-colcount` so a screen reader can
- * say where in the grid focus is. Sorting is declared through `aria-sort` on the
- * header rather than by an icon alone, because an arrow glyph announces nothing.
+ * `TableShell` renders a read-only record list and is the right thing for most data
+ * lists. This is the other case: data a reader sorts by one column, or reads and
+ * compares cell by cell with the arrow keys. That needs `role="grid"` and one Tab stop
+ * for the whole table (the APG grid pattern), with the header row inside the same
+ * arrow-key movement, so a sortable header is reached like any cell. Sorting is
+ * declared through `aria-sort` on the header rather than by an icon alone, because an
+ * arrow glyph announces nothing, and a polite status message says the new order.
  *
  * Sort state is the consumer's, for the same reason the tree's expansion is:
- * products drive it from the URL.
+ * products drive it from the URL. The grid works out the next direction for the
+ * header button and shows the rows in the order it is given.
+ *
+ * The frame scrolls sideways when the columns need more room than it has, and once
+ * the page runs in the browser a ResizeObserver marks it data-scrollable, which keeps
+ * the first column in place. It never turns into cards: a list that must become cards
+ * on a narrow screen is a TableShell beside the product's own cards.
  */
 export interface DataGridColumn {
   id: string;
   header: ReactNode;
   sortable?: boolean;
+  /** Aligns the column's header and cells; end suits amounts and dates. */
+  align?: "start" | "center" | "end";
 }
 
 export type DataGridSortDirection = "ascending" | "descending";
@@ -543,67 +553,233 @@ export interface DataGridProps extends HTMLAttributes<HTMLTableElement> {
   label: string;
   sortColumnId?: string;
   sortDirection?: DataGridSortDirection;
-  onSort?: (columnId: string) => void;
+  /**
+   * Called by a sortable column's header button with the direction to sort by next:
+   * ascending for a column that is not sorted, then descending, then ascending again.
+   * Without it no column is sortable.
+   */
+  onSort?: (columnId: string, direction: DataGridSortDirection) => void;
+  /** Shown in one row across every column when there are no rows. */
+  emptyState?: ReactNode;
+  /** Language of the built-in text: the default empty state and the sort announcement. */
+  locale?: TcrnLocale | string;
 }
 
-export function DataGrid({ columns, rows, label, sortColumnId, sortDirection, onSort, className, ...props }: DataGridProps) {
-  const [focusedCell, setFocusedCell] = useState<{ rowId: string; column: number } | null>(null);
-  const activeRow = rows.find((row) => row.id === focusedCell?.rowId) ?? rows[0];
-  const activeColumn = Math.min(focusedCell?.column ?? 0, Math.max((activeRow?.cells.length ?? 1) - 1, 0));
+interface DataGridLabels {
+  empty: string;
+  sorted: (column: string, direction: DataGridSortDirection) => string;
+}
+
+const dataGridLabels: Record<TcrnLocale, DataGridLabels> = {
+  "zh-CN": { empty: "暂无数据", sorted: (column, direction) => `已按${column}${direction === "ascending" ? "升序" : "降序"}排列` },
+  en: { empty: "No data", sorted: (column, direction) => `Sorted by ${column}, ${direction}` },
+  ja: { empty: "データがありません", sorted: (column, direction) => `${column}で${direction === "ascending" ? "昇順" : "降順"}に並べ替えました` },
+  ko: { empty: "데이터가 없습니다", sorted: (column, direction) => `${column} 기준 ${direction === "ascending" ? "오름차순" : "내림차순"}으로 정렬했습니다` },
+  fr: { empty: "Aucune donnée", sorted: (column, direction) => `Trié par ${column}, ordre ${direction === "ascending" ? "croissant" : "décroissant"}` },
+};
+
+/** Where a focus target sits: row -1 is the header row; with no rows, row 0 is the one empty cell. */
+interface DataGridPosition {
+  row: number;
+  column: number;
+}
+
+type DataGridFrameStyle = CSSProperties & { "--tcrn-data-grid-visible-inline-size"?: string };
+
+const dataGridControls = 'a[href], button, input, select, textarea, [contenteditable=""], [contenteditable="true"], [tabindex]';
+
+/** A body cell's only control, when it is one link or button: the grid moves focus to it instead of the cell. */
+function dataGridCellControl(cell: HTMLTableCellElement): HTMLElement | null {
+  const controls = cell.querySelectorAll<HTMLElement>(dataGridControls);
+  const control = controls.length === 1 ? controls[0] : undefined;
+  return control && control.matches("a[href], button") ? control : null;
+}
+
+function nextDataGridSort(columnId: string, sortColumnId: string | undefined, sortDirection: DataGridSortDirection | undefined): DataGridSortDirection {
+  return columnId === sortColumnId && sortDirection === "ascending" ? "descending" : "ascending";
+}
+
+export function DataGrid({ columns, rows, label, sortColumnId, sortDirection, onSort, emptyState, locale, className, onFocus, onKeyDown, ...props }: DataGridProps) {
+  const copy = dataGridLabels[resolveDocumentLocale(useInheritedLocale(locale))];
+  const frameRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  const empty = rows.length === 0;
+  const bodyRowCount = empty ? 1 : rows.length;
+  const columnCount = Math.max(columns.length, 1);
+  // The roving tab stop: the first body cell, or the first header when there are no rows.
+  const [focused, setFocused] = useState<DataGridPosition>(() => ({ row: empty ? -1 : 0, column: 0 }));
+  const [controlCells, setControlCells] = useState("");
+  const [scrollable, setScrollable] = useState(false);
+  const [visibleInlineSize, setVisibleInlineSize] = useState<number | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const announcedSort = useRef<string | null>(null);
+  const cellCount = (row: number) => (row < 0 ? columnCount : empty ? 1 : Math.max(rows[row]?.cells.length ?? 1, 1));
+  const activeRow = Math.min(focused.row, bodyRowCount - 1);
+  const activeColumn = Math.min(focused.column, cellCount(activeRow) - 1);
+  const isStop = (row: number, column: number) => row === activeRow && column === activeColumn;
+  const controlCellSet = new Set(controlCells ? controlCells.split("|") : []);
+
+  // Which body cells hand their focus to their only link or button, and that control's place in
+  // the roving tab order. The cells are the product's markup, so this is read after each render.
+  useEffect(() => {
+    const body = tableRef.current?.tBodies[0];
+    const keys: string[] = [];
+    if (body && !empty) {
+      Array.from(body.rows).forEach((row, rowIndex) => Array.from(row.cells).forEach((cell, columnIndex) => {
+        const control = dataGridCellControl(cell);
+        if (!control) return;
+        keys.push(`${rowIndex}:${columnIndex}`);
+        control.tabIndex = rowIndex === activeRow && columnIndex === activeColumn ? 0 : -1;
+      }));
+    }
+    const next = keys.join("|");
+    setControlCells((current) => (current === next ? current : next));
+  });
+
+  // A table wider than its frame scrolls inside it, and then the first column stays in place.
+  // The frame's visible width also bounds the empty state, which stays in view while scrolled.
+  useEffect(() => {
+    const frame = frameRef.current;
+    const table = tableRef.current;
+    if (!frame || !table || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      setScrollable(table.getBoundingClientRect().width - frame.clientWidth > 0.5);
+      setVisibleInlineSize(frame.clientWidth);
+    });
+    observer.observe(frame);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, []);
+
+  // The new order is said once the product shows it; the first render says nothing.
+  useEffect(() => {
+    const sort = sortColumnId && sortDirection ? `${sortColumnId}:${sortDirection}` : "";
+    if (announcedSort.current === null || announcedSort.current === sort) {
+      announcedSort.current = sort;
+      return;
+    }
+    announcedSort.current = sort;
+    const index = columns.findIndex((column) => column.id === sortColumnId);
+    const header = index < 0 ? undefined : tableRef.current?.tHead?.rows[0]?.cells[index];
+    const name = header?.textContent?.trim() || sortColumnId || "";
+    setAnnouncement(sort && sortDirection ? copy.sorted(name, sortDirection) : "");
+  }, [sortColumnId, sortDirection, columns, copy]);
+
+  const cellAt = (row: number, column: number) => tableRef.current?.rows[row + 1]?.cells[column];
+  const targetAt = (row: number, column: number): HTMLElement | undefined => {
+    const cell = cellAt(row, column);
+    if (!cell) return undefined;
+    if (row < 0) return Array.from(cell.children).find((child): child is HTMLElement => child.classList.contains("tcrn-data-grid__sort")) ?? cell;
+    return (!empty && dataGridCellControl(cell)) || cell;
+  };
+  const positionOf = (element: EventTarget): DataGridPosition | null => {
+    const node = element as Element;
+    const cell = typeof node.closest === "function" ? node.closest<HTMLTableCellElement>("td, th") : null;
+    if (!cell || cell.closest("table") !== tableRef.current) return null;
+    const row = (cell.parentElement as HTMLTableRowElement).rowIndex - 1;
+    const column = cell.cellIndex;
+    return targetAt(row, column) === element ? { row, column } : null;
+  };
+  // Focus that lands under the fixed first column scrolls the cell out from under it.
+  const reveal = (row: number, column: number) => {
+    const frame = frameRef.current;
+    const cell = cellAt(row, column);
+    const fixed = cell?.parentElement?.firstElementChild;
+    if (!frame || !cell || !fixed || column === 0 || frame.dataset.scrollable !== "true") return;
+    const covered = fixed.getBoundingClientRect().right - cell.getBoundingClientRect().left;
+    if (covered > 0) frame.scrollLeft -= covered;
+  };
+
+  const handleFocus = (event: FocusEvent<HTMLTableElement>) => {
+    onFocus?.(event);
+    const position = positionOf(event.target);
+    if (!position) return;
+    setFocused(position);
+    reveal(position.row, position.column);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || event.altKey) return;
+    // A form field in a cell, or anything else that is not a cell's focus target, keeps its own keys.
+    const position = positionOf(event.target);
+    if (!position) return;
+    const lastRow = bodyRowCount - 1;
+    const toEdge = event.ctrlKey || event.metaKey;
+    let { row, column } = position;
+    switch (event.key) {
+      case "ArrowRight": column += 1; break;
+      case "ArrowLeft": column -= 1; break;
+      case "ArrowDown": row += 1; break;
+      case "ArrowUp": row -= 1; break;
+      case "Home": if (toEdge) row = -1; column = 0; break;
+      case "End": if (toEdge) row = lastRow; column = cellCount(row) - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    row = Math.max(-1, Math.min(row, lastRow));
+    column = Math.max(0, Math.min(column, cellCount(row) - 1));
+    targetAt(row, column)?.focus();
+  };
+
   return (
-    <table {...props} role="grid"
-      aria-label={label}
-      aria-rowcount={rows.length + 1}
-      aria-colcount={columns.length}
-      className={cx("tcrn-data-grid", className)}
+    <div
+      ref={frameRef}
+      className="tcrn-data-grid"
       data-data-grid="true"
+      data-scrollable={scrollable ? "true" : undefined}
+      style={visibleInlineSize === null ? undefined : ({ "--tcrn-data-grid-visible-inline-size": `${visibleInlineSize}px` } as DataGridFrameStyle)}
     >
-      <thead>
-        <tr role="row">
-          {columns.map((column) => (
-            <th key={column.id} role="columnheader" scope="col"
-              aria-sort={column.sortable ? (column.id === sortColumnId ? sortDirection ?? "none" : "none") : undefined}
-            >
-              {column.sortable && onSort ? (
-                <button type="button" className="tcrn-data-grid__sort" onClick={() => onSort(column.id)}>{column.header}</button>
-              ) : (
-                column.header
-              )}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row, rowIndex) => (
-          <tr key={row.id} role="row">
-            {row.cells.map((cell, index) => (
-              <td key={columns[index]?.id ?? index} role="gridcell"
-                tabIndex={row === activeRow && index === activeColumn ? 0 : -1}
-                onFocus={() => setFocusedCell({ rowId: row.id, column: index })}
-                onKeyDown={(event) => {
-                  // An embedded form control owns its editing keys.
-                  if (event.defaultPrevented || event.target !== event.currentTarget) return;
-                  let targetRow = rowIndex;
-                  let targetColumn = index;
-                  switch (event.key) {
-                    case "ArrowRight": targetColumn += 1; break;
-                    case "ArrowLeft": targetColumn -= 1; break;
-                    case "ArrowDown": targetRow += 1; break;
-                    case "ArrowUp": targetRow -= 1; break;
-                    case "Home": targetColumn = 0; break;
-                    case "End": targetColumn = row.cells.length - 1; break;
-                    default: return;
-                  }
-                  event.preventDefault();
-                  const tableRows = event.currentTarget.closest("tbody")?.rows;
-                  tableRows?.[targetRow]?.cells[targetColumn]?.focus();
-                }}
-              >{cell}</td>
-            ))}
+      <table {...props} ref={tableRef} role="grid"
+        aria-label={label}
+        aria-rowcount={bodyRowCount + 1}
+        aria-colcount={columns.length}
+        className={cx("tcrn-data-grid__table", className)}
+        onFocus={handleFocus}
+        onKeyDown={handleKeyDown}
+      >
+        <thead>
+          <tr role="row">
+            {columns.map((column, index) => {
+              const stop = isStop(-1, index) ? 0 : -1;
+              if (!column.sortable || !onSort) {
+                return <th key={column.id} role="columnheader" scope="col" data-align={column.align} tabIndex={stop}>{column.header}</th>;
+              }
+              const sorted = column.id === sortColumnId && sortDirection !== undefined;
+              return (
+                <th key={column.id} role="columnheader" scope="col" data-align={column.align} aria-sort={sorted ? sortDirection : "none"}>
+                  <button type="button" className="tcrn-data-grid__sort" tabIndex={stop}
+                    onClick={() => onSort(column.id, nextDataGridSort(column.id, sortColumnId, sortDirection))}
+                  >
+                    <span className="tcrn-data-grid__header-label">{column.header}</span>
+                    <Icon name={sorted && sortDirection === "descending" ? "chevron-down" : "chevron-up"} size="sm" className="tcrn-data-grid__sort-icon" />
+                  </button>
+                </th>
+              );
+            })}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {empty ? (
+            <tr role="row" className="tcrn-data-grid__empty-row">
+              <td role="gridcell" colSpan={columnCount} className="tcrn-data-grid__empty" tabIndex={isStop(0, 0) ? 0 : -1}>
+                {/* The built-in empty state has the size of the approved draft's, a level 4 title. */}
+                <div className="tcrn-data-grid__empty-content">{emptyState ?? <EmptyState headingLevel={4} title={copy.empty} />}</div>
+              </td>
+            </tr>
+          ) : rows.map((row, rowIndex) => (
+            <tr key={row.id} role="row">
+              {row.cells.map((cell, index) => (
+                <td key={columns[index]?.id ?? index} role="gridcell" data-align={columns[index]?.align}
+                  tabIndex={controlCellSet.has(`${rowIndex}:${index}`) ? undefined : isStop(rowIndex, index) ? 0 : -1}
+                >{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <span className="tcrn-live-region" role="status">{announcement}</span>
+    </div>
   );
 }
 

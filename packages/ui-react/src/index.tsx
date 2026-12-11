@@ -92,6 +92,7 @@ export const componentLibraryPublicComponentNames = [
   "SectionTabs",
   "SegmentedNav",
   "Pagination",
+  "NumberedPagination",
   "TopBar",
   "SideNav",
   "NavGroup",
