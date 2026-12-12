@@ -14,7 +14,7 @@ before its release. The tag `v4.3.0` and GitHub Release `v4.3.0` establish
 publication; once the release is recorded, `docs/releases/4.3.0/release-facts.json`,
 `/llms.txt` and the Getting started pages give its tag, commit and archive SHA-256.
 The candidate adds Field, FormColumn, FileUpload, DateRangePicker, TimeInput,
-Skeleton, Toast, ToastRegion, Stepper, DataGrid, Stack, Inline, Grid, SidebarLayout,
+Skeleton, NumberedPagination, ToastRegion, Stepper, DataGrid, Stack, Inline, Grid, SidebarLayout,
 DetailDrawer and ActionDrawer to `@tcrn/ui-react/approved`, along with useToastQueue.
 Final inclusion depends on individual visual review. The new Getting
 started page, the home page button that opens it and its menu entry were submitted

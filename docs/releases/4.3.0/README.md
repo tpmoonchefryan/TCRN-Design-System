@@ -12,9 +12,33 @@ author source remains public Site v2, exact commit
 
 `4.3.0` extends `4.2.0` without mutating the eight pinned Site v2 boards.
 The candidate adds Field, FormColumn, FileUpload, DateRangePicker, TimeInput,
-Skeleton, Toast, ToastRegion, Stepper, DataGrid, Stack, Inline, Grid, SidebarLayout,
+Skeleton, NumberedPagination, ToastRegion, Stepper, DataGrid, Stack, Inline, Grid, SidebarLayout,
 DetailDrawer and ActionDrawer to `@tcrn/ui-react/approved`, along with useToastQueue.
-Final inclusion depends on individual visual review.
+Final inclusion depends on individual visual review. Toast remains available from
+4.2.0. ToastRegion and useToastQueue add queue management.
+
+### Migration and visible changes
+
+The Site v2 URL changed from
+`https://tcrn-ds-visual-standards.zbnubhmldz3270.chatgpt.site` to
+`https://tcrn-ds-visual-standards.tpmoonchefryan-tcrn.chatgpt.site`.
+The eight boards and source commit are unchanged. The URL participates in
+`identity.standardSource.url`. A consumer pinned to the previous identity will
+fail an exact identity comparison against the new bundle. To stay on 4.2.0,
+keep its matching archives and lock together. When upgrading, verify the release
+checksums, refresh the complete `identity` and `releaseManifest` in
+`.tcrn-ds.json` from the matching release and rerun `tcrn-ds-check`.
+Changing just the URL leaves the other pins out of sync.
+
+Anchored Menu and Popover now move focus inside after positioning. An initially
+open Dialog hydrates without a server/client markup mismatch. A static Tooltip
+preview stays inside its example and disappears when the section collapses.
+Tooltip, ConfirmActionDialog and InlineConfirmBar use localized fallback text.
+
+TactileCard and FoilPack quote the Source Serif 4 family in SVG so browsers
+apply the intended font stack. Long card titles fit beside the score and long
+archival notes fit inside their box. Check lettering at the smallest size used.
+SettingsLayout now reports the actual 720 px stacking breakpoint.
 
 - `@tcrn/ui-react`: adds the static stylesheet `@tcrn/ui-react/styles.css`, whose bytes
   equal `tcrnComponentCss`; the string export stays. `ProductShell` makes its content

@@ -151,17 +151,6 @@ const usageNotes: [string, string[]][] = [
 const notes = new Map(usageNotes.flatMap(([group, translations]) =>
   group.split(" ").map(name => [name, translations] as const)));
 
-const sizingLabels = {
-  fill: ["Fill available space", "填满可用空间", "利用可能な幅に合わせる", "사용 가능한 너비 채우기", "Occupe la largeur disponible"],
-  content: ["Fit content", "按内容确定尺寸", "内容に合わせる", "콘텐츠에 맞춤", "Taille selon le contenu"],
-  fixed: ["Fixed size", "固定尺寸", "固定サイズ", "고정 크기", "Taille fixe"],
-  mixed: ["Variable sizing", "多种尺寸模式", "複数のサイズ指定", "다양한 크기 모드", "Plusieurs modes de dimensionnement"],
-};
-
-export function adoptedSizing(sizing: keyof typeof sizingLabels, locale: DocsLocale) {
-  return sizingLabels[sizing][index[locale]];
-}
-
 export function adoptedNote(name: string, locale: Exclude<DocsLocale, "en">) {
   const note = notes.get(name)?.[index[locale] - 1];
   if (!note) throw new Error(`Missing usage note for ${name} in ${locale}`);
