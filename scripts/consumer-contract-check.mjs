@@ -47,7 +47,7 @@ export function loadRuleClosure(indexPath, declaration) {
   if (path.basename(artifactRoot) !== "ai") throw new Error("AI_INDEX_LOCATION_INVALID: retain the producer ai/ layout");
   artifactRoot = path.dirname(artifactRoot);
   if (!index.sourceManifest || index.sourceManifest.sha256 !== index.identity.sourceDigest) throw new Error("AI_SOURCE_MANIFEST_IDENTITY_INVALID");
-  const sourceManifest = within(artifactRoot, index.sourceManifest.path);
+  const sourceManifest = within(artifactRoot, index.sourceManifest.path, `AI_SOURCE_MANIFEST_MISSING:${index.sourceManifest.path}`);
   const sourceBytes = fs.readFileSync(sourceManifest);
   if (hash(sourceBytes) !== index.identity.sourceDigest) throw new Error("AI_SOURCE_MANIFEST_DIGEST_MISMATCH");
   const provenance = json(sourceManifest, "AI_SOURCE_MANIFEST_UNREADABLE");
@@ -85,7 +85,7 @@ function projectInputs(root, sourceRoots) {
     if (stat.isDirectory()) for (const entry of fs.readdirSync(file)) walk(path.join(file, entry));
     else if (/\.(?:[cm]?[jt]sx?|css)$/.test(file)) files.add(file);
   };
-  for (const relative of sourceRoots) walk(within(root, relative));
+  for (const relative of sourceRoots) walk(within(root, relative, `CONSUMER_SOURCE_ROOT_MISSING:${relative}`));
   if (!files.size) throw new Error("CONSUMER_SOURCE_INPUTS_EMPTY");
   return [...files].sort();
 }
@@ -132,7 +132,7 @@ export function checkConsumerSources(files, declaration, closure, projectRoot) {
       findings.push("HOST_FIELD_COLUMN_BINDING_INVALID");
       continue;
     }
-    const sourceFile = within(projectRoot, binding.source);
+    const sourceFile = within(projectRoot, binding.source, `COLUMN_SOURCE_MISSING:${binding.source}`);
     if (!files.includes(sourceFile) || !sourceFile.endsWith(".css")) {
       findings.push(`HOST_FIELD_COLUMN_SOURCE_NOT_SELECTED:${binding.source}`);
       continue;
@@ -395,7 +395,7 @@ export function checkConsumerContract({ projectRoot, indexPath, declarationPath 
       if (declaration.adapterEvidence) findings.push("SHELL_PREFERENCES_CONFLICT: browser-only states that no account backend keeps the pins; remove shellPreferences or adapterEvidence");
     } else if (!declaration.adapterEvidence) findings.push("SHELL_ADAPTER_EVIDENCE_MISSING");
     else {
-      const evidence = json(within(root, declaration.adapterEvidence), "SHELL_ADAPTER_EVIDENCE_UNREADABLE");
+      const evidence = json(within(root, declaration.adapterEvidence, `SHELL_ADAPTER_EVIDENCE_MISSING:${declaration.adapterEvidence}`), "SHELL_ADAPTER_EVIDENCE_UNREADABLE");
       findings.push(...evaluateShellPreferenceEvidence(evidence).findings);
     }
   }

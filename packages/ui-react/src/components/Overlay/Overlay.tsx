@@ -1,6 +1,6 @@
 import type { CSSProperties, FocusEvent as ReactFocusEvent, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactElement, ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
-import { cloneElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { cloneElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { tcrnAllThemeModes } from "@tcrn/ui-tokens";
 import { Heading, Text } from "../Typography/index.js";
 import { Button, IconButton } from "../Button/index.js";
@@ -129,6 +129,12 @@ function watchOverlayScope(place: Element, layer: Node, report: (scope: OverlayS
 
 // Runs before the browser paints, so an opened layer shows its theme from its first frame; the
 // server runs no effects.
+// Keep the server markup inline through hydration. Client-only mounts portal immediately.
+const subscribeToClient = () => () => {};
+function useClientPortal() {
+  return useSyncExternalStore(subscribeToClient, () => true, () => false);
+}
+
 const useBrowserLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
 /** The scope a layer portaled into `portalRoot` takes from the place of `placeRef`, while `active`. */
@@ -411,6 +417,7 @@ function useFloatingLayer({ enabled, placement, triggerRef, layerRef }: { enable
   }, [enabled, triggerRef]);
 
   const shouldPortal = Boolean(enabled && portalRoot && triggerRef?.current);
+  const readyForFocus = !shouldPortal || position !== null;
   useEffect(() => {
     if (!shouldPortal || !triggerRef?.current || !layerRef.current) {
       setPosition(null);
@@ -443,7 +450,7 @@ function useFloatingLayer({ enabled, placement, triggerRef, layerRef }: { enable
   }, [enabled, layerRef, placement, shouldPortal, triggerRef]);
 
   const boundary = shouldPortal && portalRoot ? portalBoundary(portalRoot) : "inline-static";
-  return { portalRoot, position, shouldPortal, boundary };
+  return { portalRoot, position, shouldPortal, boundary, readyForFocus };
 }
 
 export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children" | "content"> {
@@ -461,7 +468,7 @@ export function Tooltip({ content, children, placement = "top", staticPreview = 
   const contentRef = useRef<HTMLSpanElement>(null);
   const [revealed, setRevealed] = useState(false);
   const open = staticPreview || revealed;
-  const floating = useFloatingLayer({ enabled: true, placement, triggerRef, layerRef: contentRef });
+  const floating = useFloatingLayer({ enabled: !staticPreview, placement, triggerRef, layerRef: contentRef });
   const scope = usePortalScope(triggerRef, floating.portalRoot, floating.shouldPortal && open);
   const childProps = childPropsOf(children);
   const trigger = {
@@ -563,7 +570,7 @@ export function Popover({ title, open, children, className, placement = "bottom-
     }
     wasOpenRef.current = true;
     const focusTarget = initialFocusRef?.current ?? popoverRef.current;
-    focusTarget?.focus();
+    if (floating.readyForFocus) focusTarget?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented && onOpenChangeRef.current) {
         event.preventDefault();
@@ -581,7 +588,7 @@ export function Popover({ title, open, children, className, placement = "bottom-
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [initialFocusRef, open, triggerRef, floating.shouldPortal]);
+  }, [initialFocusRef, open, triggerRef, floating.shouldPortal, floating.readyForFocus]);
 
   useEffect(() => {
     if (open || !wasOpenRef.current) {
@@ -848,12 +855,13 @@ export function Dialog({
   // The dialog's place in the page while its backdrop is in document.body: the backdrop takes
   // the DS root and theme from there.
   const placeRef = useRef<HTMLTemplateElement>(null);
-  const portalRoot = open && typeof document !== "undefined" ? document.body : null;
+  const client = useClientPortal();
+  const portalRoot = open && client ? document.body : null;
   const scope = usePortalScope(placeRef, portalRoot, portalRoot !== null);
   const supportsEscapeClose = Boolean(onOpenChange);
   const supportsFocusReturn = Boolean(triggerRef);
 
-  useModalLayer({ open, panelRef: dialogRef, backdropRef, triggerRef, initialFocusRef, onOpenChange });
+  useModalLayer({ open: open && client, panelRef: dialogRef, backdropRef, triggerRef, initialFocusRef, onOpenChange });
   const backdropPress = useModalBackdropPress(onOpenChange, closeOnBackdropClick);
 
   if (!open) {
@@ -906,7 +914,7 @@ export function Dialog({
   );
 
   // A template is allowed wherever the dialog may be rendered, takes no box and is not exposed.
-  return typeof document !== "undefined"
+  return client
     ? (
         <>
           <template ref={placeRef} data-dialog-place="" />
@@ -986,7 +994,8 @@ function Drawer({
   const backdropRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const placeRef = useRef<HTMLTemplateElement>(null);
-  const portalRoot = open && typeof document !== "undefined" ? document.body : null;
+  const client = useClientPortal();
+  const portalRoot = open && client ? document.body : null;
   const scope = usePortalScope(placeRef, portalRoot, portalRoot !== null);
   // Focus entry: initialFocusRef always wins. Without it, DetailDrawer reads, so focus enters its
   // scrolling body (kept in the Tab order) and the arrow keys scroll it at once; ActionDrawer edits,
@@ -997,7 +1006,7 @@ function Drawer({
     return bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? bodyRef.current;
   };
 
-  useModalLayer({ open, panelRef, backdropRef, triggerRef, initialFocusRef, getFocusTarget, onOpenChange });
+  useModalLayer({ open: open && client, panelRef, backdropRef, triggerRef, initialFocusRef, getFocusTarget, onOpenChange });
   const backdropPress = useModalBackdropPress(onOpenChange, closeOnBackdropClick);
 
   if (!open) {
@@ -1037,7 +1046,7 @@ function Drawer({
     </section>
   );
 
-  return typeof document !== "undefined"
+  return client
     ? (
         <>
           <template ref={placeRef} data-drawer-place="" />
@@ -1127,7 +1136,7 @@ export function Menu({ items, open, label, className, placement = "bottom-start"
     wasOpenRef.current = true;
     restoreTriggerFocusRef.current = true;
     const root = listRef.current;
-    if (root && typeof document !== "undefined" && !root.contains(document.activeElement)) {
+    if (floating.readyForFocus && root && typeof document !== "undefined" && !root.contains(document.activeElement)) {
       (root.querySelector<HTMLElement>('[role="menuitem"][tabindex="0"]') ?? root)?.focus();
     }
     const onDocumentKeyDown = (event: KeyboardEvent) => {
@@ -1150,7 +1159,7 @@ export function Menu({ items, open, label, className, placement = "bottom-start"
       document.removeEventListener("keydown", onDocumentKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [open, triggerRef, floating.shouldPortal]);
+  }, [open, triggerRef, floating.shouldPortal, floating.readyForFocus]);
 
   useEffect(() => {
     if (open || !wasOpenRef.current) {

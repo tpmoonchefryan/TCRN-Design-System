@@ -161,7 +161,7 @@ for (const matrix of matrices) {
     if (!fs.readFileSync(path.join(packagePath, "LICENSE"), "utf8").includes("Apache License")) throw new Error(`Missing package license ${name}`);
   }
   const tokens = path.join(consumer, "node_modules/@tcrn/ui-tokens");
-  for (const name of ["hanken-grotesk-OFL.txt", "source-serif-4-OFL.txt", "ibm-plex-mono-OFL.txt", "noto-sans-sc-OFL.txt", "noto-serif-sc-OFL.txt", "approved-site-original-notice.txt"]) {
+  for (const name of ["hanken-grotesk-OFL.txt", "source-serif-4-OFL.txt", "ibm-plex-mono-OFL.txt", "noto-sans-sc-OFL.txt", "noto-serif-sc-OFL.txt", "approved-site-original-notice.txt","noto-sans-kr-OFL.txt"]) {
     if (!fs.readFileSync(path.join(tokens, "licenses", name), "utf8").includes("OPEN FONT LICENSE")) throw new Error(`Missing font notice ${name}`);
   }
   const network = [];

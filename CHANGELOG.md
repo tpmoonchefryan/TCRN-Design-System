@@ -13,7 +13,10 @@ Status: written for the `4.3.0` minor version of `@tcrn/ui-tokens`,
 before its release. The tag `v4.3.0` and GitHub Release `v4.3.0` establish
 publication; once the release is recorded, `docs/releases/4.3.0/release-facts.json`,
 `/llms.txt` and the Getting started pages give its tag, commit and archive SHA-256.
-No component is added to or promoted into `@tcrn/ui-react/approved`. The new Getting
+The candidate adds Field, FormColumn, FileUpload, DateRangePicker, TimeInput,
+Skeleton, Toast, ToastRegion, Stepper, DataGrid, Stack, Inline, Grid, SidebarLayout,
+DetailDrawer and ActionDrawer to `@tcrn/ui-react/approved`, along with useToastQueue.
+Final inclusion depends on individual visual review. The new Getting
 started page, the home page button that opens it and its menu entry were submitted
 for the Owner's visual review (`minutes:3aa65ca4717cc6697443f612#D5`) and passed it
 on 2026-12-08 on the 4.3.0 candidate portal built from commit

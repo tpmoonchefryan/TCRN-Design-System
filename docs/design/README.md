@@ -1,6 +1,6 @@
 # Current design input
 
-The only current design source is the published [Sites standard](https://tcrn-ds-visual-standards.zbnubhmldz3270.chatgpt.site), version 2, source commit `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`. `approved-site-v2/source-manifest.json` records the real Site project/version/deployment identities, eight sourceIds, original byte hashes and original provenance digest. The snapshot contains normative HTML/CSS, inert component declarations, the one deduplicated font-face stylesheet and its actual font files. Site React/DC runtime is excluded.
+The only current design source is the published [Sites standard](https://tcrn-ds-visual-standards.tpmoonchefryan-tcrn.chatgpt.site), version 2, source commit `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`. `approved-site-v2/source-manifest.json` records the real Site project/version/deployment identities, eight sourceIds, original byte hashes and original provenance digest. The snapshot contains normative HTML/CSS, inert component declarations, the one deduplicated font-face stylesheet and its actual font files. Site React/DC runtime is excluded.
 
 `package-bindings.json` describes engineering spellings for exact published properties and normative prose. `scripts/lib/approved-site-pins.mjs` independently pins the real source bytes and identities; neither a package registry nor a newly self-reported manifest grants source authority. `retired-content.json` is a removal/negative-regression inventory of 72 previous stories and 131 previous engineering API projections. It is never a render registry or a design input.
 
@@ -37,3 +37,7 @@ the 28 formal entries and five built-in locales remain unchanged. Owner adoption
 and the local implementation do not establish production TMS consumption. The [shell interface description](../consumption/patterns/shell-preferences-and-navigation.md)
 documents the existing pins callbacks and native Next navigation boundary;
 engineering root exports do not become formal designs through that description.
+
+The public address changed while the pinned board revision stayed the same.
+The site URL participates in the AI source identity. Refresh the index and rules
+together when upgrading. Keep archived identities with their original release.

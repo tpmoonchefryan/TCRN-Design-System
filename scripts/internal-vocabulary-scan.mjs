@@ -41,7 +41,7 @@ const patterns = [
   { id: "epic-id", pattern: /\bEPIC-[A-Z0-9]+\b/ },
   { id: "story-id", pattern: /\bSTORY-[A-Z0-9][A-Z0-9-]*\b/ },
   { id: "tcrn-ds-key", pattern: /\bTCRN-DS-[A-Z0-9][A-Z0-9-]*\b/ },
-  { id: "persona", pattern: /\b(?:Elara|Rowan|Ilya|Mara|Atlas|Arturo|Sable|Minerva)\b/i },
+  { id: "persona", pattern: /\b(?:Elara|Rowan|Ilya|Mara|Atlas|Arturo|(?<!bac\s+à\s+)Sable|Minerva)\b/i },
   { id: "dev-port", pattern: /\b4317\b/ },
   { id: "vault-path", pattern: /(?:TCRN-DESIGN-SYSTEM|vault\/initiatives)/i }
 ];

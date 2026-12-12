@@ -529,7 +529,7 @@ export const inputs = {
           "A field with a visible label: wrap FileUpload in Field so the chooser is named by that label and its constraints, help and error are described.",
         ],
         avoid: [
-          "Displaying existing read-only evidence or attachment references: use AttachmentList.",
+          "Displaying existing read-only evidence or attachment references: render a semantic list of links with descriptive file names.",
           "Sending files to a server: the product owns upload, retry policy and persistence; FileUpload only calls the supplied callbacks and shows supplied status.",
           "Image cropping, clipboard paste or drag sorting: these are outside this component’s selection and validation contract.",
         ],
@@ -544,7 +544,7 @@ export const inputs = {
       },
       layout: { sizing: "fill", parent: "host-form-column", constraint: "The zone and file rows fill the field. Names may truncate before the extension; status and validation reasons wrap. Progress spans the row.", implementation: "inputs.css.ts" },
       usage: {
-        imports: ["Field", "FileUpload"],
+        imports: ["Field"],
         preamble: ["// The product owns the upload request and may control FileUploadItem status through files."],
         element: '<Field label="Attachments" hint="PDF, PNG, or JPG · up to 10 MB each · 5 files max"><FileUpload name="attachments" accept=".pdf,.png,.jpg,.jpeg" maxFiles={5} maxSize={10_000_000} /></Field>',
       },
@@ -569,7 +569,7 @@ export const inputs = {
       },
       layout: { sizing: "fill", parent: "host-form-column", constraint: "The pair fills the assigned form column. At 24rem or less it stacks into one column; the native date segments and picker area remain intact.", implementation: "inputs.css.ts" },
       usage: {
-        imports: ["DateRangePicker", "Field"],
+        imports: ["Field"],
         element: '<Field label="Review date range" hint="Include the end date"><DateRangePicker startName="from" endName="through" min="2026-01-01" max="2026-12-31" /></Field>',
       },
       states: ["default", "filled", "start-only", "order-error", "field-error", "required", "disabled", "narrow"],
@@ -593,7 +593,7 @@ export const inputs = {
       },
       layout: { sizing: "fill", parent: "host-form-column", constraint: "Fills its assigned form column while retaining the browser’s native time segments and picker affordance.", implementation: "inputs.css.ts" },
       usage: {
-        imports: ["Field", "TimeInput"],
+        imports: ["Field"],
         element: '<Field label="Review time" hint="In the team’s time zone"><TimeInput name="reviewTime" min="09:00" max="17:30" step={60} /></Field>',
       },
       states: ["default", "bounds", "error", "disabled", "readonly", "required"],

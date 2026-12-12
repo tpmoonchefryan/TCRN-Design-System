@@ -11,6 +11,7 @@
   ],
   "files": [
     "dist",
+    "css.d.ts",
     "src/tokens.css",
     "src/halloween.css",
     "fonts",
@@ -26,9 +27,18 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./tokens.css": "./src/tokens.css",
-    "./halloween.css": "./src/halloween.css",
-    "./fonts.css": "./fonts/fonts.css",
+    "./tokens.css": {
+      "types": "./css.d.ts",
+      "default": "./src/tokens.css"
+    },
+    "./halloween.css": {
+      "types": "./css.d.ts",
+      "default": "./src/halloween.css"
+    },
+    "./fonts.css": {
+      "types": "./css.d.ts",
+      "default": "./fonts/fonts.css"
+    },
     "./fonts/*": "./fonts/*"
   },
   "scripts": {

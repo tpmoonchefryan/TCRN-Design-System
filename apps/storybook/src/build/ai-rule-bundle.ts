@@ -162,7 +162,8 @@ export function createAiRuleBundle(input: {
         implementationSource: sourceRef(types.source.path),
         example: {
           ...example, sha256: requireSource(componentExamplesSource).sha256,
-          snippetKind: "producer scenario excerpt; helpers and imports are in the source module",
+          snippet: usage.usage,
+          snippetKind: "standalone TSX consumer example",
           ...usage,
         },
         stories: states.map(state => ({ state, id: componentStoryId(api.name, state) })),

@@ -1,3 +1,9 @@
+import { componentFamilies } from "./families/index.js";
+
+function adoptedNames() {
+  return componentFamilies.flatMap(family => Object.keys(family.adopted ?? {}));
+}
+
 import type { IconName, ShellMenuGroup, TcrnProductMarkId } from "@tcrn/ui-react/approved";
 import { apiReaderProps, approvedApi } from "./approved-api.js";
 import { approvedSource, type ApprovedBoardId, type DocsLocale } from "./approved-source.js";
@@ -145,7 +151,11 @@ export function docsNavigation(locale: DocsLocale, entry: DocsEntry) {
         id: `api-family-${board.slug}`, label: `${componentFamily(members[0].name as FormalComponentName)} · ${board.title}`,
         children: apiAnchors.filter(anchor => members.some(member => anchor.id === `api-${member.name}`)),
       }] : [];
-    }), { id: "api-adopted-support", label: "Adopted support · awaiting publication", href: pageHref(locale, "api", entry, "adopted-support") }],
+    }), { id: "api-adopted-support", label: "Adopted support · awaiting publication", href: pageHref(locale, "api", entry, "adopted-support"),
+      children: adoptedNames().map(name => ({
+        id: `api-${name}`, label: name, href: pageHref(locale, "api", entry, `api-${name}`),
+      })),
+    }],
   };
   const byPage = new Map([...chapters, ...extraChapters, api, home].map(chapter => [chapter.id, chapter]));
   const cards = topics.map(({ id, iconName, chapters }) => {
@@ -181,6 +191,10 @@ export function searchDocs(locale: DocsLocale, query: string, entry: DocsEntry =
     ...extraDocsPages.map(({ id, keywords }) => ({
       id, title: copy.extraPages[id].title, meta: copy.extraPages[id].summary,
       href: pageHref(locale, id, entry), keywords: `${id} ${keywords}`,
+    })),
+    ...adoptedNames().map(name => ({
+      id: `api-${name}`, title: name, meta: labels.api, keywords: name,
+      href: pageHref(locale, "api", entry, `api-${name}`),
     })),
     ...approvedApi.map(api => ({
       id: `api-${api.name}`, title: api.name, meta: labels.api,

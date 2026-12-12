@@ -10,8 +10,11 @@ author source remains public Site v2, exact commit
 `minutes:024a8b72088fac0970916091#D2` with readback under
 `minutes:59b6c4ee489ab487482ca51b#D1`.
 
-`4.3.0` extends `4.2.0` without mutating the eight pinned Site v2 boards and adds no
-component to `@tcrn/ui-react/approved`:
+`4.3.0` extends `4.2.0` without mutating the eight pinned Site v2 boards.
+The candidate adds Field, FormColumn, FileUpload, DateRangePicker, TimeInput,
+Skeleton, Toast, ToastRegion, Stepper, DataGrid, Stack, Inline, Grid, SidebarLayout,
+DetailDrawer and ActionDrawer to `@tcrn/ui-react/approved`, along with useToastQueue.
+Final inclusion depends on individual visual review.
 
 - `@tcrn/ui-react`: adds the static stylesheet `@tcrn/ui-react/styles.css`, whose bytes
   equal `tcrnComponentCss`; the string export stays. `ProductShell` makes its content
@@ -112,7 +115,7 @@ installed. Whether a rules pack is added to the `v4.2.0` Release is an Owner dec
 
 ## Owner visual decisions
 
-No component is added to or promoted into `@tcrn/ui-react/approved` in `4.3.0`. The
+The
 new Getting started page, the home page button that opens it, its menu entry and its
 step that keeps the AI rules were submitted for the Owner's visual review
 (`minutes:3aa65ca4717cc6697443f612#D5`, `minutes:4edc6e114aafcc4159cebd27#D1`), and

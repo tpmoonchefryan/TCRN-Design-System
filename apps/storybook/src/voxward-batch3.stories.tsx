@@ -39,12 +39,10 @@ import {
   PublicSiteHeader,
   RarityBadge,
   RawPayloadBox,
-  RecordTable,
   SegmentedNav,
   SettingsLayout,
   ShellThemeToggle,
   SplitView,
-  StagePipeline,
   StatCard,
   StateSurface,
   StatusBadge,
@@ -125,7 +123,7 @@ function VoxwardShellCard({ initialTheme }: { initialTheme: ShellThemeMode }) {
         {...controller.productShellControlProps}
         topBanner={
           bannerVisible ? (
-            <EnvironmentBanner
+            <EnvironmentBanner locale="en"
               label="Sandbox stream relay · synthetic moderation feed"
               state={{ state: "local_only", label: "Sandbox" }}
               tone="warning"
@@ -153,7 +151,7 @@ function VoxwardShellCard({ initialTheme }: { initialTheme: ShellThemeMode }) {
       >
         <Surface
           heading={<Heading level={3}>Active channel guard</Heading>}
-          actions={<StatusBadge state={{ state: "ready" }} />}
+          actions={<StatusBadge locale="en" state={{ state: "ready" }} />}
         >
           <Text>
             Left primary pins and right backoffice pins share identical internal spacing, separated by a 1×16 divider with external-link and disabled pin semantics.
@@ -240,7 +238,7 @@ function FeedbackAndDataPane({ theme }: { theme: AnyThemeMode }) {
             <Badge tone="warning">Slow mode</Badge>
             <Badge tone="danger">Blocked</Badge>
             <Badge tone="accent">Pinned</Badge>
-            <StatusBadge state={{ state: "ready" }} />
+            <StatusBadge locale="en" state={{ state: "ready" }} />
           </div>
           <div className="tcrn-doc-row">
             <StatusDot tone="neutral" label="Standby" />
@@ -252,7 +250,7 @@ function FeedbackAndDataPane({ theme }: { theme: AnyThemeMode }) {
           <InlineAlert tone="warning" role="status">
              High chat velocity detected; automated phrase hold threshold lowered.
           </InlineAlert>
-          <EnvironmentBanner label="Replay verification environment" state={{ state: "local_only", label: "Replay" }} tone="accent" />
+          <EnvironmentBanner locale="en" label="Replay verification environment" state={{ state: "local_only", label: "Replay" }} tone="accent" />
           <StateSurface
             tone="positive"
             title="Ward boundary synchronized"
@@ -325,21 +323,10 @@ function FeedbackAndDataPane({ theme }: { theme: AnyThemeMode }) {
             ]}
             rows={tableRows}
           />
-          <RecordTable
-            selectableRows
-            selectedRowIds={selectedIds.slice(0, 1)}
-            onSelectedRowIdsChange={setSelectedIds}
-            rows={[
-              {
-                id: "msg-101",
-                title: "Phrase filter · main stage",
-                summary: "Rule #14 matched burst cadence",
-                state: { state: "ready" },
-                owner: "Ward auto-triage",
-                fields: [{ key: "updated", label: "Updated", value: "2m ago" }],
-              },
-            ]}
-          />
+          <KeyValueList items={[
+            { key: "filter", label: "Phrase filter", value: "Rule #14 matched burst cadence" },
+            { key: "updated", label: "Updated", value: "2m ago" },
+          ]} />
           <KeyValueList
             items={[
               { key: "room", label: "Broadcast room", value: "Stage Alpha" },
@@ -347,14 +334,11 @@ function FeedbackAndDataPane({ theme }: { theme: AnyThemeMode }) {
               { key: "mode", label: "Protection mode", value: "Strict keyword + slow-mode" },
             ]}
           />
-          <StagePipeline
-            label={`Ingest pipeline (${theme})`}
-            stages={[
-              { id: "ingest", label: "Chat ingest", state: { state: "ready" }, owner: "Ingest worker", references: ["VW-PIPE-01"], nextAction: "Forward to classifier" },
-              { id: "classify", label: "Classifier", state: { state: "ready" }, owner: "Policy engine", references: ["VW-PIPE-02"], nextAction: "Emit ward decision" },
-              { id: "publish", label: "Overlay relay", state: { state: "local_only", label: "Standby" }, owner: "Stage sink", references: ["VW-PIPE-03"] },
-            ]}
-          />
+          <ol aria-label="Ingest pipeline">
+            <li>Chat ingest · Received</li>
+            <li>Classifier · Reviewed</li>
+            <li>Overlay relay · Standby</li>
+          </ol>
           <RawPayloadBox
             label="Normalized event payload"
             copyLabel={`Copy payload ${theme}`}

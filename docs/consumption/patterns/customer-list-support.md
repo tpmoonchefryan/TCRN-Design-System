@@ -27,13 +27,9 @@ cannot replace these sources or the later real-route business checks.
 | Confirmation for deactivate / reactivate | Published danger/secondary actions and text; the adopted `Dialog` has tested focus ownership | The adopted confirmation composition keeps cancel-first focus, pending disabling, Escape/backdrop cancellation policy, error display and focus return. The product reads fresh detail/version before deactivate, submits that version, refreshes the existing query and keeps the dialog on a failed action. Reactivate uses its existing endpoint. No fixture may skip these steps. |
 | Summary counts and notices | Typography and source dot-plus-text status grammar | Counts remain scoped to the visible page exactly as the current screen computes them. Do not reinterpret them as tenant-wide totals. Preserve locale number/date formatting and success/error notice content. |
 
-The adopted visual samples are retained unchanged under the Code execution base,
-`.tcrn-artifacts/initiatives/2026-11-08-ds-production-mvp/s1/package-a/standard-candidates/`:
-`customer-support-desktop.png`, `customer-support-phone.png`,
-`customer-support.html` and `traditional-chinese-copy.json`.
-Their original candidate labels describe the pre-adoption snapshot; the later
-Owner decision above records adoption. Static sample buttons do not implement
-the business API or prove focus and confirmation behavior.
+Use the composition table above and the examples in the matching
+`component/TableShell` and `component/NumberedPagination` shards.
+Verify focus and confirmation behavior with the product's own API.
 
 The existing AI `pattern/customer-list-boundary` shard reads this file directly;
 `pattern/product-locales`, which reads the locale contract linked below,

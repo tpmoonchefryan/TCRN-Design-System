@@ -401,10 +401,17 @@ export function apiReaderProps(api: ApprovedApi) {
 }
 
 export function apiReaderDetails(name: string, formal: string, locale: DocsLocale = "zh-CN") {
-  if (locale !== "zh-CN") return readerDetailTranslations[name as FormalComponentName][locale];
+  const pressNote = name === "Button" || name === "IconButton" ? {
+    "zh-CN": " 加载时指针事件可能落到下方的表单或容器。自动化点击前应等待加载结束。",
+    en: " While loading, pointer events can land on the underlying form or container. Wait for loading to finish before automated clicks.",
+    ja: " 読み込み中は背後のフォームやコンテナにポインターイベントが届く場合があります。自動クリックは読み込み完了後に実行してください。",
+    ko: " 로딩 중에는 아래 폼이나 컨테이너가 포인터 이벤트를 받을 수 있습니다. 자동 클릭은 로딩이 끝날 때까지 기다리세요.",
+    fr: " Pendant le chargement, le formulaire ou le conteneur sous-jacent peut recevoir les événements du pointeur. Attendez la fin du chargement avant tout clic automatisé.",
+  }[locale] : "";
+  if (locale !== "zh-CN") return readerDetailTranslations[name as FormalComponentName][locale] + pressNote;
   return (readerDetailEdits[name] ?? []).reduce(
     (details, [sourcePhrase, readerPhrase]) => details.replace(sourcePhrase, readerPhrase), formal,
-  );
+  ) + pressNote;
 }
 
 // Derived summaries describe the adopted direction; pinned normative text stays exact.

@@ -470,7 +470,7 @@ export interface RenderPackSvgOptions {
 }
 
 const CJK_SANS_STACK = "Hanken Grotesk, Noto Sans SC, Noto Sans JP, Noto Sans KR, sans-serif";
-const CJK_SERIF_STACK = "Source Serif 4, Noto Serif SC, Noto Serif JP, Noto Serif KR, serif";
+const CJK_SERIF_STACK = '"Source Serif 4", "Noto Serif SC", "Noto Serif JP", "Noto Serif KR", serif';
 
 /** Renders a 240x346 pillowed metallic-foil booster pack with 40-tooth crimps, brushed grain, and Guilloché rosette. */
 export function renderCollectiblePackSvg({
@@ -586,7 +586,7 @@ export function renderCollectiblePackSvg({
       <rect x="29.5" y="235.5" width="181" height="61" rx="3" fill="none" stroke="${accentHex}" stroke-width="0.55" opacity="0.7"/>
       <rect x="${pillX}" y="223" width="${pillW}" height="17" rx="8.5" fill="${t.deep}" stroke="${foilMetalStop1}" stroke-width="1"/>
       <text x="120" y="234.5" text-anchor="middle" fill="#fffaf0" font-family="${CJK_SANS_STACK}" font-size="9" font-weight="700" letter-spacing="0.7">${escapeXml(pillText)}</text>
-      <text x="120" y="261" text-anchor="middle" fill="#f7f4ec" font-family="${CJK_SERIF_STACK}" font-size="${titleFontSize}" font-weight="700" letter-spacing="0.4">${escapeXml(title)}</text>
+      <text x="120" y="261" text-anchor="middle" fill="#f7f4ec" font-family="${escapeXml(CJK_SERIF_STACK)}" font-size="${titleFontSize}" font-weight="700" letter-spacing="0.4">${escapeXml(title)}</text>
       <line x1="56" y1="270" x2="184" y2="270" stroke="${foilMetalStop1}" stroke-width="0.55" opacity="0.5"/>
       <text x="120" y="285" text-anchor="middle" fill="${foilHex}" font-family="${CJK_SANS_STACK}" font-size="${subFontSize}" letter-spacing="0.35">${escapeXml(subtitle)}</text>
       <rect x="0" y="0" width="240" height="23" fill="${t.deep}" opacity="0.55"/>
@@ -680,7 +680,7 @@ export function renderCollectibleEnvelopeSvg({
       <rect x="28" y="236" width="184" height="64" rx="4.5" fill="none" stroke="#569ca1" stroke-width="0.6" opacity="0.7"/>
       <rect x="${pillX}" y="223" width="${pillW}" height="17" rx="8.5" fill="#7c1830" stroke="#f5d896" stroke-width="1"/>
       <text x="120" y="234.5" text-anchor="middle" fill="#fffaf0" font-family="${CJK_SANS_STACK}" font-size="9" font-weight="700" letter-spacing="0.6">${escapeXml(pillLabel)}</text>
-      <text x="120" y="262" text-anchor="middle" fill="#fff8e8" font-family="${CJK_SERIF_STACK}" font-size="15" font-weight="700" letter-spacing="0.4">${escapeXml(title)}</text>
+      <text x="120" y="262" text-anchor="middle" fill="#fff8e8" font-family="${escapeXml(CJK_SERIF_STACK)}" font-size="15" font-weight="700" letter-spacing="0.4">${escapeXml(title)}</text>
       <line x1="56" y1="271" x2="184" y2="271" stroke="#f5d896" stroke-width="0.55" opacity="0.5"/>
       <text x="120" y="287" text-anchor="middle" fill="#d8eff0" font-family="${CJK_SANS_STACK}" font-size="9.5" letter-spacing="0.35">${escapeXml(subtitle)}</text>
       ${star4(26, 318, 4.5, 1.3, "#f5d896")}
@@ -989,7 +989,7 @@ export function renderCollectibleCardFrameSvg({
         <rect x="3" y="3" width="291" height="445" rx="7.5" fill="none" stroke="${t.deep}" stroke-opacity="0.09" stroke-width="0.8"/>
         <rect x="12" y="12" width="38" height="22" rx="4.5" fill="${t.deep}" stroke="${t.edge}" stroke-width="0.9"/>
         <text x="31" y="26.5" text-anchor="middle" fill="#fffaf0" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">${t.code}</text>
-        <text x="57" y="27.5" fill="#16150f" font-family="${CJK_SERIF_STACK}" font-size="15" font-weight="700">${escapeXml(headline)}</text>
+        <text x="57" y="27.5" fill="#16150f" font-family="${escapeXml(CJK_SERIF_STACK)}" font-size="15" font-weight="700">${escapeXml(headline)}</text>
         <text x="285" y="29" text-anchor="end" fill="#16150f" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="700">${avg}</text>
         <line x1="12" y1="42" x2="285" y2="42" stroke="#16150f" stroke-opacity="0.12" stroke-width="0.9"/>
         <text x="12" y="57" fill="#4f4c43" font-family="${CJK_SANS_STACK}" font-size="10.2">${escapeXml(metaLine)}</text>
@@ -1004,7 +1004,7 @@ export function renderCollectibleCardFrameSvg({
         <text x="202" y="103" fill="#16150f" font-family="${CJK_SANS_STACK}" font-size="12.5" font-weight="700">${escapeXml(snapshot[2].value)}</text>
         <rect x="12" y="124" width="273" height="48" rx="6" fill="#ffffff" fill-opacity="0.82" stroke="#16150f" stroke-opacity="0.08"/>
         <text x="21" y="143" fill="#6b675d" font-family="${CJK_SANS_STACK}" font-size="9.2" font-weight="700">${escapeXml(quoteLabel)}</text>
-        <text x="21" y="162" fill="#16150f" font-family="${CJK_SERIF_STACK}" font-size="11.2">${escapeXml(formattedQuote)}</text>
+        <text x="21" y="162" fill="#16150f" font-family="${escapeXml(CJK_SERIF_STACK)}" font-size="11.2">${escapeXml(formattedQuote)}</text>
         <g transform="translate(-13, -181)">
           <polygon points="${hexRing(50)}" fill="none" stroke="#16150f" stroke-opacity="0.14" stroke-width="0.9"/>
           <polygon points="${hexRing(34)}" fill="none" stroke="#16150f" stroke-opacity="0.1" stroke-width="0.7"/>

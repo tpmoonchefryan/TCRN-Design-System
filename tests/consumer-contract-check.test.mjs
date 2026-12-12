@@ -524,7 +524,12 @@ test("the generator extracts executable example branches and fails missing forma
   assert.equal(Object.keys(examples).length, 28);
   for (const rule of index.rules.filter(rule => rule.kind === "component")) {
     const shard = JSON.parse(fs.readFileSync(path.join(producer, rule.path), "utf8"));
-    assert.equal(shard.content.example.snippet, examples[shard.content.name].snippet);
+    const { example, name } = shard.content;
+    assert.equal(example.path, examples[name].path);
+    assert.equal(example.line, examples[name].line);
+    assert.equal(example.snippet, example.usage);
+    assert.match(example.snippet, /export function Example\(/);
+    assert.doesNotMatch(example.snippet, /ProductLocaleExample|case "ProductShell"/);
   }
   const missing = buildManifest({ entryPath: "packages/ui-react/src/approved.tsx", componentNames: ["Heading", "NoSuchFormalComponent"] });
   assert.equal(missing.ok, false);

@@ -2,7 +2,7 @@
 
 現在の Storybook の視覚標準は、公開済み Sites 視覚標準第2版の8枚のボードです。あわせて、4.1.0 と 4.2.0 でそれらのボードに加えて追加された拡張ファミリーも記載しています（[CHANGELOG](CHANGELOG.md) を参照）。草稿と退役済みの Storybook の例は実装の入力ではありません。
 
-[Published visual standard](https://tcrn-ds-visual-standards.zbnubhmldz3270.chatgpt.site) · [Pinned source and mapping](docs/design/approved-site-v2/source-manifest.json) · [Source contract](docs/design/README.md)
+[Published visual standard](https://tcrn-ds-visual-standards.tpmoonchefryan-tcrn.chatgpt.site) · [Pinned source and mapping](docs/design/approved-site-v2/source-manifest.json) · [Source contract](docs/design/README.md)
 
 Source commit: `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`. The public author Site is version 2; the four DS packages are distributed as GitHub Release archives; version 4.2.0 is published as GitHub Release `v4.2.0`. Owner adopted K1/K5/C01 under `minutes:6f3e0a9a1e07e3980867d82e#D1`; the exact source was published under `minutes:024a8b72088fac0970916091#D2` and read back under `minutes:59b6c4ee489ab487482ca51b#D1`. The source now carries the DS light suffix `#4b59be`, TMS dark suffix `#7aa0f5`, form shortcut ink-2, K5 ink/600 explanation, corrected solid-panel icon labels and Chinese-only menu-ratio wording. Thresholds remain text ≥4.5 and icon/edge ≥3. Historical v1 failures remain in their original evidence. The 28 formal entries, five built-in locales, native behavior and complete product-owned six-locale copy retain their existing scope. The S11 Owner visual decision covers commit `69e37265` only; integration checks, independent acceptance and delivery are recorded separately. Anonymous HTTP reads of the author Site returned Cloudflare 403; native source publication and the normal in-app browser readback are retained separately.
 

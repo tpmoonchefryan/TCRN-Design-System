@@ -340,6 +340,7 @@ export const publicSiteCollectibles = {
         use: ["A single card reveal or a gallery of specimens.", "The top card of a CardDeckStack."],
         avoid: ["General content cards: use Card.", "Arbitrary aspect ratios; the card is locked to 1:2."],
         behavior: [
+          "SVG text uses Source Serif 4 followed by Noto Serif SC, JP and KR, then the browser serif fallback. Glyph metrics may vary when fonts are unavailable.",
           "Pointer tilt and specular sheen follow the cursor (interactiveTilt, on by default), and a shared gyroController can drive device-orientation tilt; both settle to rest with no idle repaint. The controller ignores device orientation while the OS asks for reduced motion; pointer tilt does not change.",
           "flippable makes the card a role=\"button\" in the tab order with aria-pressed, and Enter or Space flips it; without it the card is non-interactive.",
           "The reducedMotion prop replaces the UR spin (urSpin) with a plain flip; the OS reduced-motion setting shortens the flip to 140–200 ms but keeps the UR spin. Neither stops pointer tilt or the showSweep sheen, which is hidden only inside a CollectibleStage given reducedMotion.",
@@ -352,13 +353,13 @@ export const publicSiteCollectibles = {
       usage: {
         element: '<TactileCard rarity="ssr" title="Florentine Gold" edition="Vol. I" metaLine="Burnished Gold Leaf · 1:2" />',
       },
-      states: ["default", "tiers", "flippable"],
+      states: ["default", "tiers", "flippable", "fluid"],
       render: ({ state, locale }) =>
         state === "tiers"
           ? <>{RARITIES.map(rarity => <TactileCard key={rarity} rarity={rarity} size="sm" title={rarity.toUpperCase()} edition="Vol. I" tags={traitTags[locale][rarity]} />)}</>
           : state === "flippable"
             ? <TactileCard rarity="ur" title="Crimson Opal" edition="Vol. I" metaLine="Opal Prism · 1:2" flippable flipLabel="Flip card" tags={traitTags[locale].ur} />
-            : <TactileCard rarity="ssr" title="Florentine Gold" edition="Vol. I" metaLine="Burnished Gold Leaf · 1:2" tags={traitTags[locale].ssr} />,
+            : <TactileCard size={state === "fluid" ? "fluid" : "md"} rarity="ssr" title="Florentine Gold" edition="Vol. I" metaLine="Burnished Gold Leaf · 1:2" tags={traitTags[locale].ssr} />,
     },
     FoilPack: {
       summary: {
@@ -374,6 +375,7 @@ export const publicSiteCollectibles = {
         use: ["The pre-reveal pack in a CollectibleStage.", "A gallery of pack and envelope styles across the five tiers."],
         avoid: ["A generic container or button.", "Showing the cards inside; the pack is only the sealed state."],
         behavior: [
+          "SVG text uses Source Serif 4 followed by Noto Serif SC, JP and KR, then the browser serif fallback. Glyph metrics may vary when fonts are unavailable.",
           "Without tierPillLabel a foil pack prints its tier's built-in pack name in the language of the ProductShell it sits in, and the Chinese name outside a shell, so pass tierPillLabel outside a shell when the page is not Chinese; the minimal example passes it. The envelope variant prints GIFT SEAL unless tierPillLabel is given.",
           "tearable defaults to true at size=\"md\" and false at sm and fluid. Dragging the tear strip to the right by at least tearThreshold (0.62 by default) of 185 px and releasing ruptures the pack, a shorter drag snaps back, and Enter or Space on the strip tears it automatically.",
           "Pointer tilt and a shared gyroController drive tilt and sheen. With reducedMotion, or the OS setting, the automatic tear skips its twelve-step shake and ruptures at once; a drag still follows the pointer.",
@@ -384,9 +386,10 @@ export const publicSiteCollectibles = {
       usage: {
         element: '<FoilPack rarity="ur" title="Collector Foil" subtitle="Guilloché Metallic Pouch" tierPillLabel="Special Pack" countLabel="1 CARD" tearLabel="Slide right across the perforation to tear" />',
       },
-      states: ["default", "envelope"],
+      states: ["default", "envelope", "fluid"],
       render: ({ state }) => (
         <FoilPack
+          size={state === "fluid" ? "fluid" : "md"}
           variant={state === "envelope" ? "envelope" : "foil"}
           rarity="ur"
           title={state === "envelope" ? "Wax-Sealed Gift" : "Collector Foil"}

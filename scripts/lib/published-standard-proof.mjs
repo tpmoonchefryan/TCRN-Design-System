@@ -652,13 +652,15 @@ export async function checkBrand(root = ROOT, overrides = {}) {
     iconCount: icons.length,
   };
 }
+import { hangulFont, hangulCss } from "./hangul-font.mjs";
 export function checkFonts(root=ROOT){const source=readApprovedSource(root),faces=extractFontFaces(source),expected=[...new Map(faces.map(f=>[f.file,f])).values()],issues=[],base=path.join(root,"packages/ui-tokens/fonts");
   const manifest=JSON.parse(fs.readFileSync(path.join(base,"manifest.json"),"utf8"));if(manifest.site?.sourceCommit!==APPROVED_SITE.sourceCommit)issues.push("Font manifest declares the wrong published source");
+  expected.push(hangulFont);
   const allowed=[...expected.map(f=>f.file),"fonts.css","manifest.json"].sort();if(JSON.stringify(listFiles(base))!==JSON.stringify(allowed))issues.push("Font root has unreferenced or missing files");
   for(const font of expected){const p=path.join(base,font.file);if(!fs.existsSync(p)||sha256(fs.readFileSync(p))!==font.sha256)issues.push(`Unmapped or changed font bytes ${font.file}`);}
   if(JSON.stringify(manifest.faces)!==JSON.stringify(faces))issues.push("Font family/weight/Unicode source mappings differ");
-  const css=fs.readFileSync(path.join(base,"fonts.css"),"utf8");const expectedCss=source.fontCss.replace(/url\(([^)]+)\)/g,(_m,url)=>{const sourcePath=url.replace(/['"]/g,"").replace(/^\//,"");const font=source.manifest.fontFiles.find(f=>f.sourcePath===sourcePath);if(!font)throw new Error(`Unmapped formal font URL ${sourcePath}`);return `url("./${font.file}")`;});if(css!==expectedCss)issues.push("Font CSS face/weight/Unicode bindings drift from the actual publication");if(/https?:|data:|fonts\.googleapis/.test(css))issues.push("Font CSS contains a network or inline source");
-  for(const name of ["hanken-grotesk-OFL.txt","source-serif-4-OFL.txt","ibm-plex-mono-OFL.txt","noto-sans-sc-OFL.txt","noto-serif-sc-OFL.txt","approved-site-original-notice.txt"]){const p=path.join(root,"packages/ui-tokens/licenses",name);if(!fs.existsSync(p)||!fs.readFileSync(p,"utf8").includes("OPEN FONT LICENSE"))issues.push(`Missing SIL OFL notice ${name}`);}
+  const css=fs.readFileSync(path.join(base,"fonts.css"),"utf8");const expectedCss=source.fontCss.replace(/url\(([^)]+)\)/g,(_m,url)=>{const sourcePath=url.replace(/['"]/g,"").replace(/^\//,"");const font=source.manifest.fontFiles.find(f=>f.sourcePath===sourcePath);if(!font)throw new Error(`Unmapped formal font URL ${sourcePath}`);return `url("./${font.file}")`;});if(css!==expectedCss + hangulCss)issues.push("Font CSS face/weight/Unicode bindings drift from the actual publication");if(/https?:|data:|fonts\.googleapis/.test(css))issues.push("Font CSS contains a network or inline source");
+  for(const name of ["hanken-grotesk-OFL.txt","source-serif-4-OFL.txt","ibm-plex-mono-OFL.txt","noto-sans-sc-OFL.txt","noto-serif-sc-OFL.txt","approved-site-original-notice.txt","noto-sans-kr-OFL.txt"]){const p=path.join(root,"packages/ui-tokens/licenses",name);if(!fs.existsSync(p)||!fs.readFileSync(p,"utf8").includes("OPEN FONT LICENSE"))issues.push(`Missing SIL OFL notice ${name}`);}
   return {issues,files:expected.length,faces:faces.length,families:[...new Set(faces.map(f=>f.family))]};
 }
 export const EXTRA_DOCS_PAGES = Object.freeze([
@@ -676,7 +678,7 @@ export const EXTRA_DOCS_PAGES = Object.freeze([
   "collectibles",
   "shell-extended",
 ]);
-export function expectedOutputPaths(root=ROOT){const source=readApprovedSource(root),faces=extractFontFaces(source),fonts=[...new Set(faces.map(f=>f.file))];return ["index.html","storybook.js","storybook.css","assets/ds-tile-deep.svg","fonts/fonts.css","fonts/manifest.json","ai-consumption-contract.json","design-authority.json","llms.txt","provenance.txt","robots.txt","output-manifest.json",...AI_OUTPUT_FILES,...LOCALES.flatMap(l=>["index",...Object.keys(APPROVED_BOARD_IDS),...EXTRA_DOCS_PAGES,"api"].map(p=>`${l}/${p}.html`)),...fonts.map(f=>`fonts/${f}`),...["hanken-grotesk-OFL.txt","source-serif-4-OFL.txt","ibm-plex-mono-OFL.txt","noto-sans-sc-OFL.txt","noto-serif-sc-OFL.txt","approved-site-original-notice.txt"].map(f=>`licenses/${f}`)].sort();}
+export function expectedOutputPaths(root=ROOT){const source=readApprovedSource(root),faces=extractFontFaces(source),fonts=[...new Set(faces.map(f=>f.file))];return ["index.html","storybook.js","storybook.css","assets/ds-tile-deep.svg","fonts/fonts.css","fonts/manifest.json","ai-consumption-contract.json","design-authority.json","llms.txt","provenance.txt","robots.txt","output-manifest.json",...AI_OUTPUT_FILES,...LOCALES.flatMap(l=>["index",...Object.keys(APPROVED_BOARD_IDS),...EXTRA_DOCS_PAGES,"api"].map(p=>`${l}/${p}.html`)),`fonts/${hangulFont.file}`,...fonts.map(f=>`fonts/${f}`),...["hanken-grotesk-OFL.txt","source-serif-4-OFL.txt","ibm-plex-mono-OFL.txt","noto-sans-sc-OFL.txt","noto-serif-sc-OFL.txt","approved-site-original-notice.txt","noto-sans-kr-OFL.txt"].map(f=>`licenses/${f}`)].sort();}
 export function validateOutputMembers(actual,expected){return [...actual.filter(f=>!expected.includes(f)).map(f=>`Stale or unpublished output file: ${f}`),...expected.filter(f=>!actual.includes(f)).map(f=>`Missing current output file: ${f}`)];}
 export function rejectedSvgGeometry(text){return [...text.replace(/\\"/g,'"').matchAll(/<svg\b[^>]*>([\s\S]*?)<\/svg>/g)].some(svg=>sha256([...svg[1].matchAll(/<path[^>]*\bd="([^"]+)"/g)].map(m=>m[1].replace(/[\s,]/g,"")).sort().join("|"))===OLD_MOTHER_GEOMETRY_SHA256);}
 const retiredSourceDestination = /\/(?:zh-CN|en|ja|ko|fr)\/source\.html\b|published-standards--source\b/;
@@ -709,7 +711,7 @@ export function checkOutput(root=ROOT,output=path.join(root,"apps/storybook/stor
   const formalFavicon=extractMarks(source).find(m=>m.id==="ds").tileDeepBody;
   const favicon=fs.readFileSync(path.join(output,"assets/ds-tile-deep.svg"),"utf8").replace(/^<svg[^>]*>/,"").replace(/<\/svg>\s*$/,"");
   if(normalizeSvgBody(favicon)!==normalizeSvgBody(formalFavicon))issues.push("Favicon changed independently of the published DS deep tile");
-  for(const font of source.manifest.fontFiles){const p=path.join(output,"fonts",font.file);if(!fs.existsSync(p)||sha256(fs.readFileSync(p))!==font.sha256)issues.push(`Published output font changed ${font.file}`);}
+  for(const font of [...source.manifest.fontFiles,hangulFont]){const p=path.join(output,"fonts",font.file);if(!fs.existsSync(p)||sha256(fs.readFileSync(p))!==font.sha256)issues.push(`Published output font changed ${font.file}`);}
   const contract=JSON.parse(fs.readFileSync(path.join(output,"ai-consumption-contract.json"),"utf8"));issues.push(...sourceIdentityIssues(contract.standardSource,"AI contract"));const authority=JSON.parse(fs.readFileSync(path.join(output,"design-authority.json"),"utf8"));issues.push(...sourceIdentityIssues(authority.standardSource,"design authority"));if(JSON.stringify(contract.boards.map(b=>[b.slug,b.sourceId]))!==JSON.stringify(Object.entries(APPROVED_BOARD_IDS)))issues.push("Machine contract changed source identities");
   issues.push(...checkProjection(Object.entries(APPROVED_BOARD_IDS).map(([id,sourceId])=>({id,sourceId})),contract.components??[]));
   issues.push(...checkAIOutput(root, output));
@@ -951,11 +953,11 @@ export function checkManagerOutput(root=ROOT){
   }
  }
  issues.push(...checkAIOutput(root, output));
- const expectedFonts=[...source.manifest.fontFiles.map(f=>f.file),'fonts.css','manifest.json'];
+ const expectedFonts=[hangulFont.file,...source.manifest.fontFiles.map(f=>f.file),'fonts.css','manifest.json'];
  issues.push(...validateOutputMembers(listFiles(path.join(output,'fonts')),expectedFonts).map(i=>`Manager font closure: ${i}`));
- for(const font of source.manifest.fontFiles){const file=path.join(output,'fonts',font.file);if(!fs.existsSync(file)||sha256(fs.readFileSync(file))!==font.sha256)issues.push(`Manager formal font bytes drift: ${font.file}`);}
+ for(const font of [...source.manifest.fontFiles,hangulFont]){const file=path.join(output,'fonts',font.file);if(!fs.existsSync(file)||sha256(fs.readFileSync(file))!==font.sha256)issues.push(`Manager formal font bytes drift: ${font.file}`);}
  for(const file of ['fonts.css','manifest.json']){const emitted=path.join(output,'fonts',file),current=path.join(root,'packages/ui-tokens/fonts',file);if(!fs.existsSync(emitted)||sha256(fs.readFileSync(emitted))!==sha256(fs.readFileSync(current)))issues.push(`Manager font ${file} not from current generated set`);}
- const legal=['hanken-grotesk-OFL.txt','source-serif-4-OFL.txt','ibm-plex-mono-OFL.txt','noto-sans-sc-OFL.txt','noto-serif-sc-OFL.txt','approved-site-original-notice.txt'];
+ const legal=['hanken-grotesk-OFL.txt','source-serif-4-OFL.txt','ibm-plex-mono-OFL.txt','noto-sans-sc-OFL.txt','noto-serif-sc-OFL.txt','approved-site-original-notice.txt','noto-sans-kr-OFL.txt'];
  issues.push(...validateOutputMembers(listFiles(path.join(output,'licenses')),legal).map(i=>`Manager license closure: ${i}`));
  for(const name of legal){const file=path.join(output,'licenses',name);if(!fs.existsSync(file)||sha256(fs.readFileSync(file))!==sha256(fs.readFileSync(path.join(root,'packages/ui-tokens/licenses',name))))issues.push(`Manager license drift ${name}`);}
  const favicon=path.join(output,'assets/ds-tile-deep.svg'),formal=extractMarks(source).find(m=>m.id==='ds').tileDeepBody;

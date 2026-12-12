@@ -7,7 +7,12 @@ export const parameters = {
   layout: "fullscreen",
   options: { storySort: { order: ["Published standards", ["Home", "*", "Component contracts"], "应用场景", ["VoxWard", "AstraV"], "Components", ["Foundations", "Actions", "Inputs and selection", "Application shell"], "Adopted support"] } },
 };
-export const initialGlobals = { locale: "en", theme: "light" };
+const languages = typeof navigator === "undefined" ? [] :
+  navigator.languages?.length ? navigator.languages : [navigator.language];
+const browserLocale = languages.map(tag => tag.toLowerCase().split(/[-_]/)[0])
+  .map(language => tcrnLocaleMetadata.find(({ locale }) => locale.toLowerCase().split("-")[0] === language))
+  .find(Boolean);
+export const initialGlobals = { locale: browserLocale?.locale ?? "zh-CN", theme: "light" };
 export const decorators = [(
   Story: () => ReturnType<typeof createElement>,
   context: { globals: Record<string, unknown>; parameters: Record<string, unknown> },
