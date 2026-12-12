@@ -129,7 +129,7 @@ test("settings layout declares container-driven navigation and complete-form bou
   assert.match(html, /data-settings-layout="true"/);
   assert.match(html, /data-settings-layout-mode="container-driven"/);
   assert.match(html, /data-settings-layout-form-policy="single-host-single-column"/);
-  assert.match(html, /data-settings-layout-breakpoint="960px"/);
+  assert.match(html, /data-settings-layout-breakpoint="720px"/);
   assert.match(html, /data-settings-content-breakpoint="720px"/);
   assert.match(html, /data-settings-local-navigation="compact"/);
   assert.match(html, /data-settings-overflow-policy="no-page-overflow"/);

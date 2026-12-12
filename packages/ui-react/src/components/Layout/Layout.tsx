@@ -111,9 +111,9 @@ export interface SettingsLayoutProps extends Omit<HTMLAttributes<HTMLDivElement>
 /**
  * A container-query-driven settings composition.
  *
- * The frame starts as one column so a narrow host never receives a clipped
- * two-host form. At the package's admitted frame width it gains a compact local
- * navigation column and one complete content column. The content column owns a
+ * At 720px or less the frame stacks the navigation above the form.
+ * Wider frames show navigation and content side by side.
+ * The content column owns a
  * second container query so SettingRow stacks when its actual space is tight,
  * including when it is nested inside another shell. Direct SettingRow children
  * share the complete form's label, control, and tools tracks. SettingRowList
@@ -139,7 +139,7 @@ export function SettingsLayout({
       data-settings-layout="true"
       data-settings-layout-mode="container-driven"
       data-settings-layout-form-policy="single-host-single-column"
-      data-settings-layout-breakpoint="960px"
+      data-settings-layout-breakpoint="720px"
       data-settings-content-breakpoint="720px"
       data-settings-local-navigation="compact"
       data-settings-overflow-policy="no-page-overflow"
