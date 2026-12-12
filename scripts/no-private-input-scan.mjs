@@ -63,7 +63,9 @@ function walk(directory, context) {
       continue;
     }
     const stat = statSync(path);
-    if (stat.size > maxScanBytes) {
+    // The bundled Hangul subset exceeds 1 MB. Scan the entire font with the same rules.
+    const limit = extname(path) === ".woff2" ? 2_000_000 : maxScanBytes;
+    if (stat.size > limit) {
       context.skippedFiles.push({ file: path, reason: "larger_than_scan_limit", bytes: stat.size });
       continue;
     }

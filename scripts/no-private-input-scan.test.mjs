@@ -166,3 +166,15 @@ test("executed scans retain distinct source-bound reports without rewriting hist
   assert.equal(readFileSync(snapshot, "utf8"), '{"historical":true}\n');
   assert.equal(git("status", "--porcelain=v1"), "M input.txt");
 });
+
+test("the scanner reads beyond one MB in bundled WOFF2 files", t => {
+  const root = mkdtempSync(join(tmpdir(), "tcrn-scan-font-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  const marker = ["BEGIN", "PRIVATE", "KEY"].join(" ");
+  writeFileSync(join(root, "subset.woff2"), "x".repeat(1_168_092) + marker);
+  const result = spawnSync(process.execPath, [scanScript], { cwd: root, encoding: "utf8" });
+  const receipt = JSON.parse(result.stdout);
+  assert.equal(result.status, 1);
+  assert.deepEqual(receipt.skippedFiles, []);
+  assert.ok(receipt.hits.some(hit => hit.file === "subset.woff2" && hit.rule === "private-key"));
+});
