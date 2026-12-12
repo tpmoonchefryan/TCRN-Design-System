@@ -165,7 +165,7 @@ function VoxwardShellCard({ initialTheme, locale }: { locale: DocsLocale; initia
 }
 
 export const ShellAndBrand = {
-  render: (_args: unknown, context: { globals: Record<string, unknown> }) => (
+  render: (_args: unknown, context: { globals: Record<string, unknown> } = { globals: { locale: "en" } }) => (
     <section className="component-overview" lang="en">
       <header>
         <Heading level={1}>VoxWard brand mark and extended ProductShell</Heading>
@@ -353,7 +353,7 @@ function FeedbackAndDataPane({ theme, locale }: { locale: DocsLocale; theme: Any
 }
 
 export const FeedbackAndDataDisplay = {
-  render: (_args: unknown, context: { globals: Record<string, unknown> }) => (
+  render: (_args: unknown, context: { globals: Record<string, unknown> } = { globals: { locale: "en" } }) => (
     <section className="component-overview" lang="en">
       <header>
         <Heading level={1}>Feedback and DataDisplay families</Heading>
@@ -664,7 +664,7 @@ export const PublicSiteAndEditorial = {
 };
 
 export const CollectiblesExtension = {
-  render: (_args: unknown, context: { globals: Record<string, unknown> }) => {
+  render: (_args: unknown, context: { globals: Record<string, unknown> } = { globals: { locale: "en" } }) => {
     const locale = resolveDocsLocale(String(context.globals.locale));
     const copy = specimenLabels[locale];
     const cardLabels = { statLabels: copy.stats, tagLabel: copy.traits, quoteLabel: copy.note };

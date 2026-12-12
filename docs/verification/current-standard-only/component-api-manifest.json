@@ -424,20 +424,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 1084
+        "line": 1098
       },
       "propsType": "DrawerProps",
       "typeDefinitions": [
         {
           "name": "DrawerSize",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 940,
+          "line": 954,
           "declaration": "export type DrawerSize = \"md\" | \"lg\";"
         },
         {
           "name": "DrawerProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 943,
+          "line": 957,
           "declaration": "export interface DrawerProps {\n  /** Heading that names the drawer; read first by a screen reader. */\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  /** A line beneath the title, such as a record id and the last change. */\n  subtitle?: ReactNode;\n  /** Width preset: \"md\" (480px, default) or \"lg\" (680px); below 720px it rises from the bottom. */\n  size?: DrawerSize;\n  /** Accessible name of the close button; required, there is no close button without it. */\n  closeLabel: string;\n  /** Escape, a backdrop press and the close button call onOpenChange(false); the consumer decides. */\n  onOpenChange: (open: boolean) => void;\n  /** Focus returns here when the drawer closes. */\n  triggerRef?: RefObject<HTMLElement | null>;\n  /** Where focus enters on open; ActionDrawer should point it at the first field. */\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  /** A backdrop press is a close request (default true), as in Dialog. */\n  closeOnBackdropClick?: boolean;\n  /** The body is loading; it is marked aria-busy and a Skeleton belongs inside it. */\n  busy?: boolean;\n  className?: string;\n  /** Footer content: optional for DetailDrawer, required for ActionDrawer. */\n  actions?: ReactNode;\n}"
         }
       ]
@@ -1602,6 +1602,11 @@
           "required": false
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "message",
           "type": "ReactNode",
           "required": true,
@@ -1660,21 +1665,21 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 1280
+        "line": 1295
       },
       "propsType": "ConfirmActionDialogProps",
       "typeDefinitions": [
         {
           "name": "ConfirmTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 1262,
+          "line": 1276,
           "declaration": "export type ConfirmTone = \"warning\" | \"danger\";"
         },
         {
           "name": "ConfirmActionDialogProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 1264,
-          "declaration": "export interface ConfirmActionDialogProps {\n  title: string;\n  message: ReactNode;\n  confirmLabel: string;\n  cancelLabel: string;\n  open?: boolean;\n  tone?: ConfirmTone;\n  disabled?: boolean;\n  disabledReason?: string;\n  className?: string;\n  triggerRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n  onConfirm?: () => void;\n  onCancel?: () => void;\n}"
+          "line": 1278,
+          "declaration": "export interface ConfirmActionDialogProps {\n  locale?: string;\n  title: string;\n  message: ReactNode;\n  confirmLabel: string;\n  cancelLabel: string;\n  open?: boolean;\n  tone?: ConfirmTone;\n  disabled?: boolean;\n  disabledReason?: string;\n  className?: string;\n  triggerRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n  onConfirm?: () => void;\n  onCancel?: () => void;\n}"
         }
       ]
     },
@@ -2119,20 +2124,20 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 1076
+        "line": 1090
       },
       "propsType": "DrawerProps",
       "typeDefinitions": [
         {
           "name": "DrawerSize",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 940,
+          "line": 954,
           "declaration": "export type DrawerSize = \"md\" | \"lg\";"
         },
         {
           "name": "DrawerProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 943,
+          "line": 957,
           "declaration": "export interface DrawerProps {\n  /** Heading that names the drawer; read first by a screen reader. */\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  /** A line beneath the title, such as a record id and the last change. */\n  subtitle?: ReactNode;\n  /** Width preset: \"md\" (480px, default) or \"lg\" (680px); below 720px it rises from the bottom. */\n  size?: DrawerSize;\n  /** Accessible name of the close button; required, there is no close button without it. */\n  closeLabel: string;\n  /** Escape, a backdrop press and the close button call onOpenChange(false); the consumer decides. */\n  onOpenChange: (open: boolean) => void;\n  /** Focus returns here when the drawer closes. */\n  triggerRef?: RefObject<HTMLElement | null>;\n  /** Where focus enters on open; ActionDrawer should point it at the first field. */\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  /** A backdrop press is a close request (default true), as in Dialog. */\n  closeOnBackdropClick?: boolean;\n  /** The body is loading; it is marked aria-busy and a Skeleton belongs inside it. */\n  busy?: boolean;\n  className?: string;\n  /** Footer content: optional for DetailDrawer, required for ActionDrawer. */\n  actions?: ReactNode;\n}"
         }
       ]
@@ -2370,26 +2375,26 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 838
+        "line": 852
       },
       "propsType": "DialogProps",
       "typeDefinitions": [
         {
           "name": "DialogSurface",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 815,
+          "line": 829,
           "declaration": "export type DialogSurface = \"panel\" | \"stage\";"
         },
         {
           "name": "DialogSize",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 816,
+          "line": 830,
           "declaration": "export type DialogSize = \"sm\" | \"md\" | \"lg\";"
         },
         {
           "name": "DialogProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 818,
+          "line": 832,
           "declaration": "export interface DialogProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  /** Optional subtitle rendered beneath the dialog title. */\n  subtitle?: ReactNode;\n  /** Surface tone: \"panel\" (default paper/theme surface) or \"stage\" (dark archival showcase dialog). */\n  surface?: DialogSurface;\n  /** Width preset: \"sm\" (400px), \"md\" (480px, default), or \"lg\" (680px). */\n  size?: DialogSize;\n  /** Accessible label for the optional top-right close button (shown when onOpenChange is provided). */\n  closeLabel?: string;\n  /** Close the dialog when clicking directly on the backdrop (default true when onOpenChange is provided). */\n  closeOnBackdropClick?: boolean;\n  className?: string;\n  triggerRef?: RefObject<HTMLElement | null>;\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n}"
         }
       ]
@@ -4653,6 +4658,11 @@
           "required": false
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "message",
           "type": "ReactNode",
           "required": true,
@@ -4711,21 +4721,21 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 1370
+        "line": 1388
       },
       "propsType": "InlineConfirmBarProps",
       "typeDefinitions": [
         {
           "name": "ConfirmTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 1262,
+          "line": 1276,
           "declaration": "export type ConfirmTone = \"warning\" | \"danger\";"
         },
         {
           "name": "InlineConfirmBarProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 1355,
-          "declaration": "export interface InlineConfirmBarProps extends Omit<HTMLAttributes<HTMLDivElement>, \"title\"> {\n  title?: string;\n  message: ReactNode;\n  confirmLabel: string;\n  cancelLabel: string;\n  tone?: ConfirmTone;\n  open?: boolean;\n  disabled?: boolean;\n  disabledReason?: string;\n  onConfirm?: () => void;\n  onCancel?: () => void;\n  onOpenChange?: (open: boolean) => void;\n  triggerRef?: RefObject<HTMLElement | null>;\n}"
+          "line": 1372,
+          "declaration": "export interface InlineConfirmBarProps extends Omit<HTMLAttributes<HTMLDivElement>, \"title\"> {\n  locale?: string;\n  title?: string;\n  message: ReactNode;\n  confirmLabel: string;\n  cancelLabel: string;\n  tone?: ConfirmTone;\n  open?: boolean;\n  disabled?: boolean;\n  disabledReason?: string;\n  onConfirm?: () => void;\n  onCancel?: () => void;\n  onOpenChange?: (open: boolean) => void;\n  triggerRef?: RefObject<HTMLElement | null>;\n}"
         }
       ]
     },
@@ -5381,7 +5391,7 @@
       "slots": [],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 1120
+        "line": 1134
       },
       "propsType": "MenuProps",
       "typeDefinitions": [
@@ -5394,19 +5404,19 @@
         {
           "name": "MenuItemTone",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 1088,
+          "line": 1102,
           "declaration": "export type MenuItemTone = \"neutral\" | \"danger\";"
         },
         {
           "name": "MenuItemDescriptor",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 1099,
+          "line": 1113,
           "declaration": "export interface MenuItemDescriptor {\n  id: string;\n  label: ReactNode;\n  description?: ReactNode;\n  tone?: MenuItemTone;\n  danger?: boolean;\n  disabled?: boolean;\n  onSelect?: () => void;\n}"
         },
         {
           "name": "MenuProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 1109,
+          "line": 1123,
           "declaration": "export interface MenuProps {\n  items: MenuItemDescriptor[];\n  open: boolean;\n  /** Accessible name for the command list. */\n  label: string;\n  className?: string;\n  placement?: PopoverPlacement;\n  onOpenChange?: (open: boolean) => void;\n  triggerRef?: RefObject<HTMLElement | null>;\n}"
         }
       ]
@@ -6528,7 +6538,7 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 556
+        "line": 570
       },
       "propsType": "PopoverProps",
       "typeDefinitions": [
@@ -6541,7 +6551,7 @@
         {
           "name": "PopoverProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 545,
+          "line": 559,
           "declaration": "export interface PopoverProps {\n  title: string;\n  open: boolean;\n  children: ReactNode;\n  className?: string;\n  placement?: PopoverPlacement;\n  triggerRef?: RefObject<HTMLElement | null>;\n  initialFocusRef?: RefObject<HTMLElement | null>;\n  onOpenChange?: (open: boolean) => void;\n}"
         }
       ]
@@ -6786,7 +6796,7 @@
         },
         {
           "name": "availableThemes",
-          "type": "readonly ShellThemeMode[]",
+          "type": "readonly ShellThemeMode[] | undefined",
           "required": false
         },
         {
@@ -6880,7 +6890,7 @@
         },
         {
           "name": "localeDefinition",
-          "type": "ProductShellLocaleDefinition",
+          "type": "ProductShellLocaleDefinition | undefined",
           "required": false
         },
         {
@@ -7030,12 +7040,12 @@
         },
         {
           "name": "searchProvider",
-          "type": "ShellMenuSearchProvider",
+          "type": "ShellMenuSearchProvider | undefined",
           "required": false
         },
         {
           "name": "seasonalThemes",
-          "type": "readonly SeasonalShellThemeMode[]",
+          "type": "readonly SeasonalShellThemeMode[] | undefined",
           "required": false
         },
         {
@@ -7213,7 +7223,7 @@
           "name": "ProductShellProps",
           "path": "packages/ui-react/src/components/Navigation/Navigation.tsx",
           "line": 1947,
-          "declaration": "export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, ShellSeasonalThemeOptions {\n  productName: string;\n  moduleName: string;\n  /** The product key: the brand button's mark and wordmark and the full menu's lockup, from logos2 as they are. */\n  brandProductId: TcrnProductMarkId;\n  /** Name of the current page, the current position's last step when no menu entry is selected. */\n  currentRouteLabel: string;\n  currentRouteLabelKey?: string;\n  /** The menu model: groups → items → children → children (C-7). */\n  navGroups: readonly ProductShellNavGroup[];\n  /** Optional right-aligned backoffice nav groups included in the menu model and pinned right group (STORY-157). */\n  rightNavGroups?: readonly ProductShellNavGroup[];\n  /** Explicit right-aligned backoffice pin items rendered before the right account cluster (STORY-157). */\n  rightNavItems?: readonly ShellPinItem[];\n  /** Ids of right-aligned backoffice entries from `navGroups` / `rightNavGroups` (STORY-157). */\n  rightPinnedIds?: readonly string[];\n  /** Reorder handler for the right-aligned backoffice pinned group (STORY-157). */\n  onRightPinsReorder?: (orderedIds: readonly string[]) => void;\n  /**\n   * Optional full-width environment banner mounted between the top strip and `.tcrn-product-shell__paper`\n   * with `var(--tcrn-space-3)` horizontal inset alignment; omitted or null keeps the 2-row shell grid at 0px impact (STORY-158).\n   */\n  topBanner?: ReactNode;\n  locales: readonly ShellLocaleOption[];\n  /**\n   * The shell's language, given once. The shell says its own strings in it, and so does every\n   * component inside it that has built-in strings and is not given a `locale` — Pagination,\n   * PageHeader, StatusBadge, ClipboardCopyButton and the rest — on the server as in the browser, so\n   * the page hydrates in one language (TCRN-DS-STORY-193). With `localeDefinition` it is the language\n   * of the definition's `lang`. A component given a `locale` keeps it.\n   */\n  currentLocale: string;\n  /** Complete product-owned copy and BCP 47 tag for currentLocale; scoped to this shell. */\n  localeDefinition?: ProductShellLocaleDefinition;\n  /**\n   * The page's header, the paper's first row: the trail, the title and the page's actions (07b\n   * board, section E, \"PageHeader 必有\"). Required, so a shell page without one does not type-check.\n   * An omitted trail is the current position in `navGroups` (group › … › page); an omitted locale is\n   * `currentLocale`; an omitted heading level is 1, the page's own title (TCRN-DS-SUB-163) — a shell\n   * shown inside another page's paper gives 2.\n   */\n  pageHeader: PageHeaderProps;\n  /** The page below its header. */\n  children: ReactNode;\n  currentTheme?: ShellThemeMode;\n  localeMenuOpen?: boolean;\n  /**\n   * Product-owned controls for the top-right cluster, before the bell and the avatar, which stay\n   * rightmost so their position does not move as products add controls. Omitting it renders the\n   * cluster without them.\n   */\n  headerActions?: ReactNode;\n  /** The signed-in reader; the avatar shows their initials. */\n  account?: ProductShellAccount;\n  /** The products the avatar menu switches between; the full menu and the lockup carry no product list. */\n  products?: readonly ProductShellProduct[];\n  notifications?: ProductShellNotifications;\n  /** Ids of the pinned groups, items and children in the reader's order; the band shows the first six. */\n  pinnedIds?: readonly string[];\n  /** Pins or unpins an entry; without it the menu rows have no pin. */\n  onPinnedChange?: (id: string, pinned: boolean) => void;\n  /**\n   * Takes the pins' new order, every id of `pinnedIds` in it, when the reader moves a pinned item\n   * in the band: a drag that ends with it in a new place, or Alt+← / Alt+→ on it (TCRN-DS-SUB-149).\n   * useProductShellController's productShellControlProps connect it to movePin, which keeps the\n   * order in the pins preference (the product's backend through onPinsChange; never a cookie).\n   * Without it the pinned items do not move.\n   */\n  onPinsReorder?: (orderedIds: readonly string[]) => void;\n  /** Whether the full menu is open; the shell keeps its own state when omitted. */\n  menuOpen?: boolean;\n  /**\n   * Whether ⌘K / Ctrl+K opens this shell's full menu: the key is registered on the document, once\n   * per shell, so a page with several shells lets one of them have it and passes false to the\n   * others. On by default (ShellMenu's `shortcut`; TCRN-DS-SUB-185).\n   */\n  menuShortcut?: boolean;\n  onMenuOpenChange?: (open: boolean, reason: ProductShellMenuChangeReason) => void;\n  /** The pinned item whose drop-down is open; the shell keeps its own state when omitted. */\n  openPinId?: string | null;\n  onOpenPinChange?: (id: string | null) => void;\n  /** Whether the open full menu or pin drop-down takes focus. Defaults to true. */\n  focusNavigationOnOpen?: boolean;\n  /** The scroll frame that clips pin drop-down cascades, when the shell is embedded. */\n  dropdownBoundaryRef?: RefObject<HTMLElement | null>;\n  /**\n   * Static states for documentation, by menu row or group id (data-tcrn-preview-state), passed to\n   * the full menu and the drop-downs; a drop-down row marked \"open\" starts with its next level open.\n   */\n  previewStates?: Readonly<Record<string, string>>;\n  /** Whether the avatar menu is open; the shell keeps its own state when omitted. */\n  accountMenuOpen?: boolean;\n  onAccountMenuOpenChange?: (open: boolean) => void;\n  /** Placeholder of the full menu's search. */\n  searchPlaceholder?: string;\n  /** The full menu's search provider (whole-site targets); the menu model is searched when omitted. */\n  searchProvider?: ShellMenuSearchProvider;\n  onSearchQueryChange?: (query: string) => void;\n  /**\n   * A name for this shell, which tells its landmarks from another shell's on the same page (axe\n   * landmark-unique): every named landmark of the shell — the band, the pinned items, the full menu\n   * (panel or Sheet) and its bottom bar's trail, the drop-downs, the avatar menu and its product\n   * switcher, the content landmark and the page header's trail — is named \"{landmarkLabel} · {name}\"\n   * in the reader's language. A `contentLabel` or a page header's own `landmarkLabel` is used as it\n   * is given. Omitted, they keep the built-in names (TCRN-DS-SUB-148, TCRN-DS-SUB-184).\n   */\n  landmarkLabel?: string;\n  /** The full menu's query, for a product that holds it; the menu keeps its own when omitted (ShellMenu's `query`). */\n  menuQuery?: string;\n  /** The query the full menu's own starts from, such as a page rendered with a query typed (ShellMenu's `defaultQuery`). */\n  defaultMenuQuery?: string;\n  /** Asks to change the full menu's query: as it is typed, and to empty when the menu closes (ShellMenu's `onQueryChange`). */\n  onMenuQueryChange?: (query: string) => void;\n  /** How theme selection renders inside the avatar menu: dropdown menu when >2 themes or explicitly \"menu\". */\n  themeControl?: \"auto\" | \"toggle\" | \"menu\";\n  onThemeChange?: (theme: ShellThemeMode) => void;\n  onLocaleMenuOpenChange?: (open: boolean, reason: ProductShellLocaleMenuChangeReason) => void;\n  onLocaleChange?: (locale: string) => void;\n  /**\n   * The id of the content element, the target of the skip link; \"product-shell-content\" when omitted.\n   * A page with several shells gives each its own.\n   */\n  contentId?: string;\n  /**\n   * The landmark of the content element: \"main\" when omitted. The content is then the page's one main\n   * landmark and the skip link lands on it, so a page built from a ProductShell needs no `main` of its\n   * own and must not add one. Pass \"region\" when the page already has a main — a shell shown inside\n   * another page's paper, or the second shell on a page — so that the content is a `section` named by\n   * `contentLabel` (or `landmarkLabel`) and not a second main (TCRN-DS-STORY-194).\n   */\n  contentRole?: \"main\" | \"region\";\n  contentLabel?: string;\n  /**\n   * The skip link's text. Without it the shell copy says where the link lands: `skipToContent`, the\n   * main content, with the default `contentRole` (TCRN-DS-STORY-193), and `skipToShellContent`, this\n   * shell's own content, with contentRole=\"region\"; a product copy without `skipToShellContent` uses\n   * its `skipToContent` there (TCRN-DS-STORY-191).\n   */\n  skipLinkLabel?: string;\n}"
+          "declaration": "export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, ShellSeasonalThemeOptions {\n  productName: string;\n  moduleName: string;\n  /** The product key: the brand button's mark and wordmark and the full menu's lockup, from logos2 as they are. */\n  brandProductId: TcrnProductMarkId;\n  /** Name of the current page, the current position's last step when no menu entry is selected. */\n  currentRouteLabel: string;\n  currentRouteLabelKey?: string;\n  /** The menu model: groups → items → children → children (C-7). */\n  navGroups: readonly ProductShellNavGroup[];\n  /** Optional right-aligned backoffice nav groups included in the menu model and pinned right group (STORY-157). */\n  rightNavGroups?: readonly ProductShellNavGroup[];\n  /** Explicit right-aligned backoffice pin items rendered before the right account cluster (STORY-157). */\n  rightNavItems?: readonly ShellPinItem[];\n  /** Ids of right-aligned backoffice entries from `navGroups` / `rightNavGroups` (STORY-157). */\n  rightPinnedIds?: readonly string[];\n  /** Reorder handler for the right-aligned backoffice pinned group (STORY-157). */\n  onRightPinsReorder?: (orderedIds: readonly string[]) => void;\n  /**\n   * Optional full-width environment banner mounted between the top strip and `.tcrn-product-shell__paper`\n   * with `var(--tcrn-space-3)` horizontal inset alignment; omitted or null keeps the 2-row shell grid at 0px impact (STORY-158).\n   */\n  topBanner?: ReactNode;\n  locales: readonly ShellLocaleOption[];\n  /**\n   * The shell's language, given once. The shell says its own strings in it, and so does every\n   * component inside it that has built-in strings and is not given a `locale` — Pagination,\n   * PageHeader, StatusBadge, ClipboardCopyButton and the rest — on the server as in the browser, so\n   * the page hydrates in one language (TCRN-DS-STORY-193). With `localeDefinition` it is the language\n   * of the definition's `lang`. A component given a `locale` keeps it.\n   */\n  currentLocale: string;\n  /** Complete product-owned copy and BCP 47 tag for currentLocale; scoped to this shell. */\n  localeDefinition?: ProductShellLocaleDefinition | undefined;\n  /**\n   * The page's header, the paper's first row: the trail, the title and the page's actions (07b\n   * board, section E, \"PageHeader 必有\"). Required, so a shell page without one does not type-check.\n   * An omitted trail is the current position in `navGroups` (group › … › page); an omitted locale is\n   * `currentLocale`; an omitted heading level is 1, the page's own title (TCRN-DS-SUB-163) — a shell\n   * shown inside another page's paper gives 2.\n   */\n  pageHeader: PageHeaderProps;\n  /** The page below its header. */\n  children: ReactNode;\n  currentTheme?: ShellThemeMode;\n  localeMenuOpen?: boolean;\n  /**\n   * Product-owned controls for the top-right cluster, before the bell and the avatar, which stay\n   * rightmost so their position does not move as products add controls. Omitting it renders the\n   * cluster without them.\n   */\n  headerActions?: ReactNode;\n  /** The signed-in reader; the avatar shows their initials. */\n  account?: ProductShellAccount;\n  /** The products the avatar menu switches between; the full menu and the lockup carry no product list. */\n  products?: readonly ProductShellProduct[];\n  notifications?: ProductShellNotifications;\n  /** Ids of the pinned groups, items and children in the reader's order; the band shows the first six. */\n  pinnedIds?: readonly string[];\n  /** Pins or unpins an entry; without it the menu rows have no pin. */\n  onPinnedChange?: (id: string, pinned: boolean) => void;\n  /**\n   * Takes the pins' new order, every id of `pinnedIds` in it, when the reader moves a pinned item\n   * in the band: a drag that ends with it in a new place, or Alt+← / Alt+→ on it (TCRN-DS-SUB-149).\n   * useProductShellController's productShellControlProps connect it to movePin, which keeps the\n   * order in the pins preference (the product's backend through onPinsChange; never a cookie).\n   * Without it the pinned items do not move.\n   */\n  onPinsReorder?: (orderedIds: readonly string[]) => void;\n  /** Whether the full menu is open; the shell keeps its own state when omitted. */\n  menuOpen?: boolean;\n  /**\n   * Whether ⌘K / Ctrl+K opens this shell's full menu: the key is registered on the document, once\n   * per shell, so a page with several shells lets one of them have it and passes false to the\n   * others. On by default (ShellMenu's `shortcut`; TCRN-DS-SUB-185).\n   */\n  menuShortcut?: boolean;\n  onMenuOpenChange?: (open: boolean, reason: ProductShellMenuChangeReason) => void;\n  /** The pinned item whose drop-down is open; the shell keeps its own state when omitted. */\n  openPinId?: string | null;\n  onOpenPinChange?: (id: string | null) => void;\n  /** Whether the open full menu or pin drop-down takes focus. Defaults to true. */\n  focusNavigationOnOpen?: boolean;\n  /** The scroll frame that clips pin drop-down cascades, when the shell is embedded. */\n  dropdownBoundaryRef?: RefObject<HTMLElement | null>;\n  /**\n   * Static states for documentation, by menu row or group id (data-tcrn-preview-state), passed to\n   * the full menu and the drop-downs; a drop-down row marked \"open\" starts with its next level open.\n   */\n  previewStates?: Readonly<Record<string, string>>;\n  /** Whether the avatar menu is open; the shell keeps its own state when omitted. */\n  accountMenuOpen?: boolean;\n  onAccountMenuOpenChange?: (open: boolean) => void;\n  /** Placeholder of the full menu's search. */\n  searchPlaceholder?: string;\n  /** The full menu's search provider (whole-site targets); the menu model is searched when omitted. */\n  searchProvider?: ShellMenuSearchProvider | undefined;\n  onSearchQueryChange?: (query: string) => void;\n  /**\n   * A name for this shell, which tells its landmarks from another shell's on the same page (axe\n   * landmark-unique): every named landmark of the shell — the band, the pinned items, the full menu\n   * (panel or Sheet) and its bottom bar's trail, the drop-downs, the avatar menu and its product\n   * switcher, the content landmark and the page header's trail — is named \"{landmarkLabel} · {name}\"\n   * in the reader's language. A `contentLabel` or a page header's own `landmarkLabel` is used as it\n   * is given. Omitted, they keep the built-in names (TCRN-DS-SUB-148, TCRN-DS-SUB-184).\n   */\n  landmarkLabel?: string;\n  /** The full menu's query, for a product that holds it; the menu keeps its own when omitted (ShellMenu's `query`). */\n  menuQuery?: string;\n  /** The query the full menu's own starts from, such as a page rendered with a query typed (ShellMenu's `defaultQuery`). */\n  defaultMenuQuery?: string;\n  /** Asks to change the full menu's query: as it is typed, and to empty when the menu closes (ShellMenu's `onQueryChange`). */\n  onMenuQueryChange?: (query: string) => void;\n  /** How theme selection renders inside the avatar menu: dropdown menu when >2 themes or explicitly \"menu\". */\n  themeControl?: \"auto\" | \"toggle\" | \"menu\";\n  onThemeChange?: (theme: ShellThemeMode) => void;\n  onLocaleMenuOpenChange?: (open: boolean, reason: ProductShellLocaleMenuChangeReason) => void;\n  onLocaleChange?: (locale: string) => void;\n  /**\n   * The id of the content element, the target of the skip link; \"product-shell-content\" when omitted.\n   * A page with several shells gives each its own.\n   */\n  contentId?: string;\n  /**\n   * The landmark of the content element: \"main\" when omitted. The content is then the page's one main\n   * landmark and the skip link lands on it, so a page built from a ProductShell needs no `main` of its\n   * own and must not add one. Pass \"region\" when the page already has a main — a shell shown inside\n   * another page's paper, or the second shell on a page — so that the content is a `section` named by\n   * `contentLabel` (or `landmarkLabel`) and not a second main (TCRN-DS-STORY-194).\n   */\n  contentRole?: \"main\" | \"region\";\n  contentLabel?: string;\n  /**\n   * The skip link's text. Without it the shell copy says where the link lands: `skipToContent`, the\n   * main content, with the default `contentRole` (TCRN-DS-STORY-193), and `skipToShellContent`, this\n   * shell's own content, with contentRole=\"region\"; a product copy without `skipToShellContent` uses\n   * its `skipToContent` there (TCRN-DS-STORY-191).\n   */\n  skipLinkLabel?: string;\n}"
         },
         {
           "name": "TcrnProductMarkId",
@@ -10173,7 +10183,7 @@
       "props": [
         {
           "name": "availableThemes",
-          "type": "readonly ShellThemeMode[]",
+          "type": "readonly ShellThemeMode[] | undefined",
           "required": false
         },
         {
@@ -10224,7 +10234,7 @@
         },
         {
           "name": "seasonalThemes",
-          "type": "readonly SeasonalShellThemeMode[]",
+          "type": "readonly SeasonalShellThemeMode[] | undefined",
           "required": false
         },
         {
@@ -10279,7 +10289,7 @@
       "props": [
         {
           "name": "availableThemes",
-          "type": "readonly ShellThemeMode[]",
+          "type": "readonly ShellThemeMode[] | undefined",
           "required": false
         },
         {
@@ -10329,7 +10339,7 @@
         },
         {
           "name": "seasonalThemes",
-          "type": "readonly SeasonalShellThemeMode[]",
+          "type": "readonly SeasonalShellThemeMode[] | undefined",
           "required": false
         },
         {
@@ -12735,6 +12745,11 @@
           "required": true
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "placement",
           "type": "TooltipPlacement",
           "required": false,
@@ -12766,7 +12781,7 @@
       ],
       "source": {
         "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-        "line": 465
+        "line": 478
       },
       "propsType": "TooltipProps",
       "typeDefinitions": [
@@ -12779,8 +12794,8 @@
         {
           "name": "TooltipProps",
           "path": "packages/ui-react/src/components/Overlay/Overlay.tsx",
-          "line": 456,
-          "declaration": "export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, \"children\" | \"content\"> {\n  content: string;\n  children: ReactElement<Record<string, unknown>>;\n  placement?: TooltipPlacement;\n  /** Forces a visible documentation specimen, including inline SSR. This is not\n   * an interactive controlled-open mode and is not dismissed by Escape. */\n  staticPreview?: boolean;\n}"
+          "line": 468,
+          "declaration": "export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, \"children\" | \"content\"> {\n  locale?: string;\n  content: string;\n  children: ReactElement<Record<string, unknown>>;\n  placement?: TooltipPlacement;\n  /** Forces a visible documentation specimen, including inline SSR. This is not\n   * an interactive controlled-open mode and is not dismissed by Escape. */\n  staticPreview?: boolean;\n}"
         }
       ]
     },

@@ -514,9 +514,9 @@ const validShellThemeSet = new Set<string>(["light", "dark", "halloween"]);
 
 export interface ShellSeasonalThemeOptions {
   /** Opt-in seasonal themes appended after light and dark (for example `["halloween"]`). */
-  seasonalThemes?: readonly SeasonalShellThemeMode[];
+  seasonalThemes?: readonly SeasonalShellThemeMode[] | undefined;
   /** Explicit ordered list of enabled themes; defaults to `["light", "dark"]`. */
-  availableThemes?: readonly ShellThemeMode[];
+  availableThemes?: readonly ShellThemeMode[] | undefined;
 }
 
 export function resolveEnabledShellThemes(options?: ShellSeasonalThemeOptions): readonly ShellThemeMode[] {
@@ -1977,7 +1977,7 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
    */
   currentLocale: string;
   /** Complete product-owned copy and BCP 47 tag for currentLocale; scoped to this shell. */
-  localeDefinition?: ProductShellLocaleDefinition;
+  localeDefinition?: ProductShellLocaleDefinition | undefined;
   /**
    * The page's header, the paper's first row: the trail, the title and the page's actions (07b
    * board, section E, "PageHeader 必有"). Required, so a shell page without one does not type-check.
@@ -2040,7 +2040,7 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
   /** Placeholder of the full menu's search. */
   searchPlaceholder?: string;
   /** The full menu's search provider (whole-site targets); the menu model is searched when omitted. */
-  searchProvider?: ShellMenuSearchProvider;
+  searchProvider?: ShellMenuSearchProvider | undefined;
   onSearchQueryChange?: (query: string) => void;
   /**
    * A name for this shell, which tells its landmarks from another shell's on the same page (axe

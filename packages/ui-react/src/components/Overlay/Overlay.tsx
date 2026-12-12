@@ -5,7 +5,7 @@ import { tcrnAllThemeModes } from "@tcrn/ui-tokens";
 import { Heading, Text } from "../Typography/index.js";
 import { Button, IconButton } from "../Button/index.js";
 import { Icon } from "../Icon/index.js";
-import { childPropsOf, cx, mergeIds, requiredText } from "../../utils.js";
+import { childPropsOf, cx, mergeIds, requiredText, resolveDocumentLocale, useInheritedLocale } from "../../utils.js";
 
 export type PopoverPlacement = "bottom-start" | "bottom-end" | "top-start" | "top-end";
 export type TooltipPlacement = "top" | "right" | "bottom" | "left";
@@ -453,7 +453,20 @@ function useFloatingLayer({ enabled, placement, triggerRef, layerRef }: { enable
   return { portalRoot, position, shouldPortal, boundary, readyForFocus };
 }
 
+const overlayCopy = {
+  "zh-CN": { hint: "暂无补充信息", blocked: "此操作需要授权后才能继续" },
+  en: { hint: "Supplemental information unavailable", blocked: "Action is blocked until an authorized route clears it" },
+  ja: { hint: "補足情報はありません", blocked: "この操作には承認が必要です" },
+  ko: { hint: "추가 정보가 없습니다", blocked: "이 작업을 계속하려면 승인이 필요합니다" },
+  fr: { hint: "Aucune information complémentaire", blocked: "Cette action nécessite une autorisation" },
+};
+
+function useOverlayCopy(locale?: string) {
+  return overlayCopy[resolveDocumentLocale(useInheritedLocale(locale))];
+}
+
 export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children" | "content"> {
+  locale?: string;
   content: string;
   children: ReactElement<Record<string, unknown>>;
   placement?: TooltipPlacement;
@@ -462,7 +475,8 @@ export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, "chi
   staticPreview?: boolean;
 }
 
-export function Tooltip({ content, children, placement = "top", staticPreview = false, className, ...props }: TooltipProps) {
+export function Tooltip({ locale, content, children, placement = "top", staticPreview = false, className, ...props }: TooltipProps) {
+  const copy = useOverlayCopy(locale);
   const tooltipId = useId();
   const triggerRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
@@ -516,7 +530,7 @@ export function Tooltip({ content, children, placement = "top", staticPreview = 
       {...portalScopeAttributes(scope)}
       style={contentStyle}
     >
-      {requiredText(content, "Supplemental information unavailable")}
+      {requiredText(content, copy.hint)}
     </span>
   );
 
@@ -1262,6 +1276,7 @@ export function Menu({ items, open, label, className, placement = "bottom-start"
 export type ConfirmTone = "warning" | "danger";
 
 export interface ConfirmActionDialogProps {
+  locale?: string;
   title: string;
   message: ReactNode;
   confirmLabel: string;
@@ -1278,6 +1293,7 @@ export interface ConfirmActionDialogProps {
 }
 
 export function ConfirmActionDialog({
+  locale,
   title,
   message,
   confirmLabel,
@@ -1292,6 +1308,7 @@ export function ConfirmActionDialog({
   onConfirm,
   onCancel
 }: ConfirmActionDialogProps) {
+  const copy = useOverlayCopy(locale);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const onOpenChangeRef = useRef(onOpenChange);
   onOpenChangeRef.current = onOpenChange;
@@ -1341,7 +1358,7 @@ export function ConfirmActionDialog({
         <Button
           type="button"
           disabled={disabled}
-          disabledReason={disabled ? (disabledReason ?? "Action is blocked until an authorized route clears it") : undefined}
+          disabledReason={disabled ? requiredText(disabledReason, copy.blocked) : undefined}
           variant={tone === "warning" ? "primary" : "danger"}
           onClick={handleConfirmClick}
         >
@@ -1353,6 +1370,7 @@ export function ConfirmActionDialog({
 }
 
 export interface InlineConfirmBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+  locale?: string;
   title?: string;
   message: ReactNode;
   confirmLabel: string;
@@ -1368,6 +1386,7 @@ export interface InlineConfirmBarProps extends Omit<HTMLAttributes<HTMLDivElemen
 }
 
 export function InlineConfirmBar({
+  locale,
   title,
   message,
   confirmLabel,
@@ -1384,6 +1403,7 @@ export function InlineConfirmBar({
   onKeyDown,
   ...props
 }: InlineConfirmBarProps) {
+  const copy = useOverlayCopy(locale);
   const titleId = useId();
   const messageId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -1452,7 +1472,7 @@ export function InlineConfirmBar({
           type="button"
           size="sm"
           disabled={disabled}
-          disabledReason={disabled ? (disabledReason ?? "Action is blocked until an authorized route clears it") : undefined}
+          disabledReason={disabled ? requiredText(disabledReason, copy.blocked) : undefined}
           variant={tone === "warning" ? "primary" : "danger"}
           onClick={handleConfirm}
         >
