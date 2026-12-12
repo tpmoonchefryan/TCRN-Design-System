@@ -268,8 +268,8 @@ test('the real navigation caller accepts only the two registered dialog-role des
   function caller(alter=rows=>rows,activate=target=>target){
    let url='',query='',board='01-tokens';const emptyWaits=[],activations=[];
    const boardHref=id=>entry==='static'?publishedBoardUrl(base,entry,locale,id).slice(base.length):new URL(publishedBoardUrl(base,entry,locale,id)).search;
-   const apiHref=name=>entry==='static'?`/${locale}/api.html#api-${name}`:`${boardHref(formal[name].board)}#api-${name}`;
-   const roleRows=()=>alter(['ShellBrandButton','ShellMenu'].map(name=>({id:`api-${name}`,name,href:apiHref(name)})));
+   const apiHref=name=>entry==='static'?`/${locale}/api.html#api-${name}`:`${formal[name] ? boardHref(formal[name].board) : `?id=published-standards--api&viewMode=story&globals=locale:${locale}`}#api-${name}`;
+   const roleRows=()=>alter(['Dialog','ConfirmActionDialog','ShellBrandButton','ShellMenu'].map(name=>({id:`api-${name}`,name,href:apiHref(name)})));
    const roleQuery=()=>query.trim().normalize('NFKC').toLowerCase()==='dialog';
    const destination=href=>{const target=new URL(href,url||base);target.searchParams.sort();return activate(target).href;};
    const result=name=>({waitFor:async()=>{},getAttribute:async key=>{assert.equal(key,'href');return apiHref(name);},click:async()=>{url=destination(apiHref(name));board=formal[name].board;activations.push(name);}});
@@ -306,7 +306,7 @@ test('the real navigation caller accepts only the two registered dialog-role des
    target=>{if(entry==='manager')target.searchParams.set('globals',`locale:${locale==='en'?'fr':'en'}`);else target.pathname=target.pathname.replace(`/${locale}/`,`/${locale==='en'?'fr':'en'}/`);return target;},
    target=>{if(entry==='manager')target.searchParams.set('id','published-standards--unsupported');else target.pathname=target.pathname.replace('/01-tokens.html','/06-inputs.html');return target;},
   ])assert.ok((await caller(rows=>rows,activate).run()).issues.some(issue=>issue.includes('document navigation activation')),'canonical query encoding must still reject the wrong locale or document');
-  for(const alter of [rows=>rows.slice(0,1),rows=>[...rows,{id:'api-Dialog',name:'Dialog',href:entry==='static'?`/${locale}/api.html#api-Dialog`:`${publishedBoardUrl(base,entry,locale,'07b-shell-lower').slice(base.length)}#api-Dialog`}],rows=>rows.map((row,i)=>i?row:{...row,id:'api-Dialog'}),rows=>rows.map((row,i)=>i?row:{...row,href:`/en/api.html#api-ShellBrandButton-wrong`})]){
+  for(const alter of [rows=>rows.slice(0,1),rows=>[...rows,{id:'api-Dialog',name:'Dialog',href:entry==='static'?`/${locale}/api.html#api-Dialog`:`${publishedBoardUrl(base,entry,locale,'07b-shell-lower').slice(base.length)}#api-Dialog`}],rows=>rows.map((row,i)=>i?row:{...row,id:'api-UnknownDialog'}),rows=>rows.map((row,i)=>i?row:{...row,href:`/en/api.html#api-ShellBrandButton-wrong`})]){
    assert.ok((await caller(alter).run()).issues.some(issue=>issue.includes('dialog role search')),'missing, extra, unsupported or misrouted role hits must fail the actual caller');
   }
  }

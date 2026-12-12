@@ -1240,8 +1240,8 @@ html[data-tcrn-theme="dark"] .docs-shell:not([data-tcrn-theme]) .docs-preference
 .component-layout-note { display: grid; gap: var(--tcrn-space-2); padding: var(--tcrn-space-3); border: 1px solid var(--tcrn-color-line); border-radius: var(--tcrn-radius-control); }
 .component-state-links { display: flex; flex-wrap: wrap; gap: var(--tcrn-space-2) var(--tcrn-space-4); }
 .component-comparisons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--tcrn-space-4); align-items: start; }
-.component-comparisons:has(> [data-example-sizing="fill"]),
-.component-comparisons:has(> [data-example-sizing="mixed"]),
+[data-adopted-api="SettingsLayout"] .component-comparisons,
+[data-adopted-api="SplitView"] .component-comparisons,
 .component-comparisons--shell { grid-template-columns: minmax(0, 1fr); }
 .component-comparison { display: grid; gap: var(--tcrn-space-3); min-inline-size: 0; padding: var(--tcrn-space-3); border: 1px solid var(--tcrn-color-line); border-radius: var(--tcrn-radius-control); }
 /* Adopted state cells carry their member's layout.sizing. Content and fixed examples keep their own

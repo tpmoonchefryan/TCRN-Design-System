@@ -10,3 +10,4 @@ const state = (name: string) => ({
 export default { id: "components-foilpack", title: "Components/Public site and collectibles/FoilPack", parameters: { layout: "fullscreen", adoptedSupport: true } };
 export const Default = state("default");
 export const Envelope = state("envelope");
+export const Fluid = state("fluid");

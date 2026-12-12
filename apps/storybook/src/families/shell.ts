@@ -36,8 +36,6 @@ export const shell = {
           "// requestPreferences.pins and onPinsChange to the controller and supply adapterEvidence.",
           "// Rendered on a server, the page passes its locale as initialLocale or the request's",
           "// Accept-Language as requestPreferences.acceptLanguage, so that hydration matches.",
-          "// contentRole stays unset unless the shell sits inside a page with its own main landmark;",
-          "// there, pass contentRole=\"region\".",
         ],
         setup: ["const controller = useProductShellController();"],
         element: [

@@ -152,9 +152,6 @@ export function docsNavigation(locale: DocsLocale, entry: DocsEntry) {
         children: apiAnchors.filter(anchor => members.some(member => anchor.id === `api-${member.name}`)),
       }] : [];
     }), { id: "api-adopted-support", label: "Adopted support · awaiting publication", href: pageHref(locale, "api", entry, "adopted-support"),
-      children: adoptedNames().map(name => ({
-        id: `api-${name}`, label: name, href: pageHref(locale, "api", entry, `api-${name}`),
-      })),
     }],
   };
   const byPage = new Map([...chapters, ...extraChapters, api, home].map(chapter => [chapter.id, chapter]));
@@ -170,9 +167,17 @@ export function docsNavigation(locale: DocsLocale, entry: DocsEntry) {
     items: card.chapters.map(chapter => chapter.id === "api" ? apiBranch : chapter),
   }));
   // The portal group keeps the entry pages: home and Getting started.
+  const adoptedDirectory = {
+    id: "adopted-components",
+    label: { "zh-CN": "采纳组件", en: "Adopted components", ja: "採用コンポーネント", ko: "채택한 구성 요소", fr: "Composants adoptés" }[locale],
+    href: pageHref(locale, "api", entry, "adopted-support"),
+      children: adoptedNames().map(name => ({
+        id: `api-${name}`, label: name, href: pageHref(locale, "api", entry, `api-${name}`),
+      })),
+  };
   const directory: ShellMenuGroup[] = [
     { id: "portal", label: labels.title, items: [home, byPage.get("getting-started")!] },
-    ...categories.map(category => ({ id: category.id, label: category.label, items: category.items })),
+    ...categories.map(category => ({ id: category.id, label: category.label, items: category.id === "components" ? [...category.items, adoptedDirectory] : category.items })),
   ];
   return { home, cards, categories, directory, byPage };
 }

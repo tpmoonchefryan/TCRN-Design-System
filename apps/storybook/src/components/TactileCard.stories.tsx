@@ -11,3 +11,4 @@ export default { id: "components-tactilecard", title: "Components/Public site an
 export const Default = state("default");
 export const Tiers = state("tiers");
 export const Flippable = state("flippable");
+export const Fluid = state("fluid");

@@ -300,7 +300,7 @@ test('docs cascades use actual row collision and keep real coarse-pointer contro
     const branch = menu.locator('[data-shell-row][aria-controls$="-col-api-branch"]').first();
     await branch.focus();
     await branch.press('ArrowUp');
-    await expect(menu.locator('[data-shell-row][href="/en/06-inputs.html"]').first()).toBeFocused();
+    await expect(menu.locator('[data-shell-row][href="/en/collectibles.html"]').first()).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(branch).toBeFocused();
     await branch.locator('xpath=..').locator('[data-pin-button]').click();
