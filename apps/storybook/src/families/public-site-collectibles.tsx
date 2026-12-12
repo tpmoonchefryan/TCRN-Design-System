@@ -360,7 +360,7 @@ export const publicSiteCollectibles = {
           "The reducedMotion prop replaces the UR spin (urSpin) with a plain flip; the OS reduced-motion setting shortens the flip to 140–200 ms but keeps the UR spin. Neither stops pointer tilt or the showSweep sheen, which is hidden only inside a CollectibleStage given reducedMotion.",
           "Omitted edition, serial, snapshot, quote, stats, tags and moreLabel fall back to built-in demo values; pass empty strings or empty arrays to blank them.",
           "Without tags the card prints its tier's demo trait tags in the language of the ProductShell it sits in, and the Chinese ones outside a shell; a CardDeckStack's summary grid prints the same. Pass tags in your own language outside a shell.",
-          "The headline, title · edition, is one line that is never shortened: a long one runs under the score at its right end. The archival note's quote is one line as well: text past its box runs on to the card's edge and is cut off there, with no ellipsis. Keep both short at the sizes you use.",
+          "The headline (title · edition) and archival note each occupy one line. Long headlines and notes use SVG textLength to fit the space beside the score and inside the note box. Keep both short so the lettering stays readable.",
         ],
       },
       layout: { sizing: "mixed", constraint: "Holds a strict 1:2 aspect ratio: size=\"fluid\" fills the parent width, the sm/md/lg/zoom presets are fixed widths. The card never distorts.", implementation: "collectibles.css.ts" },

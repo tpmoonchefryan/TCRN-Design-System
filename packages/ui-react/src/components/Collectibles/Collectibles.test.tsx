@@ -333,3 +333,13 @@ test("STORY-191 a CardDeckStack's summary grid prints the same demo tags as its 
     await harness.cleanup();
   }
 });
+
+test("card frame fits long headlines and archival notes without stretching short notes", () => {
+  const draw = (quote: string) => renderCollectibleCardFrameSvg({ uid: "fit", rarity: "r", title: "Forest Botanical", quote });
+  for (const quote of ["Gold foil on cotton stock with a raised edge.", "版".repeat(22)]) {
+    const svg = draw(quote);
+    assert.match(svg, /textLength="174" lengthAdjust="spacingAndGlyphs">Forest Botanical/);
+    assert.ok(svg.includes(`textLength="252" lengthAdjust="spacingAndGlyphs">${quote}</text>`));
+  }
+  assert.doesNotMatch(draw("Ink & foil"), /textLength="252"/);
+});

@@ -843,7 +843,7 @@ export function renderCollectibleCardFrameSvg({
     { label: "PAPER", value: "Cotton" }
   ],
   quoteLabel = "ARCHIVAL NOTE",
-  quote = "Struck on archival cotton cardstock with metallic foil relief.",
+  quote = "Cotton cardstock with metallic foil.",
   quoteBrackets = null,
   statLabels = ["A", "B", "C", "D", "E", "F"],
   stats,
@@ -915,6 +915,9 @@ export function renderCollectibleCardFrameSvg({
 
   const headline = edition ? `${title} · ${edition}` : title;
   const formattedQuote = quoteBrackets ? `${quoteBrackets[0]}${quote}${quoteBrackets[1]}` : quote;
+  // Allow roughly two Latin characters per full-width glyph in the 255-unit inset.
+  const quoteUnits = Array.from(formattedQuote).reduce((width, char) => width + (char.codePointAt(0)! < 256 ? 1 : 2), 0);
+  const quoteFit = quoteUnits > 40 ? ' textLength="252" lengthAdjust="spacingAndGlyphs"' : "";
 
   const defaultSceneInner = `
     <rect x="0" y="0" width="297" height="158" rx="6" fill="url(#${uid}-sky)"/>
@@ -1004,7 +1007,7 @@ export function renderCollectibleCardFrameSvg({
         <text x="202" y="103" fill="#16150f" font-family="${CJK_SANS_STACK}" font-size="12.5" font-weight="700">${escapeXml(snapshot[2].value)}</text>
         <rect x="12" y="124" width="273" height="48" rx="6" fill="#ffffff" fill-opacity="0.82" stroke="#16150f" stroke-opacity="0.08"/>
         <text x="21" y="143" fill="#6b675d" font-family="${CJK_SANS_STACK}" font-size="9.2" font-weight="700">${escapeXml(quoteLabel)}</text>
-        <text x="21" y="162" fill="#16150f" font-family="${escapeXml(CJK_SERIF_STACK)}" font-size="11.2">${escapeXml(formattedQuote)}</text>
+        <text x="21" y="162" fill="#16150f" font-family="${escapeXml(CJK_SERIF_STACK)}" font-size="11.2"${quoteFit}>${escapeXml(formattedQuote)}</text>
         <g transform="translate(-13, -181)">
           <polygon points="${hexRing(50)}" fill="none" stroke="#16150f" stroke-opacity="0.14" stroke-width="0.9"/>
           <polygon points="${hexRing(34)}" fill="none" stroke="#16150f" stroke-opacity="0.1" stroke-width="0.7"/>
