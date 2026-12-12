@@ -147,7 +147,13 @@ export async function proveFontsInBrowser({root=ROOT,entry="static"}={}){return 
    // Equal line widths preserve wrapping spaces in glyph counts. Font roles and
    // faces still come independently from the published reference stylesheet.
    await reference.evaluate(({text,widths,locale})=>{document.documentElement.lang=locale;document.getElementById("font-role-reference")?.remove();const container=document.createElement("div");container.id="font-role-reference";container.className="pane gp";for(const [role,value]of Object.entries(text)){const el=document.createElement(role==="h1"?"h1":"p");el.className=role==="body"?"tx":role;el.id=`font-ref-${role}`;el.textContent=value;el.style.width=`${widths[role]}px`;container.append(el);}document.body.append(container);return document.fonts.ready;},{text:result.text,widths:result.widths,locale});
-   const roles=[];for(const role of ["body","h1","id"]){const actual=await renderedFonts(page,`[data-formal-role="${role}"]`),expected=await renderedFonts(reference,`#font-ref-${role}`);if(!actual.length||JSON.stringify(actual)!==JSON.stringify(expected))issues.push(`${locale}/${role}: actual rendered font families/glyph counts differ from the independent published-font reference`);roles.push({role,text:result.text[role],width:result.widths[role],actual,expected});}
+   // The published page predates the bundled Hangul face. Pin both Korean
+   // samples independently so a system fallback cannot pass on either host.
+   const koreanSamples = {
+     body: [["Hanken Grotesk",16],["Noto Sans KR Thin",27]],
+     h1: [["Noto Sans KR Thin",4],["Source Serif 4",1]]
+   };
+   const roles=[];for(const role of ["body","h1","id"]){const actual=await renderedFonts(page,`[data-formal-role="${role}"]`),expected=(locale==="ko" && koreanSamples[role]) || await renderedFonts(reference,`#font-ref-${role}`);if(!actual.length||JSON.stringify(actual)!==JSON.stringify(expected))issues.push(`${locale}/${role}: actual rendered font families/glyph counts differ from the independent font reference`);roles.push({role,text:result.text[role],width:result.widths[role],actual,expected});}
    observations.push({locale,faces:result.faces,roles});
   }
   if(requests.some(url=>!url.startsWith(base)))issues.push("Font/browser resource request escaped the local published-asset closure");

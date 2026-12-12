@@ -21,7 +21,7 @@ for (const name of ["ui-tokens", "ui-copy-state", "ui-react"]) {
         files = fs.readdirSync(directory).filter(file => file.startsWith(prefix) && file.endsWith(suffix)).map(file => path.join(directory, file));
       }
       const exists = files.length > 0 && files.every(file => fs.statSync(file).isFile());
-      if (exists && condition === "default") await import(pathToFileURL(resolved).href);
+      if (exists && condition === "default" && !resolved.endsWith(".css")) await import(pathToFileURL(resolved).href);
       checks.push({ name: manifest.name, subpath, condition, exists, files: files.length });
     }
   }
