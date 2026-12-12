@@ -111,3 +111,59 @@ export function adoptedStateLabel(state: string, locale: DocsLocale) {
   if (!label) throw new Error(`Missing example title for ${state} in ${locale}`);
   return label;
 }
+
+const usageNotes: [string, string[]][] = [
+  ["Field", ["为控件提供可见标签，把提示和错误与控件关联。", "ラベルを表示し、ヒントとエラーを入力欄に関連付けます。", "레이블을 표시하고 도움말과 오류를 입력란에 연결하세요.", "Affichez un libellé et associez les indications et les erreurs au champ."]],
+  ["FormColumn", ["用表单列限定输入宽度，避免单独给控件设宽。", "各入力欄ではなくフォームの列で幅を制限します。", "개별 입력란 대신 폼 열의 너비를 제한하세요.", "Limitez la largeur de la colonne plutôt que celle de chaque champ."]],
+  ["FileUpload", ["声明文件类型和大小限制，由应用处理上传和重试。", "種類とサイズの制限を指定し、送信と再試行はアプリで処理します。", "종류와 크기를 제한하고 앱에서 업로드와 재시도를 처리하세요.", "Précisez les formats et la taille limite. Gérez l’envoi et les nouvelles tentatives dans l’application."]],
+  ["DateRangePicker", ["分别标注起止日期，提交前检查先后顺序。", "開始日と終了日を区別し、送信前に順序を確認します。", "시작일과 종료일을 구분하고 제출 전에 순서를 확인하세요.", "Distinguez les deux dates et vérifiez leur ordre avant l’envoi."]],
+  ["TimeInput", ["说明所用时区，按原生时间值提交。", "タイムゾーンを示し、標準の時刻値を送信します。", "시간대를 표시하고 기본 시간 값을 제출하세요.", "Précisez le fuseau horaire et envoyez la valeur native du champ."]],
+  ["Badge StatusDot", ["用文字说明状态，避免只靠颜色传意。", "色だけに頼らず状態を文字で示します。", "색상 외에도 텍스트로 상태를 설명하세요.", "Indiquez l’état par un texte en complément de la couleur."]],
+  ["StatusBadge RecordTable StagePipeline", ["仅用于有明确负责人和就绪状态的治理记录。普通业务状态请用 Badge。", "担当者と準備状況が明確な管理記録に限定します。業務上の状態には Badge を使います。", "담당자와 준비 상태가 명확한 관리 기록에만 사용하세요. 일반 업무 상태에는 Badge를 쓰세요.", "Réservez ce composant aux dossiers de gouvernance ayant un responsable et un état de préparation. Utilisez Badge pour les états métier."]],
+  ["InlineAlert EnvironmentBanner", ["把提示放在受影响的内容附近，明确适用范围。", "影響を受ける内容の近くに対象範囲を明示します。", "영향을 받는 콘텐츠 근처에 적용 범위를 표시하세요.", "Placez le message près du contenu concerné et précisez sa portée."]],
+  ["StateSurface EmptyState ErrorState", ["区分无数据与加载失败，提供适用的下一步操作。", "データなしと取得失敗を区別し、次の操作を示します。", "데이터 없음과 로드 실패를 구분하고 다음 작업을 안내하세요.", "Distinguez une liste vide d’un échec de chargement et proposez une action adaptée."]],
+  ["Skeleton", ["按最终内容预留空间，加载结束时替换占位。", "実際の内容に合わせて領域を確保し、読み込み後に置き換えます。", "최종 콘텐츠 공간을 확보하고 로드 후 자리 표시자를 교체하세요.", "Réservez la place du contenu final et remplacez le squelette après le chargement."]],
+  ["Toast ToastRegion", ["只显示简短反馈。需要用户决定时使用确认对话框。", "短い結果通知に使います。判断が必要なら確認ダイアログを使います。", "짧은 결과를 알리세요. 결정이 필요하면 확인 대화 상자를 쓰세요.", "Réservez les notifications aux messages brefs. Pour une décision, ouvrez une boîte de confirmation."]],
+  ["Card Surface", ["将同一主题的内容放在一起，操作放在明确的按钮中。", "関連する内容をまとめ、操作には専用のボタンを使います。", "관련 콘텐츠를 묶고 작업에는 명시적인 버튼을 사용하세요.", "Regroupez les contenus liés et utilisez des boutons explicites pour les actions."]],
+  ["Avatar", ["缺少图像时提供可识别的文字替代。", "画像がない場合に識別できる代替文字を用意します。", "이미지가 없을 때 식별할 수 있는 대체 텍스트를 제공하세요.", "Prévoyez un texte identifiable en l’absence d’image."]],
+  ["StatCard Progress", ["标注数值的含义和单位，未知值不能当作零。", "値の意味と単位を示し、不明な値をゼロとして扱わないでください。", "값의 의미와 단위를 표시하고 알 수 없는 값을 0으로 표시하지 마세요.", "Indiquez le sens et l’unité de la valeur. Une valeur inconnue ne vaut pas zéro."]],
+  ["Stepper", ["按实际顺序列出步骤并标出当前步骤。", "実行順に並べて現在の手順を示します。", "실제 순서로 단계를 나열하고 현재 단계를 표시하세요.", "Ordonnez les étapes et indiquez celle en cours."]],
+  ["FilterBar FilterChip", ["显示生效的筛选条件，变更条件后重置页码。", "適用中の条件を示し、変更時にページ番号を戻します。", "적용 중인 필터를 표시하고 변경 시 페이지 번호를 초기화하세요.", "Affichez les filtres actifs et revenez à la première page après un changement."]],
+  ["TableShell DataGrid TableToolbar", ["只读列表选 TableShell。需要按列排序时选 DataGrid。工具栏操作须说明影响哪些行。", "閲覧用には TableShell、列の並べ替えには DataGrid を使い、操作対象の行を示します。", "읽기 전용 목록은 TableShell, 열 정렬은 DataGrid를 쓰고 작업 대상 행을 표시하세요.", "Utilisez TableShell en lecture seule et DataGrid pour le tri par colonne. Précisez les lignes visées par les actions."]],
+  ["KeyValueList RawPayloadBox", ["只展示允许读者查看的字段，复制前同样需要检查敏感信息。", "閲覧を許可した項目だけを表示し、コピー時にも機密情報を確認します。", "허용된 필드만 표시하고 복사 전에도 민감한 정보를 확인하세요.", "Limitez les champs aux données autorisées et vérifiez aussi le contenu copié."]],
+  ["Stack Inline Grid SidebarLayout", ["通过间距令牌设置子项间隔，在容器变窄时检查换行和阅读顺序。", "間隔はトークンで指定し、狭い領域で折り返しと読み順を確認します。", "간격 토큰을 사용하고 좁은 영역에서 줄 바꿈과 읽기 순서를 확인하세요.", "Utilisez les jetons d’espacement et vérifiez le retour à la ligne et l’ordre de lecture en largeur réduite."]],
+  ["Divider", ["用来分隔相邻内容组，保留各组自己的标题。", "隣接する内容を区切り、各見出しを残します。", "인접한 그룹을 구분하고 각 제목을 유지하세요.", "Séparez les groupes voisins en conservant leurs titres."]],
+  ["SettingsLayout SplitView", ["分别命名两栏并提供足够宽度，在窄屏下核对内容顺序。", "両領域に名前と十分な幅を与え、狭い画面で順序を確認します。", "두 영역에 이름과 충분한 너비를 지정하고 좁은 화면에서 순서를 확인하세요.", "Nommez les deux zones, réservez assez de largeur et vérifiez leur ordre sur écran étroit."]],
+  ["CollapsibleRegion", ["用清楚的标题标识折叠内容，收起后焦点应留在可见区域。", "開閉部分に見出しを付け、閉じた後もフォーカスを表示領域に保ちます。", "제목으로 내용을 식별하고 접은 후에도 포커스를 보이는 영역에 유지하세요.", "Nommez le contenu repliable et gardez le focus dans la zone visible après fermeture."]],
+  ["SegmentedNav Tabs BottomTabBar", ["为各项提供不同的名称，同时标识当前项。", "各項目に異なる名前を付け、現在の項目を示します。", "항목마다 고유한 이름을 지정하고 현재 항목을 표시하세요.", "Donnez un nom distinct à chaque choix et signalez la sélection actuelle."]],
+  ["Pagination NumberedPagination", ["游标翻页用 Pagination。总页数已知且可跳页时用 NumberedPagination。", "カーソル方式には Pagination、総ページ数が既知で移動可能なら NumberedPagination を使います。", "커서 방식은 Pagination, 전체 페이지 수를 알고 이동할 수 있으면 NumberedPagination을 사용하세요.", "Utilisez Pagination avec un curseur et NumberedPagination si le nombre de pages est connu et le saut possible."]],
+  ["Menu Popover", ["关联触发按钮，键盘打开后将焦点移入浮层，关闭后返回触发按钮。", "起動ボタンを関連付け、キーボードで開くと内部に、閉じるとボタンにフォーカスを移します。", "트리거를 연결하고 키보드로 열 때 내부로, 닫을 때 버튼으로 포커스를 옮기세요.", "Associez le bouton déclencheur. Au clavier, placez le focus dans le panneau puis rendez-le au bouton à la fermeture."]],
+  ["Tooltip", ["只补充简短说明，不能把必要操作放进提示中。", "短い補足だけに使い、必須の操作は中に置きません。", "짧은 설명만 제공하고 필수 작업은 안에 넣지 마세요.", "Réservez cette aide à un texte bref et gardez les actions nécessaires hors de la bulle."]],
+  ["Dialog ConfirmActionDialog InlineConfirmBar", ["明确说明操作后果，并提供可辨认的取消方式。", "操作の結果を明示し、キャンセル方法をわかりやすくします。", "작업 결과를 설명하고 취소 방법을 명확히 표시하세요.", "Expliquez les conséquences et indiquez clairement comment annuler."]],
+  ["DetailDrawer ActionDrawer", ["为抽屉提供标题，关闭后将焦点返回打开它的控件。", "見出しを付け、閉じたら起動元にフォーカスを戻します。", "제목을 제공하고 닫으면 열었던 컨트롤로 포커스를 돌려주세요.", "Donnez un titre au volet et rendez le focus à la commande d’ouverture après fermeture."]],
+  ["PublicSiteHeader PublicSiteFooter", ["导航链接应指向可访问的目标，窄屏也要能访问主要入口。", "リンク先を確認し、狭い画面でも主要な項目を利用可能にします。", "링크 대상을 확인하고 좁은 화면에서도 주요 항목을 제공하세요.", "Vérifiez les destinations et gardez les liens principaux accessibles sur petit écran."]],
+  ["EditorialArticle EditorialNote", ["保持标题层级连续，为正文和注释留出可读的行宽。", "見出しの順序を守り、本文と注記を読みやすい行幅にします。", "제목 계층을 유지하고 본문과 주석의 줄 길이를 조절하세요.", "Respectez la hiérarchie des titres et gardez une longueur de ligne lisible pour le texte et les notes."]],
+  ["BrandIcon", ["使用已登记的品牌图标。单独传意时提供可访问名称。", "登録済みのアイコンを使い、単独で意味を持つ場合は名前を付けます。", "등록된 브랜드 아이콘을 사용하고 단독으로 의미를 전달하면 접근 가능한 이름을 지정하세요.", "Utilisez une icône de marque référencée et donnez-lui un nom accessible si elle porte le sens à elle seule."]],
+  ["CollectibleStage RarityBadge CardDeckStack", ["用可读文字标明稀有度，不能只靠色彩或动画表达。", "色や動きだけでなく文字でもレア度を示します。", "색상이나 움직임 외에 텍스트로도 희귀도를 표시하세요.", "Indiquez la rareté en toutes lettres en complément des couleurs et des animations."]],
+  ["TactileCard FoilPack", ["自适应尺寸由父容器决定。SVG 文字优先使用 Source Serif 4，缺字时回退到思源宋体系列和浏览器衬线字体。", "可変幅は親要素で決まります。SVG は Source Serif 4、Noto Serif、ブラウザーのセリフ体の順で文字を表示します。", "가변 너비는 부모 요소가 정합니다. SVG는 Source Serif 4, Noto Serif, 브라우저 기본 세리프 글꼴 순으로 사용합니다.", "La largeur fluide dépend du parent. Pour les caractères manquants dans le SVG, Noto Serif puis la police à empattements du navigateur prennent le relais de Source Serif 4."]],
+];
+
+const notes = new Map(usageNotes.flatMap(([group, translations]) =>
+  group.split(" ").map(name => [name, translations] as const)));
+
+const sizingLabels = {
+  fill: ["Fill available space", "填满可用空间", "利用可能な幅に合わせる", "사용 가능한 너비 채우기", "Occupe la largeur disponible"],
+  content: ["Fit content", "按内容确定尺寸", "内容に合わせる", "콘텐츠에 맞춤", "Taille selon le contenu"],
+  fixed: ["Fixed size", "固定尺寸", "固定サイズ", "고정 크기", "Taille fixe"],
+  mixed: ["Variable sizing", "多种尺寸模式", "複数のサイズ指定", "다양한 크기 모드", "Plusieurs modes de dimensionnement"],
+};
+
+export function adoptedSizing(sizing: keyof typeof sizingLabels, locale: DocsLocale) {
+  return sizingLabels[sizing][index[locale]];
+}
+
+export function adoptedNote(name: string, locale: Exclude<DocsLocale, "en">) {
+  const note = notes.get(name)?.[index[locale] - 1];
+  if (!note) throw new Error(`Missing usage note for ${name} in ${locale}`);
+  return note;
+}

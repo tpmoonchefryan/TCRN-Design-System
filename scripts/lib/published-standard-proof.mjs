@@ -80,6 +80,7 @@ export const CURRENT_STORY_SOURCE_FILES = Object.freeze([
   applicationScenarioSource,
   "DocsTopicNav.tsx",
   "api-reference.tsx",
+  "adopted-labels.ts",
   "app.tsx",
   "approved-api.ts",
   "approved-source.ts",

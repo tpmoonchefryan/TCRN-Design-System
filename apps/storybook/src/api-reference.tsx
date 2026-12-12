@@ -1,4 +1,4 @@
-import { adoptedStateLabel } from "./adopted-labels.js";
+import { adoptedNote, adoptedSizing, adoptedStateLabel } from "./adopted-labels.js";
 import { Heading, Text } from "@tcrn/ui-react/approved";
 import { apiReaderDetails, apiReaderProps, apiReaderSummary, approvedApi } from "./approved-api.js";
 import { approvedSource, type ApprovedBoardId, type DocsLocale } from "./approved-source.js";
@@ -30,7 +30,7 @@ function AdoptedApi({ family, name, member, locale }: {
       <Heading level={2} visualLevel={3}>{name}</Heading>
       {summary && <Text data-api-summary="" lang={locale}>{summary[locale]}</Text>}
       {props && <code className="tcrn-doc-code">{props.join(" · ")}</code>}
-      {layout && <Text size="meta" lang="en">{family.group} · {layout.sizing}: {layout.constraint}</Text>}
+      {layout && <Text size="meta" lang={locale}>{locale === "en" ? layout.constraint : adoptedSizing(layout.sizing, locale)}</Text>}
       {usage !== null && <details><summary>{copy.usage}</summary>
         <pre className="tcrn-doc-code" data-api-example="">{usage}</pre>
       </details>}
@@ -46,11 +46,16 @@ function AdoptedApi({ family, name, member, locale }: {
       {guidance && <details>
         <summary>{copy.details}</summary>
         <div className="tcrn-doc-prose" data-api-guidance="">
+          {locale !== "en" ? <>
+            <Text lang={locale}>{adoptedNote(name, locale)}</Text>
+            <a className="tcrn-link" href={`/en/api.html#api-${name}`} hrefLang="en">English · {name}</a>
+          </> : <>
           <Text lang="en">{guidance.purpose}</Text>
           {(["use", "avoid", "behavior"] as const).filter(key => guidance[key].length > 0).map(key => <div key={key}>
             <Text tone="strong">{copy[key]}</Text>
             <ul lang="en">{guidance[key].map(item => <li key={item}>{item}</li>)}</ul>
           </div>)}
+          </>}
         </div>
       </details>}
     </section>
