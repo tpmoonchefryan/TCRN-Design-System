@@ -24,7 +24,8 @@ test("clipboard completion after unmount does not emit state or create another r
   }
 });
 
-test("a previous clipboard reset cannot end a later pending copy", async () => {
+test("a previous clipboard reset cannot end a later pending copy", async ({ mock }) => {
+  mock.timers.enable({ apis: ["setTimeout"] });
   const harness = createDomInteractionHarness();
   const pending: (() => void)[] = [];
   Object.defineProperty(harness.window.navigator, "clipboard", {
@@ -38,16 +39,21 @@ test("a previous clipboard reset cannot end a later pending copy", async () => {
     await act(async () => { pending.shift()!(); });
     assert.equal(button.getAttribute("data-clipboard-copy-state"), "copied");
     await harness.dispatchClick(button);
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+    await act(async () => mock.timers.tick(50));
     assert.equal(button.getAttribute("data-clipboard-copy-state"), "copying");
     await act(async () => { pending.shift()!(); });
     assert.equal(button.getAttribute("data-clipboard-copy-state"), "copied");
+    await act(async () => mock.timers.tick(19));
+    assert.equal(button.getAttribute("data-clipboard-copy-state"), "copied");
+    await act(async () => mock.timers.tick(1));
+    assert.equal(button.getAttribute("data-clipboard-copy-state"), "idle");
   } finally {
     await harness.cleanup();
   }
 });
 
-test("the static clipboard bridge also retires a previous result timer before a new copy", async () => {
+test("the static clipboard bridge also retires a previous result timer before a new copy", async ({ mock }) => {
+  mock.timers.enable({ apis: ["setTimeout"] });
   const harness = createDomInteractionHarness();
   const pending: (() => void)[] = [];
   Object.defineProperty(harness.window.navigator, "clipboard", {
@@ -63,11 +69,16 @@ test("the static clipboard bridge also retires a previous result timer before a 
   try {
     await harness.dispatchClick(button);
     await act(async () => { pending.shift()!(); });
+    assert.equal(button.getAttribute("data-clipboard-copy-state"), "copied");
     await harness.dispatchClick(button);
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+    await act(async () => mock.timers.tick(50));
     assert.equal(button.getAttribute("data-clipboard-copy-state"), "copying");
     await act(async () => { pending.shift()!(); });
     assert.equal(button.getAttribute("data-clipboard-copy-state"), "copied");
+    await act(async () => mock.timers.tick(19));
+    assert.equal(button.getAttribute("data-clipboard-copy-state"), "copied");
+    await act(async () => mock.timers.tick(1));
+    assert.equal(button.getAttribute("data-clipboard-copy-state"), "idle");
   } finally {
     bridge.destroy();
     await harness.cleanup();
