@@ -1,3 +1,4 @@
+import { readinessRoster } from "../adopted-labels.js";
 import { useEffect, useRef, useState } from "react";
 import {
   Avatar, Badge, Button, EmptyState, EnvironmentBanner, ErrorState, Icon, InlineAlert, KeyValueList,
@@ -5,13 +6,6 @@ import {
 } from "@tcrn/ui-react/approved";
 import type { DocsLocale } from "../approved-source.js";
 import type { ComponentFamily } from "./types.js";
-
-// The copy-state values StatusBadge and EnvironmentBanner recognize. Any other value,
-// a different letter case included, presents as `unknown`.
-const readinessRoster = [
-  "ready", "local_only", "fixture_only", "external_proof_needed", "proof_required",
-  "review_required", "blocked", "unavailable", "not_claimed", "not_configured",
-] as const;
 
 // Sample product copy of the examples, in the five documentation locales.
 const en = {
@@ -344,7 +338,7 @@ export const feedback = {
       guidance: {
         purpose: "Show one governance readiness state of a record (how far its proof, review or configuration has progressed) as a localized, tone-coded badge.",
         use: [
-          "A record’s governance readiness in a table cell, card or panel header: pass { state } with one of ready, local_only, fixture_only, external_proof_needed, proof_required, review_required, blocked, unavailable, not_claimed or not_configured.",
+          `Show governance readiness in a table cell, card or panel header. Pass { state } with one of ${readinessRoster.join(", ")}.`,
           "Product wording for one of those states: pass { state, label }; the tone still follows the state.",
         ],
         avoid: [
@@ -494,7 +488,7 @@ export const feedback = {
       guidance: {
         purpose: "Name the environment the user is working in (staging, sandbox, replay) for as long as they are in it.",
         use: [
-          "A persistent notice at the top of a page, or in ProductShell’s topBanner slot, for any environment that is not production.",
+          `A persistent notice at the top of a page, or in ProductShell’s topBanner slot, for any environment that is not production. Set state to one of ${readinessRoster.join(", ")}.`,
         ],
         avoid: [
           "Messages about the current task: use InlineAlert.",

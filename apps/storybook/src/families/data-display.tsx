@@ -1,3 +1,4 @@
+import { readinessRoster } from "../adopted-labels.js";
 import { useState, type ReactNode } from "react";
 import {
   Avatar, Button, Card, DataGrid, EmptyState, FilterBar, FilterChip, Heading, KeyValueList, Progress, RawPayloadBox,
@@ -971,7 +972,7 @@ export const dataDisplay = {
       guidance: {
         purpose: "List records that carry a governance readiness state and an owner, one row per record.",
         use: [
-          "Records whose state is one of the ten governance readiness values of @tcrn/ui-copy-state: ready, local_only, fixture_only, external_proof_needed, proof_required, review_required, blocked, unavailable, not_claimed, not_configured.",
+          `Records that use a governance readiness value from @tcrn/ui-copy-state. Set state to one of ${readinessRoster.join(", ")}.`,
           "Review queues and indexes where each row shows its id, title, state and owner, a few fields, and may link to the record (href).",
         ],
         avoid: [
@@ -1102,7 +1103,7 @@ export const dataDisplay = {
       props: ["stages[{id,label,state,owner,references,nextAction}]", "label", "locale", "density compact|comfortable|dense"],
       guidance: {
         purpose: "Show the stages of a governance process with each stage's readiness state, owner, supporting references and next action.",
-        use: ["Review and handoff stages whose state is one of the governance readiness values (the same roster as RecordTable) and whose owner is known."],
+        use: [`Review and handoff stages with a known owner. Set the governance readiness state to one of ${readinessRoster.join(", ")}.`],
         avoid: [
           "Steps of a form or a wizard: use Stepper, which marks the current step; StagePipeline marks none.",
           "Business states outside the roster: they render as Unknown; use TableShell with your own text.",

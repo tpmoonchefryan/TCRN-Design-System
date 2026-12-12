@@ -147,3 +147,37 @@ test("formal and adopted rules use the same default reader language", async t =>
   }
   assert.deepEqual(counts, { component: 28, "adopted-component": 62 });
 });
+
+// The portal and its rules can agree while both omit states. Check an independent
+// contract in the first use item, without counting examples or fallback prose.
+test("governance consumers enumerate the ten accepted states in each locale and shard", async t => {
+  const expected = [
+    "ready", "local_only", "fixture_only", "external_proof_needed", "proof_required",
+    "review_required", "blocked", "unavailable", "not_claimed", "not_configured",
+  ];
+  const names = ["StatusBadge", "RecordTable", "StagePipeline", "EnvironmentBanner"];
+  const check = (text, where) => {
+    const words = new Set(text.match(/[a-z_]+/g));
+    assert.deepEqual(expected.filter(state => !words.has(state)), [], where);
+    assert.ok(!words.has("unknown"), where);
+  };
+  const archive = process.env.TCRN_RULES_ARCHIVE;
+  const site = archive ? "apps/storybook/distribution-static" : "apps/storybook/storybook-static";
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  for (const locale of ["zh-CN", "en", "ja", "ko", "fr"]) {
+    const html = readFileSync(`${site}/${locale}/api.html`, "utf8");
+    const values = await page.evaluate(({ html, names }) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      return names.map(name => doc.querySelector(`#api-${name} [data-api-section="use"] li`).textContent);
+    }, { html, names });
+    names.forEach((name, i) => check(values[i], `${locale} ${name}`));
+  }
+  const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+  for (const name of names) {
+    const path = `ai/${version}/component/${name}.json`;
+    const bytes = archive ? execFileSync("tar", ["-xOzf", archive, path]) : readFileSync(`${site}/${path}`);
+    check(JSON.parse(bytes).content.guidance.use[0], path);
+  }
+});

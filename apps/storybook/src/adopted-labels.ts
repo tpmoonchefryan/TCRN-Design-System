@@ -1,4 +1,12 @@
+import type { ReadinessState } from "@tcrn/ui-copy-state";
 import type { DocsLocale } from "./approved-source.js";
+
+// The copy-state values StatusBadge and EnvironmentBanner recognize. Any other value,
+// a different letter case included, presents as `unknown`.
+export const readinessRoster = [
+  "ready", "local_only", "fixture_only", "external_proof_needed", "proof_required",
+  "review_required", "blocked", "unavailable", "not_claimed", "not_configured",
+] as const satisfies readonly Exclude<ReadinessState, "unknown">[];
 
 const index = { en: 0, "zh-CN": 1, ja: 2, ko: 3, fr: 4 } as const;
 const labels: Record<string, readonly string[]> = {
