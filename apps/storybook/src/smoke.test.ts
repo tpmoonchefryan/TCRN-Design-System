@@ -213,7 +213,7 @@ test("the contract details are written in the page language and translate the cu
   // text changes, change the en, ja, ko and fr texts to match, then the digest here.
   const translated: Record<string, string> = {
     Heading: "21bb883b53b49c6d", Text: "60c0441ee076bd1b", Highlight: "d2b10f10d61e8590", Icon: "d71bcc4b16e73f4a",
-    ProductLogo: "3d0af665bd315ea0", ProductLockup: "f9e5a6655ecd156f", Button: "b9c860e7d569d8f7", IconButton: "a95916e3f9c51b90",
+    ProductLogo: "3d0af665bd315ea0", ProductLockup: "f9e5a6655ecd156f", Button: "90fda546558a642a", IconButton: "9a9519cc5c0a4daa",
     LinkButton: "9795980a5de23086", ClipboardCopyButton: "c7479e2ecd869265", ButtonGroup: "8459a104ca4307b9", Input: "73010ca70c3f311e",
     Textarea: "73010ca70c3f311e", SearchInput: "2fb1c1671a765d1c", SuggestInput: "0ad21ad844271cbe", Select: "23f1e17e06486d56",
     MultiSelect: "e81f8e46a5effe50", NumberInput: "6cf9e116a5041889", DatePicker: "4a259a575cba8fd9", Checkbox: "9887c30c02b80c52",
@@ -343,7 +343,7 @@ test("every home page reaches Getting started in one click, and the page links l
     const home = renderToStaticMarkup(createElement(App, { page: "index", locale, entry }));
     const actions = /<div class="portal-hero__actions">(.*?)<\/div>/.exec(home)?.[1] ?? "";
     assert.ok(actions.includes(`href="${pageHref(locale, "getting-started", entry).replaceAll("&", "&amp;")}"`), `${locale} home links Getting started`);
-    assert.deepEqual(docsNavigation(locale, entry).directory[0].items.map(item => item.id), ["index", "getting-started"]);
+    assert.deepEqual(docsNavigation(locale, entry).directory[0].items.map(item => item.id), ["index", "getting-started", "adopted-components"]);
     const html = renderToStaticMarkup(createElement(App, { page: "getting-started", locale, entry }));
     const article = guideArticle(html);
     const agents = /<section[^>]*data-getting-started="agents"[^>]*>.*?<\/section>/s.exec(article)?.[0] ?? "";
