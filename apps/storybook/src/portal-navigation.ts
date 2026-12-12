@@ -1,9 +1,4 @@
-import { componentFamilies } from "./families/index.js";
-
-function adoptedNames() {
-  return componentFamilies.flatMap(family => Object.keys(family.adopted ?? {}));
-}
-
+import { adoptedComponentNames } from "./families/index.js";
 import type { IconName, ShellMenuGroup, TcrnProductMarkId } from "@tcrn/ui-react/approved";
 import { apiReaderProps, approvedApi } from "./approved-api.js";
 import { approvedSource, type ApprovedBoardId, type DocsLocale } from "./approved-source.js";
@@ -171,13 +166,13 @@ export function docsNavigation(locale: DocsLocale, entry: DocsEntry) {
     id: "adopted-components",
     label: { "zh-CN": "采纳组件", en: "Adopted components", ja: "採用コンポーネント", ko: "채택한 구성 요소", fr: "Composants adoptés" }[locale],
     href: pageHref(locale, "api", entry, "adopted-support"),
-      children: adoptedNames().map(name => ({
+      children: adoptedComponentNames.map(name => ({
         id: `api-${name}`, label: name, href: pageHref(locale, "api", entry, `api-${name}`),
       })),
   };
   const directory: ShellMenuGroup[] = [
-    { id: "portal", label: labels.title, items: [home, byPage.get("getting-started")!] },
-    ...categories.map(category => ({ id: category.id, label: category.label, items: category.id === "components" ? [...category.items, adoptedDirectory] : category.items })),
+    { id: "portal", label: labels.title, items: [home, byPage.get("getting-started")!, adoptedDirectory] },
+    ...categories.map(category => ({ id: category.id, label: category.label, items: category.items })),
   ];
   return { home, cards, categories, directory, byPage };
 }
@@ -197,7 +192,7 @@ export function searchDocs(locale: DocsLocale, query: string, entry: DocsEntry =
       id, title: copy.extraPages[id].title, meta: copy.extraPages[id].summary,
       href: pageHref(locale, id, entry), keywords: `${id} ${keywords}`,
     })),
-    ...adoptedNames().map(name => ({
+    ...adoptedComponentNames.map(name => ({
       id: `api-${name}`, title: name, meta: labels.api, keywords: name,
       href: pageHref(locale, "api", entry, `api-${name}`),
     })),

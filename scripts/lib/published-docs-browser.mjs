@@ -246,7 +246,7 @@ export async function exerciseDocsNavigation(page,{base,entry,locale,source,form
    const menu=await open(),search=menu.locator('[data-shell-search] input[type="search"]');await search.fill(query);
    const links=menu.locator('[data-search-result]');await links.first().waitFor({state:'visible'});
    const results=await links.evaluateAll(els=>els.map(el=>({id:new URL(el.href).hash.slice(1),name:el.querySelector('strong')?.textContent,href:el.getAttribute('href')})));
-   const expected=[['Dialog','api'],['ConfirmActionDialog','api'],['ShellBrandButton','07a-shell-upper'],['ShellMenu','07b-shell-lower']].map(([name,board])=>({id:`api-${name}`,name,href:entry==='static'?`/${locale}/api.html#api-${name}`:`${board==="api" ? `?id=published-standards--api&viewMode=story&globals=locale:${locale}` : new URL(publishedBoardUrl(base,entry,locale,board)).search}#api-${name}`}));
+   const expected=[['ConfirmActionDialog','api'],['Dialog','api'],['ShellBrandButton','07a-shell-upper'],['ShellMenu','07b-shell-lower']].map(([name,board])=>({id:`api-${name}`,name,href:entry==='static'?`/${locale}/api.html#api-${name}`:`${board==="api" ? `?id=published-standards--api&viewMode=story&globals=locale:${locale}` : new URL(publishedBoardUrl(base,entry,locale,board)).search}#api-${name}`}));
    if(JSON.stringify(results)!==JSON.stringify(expected))issues.push(`${entry}/${locale}: dialog role search must return exactly the registered API identities and destinations`);
    observations.push({kind:'dialog-role-search',entry,locale,query,results});
   }catch(error){issues.push(`${entry}/${locale}: dialog role search ${query}: ${error.message}`);}

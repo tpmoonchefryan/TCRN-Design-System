@@ -25,7 +25,8 @@ test("actual component stories, both emitted AI trees and Manager retain the exa
   assert.deepEqual(checkSourceClosure(), []);
   assert.deepEqual(checkOutput().issues, []);
   assert.deepEqual(checkManagerOutput().issues, []);
-  assert.equal(AI_OUTPUT_FILES.length, 112);
+  assert.equal(AI_OUTPUT_FILES.length, 113);
+  assert.ok(AI_OUTPUT_FILES.includes("ai/index.json"));
 });
 
 test("only byte-identical pinned normative quotations are inert during executable-asset scanning", () => {

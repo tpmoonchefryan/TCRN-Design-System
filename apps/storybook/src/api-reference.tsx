@@ -1,3 +1,4 @@
+import { adoptedStateLabel } from "./adopted-labels.js";
 import { Heading, Text } from "@tcrn/ui-react/approved";
 import { apiReaderDetails, apiReaderProps, apiReaderSummary, approvedApi } from "./approved-api.js";
 import { approvedSource, type ApprovedBoardId, type DocsLocale } from "./approved-source.js";
@@ -37,7 +38,7 @@ function AdoptedApi({ family, name, member, locale }: {
         <summary>{copy.examples}</summary>
         <div className="component-comparisons" lang={locale}>
           {states.map(state => <section className="component-comparison" key={state} data-component-example={name} data-example-state={state} data-example-sizing={layout?.sizing}>
-            <Heading level={3} visualLevel={4}>{state}</Heading>
+            <Heading level={3} visualLevel={4}>{adoptedStateLabel(state, locale)}</Heading>
             {render({ state, locale })}
           </section>)}
         </div>

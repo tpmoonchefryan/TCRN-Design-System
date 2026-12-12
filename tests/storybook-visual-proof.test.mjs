@@ -269,7 +269,7 @@ test('the real navigation caller accepts only the two registered dialog-role des
    let url='',query='',board='01-tokens';const emptyWaits=[],activations=[];
    const boardHref=id=>entry==='static'?publishedBoardUrl(base,entry,locale,id).slice(base.length):new URL(publishedBoardUrl(base,entry,locale,id)).search;
    const apiHref=name=>entry==='static'?`/${locale}/api.html#api-${name}`:`${formal[name] ? boardHref(formal[name].board) : `?id=published-standards--api&viewMode=story&globals=locale:${locale}`}#api-${name}`;
-   const roleRows=()=>alter(['Dialog','ConfirmActionDialog','ShellBrandButton','ShellMenu'].map(name=>({id:`api-${name}`,name,href:apiHref(name)})));
+   const roleRows=()=>alter(['ConfirmActionDialog','Dialog','ShellBrandButton','ShellMenu'].map(name=>({id:`api-${name}`,name,href:apiHref(name)})));
    const roleQuery=()=>query.trim().normalize('NFKC').toLowerCase()==='dialog';
    const destination=href=>{const target=new URL(href,url||base);target.searchParams.sort();return activate(target).href;};
    const result=name=>({waitFor:async()=>{},getAttribute:async key=>{assert.equal(key,'href');return apiHref(name);},click:async()=>{url=destination(apiHref(name));board=formal[name].board;activations.push(name);}});

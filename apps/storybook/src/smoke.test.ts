@@ -15,7 +15,7 @@ test("V3 static registry is the fixed published eight-board set, not an independ
 test("all five home pages retain machine source identity and current destinations",()=>{for(const locale of supportedLocales){const html=renderToStaticMarkup(createElement(App,{page:"index",locale}));assert.ok(html.includes(`data-published-source="${approvedSource.site.sourceCommit}"`));assert.ok(html.includes(`/${locale}/01-tokens.html`));assert.doesNotMatch(html,/tcrn-brand-mark\.svg|tcrn-aos-two-line|Style Guide|data-brand-asset="tcrn-brand-mark"|portal-footer|Sites v1|source\.html/);}});
 
 test("the five-language search uses current boards and component contracts",()=>{for(const locale of supportedLocales){const hits=searchDocs(locale,"MultiSelect");assert.ok(hits.some(r=>r.id==="api-MultiSelect"&&r.href===`/${locale}/api.html#api-MultiSelect`));
- for(const query of ["Dialog","  ＤｉＡｌＯｇ  "]){const roles=searchDocs(locale,query);assert.deepEqual(roles.map(({id,href})=>({id,href})),["Dialog","ConfirmActionDialog","ShellBrandButton","ShellMenu"].map(name=>({id:`api-${name}`,href:`/${locale}/api.html#api-${name}`})));}
+ for(const query of ["Dialog","  ＤｉＡｌＯｇ  "]){const roles=searchDocs(locale,query);assert.deepEqual(roles.map(({id,href})=>({id,href})),["ConfirmActionDialog","Dialog","ShellBrandButton","ShellMenu"].map(name=>({id:`api-${name}`,href:`/${locale}/api.html#api-${name}`})));}
  for(const query of ["StateView","brand-identity","tcrn-brand-mark.svg",approvedSource.site.sourceCommit,""," "])assert.deepEqual(searchDocs(locale,query),[]);
 }});
 
@@ -28,7 +28,7 @@ test("direct canvas documents retain current board and API destinations in all l
    assert.equal(destinations.filter(href => href === pageHref(locale, board.slug, "canvas")).length, 1);
   }
   for(const api of approvedApi){const hit=searchDocs(locale,api.name,"canvas").find(r=>r.id===`api-${api.name}`);assert.equal(hit?.href,`${pageHref(locale,api.board,"canvas")}#api-${api.name}`);}
-  for(const query of ["Dialog","  ＤｉＡｌＯｇ  "]){const roles=searchDocs(locale,query,"canvas");assert.deepEqual(roles.map(({id,href})=>({id,href})),[...["Dialog","ConfirmActionDialog"].map(name=>({id:`api-${name}`,href:pageHref(locale,"api","canvas",`api-${name}`)})),{id:"api-ShellBrandButton",href:`${pageHref(locale,"07a-shell-upper","canvas")}#api-ShellBrandButton`},{id:"api-ShellMenu",href:`${pageHref(locale,"07b-shell-lower","canvas")}#api-ShellMenu`}]);}
+  for(const query of ["Dialog","  ＤｉＡｌＯｇ  "]){const roles=searchDocs(locale,query,"canvas");assert.deepEqual(roles.map(({id,href})=>({id,href})),[...["ConfirmActionDialog","Dialog"].map(name=>({id:`api-${name}`,href:pageHref(locale,"api","canvas",`api-${name}`)})),{id:"api-ShellBrandButton",href:`${pageHref(locale,"07a-shell-upper","canvas")}#api-ShellBrandButton`},{id:"api-ShellMenu",href:`${pageHref(locale,"07b-shell-lower","canvas")}#api-ShellMenu`}]);}
   for(const query of ["StateView","brand-identity","tcrn-brand-mark.svg",approvedSource.site.sourceCommit,""," "])assert.deepEqual(searchDocs(locale,query,"canvas"),[]);
   const html=renderToStaticMarkup(createElement(App,{page:"06-inputs",locale,entry:"canvas"}));
   assert.equal((html.match(/<main\b/g)??[]).length,1);
@@ -59,10 +59,10 @@ test("portal routes, topic membership and document paths agree in all three entr
       assert.deepEqual(nav.cards.map(card => card.href), destinations.slice(1));
       assert.deepEqual(nav.directory.map(group => group.id), ["portal", ...categoryIds]);
       assert.deepEqual(nav.directory.map(group => group.items.map(item => item.id)), [
-        ["index", "getting-started"],
+        ["index", "getting-started", "adopted-components"],
         ["01-tokens", "02-typography", "03-icons", "seasonal-halloween"],
         ["04-brand", "brand-tms", "brand-einzbern", "brand-mana-orchestrate", "brand-design-system", "brand-voxward", "brand-platform"],
-        ["05-actions", "06-inputs", "feedback-data", "layout-overlays", "public-site", "collectibles", "api-branch", "adopted-components"],
+        ["05-actions", "06-inputs", "feedback-data", "layout-overlays", "public-site", "collectibles", "api-branch"],
         ["07a-shell-upper", "07b-shell-lower", "shell-extended"],
       ]);
       const apiBranch = nav.categories.find(category => category.id === "components")!.items.find(item => item.id === "api-branch")!;
