@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { chromium } from "@playwright/test";
@@ -101,4 +102,48 @@ test("retained pagination, settings, stage and article limits match browser beha
   assert.ok(await page.locator("#inside").isVisible());
   await page.keyboard.press("Shift+Tab");
   assert.equal(await page.evaluate(() => document.activeElement.id), "outside");
+});
+
+// Run against the published bytes after packing by setting TCRN_RULES_ARCHIVE.
+test("formal and adopted rules use the same default reader language", async t => {
+  const archive = process.env.TCRN_RULES_ARCHIVE;
+  const site = archive ? "apps/storybook/distribution-static" : "apps/storybook/storybook-static";
+  const read = path => JSON.parse(archive
+    ? execFileSync("tar", ["-xOzf", archive, path], { encoding: "utf8" })
+    : readFileSync(site + "/" + path, "utf8"));
+  const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+  const index = read("ai/" + version + "/index.json");
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const sections = await page.evaluate(html => {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    return Object.fromEntries([...doc.querySelectorAll('[id^="api-"]')].map(el => {
+      const text = selector => el.querySelector(selector)?.textContent.trim();
+      const list = key => [...el.querySelectorAll('[data-api-section="' + key + '"] li')].map(li => li.textContent.trim());
+      return [el.id.slice(4), {
+        formal: text("[data-api-formal]"),
+        guidance: {
+          purpose: text("[data-api-guidance] > :first-child"),
+          use: list("use"), avoid: list("avoid"), behavior: list("behavior"),
+        },
+        layout: text("[data-api-layout]"),
+      }];
+    }));
+  }, readFileSync(site + "/zh-CN/api.html", "utf8"));
+  const counts = { component: 0, "adopted-component": 0 };
+  for (const { kind, path } of index.rules) {
+    if (!Object.hasOwn(counts, kind)) continue;
+    counts[kind]++;
+    const { content } = read(path);
+    const row = sections[content.name];
+    assert.ok(row, path);
+    if (kind === "component") {
+      assert.equal(content.normativeText.trim(), row.formal, path);
+    } else {
+      assert.deepEqual(content.guidance, row.guidance, path);
+      assert.equal(content.layout.constraint, row.layout, path);
+    }
+  }
+  assert.deepEqual(counts, { component: 28, "adopted-component": 62 });
 });

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { adoptedDetails } from "../adopted-guidance/index.js";
 import { familyUsage } from "../component-usage.js";
 import { apiReaderDetails, approvedApi } from "../approved-api.js";
 import { approvedSource, supportedLocales } from "../approved-source.js";
@@ -180,6 +181,7 @@ export function createAiRuleBundle(input: {
     const required = ["global", ...family.required, ...(member.required ?? [])];
     // The consumer checker accepts an adopted shard only with this shared pattern.
     if (!required.includes("pattern/batch3-components-and-shell")) throw new Error(`Adopted component must require pattern/batch3-components-and-shell: ${name}`);
+    const { guidance, layout } = adoptedDetails(name, member);
     const example = usageExample(name, family, member);
     rules.push({
       id: `component/${name}`,
@@ -191,11 +193,11 @@ export function createAiRuleBundle(input: {
         family: family.id,
         status: "adopted-batch3-candidate",
         readerSummary: member.summary ?? null,
-        guidance: member.guidance ?? null,
-        layout: member.layout ?? null,
+        guidance: guidance ?? null,
+        layout: layout ?? null,
         example,
         stories: (member.states ?? []).map(state => ({ state, id: componentStoryId(name, state) })),
-        template: template({ readerSummary: Boolean(member.summary), guidance: Boolean(member.guidance), layout: Boolean(member.layout), example: example !== null, stories: Boolean(member.states?.length) }),
+        template: template({ readerSummary: Boolean(member.summary), guidance: Boolean(guidance), layout: Boolean(layout), example: example !== null, stories: Boolean(member.states?.length) }),
         types,
         implementationSource: sourceRef(types.source.path),
         specimenSource: sourceRef(family.specimen),

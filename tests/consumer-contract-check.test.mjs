@@ -869,8 +869,8 @@ export function InvoicePages() {
     .map(state => `components-numberedpagination--${state}`));
   // The cursor Pagination's shard now sends numbered paging here instead of to Button and Select.
   const cursor = JSON.parse(fs.readFileSync(path.join(producer, index.rules.find(entry => entry.id === "component/Pagination").path), "utf8")).content;
-  assert.ok(cursor.guidance.avoid.some(line => line.endsWith("use NumberedPagination.")));
-  assert.ok(!cursor.guidance.avoid.some(line => /compose Button and Select/.test(line)));
+  assert.ok(cursor.guidance.avoid.some(line => line.includes("页码、跳页或每页条数用 NumberedPagination。")));
+  assert.ok(!cursor.guidance.avoid.some(line => /Button.*Select/.test(line)));
   const report = file => input.run().findings.map(finding => finding.replace(`${file}: `, ""));
   const source = path.join(input.directory, "src/customer.tsx");
   fs.writeFileSync(source, pages("@tcrn/ui-react"));

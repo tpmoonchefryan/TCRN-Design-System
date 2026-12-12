@@ -400,7 +400,9 @@ export function apiReaderProps(api: ApprovedApi) {
   return api.props.map(prop => readerProps[prop] ?? prop);
 }
 
-export function apiReaderDetails(name: string, formal: string, locale: DocsLocale = "zh-CN") {
+export const defaultApiLocale: DocsLocale = "zh-CN";
+
+export function apiReaderDetails(name: string, formal: string, locale: DocsLocale = defaultApiLocale) {
   const pressNote = name === "Button" || name === "IconButton" ? {
     "zh-CN": " 加载时指针事件可能落到下方的表单或容器。自动化点击前应等待加载结束。",
     en: " While loading, pointer events can land on the underlying form or container. Wait for loading to finish before automated clicks.",
