@@ -14,7 +14,7 @@ const RARITIES = ["n", "r", "sr", "ssr", "ur"] as const;
  * portal pages have no ProductShell, so the examples pass them. The card shows only the
  * first five characters of a name, so every name has five or fewer.
  */
-const traitTags: Readonly<Record<DocsLocale, Readonly<Record<(typeof RARITIES)[number], readonly [string, string][]>>>> = {
+export const traitTags: Readonly<Record<DocsLocale, Readonly<Record<(typeof RARITIES)[number], readonly [string, string][]>>>> = {
   "zh-CN": {
     n: [["N", "标准印版"]],
     r: [["R", "钴蓝精印"], ["N", "黄铜铆边"]],
@@ -51,6 +51,20 @@ const traitTags: Readonly<Record<DocsLocale, Readonly<Record<(typeof RARITIES)[n
     ur: [["UR", "Opale"], ["UR", "Sceau"]],
   },
 };
+
+export const specimenLabels = {
+  "zh-CN": { stats: ["质感", "雕花", "箔泽", "留白", "对称", "对比"], traits: "特征", note: "档案注记", pack: "收藏包", fields: ["版次", "工艺", "纸基"] },
+  en: { stats: ["TEX", "ENG", "FOIL", "AIR", "SYM", "CTR"], traits: "TRAITS", note: "ARCHIVAL NOTE", pack: "Collector pack", fields: ["Edition", "Finish", "Stock"] },
+  ja: { stats: ["質感", "彫刻", "箔", "余白", "対称", "対比"], traits: "特徴", note: "記録", pack: "収集パック", fields: ["版", "加工", "用紙"] },
+  ko: { stats: ["질감", "조각", "광택", "여백", "대칭", "대비"], traits: "특징", note: "기록", pack: "수집 팩", fields: ["판본", "가공", "용지"] },
+  fr: { stats: ["Tex.", "Grav.", "Éclat", "Vide", "Sym.", "Contr."], traits: "Traits", note: "Note d’archive", pack: "Pochette", fields: ["Édition", "Finition", "Papier"] },
+} as const;
+
+export function specimenSnapshot(locale: DocsLocale, edition: string, finish: string, stock: string) {
+  const [a,b,c] = specimenLabels[locale].fields;
+  return [{ label: a, value: edition }, { label: b, value: finish }, { label: c, value: stock }] as const;
+}
+
 
 /**
  * Adopted public site, editorial and collectible components. Each member takes the

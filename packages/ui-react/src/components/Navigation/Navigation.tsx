@@ -1977,7 +1977,7 @@ export interface ProductShellProps extends HTMLAttributes<HTMLDivElement>, Shell
    */
   currentLocale: string;
   /** Complete product-owned copy and BCP 47 tag for currentLocale; scoped to this shell. */
-  localeDefinition?: ProductShellLocaleDefinition | undefined;
+  localeDefinition?: ProductShellLocaleDefinition;
   /**
    * The page's header, the paper's first row: the trail, the title and the page's actions (07b
    * board, section E, "PageHeader 必有"). Required, so a shell page without one does not type-check.
@@ -2961,13 +2961,13 @@ export function useProductShellController<Locale extends string = TcrnLocale>({
     ...(seasonalThemes ? { seasonalThemes } : {}),
     ...(availableThemes ? { availableThemes } : {}),
     currentLocale: locale,
-    localeDefinition,
+    ...(localeDefinition ? { localeDefinition } : {}),
     localeMenuOpen,
     onThemeChange: setTheme,
     onLocaleMenuOpenChange: setLocaleMenuOpen,
     onLocaleChange: setLocale,
     onSearchQueryChange: setSearchQuery,
-    searchProvider: searchRecords.length > 0 ? searchProvider : undefined,
+    ...(searchRecords.length > 0 ? { searchProvider } : {}),
     pinnedIds: pins,
     onPinnedChange: setPinned,
     onPinsReorder: reorderPins

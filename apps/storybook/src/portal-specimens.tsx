@@ -1,3 +1,4 @@
+import { specimenLabels, specimenSnapshot, traitTags } from "./families/public-site-collectibles.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Avatar,
@@ -965,7 +966,8 @@ const STUDIO_PACK_PRESETS: readonly StudioPackPreset[] = [
 
 const STUDIO_HEADER_PRESET_IDS = ["archive", "prism", "celestial", "reticle", "crown", "envelope"] as const;
 
-function buildDemoTenDeck(isZh: boolean): CardDeckItem[] {
+function buildDemoTenDeck(locale: DocsLocale): CardDeckItem[] {
+  const isZh = locale === "zh-CN";
   const baseRows: Array<{
     id: string;
     rarity: CollectibleRarity;
@@ -1010,16 +1012,16 @@ function buildDemoTenDeck(isZh: boolean): CardDeckItem[] {
             { label: "纸基", value: bk.nameZh.slice(0, 4) },
           ]
         : [
-            { label: "EDITION", value: row.editionEn.slice(0, 8) },
-            { label: "FINISH", value: tier.labelEn },
-            { label: "STOCK", value: bk.nameEn.slice(0, 8) },
+            { label: specimenLabels[locale].fields[0], value: row.editionEn.slice(0, 8) },
+            { label: specimenLabels[locale].fields[1], value: tier.labelEn },
+            { label: specimenLabels[locale].fields[2], value: bk.nameEn.slice(0, 8) },
           ],
-      quoteLabel: isZh ? "档案注记" : "ARCHIVAL NOTE",
+      quoteLabel: specimenLabels[locale].note,
       quote: isZh ? row.quoteZh : row.quoteEn,
-      statLabels: isZh ? ["质感", "雕花", "箔泽", "留白", "对称", "对比"] : ["TEX", "ENG", "FOIL", "AIR", "SYM", "CTR"],
+      statLabels: specimenLabels[locale].stats,
       stats: row.stats,
-      tagLabel: isZh ? "特征" : "TRAITS",
-      tags: tier.demoTags,
+      tagLabel: specimenLabels[locale].traits,
+      tags: traitTags[locale][row.rarity],
       moreLabel: tier.demoMore > 0 ? (isZh ? `更多 ${tier.demoMore}` : `+${tier.demoMore}`) : "",
     };
   });
@@ -1110,7 +1112,7 @@ export function CollectiblesSpecimen({ locale }: { locale: DocsLocale }) {
     onIdle: () => setGyroFrames(0),
   });
 
-  const demoTenDeck = useMemo(() => buildDemoTenDeck(isZh), [isZh]);
+  const demoTenDeck = useMemo(() => buildDemoTenDeck(locale), [locale]);
   const totalActiveFrames = fxFrames + gyroFrames;
 
   const headerPresets = useMemo(
@@ -1381,20 +1383,12 @@ export function CollectiblesSpecimen({ locale }: { locale: DocsLocale }) {
                   serial="NO. 0042010808"
                   backingSpec={activeBacking}
                   cardBackSpec={tcrnCollectibleCardBackSpecs[activePreset.backIndex]}
-                  snapshot={
-                    isZh
-                      ? [
-                          { label: "版次", value: "第一版" },
-                          { label: "工艺", value: activeTierSpec.labelZh },
-                          { label: "纸基", value: activeBacking.nameZh.slice(0, 4) },
-                        ]
-                      : undefined
-                  }
-                  quoteLabel={isZh ? "档案注记" : "ARCHIVAL NOTE"}
-                  statLabels={isZh ? ["质感", "雕花", "箔泽", "留白", "对称", "对比"] : ["TEX", "ENG", "FOIL", "AIR", "SYM", "CTR"]}
+                  snapshot={specimenSnapshot(locale, "I", activeTierSpec.code, isZh ? activeBacking.nameZh.slice(0, 4) : activeBacking.nameEn.slice(0, 8))}
+                    quoteLabel={specimenLabels[locale].note}
+                  statLabels={specimenLabels[locale].stats}
                   stats={activeTierSpec.demoStats}
-                  tagLabel={isZh ? "特征" : "TRAITS"}
-                  tags={activeTierSpec.demoTags}
+                  tagLabel={specimenLabels[locale].traits}
+                  tags={traitTags[locale][simTier]}
                   moreLabel={activeTierSpec.demoMore > 0 ? (isZh ? `更多 ${activeTierSpec.demoMore}` : `+${activeTierSpec.demoMore}`) : ""}
                   quote={isZh ? "暖白档案棉纸、矿物箔色板与零静止重绘光栅。" : "Archival cotton cardstock, mineral foil relief, and zero-idle sheen."}
                   flipped={singleFlipped}
@@ -1657,21 +1651,13 @@ export function CollectiblesSpecimen({ locale }: { locale: DocsLocale }) {
                     edition={isZh ? activeBacking.nameZh : activeBacking.nameEn}
                     metaLine={isZh ? t.subtitleZh : t.subtitleEn}
                     backingSpec={activeBacking}
-                    snapshot={
-                      isZh
-                        ? [
-                            { label: "版次", value: "第一版" },
-                            { label: "工艺", value: t.labelZh },
-                            { label: "纸基", value: activeBacking.nameZh.slice(0, 4) },
-                          ]
-                        : undefined
-                    }
-                    quoteLabel={isZh ? "档案注记" : "ARCHIVAL NOTE"}
+                    snapshot={specimenSnapshot(locale, "I", t.code, isZh ? activeBacking.nameZh.slice(0, 4) : activeBacking.nameEn.slice(0, 8))}
+                    quoteLabel={specimenLabels[locale].note}
                     quote={isZh ? "暖白档案棉纸、矿物箔色板与零静止重绘光栅。" : "Struck on archival cotton cardstock with metallic foil relief."}
-                    statLabels={isZh ? ["质感", "雕花", "箔泽", "留白", "对称", "对比"] : ["TEX", "ENG", "FOIL", "AIR", "SYM", "CTR"]}
+                    statLabels={specimenLabels[locale].stats}
                     stats={t.demoStats}
-                    tagLabel={isZh ? "特征" : "TRAITS"}
-                    tags={t.demoTags}
+                    tagLabel={specimenLabels[locale].traits}
+                    tags={traitTags[locale][tier]}
                     moreLabel={t.demoMore > 0 ? (isZh ? `更多 ${t.demoMore}` : `+${t.demoMore}`) : ""}
                     gyroController={controller}
                   />
@@ -1700,21 +1686,13 @@ export function CollectiblesSpecimen({ locale }: { locale: DocsLocale }) {
                     edition={isZh ? spec.groupZh : spec.groupEn}
                     metaLine={isZh ? `${tier.subtitleZh} · 四向对称卡背` : `${tier.subtitleEn} · 4-Way Engraved Back`}
                     cardBackSpec={spec}
-                    snapshot={
-                      isZh
-                        ? [
-                            { label: "分组", value: spec.groupZh.slice(0, 4) },
-                            { label: "档位", value: tier.code },
-                            { label: "工艺", value: tier.labelZh },
-                          ]
-                        : undefined
-                    }
-                    quoteLabel={isZh ? "卡背档案" : "BACK SPEC"}
+                    snapshot={specimenSnapshot(locale, "I", tier.code, isZh ? activeBacking.nameZh.slice(0, 4) : activeBacking.nameEn.slice(0, 8))}
+                    quoteLabel={specimenLabels[locale].note}
                     quote={isZh ? "钞票级 Guilloché 四向镜像对称雕花与矿物箔印。" : "Banknote-grade 4-way mirror-symmetric Guilloché relief."}
-                    statLabels={isZh ? ["质感", "雕花", "箔泽", "留白", "对称", "对比"] : ["TEX", "ENG", "FOIL", "AIR", "SYM", "CTR"]}
+                    statLabels={specimenLabels[locale].stats}
                     stats={tier.demoStats}
-                    tagLabel={isZh ? "特征" : "TRAITS"}
-                    tags={tier.demoTags}
+                    tagLabel={specimenLabels[locale].traits}
+                    tags={traitTags[locale][spec.demoTier]}
                     moreLabel={tier.demoMore > 0 ? (isZh ? `更多 ${tier.demoMore}` : `+${tier.demoMore}`) : ""}
                     defaultFlipped
                     flippable

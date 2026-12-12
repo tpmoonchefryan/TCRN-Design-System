@@ -1,3 +1,5 @@
+import { specimenLabels, specimenSnapshot, traitTags } from "./families/public-site-collectibles.js";
+import { resolveDocsLocale, type DocsLocale } from "./approved-source.js";
 import { useRef, useState } from "react";
 import {
   Avatar,
@@ -97,7 +99,7 @@ export default {
   parameters: { layout: "fullscreen", adoptedSupport: true },
 };
 
-function VoxwardShellCard({ initialTheme }: { initialTheme: ShellThemeMode }) {
+function VoxwardShellCard({ initialTheme, locale }: { locale: DocsLocale; initialTheme: ShellThemeMode }) {
   const [bannerVisible, setBannerVisible] = useState(true);
   const controller = useProductShellController({
     initialLocale: "en_VW",
@@ -123,7 +125,7 @@ function VoxwardShellCard({ initialTheme }: { initialTheme: ShellThemeMode }) {
         {...controller.productShellControlProps}
         topBanner={
           bannerVisible ? (
-            <EnvironmentBanner locale="en"
+            <EnvironmentBanner locale={locale}
               label="Sandbox stream relay · synthetic moderation feed"
               state={{ state: "local_only", label: "Sandbox" }}
               tone="warning"
@@ -151,7 +153,7 @@ function VoxwardShellCard({ initialTheme }: { initialTheme: ShellThemeMode }) {
       >
         <Surface
           heading={<Heading level={3}>Active channel guard</Heading>}
-          actions={<StatusBadge locale="en" state={{ state: "ready" }} />}
+          actions={<StatusBadge locale={locale} state={{ state: "ready" }} />}
         >
           <Text>
             Left primary pins and right backoffice pins share identical internal spacing, separated by a 1×16 divider with external-link and disabled pin semantics.
@@ -163,7 +165,7 @@ function VoxwardShellCard({ initialTheme }: { initialTheme: ShellThemeMode }) {
 }
 
 export const ShellAndBrand = {
-  render: () => (
+  render: (_args: unknown, context: { globals: Record<string, unknown> }) => (
     <section className="component-overview" lang="en">
       <header>
         <Heading level={1}>VoxWard brand mark and extended ProductShell</Heading>
@@ -186,7 +188,7 @@ export const ShellAndBrand = {
         ))}
       </div>
       {themeModes.map((theme) => (
-        <VoxwardShellCard key={theme} initialTheme={theme} />
+        <VoxwardShellCard locale={resolveDocsLocale(String(context.globals.locale))} key={theme} initialTheme={theme} />
       ))}
       <div className="tcrn-doc-row">
         <a className="tcrn-link" href="/ai/4.3.0/pattern/batch3-components-and-shell.json">
@@ -197,7 +199,7 @@ export const ShellAndBrand = {
   ),
 };
 
-function FeedbackAndDataPane({ theme }: { theme: AnyThemeMode }) {
+function FeedbackAndDataPane({ theme, locale }: { locale: DocsLocale; theme: AnyThemeMode }) {
   const [selectedIds, setSelectedIds] = useState<string[]>(["msg-101"]);
 
   const tableRows = [
@@ -238,7 +240,7 @@ function FeedbackAndDataPane({ theme }: { theme: AnyThemeMode }) {
             <Badge tone="warning">Slow mode</Badge>
             <Badge tone="danger">Blocked</Badge>
             <Badge tone="accent">Pinned</Badge>
-            <StatusBadge locale="en" state={{ state: "ready" }} />
+            <StatusBadge locale={locale} state={{ state: "ready" }} />
           </div>
           <div className="tcrn-doc-row">
             <StatusDot tone="neutral" label="Standby" />
@@ -250,7 +252,7 @@ function FeedbackAndDataPane({ theme }: { theme: AnyThemeMode }) {
           <InlineAlert tone="warning" role="status">
              High chat velocity detected; automated phrase hold threshold lowered.
           </InlineAlert>
-          <EnvironmentBanner locale="en" label="Replay verification environment" state={{ state: "local_only", label: "Replay" }} tone="accent" />
+          <EnvironmentBanner locale={locale} label="Replay verification environment" state={{ state: "local_only", label: "Replay" }} tone="accent" />
           <StateSurface
             tone="positive"
             title="Ward boundary synchronized"
@@ -351,7 +353,7 @@ function FeedbackAndDataPane({ theme }: { theme: AnyThemeMode }) {
 }
 
 export const FeedbackAndDataDisplay = {
-  render: () => (
+  render: (_args: unknown, context: { globals: Record<string, unknown> }) => (
     <section className="component-overview" lang="en">
       <header>
         <Heading level={1}>Feedback and DataDisplay families</Heading>
@@ -359,7 +361,7 @@ export const FeedbackAndDataDisplay = {
       </header>
       <div className="tcrn-doc-themes">
         {themeModes.map((theme) => (
-          <FeedbackAndDataPane key={theme} theme={theme} />
+          <FeedbackAndDataPane locale={resolveDocsLocale(String(context.globals.locale))} key={theme} theme={theme} />
         ))}
       </div>
     </section>
@@ -662,7 +664,10 @@ export const PublicSiteAndEditorial = {
 };
 
 export const CollectiblesExtension = {
-  render: () => {
+  render: (_args: unknown, context: { globals: Record<string, unknown> }) => {
+    const locale = resolveDocsLocale(String(context.globals.locale));
+    const copy = specimenLabels[locale];
+    const cardLabels = { statLabels: copy.stats, tagLabel: copy.traits, quoteLabel: copy.note };
     const [foilTorn, setFoilTorn] = useState(false);
     const [deckIndex, setDeckIndex] = useState(0);
     const [activeFilter, setActiveFilter] = useState("all");
@@ -716,12 +721,16 @@ export const CollectiblesExtension = {
             eyebrow="EDITION I"
             title="Collector Foil"
             subtitle="Guilloché Metallic Pouch"
-            countLabel="1 CARD"
+            tierPillLabel={copy.pack}
+            countLabel="×1"
             torn={foilTorn}
             onTearComplete={() => setFoilTorn(true)}
             gyroController={controller}
           />
           <TactileCard
+            {...cardLabels}
+            tags={traitTags[locale].ssr}
+            snapshot={specimenSnapshot(locale, "I", "SSR", "01")}
             rarity="ssr"
             size="md"
             title="Florentine Gold"
@@ -732,9 +741,9 @@ export const CollectiblesExtension = {
           />
           <CardDeckStack
             items={[
-              { id: "s1", rarity: "r", title: "Prussian Cobalt", edition: "Vol. I" },
-              { id: "s2", rarity: "sr", title: "Amethyst Velvet", edition: "Vol. II" },
-              { id: "s3", rarity: "ur", title: "Crimson Opal", edition: "Vol. III" },
+              { ...cardLabels, tags: traitTags[locale].r, snapshot: specimenSnapshot(locale, "I", "R", "01"), id: "s1", rarity: "r", title: "Prussian Cobalt", edition: "Vol. I" },
+              { ...cardLabels, tags: traitTags[locale].sr, snapshot: specimenSnapshot(locale, "I", "SR", "02"), id: "s2", rarity: "sr", title: "Amethyst Velvet", edition: "Vol. II" },
+              { ...cardLabels, tags: traitTags[locale].ur, snapshot: specimenSnapshot(locale, "I", "UR", "03"), id: "s3", rarity: "ur", title: "Crimson Opal", edition: "Vol. III" },
             ]}
             activeIndex={deckIndex}
             onActiveIndexChange={setDeckIndex}

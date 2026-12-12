@@ -989,7 +989,7 @@ export function renderCollectibleCardFrameSvg({
         <rect x="3" y="3" width="291" height="445" rx="7.5" fill="none" stroke="${t.deep}" stroke-opacity="0.09" stroke-width="0.8"/>
         <rect x="12" y="12" width="38" height="22" rx="4.5" fill="${t.deep}" stroke="${t.edge}" stroke-width="0.9"/>
         <text x="31" y="26.5" text-anchor="middle" fill="#fffaf0" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">${t.code}</text>
-        <text x="57" y="27.5" fill="#16150f" font-family="${escapeXml(CJK_SERIF_STACK)}" font-size="15" font-weight="700">${escapeXml(headline)}</text>
+        <text x="57" y="27.5" fill="#16150f" font-family="${escapeXml(CJK_SERIF_STACK)}" font-size="15" font-weight="700"${Array.from(headline).length > 11 ? ' textLength="174" lengthAdjust="spacingAndGlyphs"' : ""}>${escapeXml(headline)}</text>
         <text x="285" y="29" text-anchor="end" fill="#16150f" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="700">${avg}</text>
         <line x1="12" y1="42" x2="285" y2="42" stroke="#16150f" stroke-opacity="0.12" stroke-width="0.9"/>
         <text x="12" y="57" fill="#4f4c43" font-family="${CJK_SANS_STACK}" font-size="10.2">${escapeXml(metaLine)}</text>
