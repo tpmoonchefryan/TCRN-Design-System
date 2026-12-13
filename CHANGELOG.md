@@ -4,6 +4,15 @@ The `Status:` lines in the 4.1.0 and older entries record the state when those
 entries were written; the git tags and GitHub Releases state what has been
 published.
 
+## Unreleased
+
+### Documentation after the 4.3.0 release
+
+- Recorded the verified v4.3.0 archive checksums and updated the release guide
+  and README links. The portal now shows the published release details.
+- Refreshed the component API manifest’s source line references for overlays.
+  The public API and published archives are unchanged.
+
 ## 4.3.0
 
 ### Release status and behavior changes (TCRN-DS-INIT-018)
