@@ -29,10 +29,9 @@ Repository code: Apache-2.0, see [LICENSE](LICENSE). Font software retains SIL O
 Packaged 4.3.0 tools, independent installation, and upgrade/rollback:
 [release guide](docs/releases/4.3.0/README.md). The installed tool entry
 in that guide supersedes the source-only checker invocation for the packaged
-archives. Version 4.2.0 is published as
-[GitHub Release `v4.2.0`](https://github.com/tpmoonchefryan/TCRN-Design-System/releases/tag/v4.2.0)
-with four archives, `SHA256SUMS` and `release-manifest.json`; an archive is that
-release's archive only when its SHA-256 matches that `SHA256SUMS`, including a
-locally built archive of the same version. The hosted documentation and AI entry
+archives. [GitHub Release `v4.3.0`](https://github.com/tpmoonchefryan/TCRN-Design-System/releases/tag/v4.3.0)
+includes the four package archives, the AI rules archive, `SHA256SUMS` and
+`release-manifest.json`. Verify each archive against that release’s `SHA256SUMS`,
+including any locally built archive of the same version. The hosted documentation and AI entry
 are at <https://design.tcrn-platform.com> (`/llms.txt`, `/ai/index.json`). The
 pinned author source v2 is public.

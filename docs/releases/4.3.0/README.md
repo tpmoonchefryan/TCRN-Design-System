@@ -1,20 +1,19 @@
-# 4.3.0 local release candidate
+# 4.3.0
 
-The three library packages and companion `@tcrn/ds-consumer-tools` are prepared as
-`4.3.0`. The Git tag `v4.3.0` and GitHub Release `v4.3.0` establish that this version
-is published; after that Release is read back, `scripts/release-facts.mjs` writes
-`release-facts.json` in this directory with its tag, commit and archive SHA-256 (see
-[Releases](../README.md#record-a-release-and-refresh-the-public-entry)). The pinned
+[GitHub Release `v4.3.0`](https://github.com/tpmoonchefryan/TCRN-Design-System/releases/tag/v4.3.0)
+ships three libraries, the companion `@tcrn/ds-consumer-tools` and the AI rules.
+The [verified release record](release-facts.json) lists the tag, source commit and
+archive SHA-256 values. The pinned
 author source remains public Site v2, exact commit
 `e76b7272d98c0359a57c42d49bf70d64e5b4c2ad`, published under
 `minutes:024a8b72088fac0970916091#D2` with readback under
 `minutes:59b6c4ee489ab487482ca51b#D1`.
 
 `4.3.0` extends `4.2.0` without mutating the eight pinned Site v2 boards.
-The candidate adds Field, FormColumn, FileUpload, DateRangePicker, TimeInput,
+This release adds Field, FormColumn, FileUpload, DateRangePicker, TimeInput,
 Skeleton, NumberedPagination, ToastRegion, Stepper, DataGrid, Stack, Inline, Grid, SidebarLayout,
 DetailDrawer and ActionDrawer to `@tcrn/ui-react/approved`, along with useToastQueue.
-Final inclusion depends on individual visual review. Toast remains available from
+Toast remains available from
 4.2.0. ToastRegion and useToastQueue add queue management.
 
 ### Migration and visible changes

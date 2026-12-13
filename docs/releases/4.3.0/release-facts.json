@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "tcrn.release-facts.v1",
+  "version": "4.3.0",
+  "tag": "v4.3.0",
+  "commit": "43aea1d27bce1339c42fadec42c935825967bd8d",
+  "release": {
+    "url": "https://github.com/tpmoonchefryan/TCRN-Design-System/releases/tag/v4.3.0",
+    "publishedAt": "2026-12-13T07:27:14Z"
+  },
+  "releaseManifest": {
+    "file": "release-manifest.json",
+    "bytes": 3064,
+    "sha256": "3ee53d100e63661ac1820c28d6cdbabee94ffebad027a759944887eed49ed289"
+  },
+  "checksums": {
+    "file": "SHA256SUMS",
+    "bytes": 468,
+    "sha256": "438c1cac9c6d017a446bfad8dc3c145310af11abc2721c42dc1ecd8b899fba21"
+  },
+  "archives": [
+    {
+      "file": "tcrn-ui-tokens-4.3.0.tgz",
+      "bytes": 12724614,
+      "sha256": "74c748beda6f0acb453be05ad915f9056f82263088a1a54ac01025ae69715b47"
+    },
+    {
+      "file": "tcrn-ui-copy-state-4.3.0.tgz",
+      "bytes": 15797,
+      "sha256": "c8d64917b9548556a605971eb3827bcdae2fd9b3b303a12d1e9600c73f1fc872"
+    },
+    {
+      "file": "tcrn-ui-react-4.3.0.tgz",
+      "bytes": 532351,
+      "sha256": "8571a84a25a0f721122caee94b4108105ebc9cf5f54d6a035169ae8dd6eba7ac"
+    },
+    {
+      "file": "tcrn-ds-consumer-tools-4.3.0.tgz",
+      "bytes": 32310,
+      "sha256": "2d89c1150401c7b675537f5b6b3ce4a61bab8d5f3b3560317fbdcfed200336e1"
+    },
+    {
+      "file": "tcrn-ds-ai-rules-4.3.0.tgz",
+      "bytes": 314811,
+      "sha256": "6d012e41b4a6361ee9447a30c1c5a4e9dd729017d76cbeaec7410c2561e3b4d6"
+    }
+  ],
+  "identity": {
+    "packageVersions": {
+      "@tcrn/ui-react": "4.3.0",
+      "@tcrn/ui-tokens": "4.3.0",
+      "@tcrn/ui-copy-state": "4.3.0"
+    },
+    "standardSource": {
+      "projectId": "appgprj_6ad4ec31ec7c8191aa3b577750b37a34",
+      "versionNumber": 2,
+      "versionId": "appgprj_6ad4ec31ec7c8191aa3b577750b37a34~appgver_d2ede1fba6088191ab19e40407436d67",
+      "deploymentId": "appgdep_6af139e94a488191b76843d9bd904deb",
+      "deploymentStatus": "succeeded",
+      "url": "https://tcrn-ds-visual-standards.tpmoonchefryan-tcrn.chatgpt.site",
+      "sourceCommit": "e76b7272d98c0359a57c42d49bf70d64e5b4c2ad",
+      "originalDocumentSha256": "6c8a9f442a59632744f4af97ae9ae66223197098e3b87f5506381a771211731d"
+    },
+    "sourceDigest": "66052c6ae59c23396a8ecb1a80b3b6b9e4d854992aa4433f67a07ffaf52c4686"
+  }
+}
