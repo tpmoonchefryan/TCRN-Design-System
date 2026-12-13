@@ -404,7 +404,7 @@ export function mountStaticOverlayBoundary({ trigger, layer, kind, placement, ga
   };
 }
 
-function useFloatingLayer({ enabled, placement, triggerRef, layerRef }: { enabled: boolean; placement: FloatingPlacement; triggerRef?: RefObject<HTMLElement | null>; layerRef: RefObject<HTMLElement | null> }) {
+function useFloatingLayer({ enabled, scopeActive = enabled, placement, triggerRef, layerRef }: { enabled: boolean; scopeActive?: boolean; placement: FloatingPlacement; triggerRef?: RefObject<HTMLElement | null>; layerRef: RefObject<HTMLElement | null> }) {
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
   const [position, setPosition] = useState<FloatingPosition | null>(null);
 
@@ -417,8 +417,11 @@ function useFloatingLayer({ enabled, placement, triggerRef, layerRef }: { enable
   }, [enabled, triggerRef]);
 
   const shouldPortal = Boolean(enabled && portalRoot && triggerRef?.current);
+  const scope = usePortalScope(triggerRef, portalRoot, shouldPortal && scopeActive);
   const readyForFocus = !shouldPortal || position !== null;
-  useEffect(() => {
+  // Portal scope can change the intrinsic width. Measure again with the inherited
+  // theme and root applied, before the first paint rather than on the next resize.
+  useBrowserLayoutEffect(() => {
     if (!shouldPortal || !triggerRef?.current || !layerRef.current) {
       setPosition(null);
       return;
@@ -447,10 +450,10 @@ function useFloatingLayer({ enabled, placement, triggerRef, layerRef }: { enable
       window.removeEventListener("scroll", update, true);
       observer?.disconnect();
     };
-  }, [enabled, layerRef, placement, shouldPortal, triggerRef]);
+  }, [enabled, layerRef, placement, scope, shouldPortal, triggerRef]);
 
   const boundary = shouldPortal && portalRoot ? portalBoundary(portalRoot) : "inline-static";
-  return { portalRoot, position, shouldPortal, boundary, readyForFocus };
+  return { portalRoot, position, shouldPortal, boundary, readyForFocus, scope };
 }
 
 const overlayCopy = {
@@ -482,8 +485,8 @@ export function Tooltip({ locale, content, children, placement = "top", staticPr
   const contentRef = useRef<HTMLSpanElement>(null);
   const [revealed, setRevealed] = useState(false);
   const open = staticPreview || revealed;
-  const floating = useFloatingLayer({ enabled: !staticPreview, placement, triggerRef, layerRef: contentRef });
-  const scope = usePortalScope(triggerRef, floating.portalRoot, floating.shouldPortal && open);
+  const floating = useFloatingLayer({ enabled: !staticPreview, scopeActive: open, placement, triggerRef, layerRef: contentRef });
+  const { scope } = floating;
   const childProps = childPropsOf(children);
   const trigger = {
     ...childProps,
@@ -572,7 +575,7 @@ export function Popover({ title, open, children, className, placement = "bottom-
   const popoverRef = useRef<HTMLElement>(null);
   const wasOpenRef = useRef(false);
   const floating = useFloatingLayer({ enabled: open, placement, triggerRef, layerRef: popoverRef });
-  const scope = usePortalScope(triggerRef, floating.portalRoot, floating.shouldPortal);
+  const { scope } = floating;
   const supportsEscapeClose = Boolean(onOpenChange);
   const supportsFocusReturn = Boolean(triggerRef);
   const onOpenChangeRef = useRef(onOpenChange);
@@ -1138,7 +1141,7 @@ export function Menu({ items, open, label, className, placement = "bottom-start"
   const onOpenChangeRef = useRef(onOpenChange);
   onOpenChangeRef.current = onOpenChange;
   const floating = useFloatingLayer({ enabled: open, placement, triggerRef, layerRef: listRef });
-  const scope = usePortalScope(triggerRef, floating.portalRoot, floating.shouldPortal);
+  const { scope } = floating;
   const supportsEscapeClose = Boolean(onOpenChange);
   const supportsFocusReturn = Boolean(triggerRef);
   const enabled = items.filter((item) => !item.disabled);

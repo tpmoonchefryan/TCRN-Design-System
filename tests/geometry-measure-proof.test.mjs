@@ -232,6 +232,22 @@ test("Batch 3 Menu and Popover open/close cause 0px document-flow shift and <1px
         for (const [kind, layerSelector] of [["menu", ".tcrn-menu[data-overlay-scope='menu']"], ["popover", ".tcrn-popover[data-overlay-scope='popover']"]]) {
           const trigger = page.locator(`[data-batch3-${kind}-trigger="${theme}"]`);
           const closedFlowTop = await flow.evaluate((el) => el.getBoundingClientRect().top);
+          // A locator read after click can miss a first-frame jump corrected by ResizeObserver.
+          await trigger.evaluate((button, selector) => {
+            button.addEventListener("click", () => {
+              window.firstOverlayDelta = new Promise((resolve) => {
+                const measure = () => {
+                  const layer = document.querySelector(selector);
+                  if (!layer?.getClientRects().length || getComputedStyle(layer).visibility !== "visible") {
+                    requestAnimationFrame(measure);
+                    return;
+                  }
+                  resolve(Math.abs(layer.getBoundingClientRect().right - button.getBoundingClientRect().right));
+                };
+                requestAnimationFrame(measure);
+              });
+            }, { once: true });
+          }, layerSelector);
           await trigger.click();
           const layer = page.locator(layerSelector).first();
           await layer.waitFor({ state: "visible" });
@@ -254,6 +270,8 @@ test("Batch 3 Menu and Popover open/close cause 0px document-flow shift and <1px
             return { kind: `${theme}/${kind}`, closedFlowTop, openFlowTop, reclosedFlowTop: closedFlowTop, triggerRect, ...layerFacts };
           };
 
+          const firstDelta = await page.evaluate(() => window.firstOverlayDelta);
+          assert.ok(firstDelta < 1, `${theme}/${kind} first visible frame right-edge delta ${firstDelta}px`);
           const cleanOpen = await readOpenState();
           assert.deepEqual(judgeFloatingOverlayGeometry(cleanOpen), [], `${theme}/${kind} clean open`);
 
